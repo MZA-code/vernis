@@ -38,7 +38,10 @@ export function checkStatic(input: StaticInput): Diagnostic[] {
       if (!matched) continue;
       for (const arg of matched.args) {
         if (isLiteral(arg.value)) {
-          if (set['only-theme-values']) diagnostics.push(literalValue(arg, decl, element, input.theme));
+          // A policy restriction applies to literals too: `relax only-theme-values` cannot loosen it (R-004, D-055).
+          const restricted = policyLiteral(arg, decl, element, policy, input.theme);
+          if (restricted) diagnostics.push(restricted);
+          else if (set['only-theme-values']) diagnostics.push(literalValue(arg, decl, element, input.theme, policy));
           continue;
         }
         const scale = scaleOf(arg);
@@ -65,9 +68,10 @@ function guaranteesOf(guarantees: Guarantees, element: Element): GuaranteeSet {
 
 // ------------------------------------------------------------ only-theme-values (VRN400)
 
-function literalValue(arg: MatchedArg, decl: Declaration, element: Element, theme: Theme): Diagnostic {
+function literalValue(arg: MatchedArg, decl: Declaration, element: Element, theme: Theme, policy: Policy): Diagnostic {
   const literal = (arg.value as { literal: string }).literal;
-  const nearest = nearestStep(arg, literal, theme);
+  // The fix never offers a step that the policy would refuse in turn.
+  const nearest = nearestStep(arg, literal, theme, (scale, step) => usable(scale, step, policy, element.owner.component?.name));
   const fix: Fix[] = nearest ? [{ ...replaceFix(`Replace ${literal} with ${nearest.step}`, arg.span, nearest.step), result: nearest.result }] : [];
   const hint = nearest ? ` Nearest theme value: \`${nearest.step}\` (${nearest.result}).` : '';
   return diagnostic(
@@ -79,15 +83,18 @@ function literalValue(arg: MatchedArg, decl: Declaration, element: Element, them
 
 const SCALE_TOKENS: Partial<Record<ScaleName, 'space' | 'text' | 'radius'>> = { SPACE: 'space', SIZE: 'text', RADIUS: 'radius' };
 
-function nearestStep(arg: MatchedArg, literal: string, theme: Theme): { step: string; result: string } | undefined {
+type Allowed = (scale: ScaleName, step: string) => boolean;
+
+function nearestStep(arg: MatchedArg, literal: string, theme: Theme, allowed: Allowed = () => true): { step: string; result: string } | undefined {
   const scale = arg.type.t === 'scale' ? arg.type.scale : undefined;
   if (!scale) return undefined;
-  if (scale === 'ROLE') return nearestRole(literal, theme);
+  if (scale === 'ROLE') return nearestRole(literal, theme, (role) => allowed('ROLE', role));
   const tokens = SCALE_TOKENS[scale];
   const px = lengthToPx(literal);
   if (!tokens || px === undefined) return undefined;
   let best: { step: string; px: number } | undefined;
   for (const step of SCALES[scale]) {
+    if (!allowed(scale, step)) continue;
     const value = stepToPx(theme, tokens, step);
     if (value === undefined) continue;
     if (!best || Math.abs(value - px) < Math.abs(best.px - px)) best = { step, px: value };
@@ -96,13 +103,14 @@ function nearestStep(arg: MatchedArg, literal: string, theme: Theme): { step: st
 }
 
 /** The text role whose light value (on `base`) is closest to the literal color, in OKLCH. */
-function nearestRole(literal: string, theme: Theme): { step: string; result: string } | undefined {
+function nearestRole(literal: string, theme: Theme, allowed: (role: string) => boolean = () => true): { step: string; result: string } | undefined {
   const target = parse(literal);
   if (!target) return undefined;
   const distance = differenceEuclidean('oklch');
   let best: { role: string; d: number; value: string } | undefined;
   for (const role of TEXT_ROLES) {
     if (theme.imported && !theme.imported.roles.has(role)) continue;
+    if (!allowed(role)) continue;
     const value = colorCss(theme.light.surfaces.base[role]);
     const d = distance(target, parse(value) as CuloriColor);
     if (!best || d < best.d) best = { role, d, value };
@@ -301,6 +309,22 @@ function policyValue(arg: MatchedArg, scale: ScaleName, element: Element, policy
   }
   const hint = replacement ? ` Nearest allowed value: \`${replacement}\`.` : ' No other value of this scale is allowed here: change the policy, or remove the declaration.';
   return [diagnostic(code, `${message}${hint}`, { span: arg.span, fix, ...ownerFields(element) })];
+}
+
+/** A literal on a scale that the policy restricts with `only` (VRN600), relaxed or not (R-004, D-055). */
+function policyLiteral(arg: MatchedArg, decl: Declaration, element: Element, policy: Policy, theme: Theme): Diagnostic | undefined {
+  const scale = arg.type.t === 'scale' ? arg.type.scale : undefined;
+  const only = scale ? policy.only.get(scale) : undefined;
+  if (!scale || !only) return undefined;
+  const literal = (arg.value as { literal: string }).literal;
+  const nearest = nearestStep(arg, literal, theme, (s, step) => usable(s, step, policy, element.owner.component?.name));
+  const fix: Fix[] = nearest ? [{ ...replaceFix(`Replace ${literal} with ${nearest.step}`, arg.span, nearest.step), result: nearest.result }] : [];
+  const hint = nearest ? ` Nearest allowed value: \`${nearest.step}\` (${nearest.result}).` : ' Use one of the allowed values.';
+  return diagnostic(
+    'VRN600',
+    `Literal value \`${literal}\` in \`${decl.keyword}\` (${ownerName(element)}) is not allowed by the policy (\`${only.label}\`): a policy restriction applies to literal values too, even with \`relax only-theme-values\`.${hint}`,
+    { span: arg.span, fix, ...ownerFields(element) },
+  );
 }
 
 function rawMax(nodes: readonly TopNode[], policy: Policy): Diagnostic[] {

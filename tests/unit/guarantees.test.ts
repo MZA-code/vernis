@@ -121,6 +121,22 @@ page { text m #222222 }`);
     expect(run('policy { space only s m; radius only m; surface only base raised }\ncard { pad 0; radius none; surface none }').codes).toEqual([]);
   });
 
+  it('applies a scale restriction to literals, relaxed or not (R-004, D-055)', () => {
+    const relaxed = run('policy { space only s m l }\ncard { ensures { relax only-theme-values "legacy" }; pad 13px }');
+    expect(relaxed.codes).toEqual(['VRN600']);
+    expect(relaxed.diagnostics[0]!.fix[0]!.edits[0]!.newText).toBe('s');
+    // Without relax, the policy diagnostic replaces VRN400: relaxing would not help.
+    expect(run('policy { space only s m l }\ncard { pad 13px }').codes).toEqual(['VRN600']);
+    // A scale the policy does not restrict keeps the relaxed literal.
+    expect(run('policy { radius only s m }\ncard { ensures { relax only-theme-values "legacy" }; pad 13px }').codes).toEqual([]);
+  });
+
+  it('never offers a value that the policy reserves as the fix of VRN400', () => {
+    const { diagnostics } = run('policy { color fg only in heading }\ncard { text m #222222 }');
+    expect(diagnostics.map((d) => d.code)).toEqual(['VRN400']);
+    expect(diagnostics[0]!.fix[0]!.edits[0]!.newText).not.toBe('fg');
+  });
+
   it('applies reservations to targets, which are never in the list', () => {
     expect(run('policy { color accent only in link }\ntarget ".price" { text l accent }').codes).toEqual(['VRN601']);
   });

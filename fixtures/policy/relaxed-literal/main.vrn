@@ -1,0 +1,8 @@
+# R-004: relax only-theme-values cannot loosen a policy restriction.
+policy { radius only s m; space only s m l }
+
+card {
+  ensures { relax only-theme-values "legacy sizes" }
+  pad 13px
+  radius 3px
+}

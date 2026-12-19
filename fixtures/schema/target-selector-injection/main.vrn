@@ -1,0 +1,4 @@
+# R-003: declarations smuggled in the selector of a target.
+policy { raw max 0 }
+
+target ".x { background: #f0f; transition: all 3s; outline: none } .y" { pad m }

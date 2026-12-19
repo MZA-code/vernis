@@ -55,7 +55,7 @@ Le `contrast` du thème est la **cible de génération** (doc 04 §2). Le `contr
 | Mouvement réduit | `reduced-motion` | statique | toute transition ou animation générée est neutralisée sous `prefers-reduced-motion: reduce` ; un bloc `raw` qui déclare `transition…` ou `animation…` (valeur autre que `none` ou `0s`) est signalé, sauf s'il contient lui-même une règle `prefers-reduced-motion` | ✅ |
 | Budget CSS | `css-budget 30kb` | statique (projet) | taille du CSS produit, **minifié** puis compressé en gzip (niveau 9) ; 1 kb = 1 000 octets | ✅ |
 | Classes connues | `known-classes` | rendu (projet) | sur le DOM rendu de chaque page : toute classe qui commence par le préfixe existe dans `vernis.map.json` (sinon erreur, avec la classe connue la plus proche) ; un composant jamais rencontré donne un avertissement | ✅ |
-| Focus visible | `focus-visible` | statique en v0, rendu en v1 | v0 : tout élément `interactive` reçoit un anneau de focus (par construction) ; un bloc `raw` d'un composant `interactive` qui le retire (`outline: none`, `outline: 0`, `outline-style: none`, `outline-width: 0`) est signalé ; v1 : navigation au clavier et comparaison des styles calculés | ⚠️ partiel |
+| Focus visible | `focus-visible` | statique en v0, rendu en v1 | v0 : tout élément `interactive` reçoit un anneau de focus (par construction), posé sur une surface avec laquelle il contraste (doc 04 §2.1, [D-053](decisions.md)) ; un bloc `raw` d'un composant `interactive` qui le retire (`outline: none`, `outline: 0`, `outline-style: none`, `outline-width: 0`) est signalé ; v1 : navigation au clavier et comparaison des styles calculés | ⚠️ partiel |
 | Pas de chevauchement | `no-overlap` | rendu | intersections entre boîtes sœurs dans le flux | v1 |
 | Longueur de ligne | `measure <= 75ch` | rendu | largeur des blocs de texte rapportée à la taille de police | v1 |
 | Stabilité | `no-layout-shift` | rendu | `PerformanceObserver` (CLS) au chargement | v1 |
@@ -125,6 +125,7 @@ policy {
 - Une réservation s'applique aussi aux `target`, qui ne figurent jamais dans la liste des composants.
 - La correction proposée est la valeur permise la plus proche dans l'ordre de l'échelle (la plus petite en cas d'égalité), jamais une valeur neutre.
 - Une restriction s'applique **partout** : composants, parties, variantes, états et `target`. Par exemple, `surface accent only in button badge` refuse `variant featured { surface accent }` dans `card`.
+- Une restriction `only` s'applique aussi aux **valeurs littérales**, même relâchées : avec `space only s m l`, `pad 13px` produit `VRN600`, que le composant ait écrit `relax only-theme-values` ou non (une politique ne s'assouplit pas, principe 2). La correction proposée est le cran permis le plus proche de la valeur littérale. Sur une échelle que la `policy` ne restreint pas, une valeur littérale relâchée est compilée telle quelle (§3). La correction de `VRN400` ne propose jamais une valeur que la `policy` refuserait ([D-055](decisions.md)).
 - Les lignes de `raw` se comptent comme au doc 02 §7 (lignes non vides et pas uniquement des commentaires), en additionnant tous les blocs du composant, y compris ceux de ses parties, variantes et états.
 - Violations : `VRN600` (restriction d'échelle), `VRN601` (réservation), `VRN602` (limite de `raw`). Ce sont des erreurs statiques.
 

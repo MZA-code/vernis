@@ -174,5 +174,8 @@ La documentation est en français ; le code, les messages et la *skill* sont en 
 ## Limites connues
 
 - Prototype v0 : le vocabulaire ne couvre pas encore les tableaux, les conteneurs défilants ni la césure des URL longues (CSS brut `raw` nécessaire, [question 38](docs/07-questions-ouvertes.md)).
-- Plusieurs constats de la [revue du prototype](docs/retour-revue-v0.md) restent ouverts (dont R-002 à R-004).
-- Licence : pas encore choisie.
+- Les constats majeurs de la [revue du prototype](docs/retour-revue-v0.md) sont corrigés ; des constats mineurs restent ouverts.
+
+## Licence
+
+[MIT](LICENSE).

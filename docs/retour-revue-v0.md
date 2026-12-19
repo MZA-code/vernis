@@ -431,4 +431,13 @@ Ensuite, le 19 décembre 2026 au soir :
 
 - **E2 et E3 lancées** avec l'accord de l'humain, et documentées dans [`experiences.md`](experiences.md) : le critère « résultats de E1, E2 et E3 documentés » est rempli.
 - **Faux positif trouvé par E2 et corrigé** : `check` et `audit` mesuraient les éléments masqués visuellement (`sr-only`) en `tap`, `fits` et `text >=` ([D-052](decisions.md), fixture `tap/visually-hidden`).
-- Restent ouverts : R-002, R-003, R-004 et les constats mineurs.
+
+Puis, à la demande de l'humain :
+
+| Constat | État | Correction |
+|---|---|---|
+| R-002 | corrigé | Anneau de focus dessiné dans l'élément quand celui-ci peint sa surface, hors de l'élément sinon : il est toujours posé sur la surface dont il prend le rôle `accent` (propriété non héritée `--v-ring-offset`, [D-053](decisions.md)). Test de rendu : contraste ≥ 3 de chaque anneau de `landing` et de `ds-integration`, en clair et en sombre (avant la correction : 1,04 sur « Start for free », 1,14 sur les boutons de `compare-table`). |
+| R-003 | corrigé | Sélecteur de `target` validé : liste de sélecteurs complète, sans `{`, `}` ni `;` hors chaînes, analysable par Lightning CSS ; sinon `VRN201` à la position de la chaîne, avec la correction qui ne garde que le sélecteur ([D-054](decisions.md)). Fixtures `schema/target-selector-injection` et `schema/target-selector-invalid`. |
+| R-004 | corrigé | Une restriction `only` de la `policy` refuse aussi les valeurs littérales, même relâchées (`VRN600`, cran permis le plus proche en correction) ; la correction de `VRN400` ne propose plus de valeur refusée par la `policy` ([D-055](decisions.md)). Fixture `policy/relaxed-literal`. |
+
+Restent ouverts : les constats mineurs R-006 à R-020 et les suggestions R-022 à R-027.

@@ -292,5 +292,6 @@
   --v-danger: var(--v-surface-sunken-danger);
   --v-border-subtle: var(--v-surface-sunken-border-subtle);
   --v-border-strong: var(--v-surface-sunken-border-strong);
+  --v-ring-offset: -4px;
   border-radius: var(--v-radius-m);
 }

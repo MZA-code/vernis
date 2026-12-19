@@ -100,7 +100,7 @@ target ".product-card .price" { text l strong accent }
 target ".checkout-summary"    { stack gap s; pad m; surface sunken; radius m }
 ```
 
-- Le sélecteur est repris tel quel. Les règles `target` sont émises **hors couche**, en fin de `vernis.css` ([D-026](decisions.md)) : placées dans une couche, elles perdraient toujours contre le CSS existant (hors couche), c'est-à-dire précisément sur les éléments qu'elles visent.
+- Le sélecteur est repris tel quel, après validation : ce doit être une liste de sélecteurs complète, sans `{`, `}` ni `;` hors des chaînes, sans commentaire, et que Lightning CSS analyse. Sinon, `VRN201` à la position de la chaîne, avec, quand le sélecteur est suivi de déclarations, la correction qui ne garde que le sélecteur ([D-054](decisions.md)). Sans cette règle, des déclarations glissées dans le sélecteur échapperaient à `raw max`, `only-theme-values`, `reduced-motion` et `focus-visible`. Les règles `target` sont émises **hors couche**, en fin de `vernis.css` ([D-026](decisions.md)) : placées dans une couche, elles perdraient toujours contre le CSS existant (hors couche), c'est-à-dire précisément sur les éléments qu'elles visent.
 - Conséquence : **`vernis.css` doit être chargé après le CSS du site**. Elles s'appliquent alors à spécificité égale ; si le CSS existant utilise un sélecteur plus spécifique, il gagne encore, et le vérificateur le voit dans le rendu.
 - Les mêmes garanties s'appliquent aux éléments ciblés, qui entrent dans le périmètre de `check` (doc 03 §3.4).
 

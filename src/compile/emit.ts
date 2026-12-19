@@ -16,6 +16,14 @@ export interface Emitted {
   motion: boolean;
 }
 
+/**
+ * Offset of the focus ring, registered as a non-inherited property (D-053): `surface` sets it on its
+ * own element only, so the ring of an element that paints a surface is drawn inside it.
+ */
+export const RING_OFFSET = '--v-ring-offset';
+export const RING_OUTSIDE = '2px';
+export const RING_INSIDE = '-4px';
+
 /** Shadow level of each surface (docs/04 §2.5). */
 export function surfaceLevel(surface: string): number {
   return surface === 'raised' ? 1 : 0;
@@ -141,7 +149,9 @@ export function emit(decl: Declaration, context: Context, level: number): Emitte
     case 'interactive':
       add('cursor', 'pointer');
       add('transition', TRANSITION);
-      children.push({ suffix: ':focus-visible', props: [['outline', '2px solid var(--v-accent)'], ['outline-offset', '2px']] });
+      // Outside the element by default, inside it when the element paints its own surface: the
+      // ring then sits on that surface, whose `accent` role it uses (docs/04 §2.1, D-053).
+      children.push({ suffix: ':focus-visible', props: [['outline', '2px solid var(--v-accent)'], ['outline-offset', `var(${RING_OFFSET})`]] });
       motion = true;
       break;
     case 'lift':
@@ -158,7 +168,13 @@ export function surfaceProps(surface: string): Prop[] {
   // `none` gives back the parent's roles: a variant or state may cancel the surface of its base
   // element, whose role variables are set on the same element and would not be inherited (D-046).
   if (surface === 'none') {
-    return [['background', 'transparent'], ['color', 'inherit'], ['box-shadow', 'none'], ...SURFACE_ROLES.map((r) => [`--v-${r}`, 'inherit'] as const)];
+    return [
+      ['background', 'transparent'],
+      ['color', 'inherit'],
+      ['box-shadow', 'none'],
+      ...SURFACE_ROLES.map((r) => [`--v-${r}`, 'inherit'] as const),
+      [RING_OFFSET, 'initial'],
+    ];
   }
   const props: Prop[] = [
     ['background', `var(--v-surface-${surface}-bg)`],
@@ -166,5 +182,6 @@ export function surfaceProps(surface: string): Prop[] {
     ['box-shadow', surfaceLevel(surface) > 0 ? `var(--v-shadow-${surfaceLevel(surface)})` : 'none'],
   ];
   for (const r of SURFACE_ROLES) props.push([`--v-${r}`, `var(--v-surface-${surface}-${r})`]);
+  props.push([RING_OFFSET, RING_INSIDE]);
   return props;
 }

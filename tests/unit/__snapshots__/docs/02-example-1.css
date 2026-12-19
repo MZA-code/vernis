@@ -286,6 +286,7 @@
     --v-danger: var(--v-surface-raised-danger);
     --v-border-subtle: var(--v-surface-raised-border-subtle);
     --v-border-strong: var(--v-surface-raised-border-strong);
+    --v-ring-offset: -4px;
     border-radius: var(--v-radius-m);
   }
 
@@ -322,6 +323,7 @@
     --v-danger: var(--v-surface-accent-danger);
     --v-border-subtle: var(--v-surface-accent-border-subtle);
     --v-border-strong: var(--v-surface-accent-border-strong);
+    --v-ring-offset: -4px;
   }
 
   .v-card:hover {

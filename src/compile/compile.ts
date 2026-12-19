@@ -8,7 +8,7 @@ import type { Block, ComponentNode, Declaration, Item, NamedBlock, RawBlock, Sim
 import { diagnostic, type Diagnostic, type Pos } from '../schema/diagnostics.js';
 import type { Context } from '../schema/keywords.js';
 import type { Theme } from '../theme/generate.js';
-import { emit, surfaceLevel } from './emit.js';
+import { emit, RING_OFFSET, RING_OUTSIDE, surfaceLevel } from './emit.js';
 import { countRawLines, print, withSuffix, type AtBlock, type Node, type Prop, type RawRule, type Rule } from './rules.js';
 import { RESET, themeLayer } from './theme-css.js';
 
@@ -79,9 +79,14 @@ export function compile(nodes: readonly TopNode[], theme: Theme, config: Config,
   layers.push({ prelude: '@layer vernis.components', body: [...c.componentRules, ...reducedMotion(c.motionSelectors)] });
   layers.push({ prelude: '@layer vernis.raw', body: c.rawRules });
 
+  // The ring offset is registered only when a focus ring is emitted (D-053).
+  const ring: Rule[] = c.ring
+    ? [{ selector: `@property ${RING_OFFSET}`, props: [['syntax', "'<length>'"], ['inherits', 'false'], ['initial-value', RING_OUTSIDE]] }]
+    : [];
   const order = config.mode === 'create' ? 'vernis.reset, vernis.theme, vernis.components, vernis.raw' : 'vernis.theme, vernis.components, vernis.raw';
   const statement = `@layer ${order};`;
   const source = [
+    print(ring),
     print(layers),
     // `target` rules are unlayered so that they can win over the site's own CSS (D-026).
     print([...c.targetRules, ...reducedMotion(c.targetMotionSelectors)]),
@@ -125,6 +130,8 @@ class Compiler {
   readonly diagnostics: Diagnostic[] = [];
   readonly componentBytes: Record<string, number> = {};
   readonly map: SourceMap;
+  /** True once an `interactive` declaration emits a focus ring (D-053). */
+  ring = false;
 
   constructor(private readonly config: Config) {
     this.map = { version: 1, prefix: config.prefix, classes: {}, targets: [], raw: [] };
@@ -242,6 +249,7 @@ class Compiler {
       props.push(...(decl.keyword === 'surface' && textColor ? emitted.props.filter(([p]) => p !== 'color') : emitted.props));
       for (const child of emitted.children) children.push({ selector: withSuffix(selector, child.suffix), props: child.props });
       if (emitted.motion) this.motionSelectors.push(selector);
+      if (decl.keyword === 'interactive') this.ring = true;
       if (decl.keyword === 'surface') current = surfaceLevelOf(decl, current);
     }
     return children;

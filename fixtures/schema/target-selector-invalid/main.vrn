@@ -1,0 +1,2 @@
+# R-003: a selector that does not parse is a user error with a position, not VRN903.
+target "..bad" { pad m }

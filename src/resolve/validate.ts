@@ -18,6 +18,7 @@ import {
 } from '../schema/keywords.js';
 import { SCALES } from '../schema/scales.js';
 import { closest, orList } from '../util/text.js';
+import { checkSelector } from './selector.js';
 
 const FORMATS_V0: readonly string[] = TOKEN_FORMATS;
 const FORMATS_V1: readonly string[] = TOKEN_FORMATS_V1;
@@ -95,9 +96,16 @@ export function validateFile(ast: FileAst): Diagnostic[] {
         v.block(node.body, 'component', { component: node.name, parts });
         break;
       }
-      case 'target':
+      case 'target': {
+        // The selector is printed as is: it must be one selector list, nothing more (R-003, D-054).
+        const problem = checkSelector(node.selector);
+        if (problem) {
+          const quoted = problem.prefix === undefined ? undefined : `"${problem.prefix.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+          v.report('VRN201', problem.message, node.selectorSpan, quoted ? [replaceFix(`Keep only the selector ${quoted}`, node.selectorSpan, quoted)] : []);
+        }
         v.block(node.body, 'target', {});
         break;
+      }
       case 'use':
         break;
     }
