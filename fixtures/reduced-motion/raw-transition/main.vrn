@@ -1,0 +1,6 @@
+card {
+  pad m
+  raw {
+    transition: opacity 200ms ease;
+  }
+}

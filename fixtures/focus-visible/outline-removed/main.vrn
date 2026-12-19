@@ -1,0 +1,7 @@
+button {
+  pad x l y s
+  interactive
+  raw {
+    outline: none;
+  }
+}

@@ -1,5 +1,7 @@
-/** `vernis build`: steps 1 to 5 of docs/04 §1 (static guarantees arrive in J4). */
+/** `vernis build`: steps 1 to 6 of docs/04 §1. */
 import { compile, type SourceMap } from './compile/compile.js';
+import { resolveGuarantees, type Guarantees } from './guarantees/resolve.js';
+import { checkStatic } from './guarantees/static.js';
 import type { Config } from './config.js';
 import type { ThemeNode } from './parser/ast.js';
 import { loadProgram, type SourceHost } from './resolve/load.js';
@@ -15,6 +17,8 @@ export interface BuildResult {
   /** Present unless a syntax, schema or configuration error stopped the pipeline. */
   css?: string;
   map?: SourceMap;
+  /** Effective guarantees, for the render checks (J5). */
+  guarantees?: Guarantees;
   diagnostics: Diagnostic[];
 }
 
@@ -41,10 +45,25 @@ export function build(config: Config, host: SourceHost, options: BuildOptions = 
   const theme = generateTheme(themeParams(themeNode));
   diagnostics.push(...theme.diagnostics);
 
+  const resolved = resolveGuarantees(program.nodes, theme.theme);
+  diagnostics.push(...resolved.diagnostics);
+  if (hasUsageError(resolved.diagnostics)) return { diagnostics };
+
   const compiled = compile(program.nodes, theme.theme, config, { minify: options.minify ?? false, filename: config.out });
   diagnostics.push(...compiled.diagnostics);
   if (hasUsageError(compiled.diagnostics) || compiled.diagnostics.some((d) => d.code === 'VRN107')) return { diagnostics };
-  return { css: compiled.css, map: compiled.map, diagnostics };
+
+  // Static guarantee failures (exit code 1) do not prevent writing the CSS.
+  diagnostics.push(
+    ...checkStatic({
+      nodes: program.nodes,
+      theme: theme.theme,
+      guarantees: resolved.guarantees,
+      minified: compiled.minified,
+      componentBytes: compiled.componentBytes,
+    }),
+  );
+  return { css: compiled.css, map: compiled.map, guarantees: resolved.guarantees, diagnostics };
 }
 
 function hasUsageError(diagnostics: readonly Diagnostic[]): boolean {

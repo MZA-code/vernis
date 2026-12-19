@@ -1,0 +1,6 @@
+policy { radius only s m }
+
+card {
+  pad m
+  radius l
+}

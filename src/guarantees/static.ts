@@ -1,0 +1,340 @@
+/**
+ * Static guarantees (docs/03 §3) and policy rules (docs/03 §5), checked on the source and on the
+ * compiled CSS. Each diagnostic points at the faulty text and, when possible, carries a fix.
+ */
+import { gzipSync } from 'node:zlib';
+import { differenceEuclidean, parse, type Color as CuloriColor } from 'culori';
+import { countRawLines } from '../compile/rules.js';
+import type { Declaration, RawBlock, TopNode } from '../parser/ast.js';
+import { isLiteral, matchArgs, type MatchedArg } from '../resolve/validate.js';
+import { diagnostic, replaceFix, type Diagnostic, type Fix, type Pos, type Span } from '../schema/diagnostics.js';
+import { POLICY_SCALES, SCALES, type ScaleName } from '../schema/scales.js';
+import { css as colorCss } from '../theme/color.js';
+import { TEXT_ROLES, type Theme } from '../theme/generate.js';
+import type { Guarantees } from './resolve.js';
+import type { GuaranteeSet } from './values.js';
+import { lengthToPx, stepToPx } from './values.js';
+import { declarations, elements, ownerFields, ownerName, rawBlocks, type Element } from './walk.js';
+
+export interface StaticInput {
+  nodes: readonly TopNode[];
+  theme: Theme;
+  guarantees: Guarantees;
+  /** Minified CSS, for `css-budget`. */
+  minified?: string;
+  /** Printed size of each component's rules, to name the heaviest ones. */
+  componentBytes?: Readonly<Record<string, number>>;
+}
+
+export function checkStatic(input: StaticInput): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+  const policy = readPolicy(input.nodes);
+  const interactive = interactiveComponents(input.nodes);
+
+  for (const element of elements(input.nodes)) {
+    const set = guaranteesOf(input.guarantees, element);
+    for (const decl of declarations(element.body)) {
+      const matched = matchArgs(decl, element.context);
+      if (!matched) continue;
+      for (const arg of matched.args) {
+        if (isLiteral(arg.value)) {
+          if (set['only-theme-values']) diagnostics.push(literalValue(arg, decl, element, input.theme));
+          continue;
+        }
+        const scale = scaleOf(arg);
+        if (scale) diagnostics.push(...policyValue(arg, scale, element, policy));
+      }
+    }
+    for (const raw of rawBlocks(element.body)) {
+      diagnostics.push(rawUsage(raw, element));
+      if (set['reduced-motion']) diagnostics.push(...motion(raw, element));
+      if (element.owner.component && interactive.has(element.owner.component.name)) diagnostics.push(...focusRemoved(raw, element));
+    }
+  }
+  diagnostics.push(...rawMax(input.nodes, policy));
+  const budget = cssBudget(input);
+  if (budget) diagnostics.push(budget);
+  return diagnostics;
+}
+
+function guaranteesOf(guarantees: Guarantees, element: Element): GuaranteeSet {
+  if (element.owner.component) return guarantees.components.get(element.owner.component.name) ?? guarantees.base;
+  if (element.owner.target) return guarantees.targets.get(element.owner.target) ?? guarantees.base;
+  return guarantees.base;
+}
+
+// ------------------------------------------------------------ only-theme-values (VRN400)
+
+function literalValue(arg: MatchedArg, decl: Declaration, element: Element, theme: Theme): Diagnostic {
+  const literal = (arg.value as { literal: string }).literal;
+  const nearest = nearestStep(arg, literal, theme);
+  const fix: Fix[] = nearest ? [{ ...replaceFix(`Replace ${literal} with ${nearest.step}`, arg.span, nearest.step), result: nearest.result }] : [];
+  const hint = nearest ? ` Nearest theme value: \`${nearest.step}\` (${nearest.result}).` : '';
+  return diagnostic(
+    'VRN400',
+    `Literal value \`${literal}\` in \`${decl.keyword}\` (${ownerName(element)}): use a theme value.${hint} To keep it, add \`relax only-theme-values "<reason>"\` to the component's ensures.`,
+    { span: arg.span, fix, ...ownerFields(element) },
+  );
+}
+
+const SCALE_TOKENS: Partial<Record<ScaleName, 'space' | 'text' | 'radius'>> = { SPACE: 'space', SIZE: 'text', RADIUS: 'radius' };
+
+function nearestStep(arg: MatchedArg, literal: string, theme: Theme): { step: string; result: string } | undefined {
+  const scale = arg.type.t === 'scale' ? arg.type.scale : undefined;
+  if (!scale) return undefined;
+  if (scale === 'ROLE') return nearestRole(literal, theme);
+  const tokens = SCALE_TOKENS[scale];
+  const px = lengthToPx(literal);
+  if (!tokens || px === undefined) return undefined;
+  let best: { step: string; px: number } | undefined;
+  for (const step of SCALES[scale]) {
+    const value = stepToPx(theme, tokens, step);
+    if (value === undefined) continue;
+    if (!best || Math.abs(value - px) < Math.abs(best.px - px)) best = { step, px: value };
+  }
+  return best && { step: best.step, result: `${best.step} = ${round(best.px)}px` };
+}
+
+/** The text role whose light value (on `base`) is closest to the literal color, in OKLCH. */
+function nearestRole(literal: string, theme: Theme): { step: string; result: string } | undefined {
+  const target = parse(literal);
+  if (!target) return undefined;
+  const distance = differenceEuclidean('oklch');
+  let best: { role: string; d: number; value: string } | undefined;
+  for (const role of TEXT_ROLES) {
+    const value = colorCss(theme.light.surfaces.base[role]);
+    const d = distance(target, parse(value) as CuloriColor);
+    if (!best || d < best.d) best = { role, d, value };
+  }
+  return best && { step: best.role, result: `${best.role} = ${best.value}` };
+}
+
+function round(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+// ------------------------------------------------------------ raw blocks (VRN406, VRN401, VRN405)
+
+function rawUsage(raw: RawBlock, element: Element): Diagnostic {
+  const lines = countRawLines(raw.css);
+  return diagnostic(
+    'VRN406',
+    `Raw CSS in ${ownerName(element)} (${lines} line${lines === 1 ? '' : 's'}): theme values and policy scales are not checked inside it. Prefer the vocabulary when it covers the need.`,
+    { span: raw.span, ...ownerFields(element) },
+  );
+}
+
+const MOTION = /(^|[\s;{])((?:transition|animation)(?:-[a-z-]+)?)\s*:\s*([^;}]*)/g;
+
+function motion(raw: RawBlock, element: Element): Diagnostic[] {
+  if (raw.css.includes('prefers-reduced-motion')) return [];
+  for (const match of raw.css.matchAll(MOTION)) {
+    const value = match[3]!.trim();
+    if (value === 'none' || value === '0s' || value === '0ms') continue;
+    const offset = match.index + match[1]!.length;
+    const span = rawSpan(raw, offset, offset + match[2]!.length);
+    const fix = reducedMotionFix(raw);
+    return [
+      diagnostic('VRN401', `\`${match[2]}\` in raw CSS of ${ownerName(element)} is not neutralized under prefers-reduced-motion.`, {
+        span,
+        fix: [fix],
+        ...ownerFields(element),
+      }),
+    ];
+  }
+  return [];
+}
+
+/** Inserts `@media (prefers-reduced-motion: reduce) { … }` (nested, lowered by Lightning CSS) at the end of the raw block. */
+function reducedMotionFix(raw: RawBlock): Fix {
+  const rule = '@media (prefers-reduced-motion: reduce) { transition: none; animation: none; }';
+  const css = raw.css;
+  const lastNewline = css.lastIndexOf('\n');
+  if (lastNewline < 0) {
+    const at = rawPos(raw, css.trimEnd().length);
+    return { label: 'Neutralize motion under prefers-reduced-motion', edits: [{ file: raw.span.file, range: { start: at, end: at }, newText: ` ${rule}` }] };
+  }
+  const indent = /^[ \t]*/.exec(css.split(/\r?\n/).find((line) => line.trim() !== '') ?? '')?.[0] ?? '  ';
+  const at = rawPos(raw, lastNewline + 1);
+  return { label: 'Neutralize motion under prefers-reduced-motion', edits: [{ file: raw.span.file, range: { start: at, end: at }, newText: `${indent}${rule}\n` }] };
+}
+
+const OUTLINE_REMOVED = /(^|[\s;{])(outline(?:-style|-width)?\s*:\s*(?:none|0(?:px)?)\s*(?:!important\s*)?;?)/g;
+
+function focusRemoved(raw: RawBlock, element: Element): Diagnostic[] {
+  const result: Diagnostic[] = [];
+  for (const match of raw.css.matchAll(OUTLINE_REMOVED)) {
+    const offset = match.index + match[1]!.length;
+    const span = rawSpan(raw, offset, offset + match[2]!.length);
+    result.push(
+      diagnostic('VRN405', `\`${match[2]!.replace(/;$/, '')}\` in raw CSS removes the focus ring that \`interactive\` gives ${ownerName(element)}.`, {
+        span,
+        fix: [replaceFix(`Remove ${match[2]!.replace(/;$/, '')}`, span, '')],
+        ...ownerFields(element),
+      }),
+    );
+  }
+  return result;
+}
+
+function interactiveComponents(nodes: readonly TopNode[]): Set<string> {
+  const result = new Set<string>();
+  for (const element of elements(nodes)) {
+    if (element.owner.component && declarations(element.body).some((d) => d.keyword === 'interactive')) result.add(element.owner.component.name);
+  }
+  return result;
+}
+
+/** Source position of an offset in the raw CSS (lines and code-point columns). */
+function rawPos(raw: RawBlock, offset: number): Pos {
+  const before = [...raw.css.slice(0, offset)];
+  let line = raw.cssStart.line;
+  let col = raw.cssStart.col;
+  for (let i = 0; i < before.length; i++) {
+    const ch = before[i]!;
+    if (ch === '\r' && before[i + 1] === '\n') continue;
+    if (ch === '\n' || ch === '\r') {
+      line++;
+      col = 1;
+    } else {
+      col++;
+    }
+  }
+  return { line, col };
+}
+
+function rawSpan(raw: RawBlock, start: number, end: number): Span {
+  return { file: raw.span.file, start: rawPos(raw, start), end: rawPos(raw, end) };
+}
+
+// ------------------------------------------------------------ policies (VRN600, VRN601, VRN602)
+
+interface Policy {
+  /** Allowed values per scale (intersection of every `only`). */
+  only: Map<ScaleName, { values: Set<string>; label: string }>;
+  /** Reserved values per scale: value → components. */
+  reserved: Map<ScaleName, Map<string, { components: Set<string>; label: string }>>;
+  rawMax?: { max: number; label: string; span: Span };
+}
+
+/** Values that mean "nothing": always allowed by `only` (D-045). */
+const NEUTRAL: Partial<Record<ScaleName, string>> = { SPACE: '0', RADIUS: 'none', SURFACE: 'none' };
+
+function readPolicy(nodes: readonly TopNode[]): Policy {
+  const policy: Policy = { only: new Map(), reserved: new Map() };
+  for (const node of nodes) {
+    if (node.type !== 'policy') continue;
+    for (const decl of declarations(node.body)) {
+      const matched = matchArgs(decl, 'policy');
+      if (!matched) continue;
+      const text = [decl.keyword, ...decl.args.map((a) => (a.kind === 'BLOCK' ? '{…}' : a.text))].join(' ');
+      if (decl.keyword === 'raw') {
+        policy.rawMax = { max: Number(matched.values.get('max')), label: text, span: decl.span };
+        continue;
+      }
+      const scale = POLICY_SCALES[decl.keyword];
+      if (!scale) continue;
+      const values = matched.values.get('values') as string[] | undefined;
+      if (values) {
+        const previous = policy.only.get(scale);
+        const allowed = new Set(values.filter((v) => !previous || previous.values.has(v)));
+        policy.only.set(scale, { values: allowed, label: previous ? `${previous.label}; ${text}` : text });
+      }
+      const value = matched.values.get('value') as string | undefined;
+      const components = matched.values.get('components') as string[] | undefined;
+      if (value && components) {
+        const byValue = policy.reserved.get(scale) ?? new Map<string, { components: Set<string>; label: string }>();
+        byValue.set(value, { components: new Set(components), label: text });
+        policy.reserved.set(scale, byValue);
+      }
+    }
+  }
+  return policy;
+}
+
+function scaleOf(arg: MatchedArg): ScaleName | undefined {
+  return arg.type.t === 'scale' && typeof arg.value === 'string' ? arg.type.scale : undefined;
+}
+
+function usable(scale: ScaleName, value: string, policy: Policy, component: string | undefined): boolean {
+  const only = policy.only.get(scale);
+  if (only && !only.values.has(value) && NEUTRAL[scale] !== value) return false;
+  const reserved = policy.reserved.get(scale)?.get(value);
+  return !reserved || (component !== undefined && reserved.components.has(component));
+}
+
+/** The usable value closest in the scale's order (lower first on a tie). */
+function nearestUsable(scale: ScaleName, value: string, policy: Policy, component: string | undefined): string | undefined {
+  const steps = SCALES[scale];
+  const index = steps.indexOf(value);
+  for (let d = 1; d < steps.length; d++) {
+    for (const candidate of [steps[index - d], steps[index + d]]) {
+      if (candidate !== undefined && candidate !== NEUTRAL[scale] && usable(scale, candidate, policy, component)) return candidate;
+    }
+  }
+  return undefined;
+}
+
+function policyValue(arg: MatchedArg, scale: ScaleName, element: Element, policy: Policy): Diagnostic[] {
+  const value = arg.value as string;
+  const component = element.owner.component?.name;
+  const only = policy.only.get(scale);
+  const reserved = policy.reserved.get(scale)?.get(value);
+  let code: 'VRN600' | 'VRN601';
+  let message: string;
+  if (only && !only.values.has(value) && NEUTRAL[scale] !== value) {
+    code = 'VRN600';
+    message = `\`${value}\` is not allowed by the policy (\`${only.label}\`) in ${ownerName(element)}.`;
+  } else if (reserved && !(component !== undefined && reserved.components.has(component))) {
+    code = 'VRN601';
+    message = `\`${value}\` is reserved by the policy (\`${reserved.label}\`): ${ownerName(element)} cannot use it.`;
+  } else {
+    return [];
+  }
+  const replacement = nearestUsable(scale, value, policy, component);
+  const fix = replacement ? [replaceFix(`Replace ${value} with ${replacement}`, arg.span, replacement)] : [];
+  return [diagnostic(code, `${message}${replacement ? ` Nearest allowed value: \`${replacement}\`.` : ''}`, { span: arg.span, fix, ...ownerFields(element) })];
+}
+
+function rawMax(nodes: readonly TopNode[], policy: Policy): Diagnostic[] {
+  const limit = policy.rawMax;
+  if (!limit) return [];
+  const byOwner = new Map<object, { name: string; fields: ReturnType<typeof ownerFields>; blocks: RawBlock[] }>();
+  for (const element of elements(nodes)) {
+    const key = element.owner.component ?? element.owner.target ?? element.owner.page!;
+    const entry = byOwner.get(key) ?? { name: ownerName({ owner: element.owner }), fields: ownerFields({ owner: element.owner }), blocks: [] };
+    entry.blocks.push(...rawBlocks(element.body));
+    byOwner.set(key, entry);
+  }
+  const result: Diagnostic[] = [];
+  for (const { name, fields, blocks } of byOwner.values()) {
+    const lines = blocks.reduce((sum, raw) => sum + countRawLines(raw.css), 0);
+    if (lines <= limit.max || blocks.length === 0) continue;
+    result.push(
+      diagnostic('VRN602', `${name} has ${lines} line${lines === 1 ? '' : 's'} of raw CSS; the policy allows ${limit.max} (\`${limit.label}\`). Express it with the vocabulary, or change the policy.`, {
+        span: blocks[0]!.span,
+        ...fields,
+      }),
+    );
+  }
+  return result;
+}
+
+// ------------------------------------------------------------ css-budget (VRN402)
+
+function cssBudget(input: StaticInput): Diagnostic | undefined {
+  const budget = input.guarantees.project.cssBudget;
+  if (!budget || input.minified === undefined) return undefined;
+  const size = gzipSync(Buffer.from(input.minified), { level: 9 }).length;
+  if (size <= budget.bytes) return undefined;
+  const heaviest = Object.entries(input.componentBytes ?? {})
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, 3)
+    .map(([name, bytes]) => `${name} (${bytes} bytes)`);
+  const list = heaviest.length > 0 ? ` Heaviest components (uncompressed): ${heaviest.join(', ')}.` : '';
+  const d = diagnostic('VRN402', `CSS is ${size} bytes gzipped, over the budget of ${budget.bytes} bytes (\`${budget.label}\`).${list}`, { span: budget.span });
+  d.measured = size;
+  d.expected = `<= ${budget.bytes}`;
+  return d;
+}
+

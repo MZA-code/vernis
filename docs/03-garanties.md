@@ -25,7 +25,9 @@ carousel {
 
 La raison est obligatoire (`VRN210` sinon) et reprise dans le rapport. La règle se nomme comme le mot-clé de la garantie : `relax contrast`, `relax fits`, `relax tap`, `relax text` (pour `text >= …`), `relax only-theme-values`, `relax reduced-motion`.
 
-« Plus strict » signifie : `AAA` plus strict que `AA`, et un ratio plus élevé plus strict ; pour `fits`, une plage qui en contient une autre ; pour `tap` et `text >=`, une valeur plus grande ; pour les règles sans valeur, présente plus stricte qu'absente.
+« Plus strict » signifie : `AAA` plus strict que `AA`, et un ratio plus élevé plus strict ; pour `fits`, une plage qui en contient une autre (si aucune ne contient l'autre, le plancher de la `policy` donne leur union) ; pour `tap` et `text >=`, une valeur plus grande ; pour les règles sans valeur, présente plus stricte qu'absente. Les longueurs se convertissent en px avec 1rem = 1em = 16px ; un cran (`text >= xs`) avec le thème.
+
+Le bloc `page`, et tout ce qui n'appartient à aucun composant ni `target`, suit le jeu obtenu après `defaults` et la `policy`.
 
 ### 1.1 Jeu intégré
 
@@ -50,10 +52,10 @@ Le `contrast` du thème est la **cible de génération** (doc 04 §2). Le `contr
 | Zones tactiles | `tap >= 44px` | rendu | voir §3.2 (WCAG 2.2 : 24 px au niveau AA, 44 px au niveau AAA) | ✅ |
 | Taille de texte minimale | `text >= s` · `text >= 14px` | rendu | `font-size` calculée de chaque élément visible qui contient directement du texte non vide ; une valeur d'échelle est convertie en px avec le thème | ✅ |
 | Valeurs du thème uniquement | `only-theme-values` | statique | aucune couleur, aucun espacement ni aucune taille littérale dans la source, hors positions typées `LENGTH` (principe 5) et blocs `raw`. Relâchée avec `relax`, la valeur littérale est compilée telle quelle | ✅ |
-| Mouvement réduit | `reduced-motion` | statique | toute transition ou animation générée est neutralisée sous `prefers-reduced-motion: reduce` ; les blocs `raw` qui contiennent `transition` ou `animation` sont signalés | ✅ |
+| Mouvement réduit | `reduced-motion` | statique | toute transition ou animation générée est neutralisée sous `prefers-reduced-motion: reduce` ; un bloc `raw` qui déclare `transition…` ou `animation…` (valeur autre que `none` ou `0s`) est signalé, sauf s'il contient lui-même une règle `prefers-reduced-motion` | ✅ |
 | Budget CSS | `css-budget 30kb` | statique (projet) | taille du CSS produit, **minifié** puis compressé en gzip (niveau 9) ; 1 kb = 1 000 octets | ✅ |
 | Classes connues | `known-classes` | rendu (projet) | sur le DOM rendu de chaque page : toute classe qui commence par le préfixe existe dans `vernis.map.json` (sinon erreur, avec la classe connue la plus proche) ; un composant jamais rencontré donne un avertissement | ✅ |
-| Focus visible | `focus-visible` | statique en v0, rendu en v1 | v0 : tout élément `interactive` reçoit un anneau de focus ; v1 : navigation au clavier et comparaison des styles calculés | ⚠️ partiel |
+| Focus visible | `focus-visible` | statique en v0, rendu en v1 | v0 : tout élément `interactive` reçoit un anneau de focus (par construction) ; un bloc `raw` d'un composant `interactive` qui le retire (`outline: none`, `outline: 0`, `outline-style: none`, `outline-width: 0`) est signalé ; v1 : navigation au clavier et comparaison des styles calculés | ⚠️ partiel |
 | Pas de chevauchement | `no-overlap` | rendu | intersections entre boîtes sœurs dans le flux | v1 |
 | Longueur de ligne | `measure <= 75ch` | rendu | largeur des blocs de texte rapportée à la taille de police | v1 |
 | Stabilité | `no-layout-shift` | rendu | `PerformanceObserver` (CLS) au chargement | v1 |
@@ -111,6 +113,9 @@ policy {
 | Limite de `raw` | `raw max N` | limite le nombre de lignes de `raw` par composant ou par `target` | ✅ |
 
 - Les échelles nommables sont `space`, `text`, `radius`, `surface` et `color` (les rôles).
+- Les valeurs neutres (`0` pour `space`, `none` pour `radius` et `surface`) restent toujours permises par `only` : elles n'ajoutent rien au design ([D-045](decisions.md)).
+- Une réservation s'applique aussi aux `target`, qui ne figurent jamais dans la liste des composants.
+- La correction proposée est la valeur permise la plus proche dans l'ordre de l'échelle (la plus petite en cas d'égalité), jamais une valeur neutre.
 - Une restriction s'applique **partout** : composants, parties, variantes, états et `target`. Par exemple, `surface accent only in button badge` refuse `variant featured { surface accent }` dans `card`.
 - Les lignes de `raw` se comptent comme au doc 02 §7 (lignes non vides et pas uniquement des commentaires), en additionnant tous les blocs du composant, y compris ceux de ses parties, variantes et états.
 - Violations : `VRN600` (restriction d'échelle), `VRN601` (réservation), `VRN602` (limite de `raw`). Ce sont des erreurs statiques.

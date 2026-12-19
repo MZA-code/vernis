@@ -300,3 +300,17 @@ Les décisions D-001 à D-039 proviennent de la revue du 19 décembre 2026 ([`re
   9. Snapshots : `tests/unit/__snapshots__/` (CSS et map) pour `examples/landing` et pour les exemples des docs 02 et 05, sauf ceux qui utilisent `explore` (v1) ou `theme from` (J7).
 - **Raison** : Lightning CSS fusionne les règles voisines (`.v-b:hover, .v-c`) et réécrit `calc((40rem - 100%) * 999)` en `calc(39960rem - 99900%)` sans option pour l'en empêcher : la sortie ne correspondrait plus aux formes normatives du doc 04 et serait moins lisible pour les agents. Les autres points précisent des cas que la spécification laissait ouverts, au plus simple.
 - **Docs touchés** : 04 §1, §3.1 et §3.3, 06 §3.
+
+## D-045 — Choix d'implémentation de J4
+- **Date** : 2026-12-19
+- **Décision** :
+  1. Résolution des garanties dans `src/guarantees/resolve.ts` (jeu intégré → `defaults` → `ensures` → plancher de la `policy`) ; le jeu effectif de chaque composant et de chaque `target` est transmis au vérificateur de rendu. `page` suit le jeu « `defaults` + `policy` ».
+  2. Quand aucune des deux plages `fits` ne contient l'autre, le plancher de la `policy` prend leur union.
+  3. Valeurs neutres (`0`, `none`) toujours permises par `only` ; une réservation s'applique aussi aux `target`.
+  4. `reduced-motion` ignore `transition`/`animation` à `none` ou `0s`, et un bloc `raw` qui contient déjà une règle `prefers-reduced-motion`. `focus-visible` (statique, v0) signale un `raw` qui retire l'outline dans un composant `interactive`.
+  5. Un avertissement `VRN406` par bloc `raw`. `css-budget` porte `measured` et `expected` ; le message nomme les trois composants les plus lourds (taille non compressée de leurs règles).
+  6. Corrections : cran le plus proche en px ou rôle le plus proche dans OKLCH (`VRN400`) ; règle `prefers-reduced-motion` imbriquée en fin de `raw` (`VRN401`) ; suppression de la déclaration fautive (`VRN405`, `VRN211`) ; insertion de `relax <règle> "<reason>"` (`VRN210`) ; thème en `contrast AAA` (`VRN305`) ; valeur permise la plus proche dans l'ordre de l'échelle (`VRN600`, `VRN601`). Pas de correction pour `VRN402`, `VRN406` et `VRN602`.
+  7. `build` écrit le CSS même si une garantie statique échoue (code 1) ; une erreur de résolution (`VRN210`, `VRN211`) l'arrête (code 2).
+  8. Les fixtures statiques sont dans `fixtures/<règle>/<cas>/` et vérifient déjà la boucle fermée (`closedLoop`) grâce à `src/fix/apply.ts`, que J6 réutilisera.
+- **Raison** : cas laissés ouverts par la spécification, tranchés au plus simple ; les corrections suivent la règle « la première suggestion s'applique telle quelle ».
+- **Docs touchés** : 03 §1, §3 et §5, 04 §4 et §5.

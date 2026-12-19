@@ -12,7 +12,8 @@ function compileFiles(files: Record<string, string>, config: Partial<Config> = {
 
 function compileOk(source: string, config: Partial<Config> = {}) {
   const result = compileFiles({ 'main.vrn': source }, config);
-  expect(result.diagnostics).toEqual([]);
+  // VRN406 (raw CSS used) is an expected warning.
+  expect(result.diagnostics.filter((d) => d.code !== 'VRN406')).toEqual([]);
   return { css: result.css!, map: result.map! };
 }
 

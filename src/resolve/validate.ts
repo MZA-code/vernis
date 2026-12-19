@@ -232,17 +232,31 @@ export function isLiteral(value: unknown): value is LiteralValue {
  * schema of `context`. Returns undefined if the declaration does not match its schema.
  */
 export function matchDeclaration(decl: Declaration, context: Context): ReadonlyMap<string, ArgValue> | undefined {
+  return matchArgs(decl, context)?.values;
+}
+
+/** One argument matched to a slot, with its type and position (for policies and fixes). */
+export interface MatchedArg {
+  slot: string;
+  type: ValueType;
+  value: ArgValue;
+  span: Span;
+}
+
+/** Like `matchDeclaration`, with every token argument and its position, in source order. */
+export function matchArgs(decl: Declaration, context: Context): { values: ReadonlyMap<string, ArgValue>; args: readonly MatchedArg[] } | undefined {
   const spec = findKeyword(decl.keyword, context);
   if (!spec || spec.since === 1) return undefined;
   const sink = new Validator();
   const matcher = new ArgMatcher(sink, decl, spec, context);
   matcher.run();
-  return sink.diagnostics.length === 0 ? matcher.result : undefined;
+  return sink.diagnostics.length === 0 ? { values: matcher.result, args: matcher.args } : undefined;
 }
 
 /** Matches the arguments of one declaration against its keyword's forms (docs/02 §4). */
 class ArgMatcher {
   private readonly matched = new Map<string, unknown>();
+  readonly args: MatchedArg[] = [];
   private failed = false;
 
   get result(): ReadonlyMap<string, unknown> {
@@ -365,6 +379,7 @@ class ArgMatcher {
     const result = check(type, arg);
     if (result.ok) {
       this.matched.set(name, result.value);
+      if (arg.kind !== 'BLOCK') this.args.push({ slot: name, type, value: result.value, span: arg.span });
       if (arg.kind === 'BLOCK' && type.t === 'block') this.v.block(arg.block, type.context, {});
       if (arg.kind === 'BLOCK' && type.t === 'union') {
         const inner = type.of.find((t) => t.t === 'block');

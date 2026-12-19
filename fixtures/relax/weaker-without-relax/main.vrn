@@ -1,0 +1,4 @@
+chip {
+  pad x s y 3xs
+  ensures { tap >= 24px }
+}

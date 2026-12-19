@@ -27,7 +27,8 @@ function vrnBlocks(file: string): { name: string; code: string }[] {
 
 function compileSource(code: string) {
   const result = build({ ...DEFAULT_CONFIG, entry: 'main.vrn' }, { readFile: (path) => (path === 'main.vrn' ? code : undefined) });
-  expect(result.diagnostics).toEqual([]);
+  // VRN406 (raw CSS used) is an expected warning.
+  expect(result.diagnostics.filter((d) => d.code !== 'VRN406')).toEqual([]);
   return result;
 }
 

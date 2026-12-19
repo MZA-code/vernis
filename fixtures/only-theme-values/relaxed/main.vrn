@@ -1,0 +1,4 @@
+card {
+  pad 18px
+  ensures { relax only-theme-values "matches the legacy header height" }
+}

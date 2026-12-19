@@ -1,0 +1,6 @@
+theme { hue 250; contrast AA }
+
+article {
+  text m
+  ensures { contrast AAA }
+}

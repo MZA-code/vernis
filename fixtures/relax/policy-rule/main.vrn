@@ -1,0 +1,6 @@
+policy { tap >= 44px }
+
+chip {
+  pad x s y 3xs
+  ensures { relax tap "dense toolbar" }
+}

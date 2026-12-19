@@ -1,0 +1,4 @@
+card {
+  stack gap m
+  pad 16px
+}

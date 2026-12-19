@@ -238,9 +238,14 @@ Les chemins sont relatifs au dossier de la configuration, avec `/` comme sépara
 | `fits` | `row … wrap`, `switch at …`, un `grid min` plus petit, `truncate`, `measure` |
 | `tap` | le plus petit `pad` (ou `pad y`) qui atteint le seuil, calculé à partir de la taille mesurée |
 | `text >=` | la taille suivante dans l'échelle |
-| `only-theme-values` | le cran ou le rôle le plus proche de la valeur littérale |
+| `only-theme-values` | le cran le plus proche en px, ou le rôle de texte le plus proche dans OKLCH (valeurs claires sur `base`) |
 | `known-classes` | la classe connue la plus proche (distance d'édition) |
 | règles de `policy` | la valeur autorisée la plus proche |
+| `reduced-motion` (`raw`) | ajouter en fin de bloc `@media (prefers-reduced-motion: reduce) { transition: none; animation: none; }` |
+| `focus-visible` (`raw`) | supprimer la déclaration qui retire l'anneau |
+| affaiblissement sans `relax` | insérer `relax <règle> "<reason>"` avant la déclaration (la raison est à écrire) |
+| `relax` d'une règle de `policy` | supprimer le `relax` |
+| garantie plus stricte que le thème | passer le thème en `contrast AAA` |
 | `css-budget`, `raw max` | pas de correction automatique : la liste des composants les plus lourds |
 
 ## 5. Diagnostics
@@ -282,7 +287,7 @@ Tous les messages, qu'ils viennent du parseur, de la résolution, du thème, des
 }
 ```
 
-- `code`, `severity`, `rule`, `message` sont toujours présents. `source` l'est dès qu'une position existe (absent pour `audit` sans source et pour certaines erreurs de configuration). `where`, `occurrences`, `measured`, `expected` ne figurent que pour les garanties mesurées.
+- `code`, `severity`, `rule`, `message` sont toujours présents. `source` l'est dès qu'une position existe (absent pour `audit` sans source et pour certaines erreurs de configuration). `where` et `occurrences` ne figurent que pour les garanties de rendu ; `measured` et `expected`, pour les garanties qui mesurent une valeur (rendu, et `css-budget`).
 - `fix` est une liste (éventuellement vide) de corrections. Chaque correction contient une ou plusieurs **modifications de texte** : une plage (`start` inclus, `end` exclu, lignes et colonnes à partir de 1) et le texte qui la remplace. Une plage vide est une insertion. Appliquer toutes les `edits` de la première correction, de la fin du fichier vers le début, doit suffire (test en boucle fermée de J6).
 
 ### Catalogue des codes

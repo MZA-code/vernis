@@ -1,0 +1,6 @@
+hero {
+  pad y 3xl
+  raw {
+    background: linear-gradient(180deg, var(--v-bg), var(--v-surface-sunken-bg));
+  }
+}

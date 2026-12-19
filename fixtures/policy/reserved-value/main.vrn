@@ -1,0 +1,9 @@
+policy { surface accent only in button badge }
+
+button { pad x l y s; surface accent }
+
+card {
+  pad m
+  surface raised
+  variant featured { surface accent }
+}

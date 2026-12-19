@@ -28,7 +28,11 @@ export interface SourceMap {
 
 export interface CompileResult {
   css: string;
+  /** Minified CSS, whatever the output format (for `css-budget`). */
+  minified: string;
   map: SourceMap;
+  /** Printed size of each component's rules, in bytes. */
+  componentBytes: Record<string, number>;
   diagnostics: Diagnostic[];
 }
 
@@ -90,14 +94,15 @@ export function compile(nodes: readonly TopNode[], theme: Theme, config: Config,
   // neighbouring rules and rewrite values (D-044). It parses the whole output anyway, and minifies it
   // on request; the layer statement is added afterwards, as Lightning CSS would move it.
   let css = `${statement}\n\n${source}\n`;
+  let minified = css;
   try {
-    const minified = lightning(source, options.filename ?? 'vernis.css', true);
-    if (options.minify) css = `${statement.replace(/, /g, ',')}${minified}\n`;
+    minified = `${statement.replace(/, /g, ',')}${lightning(source, options.filename ?? 'vernis.css', true)}\n`;
+    if (options.minify) css = minified;
   } catch (error) {
     // Raw blocks are validated one by one beforehand, so this is a bug in the generator.
     diagnostics.push(diagnostic('VRN903', `Internal error: generated CSS is invalid (${(error as Error).message}).`));
   }
-  return { css, map: c.map, diagnostics };
+  return { css, minified, map: c.map, componentBytes: c.componentBytes, diagnostics };
 }
 
 function reducedMotion(selectors: readonly string[]): AtBlock[] {
@@ -118,6 +123,7 @@ class Compiler {
   readonly motionSelectors: string[] = [];
   readonly targetMotionSelectors: string[] = [];
   readonly diagnostics: Diagnostic[] = [];
+  readonly componentBytes: Record<string, number> = {};
   readonly map: SourceMap;
 
   constructor(private readonly config: Config) {
@@ -128,6 +134,7 @@ class Compiler {
     const cls = `${this.config.prefix}${node.name}`;
     const root = `.${cls}`;
     const owner: Owner = { component: node.name };
+    const rawStart = this.rawRules.length;
     this.map.classes[cls] = { ...ref(node.span), component: node.name };
 
     const base: (Rule | RawRule)[] = [];
@@ -158,6 +165,7 @@ class Compiler {
       if ('verbatim' in rule) this.rawRules.push(rule);
       else out.rules.push(rule);
     }
+    this.componentBytes[node.name] = Buffer.byteLength(print([...base, ...variants, ...states, ...this.rawRules.slice(rawStart)]));
   }
 
   target(node: TargetNode): void {
