@@ -103,7 +103,9 @@ Ces noms sont **normatifs** : les blocs `raw` et le CSS des sites peuvent s'en s
 - la redéfinition des neuf rôles courants (`--v-bg: var(--v-surface-S-bg)`, `--v-fg: var(--v-surface-S-fg)`, etc.) ;
 - l'ombre de la surface : `raised` = niveau 1, les autres = aucune.
 
-`surface none` émet `background: transparent` et ne redéfinit rien : l'élément hérite des rôles de son parent. `lift` émet l'ombre du niveau de la surface + 1 (plafond 3).
+`surface none` émet `background: transparent`, `color: inherit`, `box-shadow: none` et les neuf rôles courants à `inherit` : l'élément reprend les rôles de son parent, même quand une variante ou un état annule la surface de son élément de base, dont les rôles sont posés sur le même élément et ne seraient pas hérités ([D-046](decisions.md)). `lift` émet l'ombre du niveau de la surface + 1 (plafond 3).
+
+Dans un même bloc, la couleur donnée par un rôle de `text` l'emporte sur celle de `surface`, quel que soit leur ordre : la `color` de la surface n'est alors pas émise.
 
 ## 3. CSS produit
 
@@ -221,23 +223,26 @@ Les chemins sont relatifs au dossier de la configuration, avec `/` comme sépara
 
 ## 4. Le vérificateur
 
-1. Il charge la configuration : pages (fichiers HTML servis par un serveur HTTP local intégré, ou URL d'un serveur de développement), largeurs, modes.
-2. Il lance Chromium avec Playwright, un contexte par combinaison largeur × mode, en parallèle.
-3. Pour chaque page : il la charge, injecte le CSS compilé en fin de `<head>` (`addStyleTag`) si `inject` est vrai et que la page ne référence pas déjà le fichier `out`, puis attend `document.fonts.ready`.
+1. Il charge la configuration : pages (fichiers HTML servis par un serveur HTTP local intégré, ou URL d'un serveur de développement), largeurs, modes. Les globs sont résolus puis triés ; un motif qui ne trouve aucun fichier produit `VRN901`.
+2. Il lance Chromium avec Playwright, un contexte par combinaison largeur × mode, quatre contextes à la fois au plus. Si Chromium ne démarre pas : `VRN902`, avec la commande d'installation.
+3. Pour chaque page : il la charge, injecte le CSS compilé en fin de `<head>` (`addStyleTag`) si `inject` est vrai et que la page ne référence pas déjà le fichier `out`, puis attend `document.fonts.ready`. Le serveur local répond **depuis la mémoire** à l'adresse de `out` (si `out` est sous `root`) : une page qui lie `dist/vernis.css` reçoit le CSS qui vient d'être compilé. Une réponse HTTP d'erreur produit `VRN901`.
 4. Il exécute les mesures de chaque garantie (script injecté et axe-core), dans le périmètre défini au doc 03 §3.4.
-5. Il relie chaque échec à sa source grâce à `vernis.map.json`.
-6. Il **regroupe** les échecs identiques (même règle, même élément source) entre pages, largeurs et modes.
-7. Il calcule une **suggestion de correction** pour chaque échec.
-8. Avec `--screenshots <dossier>`, il enregistre une capture pleine page par page, largeur et mode.
+5. Il relie chaque échec à sa source grâce à `vernis.map.json` : l'élément, ou son plus proche ancêtre, qui porte une classe connue (une classe de partie de préférence, sinon celle du composant ; la variante est lue sur la racine du composant) ou qu'un `target` sélectionne. Les garanties appliquées sont celles de ce composant ou de ce `target` ; sans propriétaire, celles de `page` (`defaults` + `policy`).
+6. Il **regroupe** les échecs identiques — même règle, même élément source (même classe ou même `target` ; à défaut, même sélecteur) — entre pages, largeurs, modes et éléments. Le diagnostic garde la mesure la plus défavorable, `where` (pages, sélecteur du pire cas, largeurs, modes) et `occurrences`. L'ordre ne dépend pas de l'ordre de fin des visites.
+7. Il calcule une **suggestion de correction** pour chaque échec ; pour `tap`, à partir de la plus petite largeur et de la plus petite hauteur du groupe.
+8. Avec `--screenshots <dossier>`, il enregistre une capture pleine page par page, largeur et mode (`<page>-<largeur>-<mode>.png`, voir §6).
+9. Une classe préfixée absente de la map produit `VRN403`, positionné dans le fichier HTML ; un composant dont aucune classe n'apparaît dans les pages vérifiées produit l'avertissement `VRN404`.
+
+`vernis audit` reprend les mêmes mesures sans source : jeu intégré de garanties (thème par défaut pour `text >= xs`), toute la page dans le périmètre, pas d'injection, diagnostics sans `source`. La configuration y est facultative ; les pages viennent de `--pages` (et des arguments qui suivent) ou de `pages`.
 
 ### Suggestions de correction (v0)
 
 | Échec | Suggestions (la première doit être directement applicable) |
 |---|---|
 | `contrast` | un rôle plus contrasté (`fg` au lieu de `muted`), avec le contraste obtenu calculé depuis le thème ; ou une autre surface |
-| `fits` | `row … wrap`, `switch at …`, un `grid min` plus petit, `truncate`, `measure` |
-| `tap` | le plus petit `pad` (ou `pad y`) qui atteint le seuil, calculé à partir de la taille mesurée |
-| `text >=` | la taille suivante dans l'échelle |
+| `fits` | `row … wrap`, `switch at …`, un `grid min` plus petit, `truncate`, `measure` (v0 : seul `row … wrap` est calculé ; les autres arrivent avec J6) |
+| `tap` | le plus petit `pad` (ou `pad y`) qui atteint le seuil, calculé à partir de la taille et du padding mesurés ; l'axe déjà assez grand garde sa valeur |
+| `text >=` | la plus petite taille de l'échelle qui atteint le seuil ; aucune correction si la taille déclarée l'atteint déjà (la cause est alors un `raw` ou le CSS de la page) |
 | `only-theme-values` | le cran le plus proche en px, ou le rôle de texte le plus proche dans OKLCH (valeurs claires sur `base`) |
 | `known-classes` | la classe connue la plus proche (distance d'édition) |
 | règles de `policy` | la valeur autorisée la plus proche |

@@ -67,7 +67,8 @@ Le `contrast` du thème est la **cible de génération** (doc 04 §2). Le `contr
 - **Largeurs testées** : celles de `viewports` (configuration, doc 04 §7) comprises dans la plage. Il n'y a pas d'autre liste. Hauteur de la fenêtre : `viewportHeight` (800 px par défaut).
 - **Page** : `document.documentElement.scrollWidth <= clientWidth + 1`.
 - **Éléments** : pour chaque élément dans le périmètre (§3.4), `scrollWidth <= clientWidth + 1`. La tolérance de 1 px absorbe les arrondis de sous-pixel.
-- **Exemption** : les éléments produits par `truncate` (texte coupé volontairement) ne sont pas mesurés.
+- **Exemption** : les éléments produits par `truncate` (texte coupé volontairement) ne sont pas mesurés (détectés par `text-overflow: ellipsis` ou `-webkit-line-clamp`).
+- **Élément signalé** : seuls les éléments qui débordent **sans descendant qui déborde lui-même** sont signalés : un conteneur trop étroit pour ses enfants l'est, pas ses ancêtres. Le débordement de la page n'est signalé que si aucun élément ne l'explique.
 
 ### 3.2 Mesure de `tap`
 
@@ -78,6 +79,8 @@ Le `contrast` du thème est la **cible de génération** (doc 04 §2). Le `contr
 ### 3.3 Mesure de `contrast`
 
 - Le mode sombre est émulé par Playwright (`colorScheme: "dark"`).
+- `contrast AA` et `contrast AAA` reprennent le verdict d'axe-core (`color-contrast`, `color-contrast-enhanced`), qui tient compte du grand texte (3 en AA, 4.5 en AAA). Un seuil numérique (`contrast >= 5`) est comparé au ratio mesuré par axe pour chaque nœud, quelle que soit la taille du texte.
+- Sans bloc `page`, le fond du mode sombre est celui du canevas du navigateur, qui n'est pas une surface Vernis : axe ne sait pas le lire (`VRN501`) et les rôles n'y sont pas garantis. Une page Vernis en mode création déclare donc `page { surface base }`.
 - Les nœuds qu'axe ne sait pas trancher (`incomplete` : fond en dégradé ou en image, superpositions) ne font **pas** échouer : ils produisent l'avertissement `contrast-unverified` (`VRN501`), qui invite à vérifier la capture.
 
 ### 3.4 Périmètre de `vernis check`

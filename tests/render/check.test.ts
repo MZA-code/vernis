@@ -1,0 +1,167 @@
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterEach, describe, expect, it } from 'vitest';
+import { runCli, type CliIo } from '../../src/cli.js';
+import { checkDir, copyToTemp } from './helpers.js';
+
+const LANDING = fileURLToPath(new URL('../../examples/landing/', import.meta.url));
+
+const temps: string[] = [];
+afterEach(() => {
+  for (const dir of temps.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+function temp(files: Record<string, string>): string {
+  const dir = mkdtempSync(join(tmpdir(), 'vernis-check-'));
+  temps.push(dir);
+  for (const [path, text] of Object.entries(files)) {
+    mkdirSync(join(dir, path, '..'), { recursive: true });
+    writeFileSync(join(dir, path), text);
+  }
+  return dir;
+}
+
+const page = (body: string) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>T</title></head><body>${body}</body></html>`;
+
+function capture(cwd: string): CliIo & { stdout: string } {
+  const io = { stdout: '', cwd, out: (t: string) => void (io.stdout += t), err: (t: string) => void (io.stdout += t) };
+  return io;
+}
+
+describe('vernis check', { timeout: 180_000 }, () => {
+  it('passes on examples/landing at every width, in light and dark', async () => {
+    const result = await checkDir(LANDING);
+    expect(result.diagnostics).toEqual([]);
+    expect(result.summary).toMatchObject({ pages: 1, viewports: [320, 375, 768, 1024, 1440, 1920], schemes: ['light', 'dark'], outsideScope: 0 });
+  });
+
+  it('writes one screenshot per page, width and scheme', async () => {
+    const dir = temp({
+      'vernis.config.json': JSON.stringify({ entry: 'main.vrn', pages: ['pages/*.html'], viewports: [320, 1024] }),
+      'main.vrn': 'page { surface base; text m }\ncard { pad m; surface raised }\n',
+      'pages/home.html': page('<div class="v-card">Hello</div>'),
+      'pages/about.html': page('<div class="v-card">About</div>'),
+    });
+    const shots = join(dir, 'shots');
+    const result = await checkDir(dir, {}, { screenshots: shots });
+    expect(result.diagnostics).toEqual([]);
+    expect(readdirSync(shots).sort()).toEqual(
+      ['pages_about', 'pages_home'].flatMap((p) => [320, 1024].flatMap((w) => ['dark', 'light'].map((s) => `${p}-${w}-${s}.png`))).sort(),
+    );
+  });
+
+  it('reports a component that no page uses (VRN404)', async () => {
+    const dir = temp({
+      'vernis.config.json': JSON.stringify({ entry: 'main.vrn', pages: ['index.html'], viewports: [1024] }),
+      'main.vrn': 'page { surface base; text m }\ncard { pad m }\nbanner { pad l }\n',
+      'index.html': page('<div class="v-card">Hello</div>'),
+    });
+    const { diagnostics } = await checkDir(dir);
+    expect(diagnostics.map((d) => [d.code, d.severity, d.component, d.source?.line])).toEqual([['VRN404', 'warning', 'banner', 3]]);
+  });
+
+  it('serves the compiled CSS at the out path when the page links it', async () => {
+    const dir = temp({
+      'vernis.config.json': JSON.stringify({ entry: 'main.vrn', pages: ['index.html'], viewports: [320], inject: false }),
+      'main.vrn': 'page { surface base; text m }\nbutton { pad x l y s; text m; interactive }\n',
+      'index.html': `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>T</title><link rel="stylesheet" href="dist/vernis.css"></head><body><button class="v-button">Go</button></body></html>`,
+    });
+    // Nothing on disk: the server answers with the CSS in memory.
+    expect(existsSync(join(dir, 'dist/vernis.css'))).toBe(false);
+    expect((await checkDir(dir)).diagnostics).toEqual([]);
+  });
+
+  it('only reports elements in the Vernis scope, and counts the others (docs/03 §3.4)', async () => {
+    const dir = temp({
+      'vernis.config.json': JSON.stringify({ entry: 'main.vrn', pages: ['index.html'], viewports: [1024] }),
+      'main.vrn': 'page { surface base; text m }\ncard { pad m; text m }\n',
+      'index.html': page('<div class="v-card">Hello</div><button style="padding:0;font-size:9px">x</button>'),
+    });
+    // Scope is the whole page in creation mode; with a limited scope (integrate mode), the button is outside.
+    const scoped = await checkDir(dir, { mode: 'integrate', schemes: ['light'] });
+    expect(scoped.build.map((d) => d.code)).toEqual(['VRN900']);
+    const { runChecks } = await import('../../src/check/check.js');
+    const { build } = await import('../../src/build.js');
+    const config = { ...(await import('../../src/config.js')).DEFAULT_CONFIG, entry: 'main.vrn', pages: ['index.html'], viewports: [1024] };
+    const built = build(config, { readFile: (p) => readFileSync(join(dir, p), 'utf8') });
+    const result = await runChecks({
+      config: { ...config, mode: 'integrate', schemes: ['light'] },
+      configDir: dir,
+      compiled: { css: built.css!, map: built.map!, nodes: built.nodes!, theme: built.theme!, guarantees: built.guarantees! },
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(result.summary.outsideScope).toBe(2);
+    const whole = await checkDir(dir);
+    expect(whole.diagnostics.map((d) => d.code).sort()).toEqual(['VRN503', 'VRN504']);
+  });
+
+  it('reports pages that match nothing (VRN901) without starting a browser', async () => {
+    const dir = temp({ 'vernis.config.json': JSON.stringify({ entry: 'main.vrn', pages: ['missing/*.html'] }), 'main.vrn': 'card { pad m }\n' });
+    const { diagnostics } = await checkDir(dir);
+    expect(diagnostics.map((d) => d.code)).toEqual(['VRN901']);
+    expect(diagnostics[0]!.message).toContain('missing/*.html');
+  });
+
+  it('reports a page that answers with an HTTP error (VRN901)', async () => {
+    const dir = temp({
+      'vernis.config.json': JSON.stringify({ entry: 'main.vrn', pages: ['index.html'], viewports: [320] }),
+      'main.vrn': 'card { pad m }\n',
+      'index.html': page('<div class="v-card">x</div>'),
+    });
+    const { runChecks } = await import('../../src/check/check.js');
+    const { startServer } = await import('../../src/check/server.js');
+    const server = await startServer(dir);
+    try {
+      const { build } = await import('../../src/build.js');
+      const config = { ...(await import('../../src/config.js')).DEFAULT_CONFIG, entry: 'main.vrn', viewports: [320] };
+      const built = build(config, { readFile: (p) => readFileSync(join(dir, p), 'utf8') });
+      const result = await runChecks({
+        config,
+        configDir: dir,
+        pages: [`${server.origin}/nowhere.html`],
+        compiled: { css: built.css!, map: built.map!, nodes: built.nodes!, theme: built.theme!, guarantees: built.guarantees! },
+      });
+      expect(result.diagnostics.map((d) => [d.code, d.message])).toEqual([['VRN901', `Page ${server.origin}/nowhere.html could not be loaded: HTTP 404.`]]);
+    } finally {
+      await server.close();
+    }
+  });
+
+  it('writes vernis-report.json next to out with the full report, through the CLI', async () => {
+    const dir = copyToTemp(LANDING);
+    temps.push(dir);
+    const io = capture(dir);
+    expect(await runCli(['check', '--format', 'json', '--max-errors', '0'], io)).toBe(0);
+    const printed = JSON.parse(io.stdout) as { ok: boolean; summary: Record<string, unknown> };
+    expect(printed).toMatchObject({ ok: true, summary: { pages: 1, schemes: ['light', 'dark'], outsideScope: 0, raw: { blocks: 0, lines: 0 } } });
+    const saved = JSON.parse(readFileSync(join(dir, 'dist/vernis-report.json'), 'utf8')) as { ok: boolean };
+    expect(saved.ok).toBe(true);
+  });
+
+  it('stops before rendering on a syntax error (exit 2)', async () => {
+    const dir = temp({ 'vernis.config.json': JSON.stringify({ entry: 'main.vrn', pages: ['index.html'] }), 'main.vrn': 'card {\n', 'index.html': page('') });
+    const io = capture(dir);
+    expect(await runCli(['check'], io)).toBe(2);
+    expect(io.stdout).toContain('VRN102');
+    expect(existsSync(join(dir, 'dist/vernis-report.json'))).toBe(false);
+  });
+});
+
+describe('vernis audit', { timeout: 120_000 }, () => {
+  it('checks pages without any .vrn source, every element in scope', async () => {
+    const dir = temp({ 'legacy.html': page('<p style="font-size:9px">Tiny print</p><button style="padding:0">x</button>') });
+    const io = capture(dir);
+    expect(await runCli(['audit', '--pages', 'legacy.html', '--format', 'json'], io)).toBe(1);
+    const report = JSON.parse(io.stdout) as { diagnostics: { code: string; source?: unknown; where: { pages: string[] } }[] };
+    expect(report.diagnostics.map((d) => d.code).sort()).toEqual(['VRN503', 'VRN504']);
+    expect(report.diagnostics.every((d) => d.source === undefined && d.where.pages[0] === 'legacy.html')).toBe(true);
+  });
+
+  it('needs pages', async () => {
+    const io = capture(temp({}));
+    expect(await runCli(['audit'], io)).toBe(2);
+    expect(io.stdout).toContain('needs pages');
+  });
+});

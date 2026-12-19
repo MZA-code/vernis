@@ -3,8 +3,12 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { cac } from 'cac';
-import { build } from './build.js';
-import { CONFIG_FILE, outputDir, parseConfig, type Config } from './config.js';
+import { build, type BuildResult } from './build.js';
+import { runChecks } from './check/check.js';
+import { CONFIG_FILE, DEFAULT_CONFIG, outputDir, parseConfig, type Config } from './config.js';
+import { builtinSet } from './guarantees/values.js';
+import { generateTheme } from './theme/generate.js';
+import { DEFAULT_THEME } from './theme/params.js';
 import { exitCode, formatJson, formatText, makeReport } from './report/report.js';
 import { diagnostic, type Diagnostic } from './schema/diagnostics.js';
 import { VERSION } from './version.js';
@@ -28,14 +32,16 @@ Usage: vernis <command> [options]
 Commands:
   init     create vernis.config.json and style/main.vrn   [--hue N] [--mood M]
   build    compile .vrn to CSS                             [--minify]
-  check    compile, render and verify guarantees           (milestone J5)
-  audit    verify existing pages without .vrn source       (milestone J5)
+  check    compile, render and verify guarantees           [--minify] [--pages …] [--screenshots <dir>]
+  audit    verify existing pages without .vrn source       --pages <url|glob>… [--screenshots <dir>]
 
 Options:
-  --config <file>     configuration file (default: ./vernis.config.json)
-  --format text|json  report format (default: text)
-  --strict            warnings fail too
-  --max-errors <n>    diagnostics shown (default: 20)
+  --config <file>       configuration file (default: ./vernis.config.json)
+  --format text|json    report format (default: text)
+  --strict              warnings fail too
+  --max-errors <n>      diagnostics shown (default: 20)
+  --pages <url|glob>    pages to check, replacing "pages" of the configuration (repeatable)
+  --screenshots <dir>   save a full-page screenshot per page, width and scheme
   --version, --help
 `;
 
@@ -47,16 +53,18 @@ interface Options {
   minify?: boolean;
   hue?: number | string;
   mood?: string;
+  pages?: string | string[];
+  screenshots?: string;
 }
 
 const MOODS = ['neutral', 'warm', 'cool', 'vivid', 'muted'];
 
-const KNOWN_OPTIONS = new Set(['config', 'format', 'strict', 'maxErrors', 'max-errors', 'minify', 'hue', 'mood', 'help', 'h', 'version', 'v']);
+const KNOWN_OPTIONS = new Set(['config', 'format', 'strict', 'maxErrors', 'max-errors', 'minify', 'hue', 'mood', 'pages', 'screenshots', 'help', 'h', 'version', 'v']);
 
 /** Runs the CLI with the given arguments (without `node` and the script path) and returns the exit code. */
 export async function runCli(args: readonly string[], io: CliIo): Promise<number> {
   const cli = cac('vernis');
-  for (const option of ['--config <file>', '--format <format>', '--strict', '--max-errors <n>', '--minify', '--hue <n>', '--mood <mood>']) {
+  for (const option of ['--config <file>', '--format <format>', '--strict', '--max-errors <n>', '--minify', '--hue <n>', '--mood <mood>', '--pages <pages>', '--screenshots <dir>']) {
     cli.option(option, '');
   }
   for (const name of ['init', 'build', 'check', 'audit']) cli.command(name, '');
@@ -96,10 +104,17 @@ export async function runCli(args: readonly string[], io: CliIo): Promise<number
       return init(options, io);
     case 'build':
       return runBuild(options, io);
+    case 'check':
+      return runCheck(options, pageArgs(options, parsed.args), io);
     default:
-      io.err(`error: "vernis ${command}" is not available yet (milestone J5).\n`);
-      return EXIT_USAGE;
+      return runAudit(options, pageArgs(options, parsed.args), io);
   }
+}
+
+/** `--pages a --pages b c` → [a, b, c]; undefined when no page is given. */
+function pageArgs(options: Options, rest: readonly string[]): string[] | undefined {
+  const pages = [...(options.pages === undefined ? [] : Array.isArray(options.pages) ? options.pages : [options.pages]), ...rest].map(String);
+  return pages.length > 0 ? pages : undefined;
 }
 
 function report(diagnostics: Diagnostic[], options: Options, io: CliIo, extra: Record<string, unknown> = {}): number {
@@ -119,17 +134,69 @@ function loadConfig(options: Options, io: CliIo): { config?: Config; dir: string
   return config ? { config, dir, diagnostics } : { dir, diagnostics };
 }
 
-function runBuild(options: Options, io: CliIo): number {
-  const { config, dir, diagnostics } = loadConfig(options, io);
-  if (!config) return report(diagnostics, options, io);
+/** Builds and writes the CSS and the map next to `out`; undefined result when nothing was written. */
+function buildAndWrite(config: Config, dir: string, options: Options): { result: BuildResult; extra?: Record<string, unknown> } {
   const result = build(config, { readFile: (path) => readText(join(dir, path)) }, { minify: options.minify ?? false });
-  if (result.css === undefined || result.map === undefined) return report(result.diagnostics, options, io);
+  if (result.css === undefined || result.map === undefined) return { result };
   const out = join(dir, config.out);
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, result.css);
   writeFileSync(join(dir, outputDir(config), 'vernis.map.json'), `${JSON.stringify(result.map, null, 2)}\n`);
   const raw = { blocks: result.map.raw.length, lines: result.map.raw.reduce((sum, r) => sum + r.lines, 0) };
-  return report(result.diagnostics, options, io, { out: config.out, bytes: Buffer.byteLength(result.css), raw });
+  return { result, extra: { out: config.out, bytes: Buffer.byteLength(result.css), raw } };
+}
+
+function runBuild(options: Options, io: CliIo): number {
+  const { config, dir, diagnostics } = loadConfig(options, io);
+  if (!config) return report(diagnostics, options, io);
+  const { result, extra } = buildAndWrite(config, dir, options);
+  return report(result.diagnostics, options, io, extra);
+}
+
+async function runCheck(options: Options, pages: string[] | undefined, io: CliIo): Promise<number> {
+  const { config, dir, diagnostics } = loadConfig(options, io);
+  if (!config) return report(diagnostics, options, io);
+  const { result, extra } = buildAndWrite(config, dir, options);
+  const { css, map, nodes, theme, guarantees } = result;
+  if (!extra || css === undefined || !map || !nodes || !theme || !guarantees || exitCode(result.diagnostics) === EXIT_USAGE) {
+    return report(result.diagnostics, options, io, extra);
+  }
+  const checked = await runChecks({
+    config,
+    configDir: dir,
+    ...(pages ? { pages } : {}),
+    ...(options.screenshots ? { screenshots: resolve(io.cwd, options.screenshots) } : {}),
+    compiled: { css, map, nodes, theme, guarantees },
+  });
+  const all = [...result.diagnostics, ...checked.diagnostics];
+  const summary = { ...extra, ...checked.summary };
+  const full = makeReport(all, summary, Infinity, options.strict ?? false);
+  writeFileSync(join(dir, outputDir(config), 'vernis-report.json'), formatJson(full));
+  return report(all, options, io, summary);
+}
+
+async function runAudit(options: Options, pages: string[] | undefined, io: CliIo): Promise<number> {
+  // The configuration is optional: without one, pages are resolved from the current directory.
+  const explicit = options.config !== undefined || existsSync(resolve(io.cwd, CONFIG_FILE));
+  let config: Config = { ...DEFAULT_CONFIG };
+  let dir = io.cwd;
+  if (explicit) {
+    const loaded = loadConfig(options, io);
+    if (!loaded.config) return report(loaded.diagnostics, options, io);
+    config = loaded.config;
+    dir = loaded.dir;
+  }
+  if (!pages && config.pages.length === 0) {
+    return report([diagnostic('VRN900', 'vernis audit needs pages: pass --pages <url|glob>… or set "pages" in the configuration.')], options, io);
+  }
+  const checked = await runChecks({
+    config,
+    configDir: dir,
+    ...(pages ? { pages } : {}),
+    ...(options.screenshots ? { screenshots: resolve(io.cwd, options.screenshots) } : {}),
+    auditSet: builtinSet(generateTheme(DEFAULT_THEME).theme),
+  });
+  return report(checked.diagnostics, options, io, { ...checked.summary });
 }
 
 function readText(path: string): string | undefined {

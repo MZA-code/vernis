@@ -3,10 +3,10 @@ import { compile, type SourceMap } from './compile/compile.js';
 import { resolveGuarantees, type Guarantees } from './guarantees/resolve.js';
 import { checkStatic } from './guarantees/static.js';
 import type { Config } from './config.js';
-import type { ThemeNode } from './parser/ast.js';
+import type { ThemeNode, TopNode } from './parser/ast.js';
 import { loadProgram, type SourceHost } from './resolve/load.js';
 import { diagnostic, isUsageError, type Diagnostic } from './schema/diagnostics.js';
-import { generateTheme } from './theme/generate.js';
+import { generateTheme, type Theme } from './theme/generate.js';
 import { themeParams } from './theme/params.js';
 
 export interface BuildOptions {
@@ -19,6 +19,9 @@ export interface BuildResult {
   map?: SourceMap;
   /** Effective guarantees, for the render checks (J5). */
   guarantees?: Guarantees;
+  /** Resolved program (after `use`) and theme, for the render checks. */
+  nodes?: readonly TopNode[];
+  theme?: Theme;
   diagnostics: Diagnostic[];
 }
 
@@ -63,7 +66,7 @@ export function build(config: Config, host: SourceHost, options: BuildOptions = 
       componentBytes: compiled.componentBytes,
     }),
   );
-  return { css: compiled.css, map: compiled.map, guarantees: resolved.guarantees, diagnostics };
+  return { css: compiled.css, map: compiled.map, guarantees: resolved.guarantees, nodes: program.nodes, theme: theme.theme, diagnostics };
 }
 
 function hasUsageError(diagnostics: readonly Diagnostic[]): boolean {

@@ -314,3 +314,23 @@ Les décisions D-001 à D-039 proviennent de la revue du 19 décembre 2026 ([`re
   8. Les fixtures statiques sont dans `fixtures/<règle>/<cas>/` et vérifient déjà la boucle fermée (`closedLoop`) grâce à `src/fix/apply.ts`, que J6 réutilisera.
 - **Raison** : cas laissés ouverts par la spécification, tranchés au plus simple ; les corrections suivent la règle « la première suggestion s'applique telle quelle ».
 - **Docs touchés** : 03 §1, §3 et §5, 04 §4 et §5.
+
+## D-046 — Choix d'implémentation de J5
+- **Date** : 2026-12-19
+- **Décision** :
+  1. Dépendances figées : `playwright` 1.66.1, `@axe-core/playwright` 4.14.1, `fast-glob` 3.3.3 ; Chromium installé par `npx playwright install chromium`.
+  2. Le script de mesure (`src/check/probe.ts`) s'exécute dans la page ; il référence la bibliothèque de types DOM par une directive `/// <reference lib="dom" />` plutôt que dans `tsconfig.json`.
+  3. Rattachement d'un élément : lui-même ou son plus proche ancêtre qui porte une classe connue (partie de préférence, sinon composant ; variante lue sur la racine) ou qu'un `target` sélectionne. Regroupement par règle et élément source ; mesure la plus défavorable ; ordre fixé par largeur, mode et page.
+  4. `fits` signale les éléments débordants les plus profonds ; la page seulement si aucun élément ne l'explique.
+  5. `contrast AA|AAA` : verdict d'axe-core (grand texte compris) ; seuil numérique : ratio d'axe, nœud par nœud.
+  6. Le serveur local sert le CSS compilé depuis la mémoire à l'adresse de `out` ; quatre contextes Playwright en parallèle ; captures `<page>-<largeur>-<mode>.png`.
+  7. `surface none` émet `color: inherit`, `box-shadow: none` et les neuf rôles à `inherit`, et la couleur d'un rôle de `text` l'emporte sur celle de `surface` dans un même bloc.
+  8. Le fond `accent` vise la cible + 0.05.
+  9. `vernis audit` : configuration facultative, jeu intégré de garanties, toute la page dans le périmètre, pas d'injection.
+  10. Les fixtures de rendu déclarent `page { surface base; text m }`.
+- **Raison** :
+  - Point 7 : le vérificateur a trouvé deux défauts réels sur `examples/landing`. Le bouton `ghost` (`surface none` dans une variante de `surface accent`) gardait les rôles de l'accent, posés sur le même élément, d'où un contraste de 1.04.
+  - Point 8 : le fond `accent` atteignait 4.50 selon culori, mais axe mesure 4.49 sur des couleurs arrondies à 8 bits.
+  - Point 4 : signaler aussi les ancêtres noierait la cause.
+  - Point 3 : l'ordre de fin des visites parallèles ne doit pas changer le rapport.
+- **Docs touchés** : 03 §3.1 et §3.3, 04 §2.5, §4 et suggestions, 07 (questions 19 à 21).

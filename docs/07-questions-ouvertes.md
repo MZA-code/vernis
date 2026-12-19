@@ -25,3 +25,6 @@ Les questions tranchées le sont dans [`decisions.md`](decisions.md) ; celles-ci
 16. **Préfixe par défaut.** `v-` est court mais entre en collision avec Vuetify. Faut-il un préfixe par défaut moins courant (`vn-`) ?
 17. **Déterminisme du rendu.** Polices chargées depuis le réseau, images lentes, animations : faut-il bloquer le réseau extérieur pendant `check`, ou figer les polices, pour que les mesures soient reproductibles ?
 18. **Validation des suggestions.** Le vérificateur pourrait appliquer lui-même la première suggestion et revérifier avant de la proposer (coût : une passe de rendu de plus). Utile en v1 ?
+19. **Fond par défaut sans bloc `page`.** En mode création sans `page`, le fond du mode sombre est le canevas du navigateur : `muted` n'y est pas garanti et axe ne lit pas le fond (`VRN501`). Faut-il que le reset émette toujours `background: var(--v-bg); color: var(--v-fg)` sur `body`, ou un avertissement quand `page` manque ? (observé en J5)
+20. **Simulation de l'échec de Chromium.** `VRN902` n'est pas testé automatiquement : Playwright lit l'emplacement des navigateurs au chargement du module. Une option interne (chemin de l'exécutable) le permettrait.
+21. **Corrections de `fits` plus riches.** v0 ne calcule que `row … wrap` ; `switch at`, un `grid min` plus petit ou `truncate` demandent de savoir quel enfant déborde (J6).

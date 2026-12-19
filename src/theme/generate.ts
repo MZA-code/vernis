@@ -82,6 +82,11 @@ const LIGHT_BG = 0.6;
 
 const MUTED_MARGIN = 0.5;
 const COLOR_MARGIN = 0.2;
+/**
+ * Margin of the accent fill (D-046): axe-core measures colors rounded to 8-bit sRGB, so a fill at
+ * exactly T is measured just below it (4.49 for 4.5).
+ */
+const FILL_MARGIN = 0.05;
 const BORDER_SUBTLE = 1.3;
 const BORDER_STRONG = 3;
 
@@ -144,11 +149,11 @@ function accentFillColor(params: ThemeParams, scheme: Scheme, target: number): {
   const start = ACCENT_FILL_LIGHTNESS[scheme];
   const yellow = params.hue >= DARK_TEXT_HUES.from && params.hue <= DARK_TEXT_HUES.to;
   if (!yellow) {
-    const bg = searchLightness(start, 0, fill, WHITE, target);
+    const bg = searchLightness(start, 0, fill, WHITE, target + FILL_MARGIN);
     if (bg) return { bg, fg: WHITE };
   }
   const nearBlack = color(NEAR_BLACK_L, 0, 0);
-  return { bg: searchLightness(start, 1, fill, nearBlack, target) ?? fill(start), fg: nearBlack };
+  return { bg: searchLightness(start, 1, fill, nearBlack, target + FILL_MARGIN) ?? fill(start), fg: nearBlack };
 }
 
 function surfaceRoles(

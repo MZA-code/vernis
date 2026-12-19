@@ -1,0 +1,9 @@
+page { surface base; text m }
+
+notice {
+  pad m
+  text m
+  raw {
+    background: #e8e8e8;
+  }
+}

@@ -24,9 +24,9 @@ shell { center max 72rem pad m }
 site-header {
   row wrap gap m align center justify between
   pad y m
-  part brand { text l strong font display }
+  part brand { pad y xs; text l strong font display }
   part links { row wrap gap l }
-  part link  { text m muted; interactive; state hover { text m fg } }
+  part link  { pad xs; text m muted; interactive; state hover { text m fg } }
 }
 
 # Hero
@@ -111,7 +111,7 @@ faq-item {
   pad m
   surface sunken
   radius m
-  part question { text m strong; interactive }
+  part question { pad y xs; text m strong; interactive }
   part answer   { text m muted }
   state expanded { surface raised }
 }
@@ -124,6 +124,6 @@ site-footer {
   surface inverse
   part brand { text l strong font display }
   part links { stack gap xs }
-  part link  { text s muted; interactive }
+  part link  { pad y s; text s muted; interactive }
   part legal { text xs muted }
 }

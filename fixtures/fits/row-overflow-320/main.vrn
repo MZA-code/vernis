@@ -1,0 +1,6 @@
+page { surface base; text m }
+
+toolbar {
+  row gap m
+  pad m
+}

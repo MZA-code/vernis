@@ -155,7 +155,11 @@ export function emit(decl: Declaration, context: Context, level: number): Emitte
 
 /** `surface S`: background, text color, local roles and shadow (docs/04 §2.5). */
 export function surfaceProps(surface: string): Prop[] {
-  if (surface === 'none') return [['background', 'transparent']];
+  // `none` gives back the parent's roles: a variant or state may cancel the surface of its base
+  // element, whose role variables are set on the same element and would not be inherited (D-046).
+  if (surface === 'none') {
+    return [['background', 'transparent'], ['color', 'inherit'], ['box-shadow', 'none'], ...SURFACE_ROLES.map((r) => [`--v-${r}`, 'inherit'] as const)];
+  }
   const props: Prop[] = [
     ['background', `var(--v-surface-${surface}-bg)`],
     ['color', `var(--v-surface-${surface}-fg)`],

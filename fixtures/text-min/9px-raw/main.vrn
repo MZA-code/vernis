@@ -1,0 +1,8 @@
+page { surface base; text m }
+
+legal {
+  text xs muted
+  raw {
+    font-size: 9px;
+  }
+}

@@ -1,0 +1,6 @@
+page { surface base; text m }
+
+caption {
+  text xs muted
+  ensures { text >= 12px }
+}

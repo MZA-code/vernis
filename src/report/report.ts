@@ -71,6 +71,11 @@ export function formatText(report: Report): string {
   }
   const { errors, warnings, truncated, out, bytes } = report.summary;
   if (typeof out === 'string') lines.push(`wrote ${out} (${String(bytes)} bytes)`);
+  const { pages, viewports, schemes, outsideScope } = report.summary;
+  if (typeof pages === 'number' && Array.isArray(viewports) && Array.isArray(schemes)) {
+    const outside = typeof outsideScope === 'number' && outsideScope > 0 ? `; ${outsideScope} failure(s) outside Vernis scope (see vernis audit)` : '';
+    lines.push(`checked ${pages} page${pages === 1 ? '' : 's'} at ${viewports.join(', ')}px in ${schemes.join(' and ')}${outside}`);
+  }
   const counts = `${errors} error${errors === 1 ? '' : 's'}, ${warnings} warning${warnings === 1 ? '' : 's'}`;
   const more = truncated ? ' (more not shown: raise --max-errors)' : '';
   lines.push(`${report.ok ? '✓' : '✗'} ${counts}${more}`);

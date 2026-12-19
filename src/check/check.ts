@@ -1,0 +1,535 @@
+/**
+ * Render checks (docs/04 §4): pages × widths × schemes in Chromium, measured with an injected
+ * script and axe-core, attributed to their `.vrn` source through vernis.map.json, grouped, and
+ * given a fix when one is known.
+ */
+import { mkdirSync, readFileSync } from 'node:fs';
+import { join, relative, resolve, sep } from 'node:path';
+import AxeBuilder from '@axe-core/playwright';
+import { chromium, type Browser, type BrowserContext } from 'playwright';
+import type { SourceMap } from '../compile/compile.js';
+import type { Config } from '../config.js';
+import type { Guarantees } from '../guarantees/resolve.js';
+import type { ContrastValue, GuaranteeSet } from '../guarantees/values.js';
+import { declarations, elements } from '../guarantees/walk.js';
+import type { TopNode } from '../parser/ast.js';
+import { diagnostic, type Diagnostic, type DiagnosticCode, type Fix } from '../schema/diagnostics.js';
+import type { Theme } from '../theme/generate.js';
+import { classFix, classPosition, contrastFix, fitsFix, tapFix, textFix, type ElementSource } from './fixes.js';
+import { pageSlug, resolvePages, type PageRef } from './pages.js';
+import { probe, type ProbeItem, type ProbeOwner, type ProbeParams, type ProbeResult } from './probe.js';
+import { startServer, type PageServer } from './server.js';
+
+export type Scheme = 'light' | 'dark';
+
+export interface CheckInput {
+  config: Config;
+  /** Absolute directory of the configuration file. */
+  configDir: string;
+  /** Pages from `--pages`, replacing `config.pages`. */
+  pages?: readonly string[];
+  /** Absolute directory for `--screenshots`. */
+  screenshots?: string;
+  /** Compiled program; absent for `vernis audit`. */
+  compiled?: { css: string; map: SourceMap; nodes: readonly TopNode[]; theme: Theme; guarantees: Guarantees };
+  /** Guarantees used by `vernis audit` for every element. */
+  auditSet?: GuaranteeSet;
+}
+
+export interface CheckSummary {
+  pages: number;
+  viewports: number[];
+  schemes: Scheme[];
+  outsideScope: number;
+}
+
+export interface CheckResult {
+  diagnostics: Diagnostic[];
+  summary: CheckSummary;
+}
+
+/** One measured failure, before grouping. */
+interface Failure {
+  code: DiagnosticCode;
+  page: string;
+  viewport: number;
+  scheme: Scheme;
+  item: ProbeItem;
+  /** Worst value wins when grouping: lower is worse for these rules except fits. */
+  score: number;
+  measured: string | number;
+  expected: string;
+  message: (where: string) => string;
+  /** Fix computed from every failure of the group (same rule, same source element). */
+  fix?: (group: Failure[]) => Fix | undefined;
+  /** Tap measurement, merged over the group for the fix. */
+  tap?: { width: number; height: number; padding: [number, number, number, number] };
+}
+
+const CONCURRENCY = 4;
+
+export async function runChecks(input: CheckInput): Promise<CheckResult> {
+  const { config, compiled } = input;
+  const diagnostics: Diagnostic[] = [];
+  const schemes: Scheme[] = config.schemes ?? defaultSchemes(input);
+  const viewports = [...config.viewports];
+  const summary: CheckSummary = { pages: 0, viewports, schemes, outsideScope: 0 };
+
+  const { pages, diagnostics: pageErrors } = resolvePages(input.pages ?? config.pages, input.configDir, config.root);
+  diagnostics.push(...pageErrors);
+  if (pages.length === 0) {
+    if (pageErrors.length === 0) diagnostics.push(diagnostic('VRN900', 'No pages to check: set "pages" in the configuration or pass --pages <url|glob>.'));
+    return { diagnostics, summary };
+  }
+  summary.pages = pages.length;
+
+  const rootDir = resolve(input.configDir, config.root);
+  const outFile = resolve(input.configDir, config.out);
+  const outPath = outFile.startsWith(rootDir + sep) ? `/${relative(rootDir, outFile).split(sep).join('/')}` : undefined;
+  const overrides = new Map<string, string>(compiled && outPath ? [[outPath, compiled.css]] : []);
+  const needsServer = pages.some((page) => page.servedPath !== undefined);
+  let server: PageServer | undefined;
+  let browser: Browser | undefined;
+  try {
+    if (needsServer) server = await startServer(rootDir, overrides);
+    try {
+      browser = await chromium.launch();
+    } catch (error) {
+      diagnostics.push(diagnostic('VRN902', `Chromium could not start (${firstLine(error)}). Install it with "npx playwright install chromium".`));
+      return { diagnostics, summary };
+    }
+    const context = new Context(input, server, outPath, viewports, schemes);
+    // Order fixed by width, scheme and page, whatever the order in which the visits finish.
+    const combos = viewports.flatMap((width) => schemes.map((scheme) => ({ width, scheme })));
+    const results: Observation[] = [];
+    await pool(combos.map((combo, index) => ({ ...combo, index })), CONCURRENCY, async ({ width, scheme, index }) => {
+      const browserContext = await browser!.newContext({ viewport: { width, height: config.viewportHeight }, colorScheme: scheme, deviceScaleFactor: 1 });
+      try {
+        for (const [i, page] of pages.entries()) results.push(await context.visit(browserContext, page, width, scheme, index * pages.length + i));
+      } finally {
+        await browserContext.close();
+      }
+    });
+    results.sort((a, b) => a.order - b.order);
+    const unreachable = new Set<string>();
+    for (const result of results) {
+      if (result.error) {
+        if (!unreachable.has(result.page.name)) diagnostics.push(diagnostic('VRN901', `Page ${result.page.name} could not be loaded: ${result.error}.`));
+        unreachable.add(result.page.name);
+      }
+    }
+    const grouped = context.group(results.filter((r) => !r.error));
+    diagnostics.push(...grouped.diagnostics);
+    summary.outsideScope = grouped.outsideScope;
+    if (compiled && unreachable.size < pages.length) diagnostics.push(...unusedComponents(compiled.map, results));
+  } finally {
+    await browser?.close();
+    await server?.close();
+  }
+  return { diagnostics, summary };
+}
+
+function defaultSchemes(input: CheckInput): Scheme[] {
+  if (!input.compiled || input.config.mode === 'integrate') return ['light'];
+  const scheme = input.compiled.theme.params.scheme;
+  return scheme === 'auto' ? ['light', 'dark'] : [scheme];
+}
+
+interface Observation {
+  order: number;
+  page: PageRef;
+  width: number;
+  scheme: Scheme;
+  error?: string;
+  probe?: ProbeResult;
+  contrast?: ContrastNode[];
+  incomplete?: ProbeItem[];
+}
+
+interface ContrastNode {
+  item: ProbeItem;
+  ratio: number;
+  /** axe-core verdicts for this node. */
+  failsAA: boolean;
+  failsAAA: boolean;
+  background?: string;
+}
+
+/** Everything that depends on the compiled program: owners, guarantees, sources, fixes. */
+class Context {
+  private readonly known: string[];
+  private readonly sources = new Map<string, ElementSource>();
+  private readonly targetNodes: TopNode[];
+  private readonly interactive: string[] = [];
+  private readonly params: ProbeParams;
+
+  constructor(
+    private readonly input: CheckInput,
+    private readonly server: PageServer | undefined,
+    private readonly outPath: string | undefined,
+    private readonly viewports: readonly number[],
+    private readonly schemes: readonly Scheme[],
+  ) {
+    const compiled = input.compiled;
+    this.known = compiled ? Object.keys(compiled.map.classes) : [];
+    this.targetNodes = compiled ? compiled.nodes.filter((node) => node.type === 'target') : [];
+    if (compiled) {
+      const prefix = input.config.prefix;
+      for (const element of elements(compiled.nodes)) {
+        const component = element.owner.component;
+        if (!component || element.context === 'state') continue;
+        let cls: string | undefined;
+        if (element.context === 'component') cls = `${prefix}${component.name}`;
+        else if (element.context === 'part' && !element.variant) cls = `${prefix}${component.name}__${element.part}`;
+        else if (element.context === 'variant') cls = `${prefix}${component.name}--${element.variant}`;
+        if (!cls) continue;
+        this.sources.set(cls, { body: element.body, context: element.context });
+        if (declarations(element.body).some((d) => d.keyword === 'interactive')) this.interactive.push(cls);
+      }
+    }
+    const textMax = Math.max(0, ...this.allSets().map((set) => set.text?.value ?? 0));
+    this.params = {
+      known: this.known,
+      targets: compiled ? compiled.map.targets.map((t) => t.selector) : [],
+      interactive: this.interactive,
+      prefix: input.config.prefix,
+      wholePage: !compiled || input.config.mode === 'create',
+      textMax,
+    };
+  }
+
+  private allSets(): GuaranteeSet[] {
+    const compiled = this.input.compiled;
+    if (!compiled) return [this.input.auditSet ?? {}];
+    return [compiled.guarantees.base, ...compiled.guarantees.components.values(), ...compiled.guarantees.targets.values()];
+  }
+
+  async visit(browserContext: BrowserContext, page: PageRef, width: number, scheme: Scheme, order: number): Promise<Observation> {
+    const observation: Observation = { order, page, width, scheme };
+    const tab = await browserContext.newPage();
+    try {
+      const url = page.url ?? `${this.server!.origin}/${page.servedPath!.split('/').map(encodeURIComponent).join('/')}`;
+      const response = await tab.goto(url, { waitUntil: 'load', timeout: 30_000 });
+      if (!response || response.status() >= 400) {
+        observation.error = `HTTP ${response?.status() ?? 'no response'}`;
+        return observation;
+      }
+      const compiled = this.input.compiled;
+      if (compiled && this.input.config.inject) {
+        const outUrl = this.server && this.outPath ? `${this.server.origin}${this.outPath}` : undefined;
+        const linked = await tab.evaluate(
+          (href) => [...document.querySelectorAll('link[rel~="stylesheet"]')].some((link) => (link as HTMLLinkElement).href === href),
+          outUrl ?? '',
+        );
+        if (!linked) await tab.addStyleTag({ content: compiled.css });
+      }
+      await tab.evaluate(() => document.fonts.ready.then(() => undefined));
+      observation.probe = await tab.evaluate(probe, this.params);
+
+      const contrastRules = this.needsAAA() ? ['color-contrast', 'color-contrast-enhanced'] : ['color-contrast'];
+      const axe = await new AxeBuilder({ page: tab }).withRules(contrastRules).analyze();
+      const nodes = new Map<string, { ratio: number; failsAA: boolean; failsAAA: boolean; background?: string }>();
+      const incomplete = new Set<string>();
+      for (const [list, fails] of [
+        [axe.violations, true],
+        [axe.passes, false],
+      ] as const) {
+        for (const rule of list) {
+          for (const node of rule.nodes) {
+            const selector = node.target.at(-1);
+            if (typeof selector !== 'string') continue;
+            const data = (node.any[0]?.data ?? {}) as { contrastRatio?: number; bgColor?: string };
+            const entry = nodes.get(selector) ?? { ratio: data.contrastRatio ?? 21, failsAA: false, failsAAA: false };
+            if (data.bgColor) entry.background = data.bgColor;
+            if (rule.id === 'color-contrast' && fails) entry.failsAA = true;
+            if (rule.id === 'color-contrast-enhanced' && fails) entry.failsAAA = true;
+            if (data.contrastRatio !== undefined) entry.ratio = Math.min(entry.ratio, data.contrastRatio);
+            nodes.set(selector, entry);
+          }
+        }
+      }
+      for (const rule of axe.incomplete) {
+        if (rule.id !== 'color-contrast') continue;
+        for (const node of rule.nodes) {
+          const selector = node.target.at(-1);
+          if (typeof selector === 'string') incomplete.add(selector);
+        }
+      }
+      const selectors = [...nodes.keys(), ...incomplete];
+      const owners = (await tab.evaluate(probe, { ...this.params, selectors })).owners;
+      observation.contrast = [];
+      observation.incomplete = [];
+      selectors.forEach((selector, i) => {
+        const item = owners[i];
+        if (!item) return;
+        const node = nodes.get(selector);
+        if (node) observation.contrast!.push({ item, ...node });
+        else observation.incomplete!.push(item);
+      });
+
+      if (this.input.screenshots) {
+        mkdirSync(this.input.screenshots, { recursive: true });
+        await tab.screenshot({ path: join(this.input.screenshots, `${pageSlug(page.name)}-${width}-${scheme}.png`), fullPage: true });
+      }
+    } catch (error) {
+      observation.error = firstLine(error);
+    } finally {
+      await tab.close();
+    }
+    return observation;
+  }
+
+  private needsAAA(): boolean {
+    return this.allSets().some((set) => set.contrast && (set.contrast.value as ContrastValue).level === 'AAA');
+  }
+
+  /** Guarantees, source and diagnostic fields of an element's owner. */
+  private resolve(owner: ProbeOwner | undefined): {
+    set: GuaranteeSet;
+    key: string;
+    fields: { component?: string; part?: string; variant?: string };
+    source?: { file: string; line: number; col: number };
+    element?: ElementSource;
+    name: string;
+  } {
+    const compiled = this.input.compiled;
+    if (!compiled) return { set: this.input.auditSet ?? {}, key: '', fields: {}, name: 'page' };
+    if (owner?.cls) {
+      const entry = compiled.map.classes[owner.cls]!;
+      const set = compiled.guarantees.components.get(entry.component) ?? compiled.guarantees.base;
+      const variant = owner.variant ?? entry.variant;
+      const fields = { component: entry.component, ...(entry.part ? { part: entry.part } : {}), ...(variant ? { variant } : {}) };
+      const element = this.sources.get(owner.cls);
+      const name = entry.part ? `${entry.component}.${entry.part}` : entry.component;
+      return { set, key: `class:${owner.cls}`, fields, source: { file: entry.file, line: entry.line, col: entry.col }, ...(element ? { element } : {}), name };
+    }
+    if (owner?.target !== undefined) {
+      const target = compiled.map.targets[owner.target]!;
+      const node = this.targetNodes[owner.target];
+      const set = (node && node.type === 'target' ? compiled.guarantees.targets.get(node) : undefined) ?? compiled.guarantees.base;
+      const element = node && node.type === 'target' ? { body: node.body, context: 'target' as const } : undefined;
+      return { set, key: `target:${owner.target}`, fields: {}, source: { file: target.file, line: target.line, col: target.col }, ...(element ? { element } : {}), name: `target "${target.selector}"` };
+    }
+    return { set: compiled.guarantees.base, key: '', fields: {}, name: 'page' };
+  }
+
+  group(observations: Observation[]): { diagnostics: Diagnostic[]; outsideScope: number } {
+    const failures: Failure[] = [];
+    const theme = this.input.compiled?.theme;
+    for (const obs of observations) {
+      const base = { page: obs.page.name, viewport: obs.width, scheme: obs.scheme };
+      const result = obs.probe!;
+      // fits
+      const overflow = result.overflow.length > 0 ? result.overflow : result.page.scrollWidth > result.page.clientWidth + 1 ? [{ inScope: true, selector: 'html', ...result.page }] : [];
+      for (const o of overflow) {
+        const owner = this.resolve(o.owner);
+        const fits = owner.set.fits?.value;
+        if (!fits || obs.width < fits.min || obs.width > fits.max) continue;
+        const excess = o.scrollWidth - o.clientWidth;
+        failures.push({
+          ...base,
+          code: 'VRN502',
+          item: o,
+          score: -excess,
+          measured: `${excess}px overflow`,
+          expected: 'no overflow',
+          message: (where) => `${owner.name} overflows by ${excess}px (${o.scrollWidth}px of content in ${o.clientWidth}px)${where}.`,
+          fix: () => (owner.element && o.owner?.direct ? fitsFix(owner.element) : undefined),
+        });
+      }
+      // tap
+      for (const t of result.tap) {
+        const owner = this.resolve(t.owner);
+        const min = owner.set.tap?.value;
+        if (min === undefined || (t.width >= min - 0.01 && t.height >= min - 0.01)) continue;
+        failures.push({
+          ...base,
+          code: 'VRN503',
+          item: t,
+          score: Math.min(t.width, t.height),
+          measured: `${round(t.width)}×${round(t.height)}px`,
+          expected: `>= ${min}px`,
+          message: (where) => `Tap target of ${owner.name} is ${round(t.width)}×${round(t.height)}px, below ${min}px${where}.`,
+          tap: t,
+          fix: (group) => {
+            if (!owner.element || !theme || !t.owner?.direct) return undefined;
+            // The smallest width and the smallest height of the group, each with its padding.
+            const narrow = group.reduce((a, b) => (b.tap!.width < a.tap!.width ? b : a)).tap!;
+            const short = group.reduce((a, b) => (b.tap!.height < a.tap!.height ? b : a)).tap!;
+            const padding: [number, number, number, number] = [short.padding[0], narrow.padding[1], short.padding[2], narrow.padding[3]];
+            return tapFix(owner.element, theme, { width: narrow.width, height: short.height, padding }, min);
+          },
+        });
+      }
+      // text >=
+      for (const t of result.text) {
+        const owner = this.resolve(t.owner);
+        const min = owner.set.text;
+        if (!min || t.fontSize >= min.value - 0.01) continue;
+        failures.push({
+          ...base,
+          code: 'VRN504',
+          item: t,
+          score: t.fontSize,
+          measured: `${round(t.fontSize)}px`,
+          expected: `>= ${round(min.value)}px`,
+          message: (where) => `Text of ${owner.name} is ${round(t.fontSize)}px, below the minimum ${round(min.value)}px (\`${min.label}\`)${where}.`,
+          fix: () => (owner.element && theme && t.owner?.direct ? textFix(owner.element, theme, min.value) : undefined),
+        });
+      }
+      // contrast
+      for (const node of obs.contrast ?? []) {
+        const owner = this.resolve(node.item.owner);
+        const contrast = owner.set.contrast?.value;
+        if (!contrast) continue;
+        const fails = contrast.level === 'AAA' ? node.failsAAA : contrast.level === 'AA' ? node.failsAA : node.ratio < contrast.ratio;
+        if (!fails) continue;
+        failures.push({
+          ...base,
+          code: 'VRN500',
+          item: node.item,
+          score: node.ratio,
+          measured: round(node.ratio),
+          expected: `>= ${contrast.level === undefined ? contrast.ratio : `${contrast.ratio} (${contrast.level}, 3 for large text${contrast.level === 'AAA' ? ': 4.5' : ''})`}`,
+          message: (where) => `Text contrast ${round(node.ratio)} of ${owner.name} is below ${contrast.ratio}${where}.`,
+          fix: () => (owner.element && theme ? contrastFix(owner.element, theme, obs.scheme, node.background, contrast.ratio) : undefined),
+        });
+      }
+      for (const item of obs.incomplete ?? []) {
+        const owner = this.resolve(item.owner);
+        if (!owner.set.contrast) continue;
+        failures.push({
+          ...base,
+          code: 'VRN501',
+          item,
+          score: 0,
+          measured: 'unknown',
+          expected: `>= ${owner.set.contrast.value.ratio}`,
+          message: (where) => `Contrast of ${owner.name} could not be measured (gradient, image or overlapping element)${where}: check the screenshot.`,
+        });
+      }
+      // known-classes
+      for (const u of result.unknown) {
+        failures.push({
+          ...base,
+          code: 'VRN403',
+          item: { inScope: true, selector: u.selector },
+          score: 0,
+          measured: u.cls,
+          expected: 'a class of vernis.map.json',
+          message: (where) => `Unknown class \`${u.cls}\`${where}: no component, part or variant generates it.`,
+          fix: () => this.unknownClassFix(obs.page, u.cls),
+        });
+        (failures[failures.length - 1] as Failure & { cls?: string }).cls = u.cls;
+      }
+    }
+
+    // Grouping: same rule and same source element (or same selector without source).
+    const groups = new Map<string, Failure[]>();
+    let outsideScope = 0;
+    const outsideKeys = new Set<string>();
+    for (const failure of failures) {
+      const owner = this.resolve(failure.item.owner);
+      const cls = (failure as Failure & { cls?: string }).cls;
+      const key = `${failure.code}|${cls ?? (owner.key || failure.item.selector)}`;
+      if (!failure.item.inScope) {
+        if (!outsideKeys.has(key)) outsideScope++;
+        outsideKeys.add(key);
+        continue;
+      }
+      const list = groups.get(key) ?? [];
+      list.push(failure);
+      groups.set(key, list);
+    }
+
+    const diagnostics: Diagnostic[] = [];
+    for (const list of groups.values()) {
+      const worst = list.reduce((a, b) => (b.score < a.score ? b : a));
+      const owner = this.resolve(worst.item.owner);
+      const pages = unique(list.map((f) => f.page));
+      const viewports = unique(list.map((f) => f.viewport)).sort((a, b) => a - b);
+      const schemes = this.schemes.filter((s) => list.some((f) => f.scheme === s));
+      const widths = viewports.length === this.viewports.length ? ' at every width' : ` at ${viewports.map((v) => `${v}px`).join(', ')}`;
+      const modes = schemes.length === this.schemes.length ? '' : ` in ${schemes.join(' and ')} mode`;
+      const where = `${widths}${modes}`;
+      const fix = worst.fix?.(list);
+      const cls = (worst as Failure & { cls?: string }).cls;
+      const htmlSource = cls ? this.htmlSource(list, cls) : undefined;
+      const d = diagnostic(worst.code, worst.message(where), {
+        ...(owner.source && !cls ? { span: { file: owner.source.file, start: { line: owner.source.line, col: owner.source.col }, end: { line: owner.source.line, col: owner.source.col } } } : {}),
+        ...(htmlSource ? { span: htmlSource } : {}),
+        fix: fix ? [fix] : [],
+        ...(cls ? {} : owner.fields),
+      });
+      d.where = { pages, selector: worst.item.selector, viewports, schemes };
+      d.occurrences = list.length;
+      d.measured = worst.measured;
+      d.expected = worst.expected;
+      diagnostics.push(d);
+    }
+    return { diagnostics, outsideScope };
+  }
+
+  private htmlSource(list: Failure[], cls: string) {
+    for (const failure of list) {
+      const page = this.pageFile(failure.page);
+      if (!page) continue;
+      const at = classPosition(readFileSync(page.file, 'utf8'), cls);
+      if (at) return { file: page.name, start: at, end: at };
+    }
+    return undefined;
+  }
+
+  private pageFile(name: string): { file: string; name: string } | undefined {
+    const file = resolve(this.input.configDir, name);
+    try {
+      readFileSync(file);
+      return { file, name };
+    } catch {
+      return undefined;
+    }
+  }
+
+  private unknownClassFix(page: PageRef, cls: string): Fix | undefined {
+    if (!page.file) return undefined;
+    return classFix(readFileSync(page.file, 'utf8'), page.name, cls, this.known);
+  }
+}
+
+/** VRN404: a component whose classes appear in none of the checked pages. */
+function unusedComponents(map: SourceMap, observations: Observation[]): Diagnostic[] {
+  const seen = new Set(observations.flatMap((o) => o.probe?.seen ?? []));
+  const result: Diagnostic[] = [];
+  for (const [cls, entry] of Object.entries(map.classes)) {
+    if (entry.part || entry.variant) continue;
+    const used = [...seen].some((s) => s === cls || s.startsWith(`${cls}__`) || s.startsWith(`${cls}--`));
+    if (used) continue;
+    result.push(
+      diagnostic('VRN404', `Component \`${entry.component}\` (class ${cls}) appears in none of the checked pages: its guarantees were not measured.`, {
+        span: { file: entry.file, start: { line: entry.line, col: entry.col }, end: { line: entry.line, col: entry.col } },
+        component: entry.component,
+      }),
+    );
+  }
+  return result;
+}
+
+async function pool<T>(items: readonly T[], size: number, run: (item: T) => Promise<void>): Promise<void> {
+  let next = 0;
+  const workers = Array.from({ length: Math.min(size, items.length) }, async () => {
+    while (next < items.length) await run(items[next++]!);
+  });
+  await Promise.all(workers);
+}
+
+function unique<T>(values: T[]): T[] {
+  return [...new Set(values)];
+}
+
+function round(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+function firstLine(error: unknown): string {
+  return (error instanceof Error ? error.message : String(error)).split('\n')[0]!.trim();
+}

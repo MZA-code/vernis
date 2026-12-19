@@ -152,8 +152,19 @@ describe('compile: declarations (docs/04 §2.5 and §3.3)', () => {
     }
   });
 
-  it('compiles surface none without redefining roles', () => {
-    expect(rule(compileOk('card { surface none }').css, '.v-card')).toBe('.v-card {\nbackground: transparent;\n}');
+  it('compiles surface none as a return to the parent roles (D-046)', () => {
+    const text = rule(compileOk('card { surface none }').css, '.v-card');
+    expect(text).toContain('background: transparent;\ncolor: inherit;\nbox-shadow: none;');
+    for (const role of ['bg', 'fg', 'muted', 'accent', 'border-strong']) expect(text).toContain(`--v-${role}: inherit;`);
+  });
+
+  it('lets a variant with surface none give back the roles its base surface redefined', () => {
+    const { css } = compileOk('button { surface accent; text m; variant ghost { surface none; text m accent } }');
+    const ghost = rule(css, '.v-button--ghost');
+    expect(ghost).toContain('--v-accent: inherit;');
+    // The role given by `text` wins over the color of `surface`, whatever their order.
+    expect(ghost).toContain('color: var(--v-accent);');
+    expect(ghost).not.toContain('color: inherit;');
   });
 
   it('lifts one level above the surface, capped at 3', () => {

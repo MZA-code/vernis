@@ -228,10 +228,12 @@ class Compiler {
   private declarations(body: Block, context: Context, selector: string, level: number, props: Prop[]): Rule[] {
     const children: Rule[] = [];
     let current = level;
+    // A role given by `text` wins over the text color of `surface`, whatever their order (D-046).
+    const textColor = declarations(body).some((d) => d.keyword === 'text' && emit(d, context, level)?.props.some(([p]) => p === 'color'));
     for (const decl of declarations(body)) {
       const emitted = emit(decl, context, current);
       if (!emitted) continue;
-      props.push(...emitted.props);
+      props.push(...(decl.keyword === 'surface' && textColor ? emitted.props.filter(([p]) => p !== 'color') : emitted.props));
       for (const child of emitted.children) children.push({ selector: withSuffix(selector, child.suffix), props: child.props });
       if (emitted.motion) this.motionSelectors.push(selector);
       if (decl.keyword === 'surface') current = surfaceLevelOf(decl, current);
