@@ -73,6 +73,8 @@ const SURFACE_LIGHTNESS: Record<Exclude<SurfaceName, 'accent'>, Record<Scheme, n
 };
 
 const ACCENT_FILL_LIGHTNESS: Record<Scheme, number> = { light: 0.6, dark: 0.65 };
+/** Hues where a darkened fill would turn mustard or olive: keep the fill bright, with near-black text (D-043). */
+const DARK_TEXT_HUES = { from: 80, to: 120 } as const;
 const NEAR_BLACK_L = 0.15;
 const LIGHT_FG_L = 0.97;
 /** A background at or above this lightness is "light" (docs/04 §2.3). */
@@ -132,16 +134,21 @@ function schemeColors(params: ThemeParams, scheme: Scheme, target: number): Sche
   return { gray: ramp, surfaces, shadows: shadows(scheme) };
 }
 
-/** Accent surface: fill, and white or near-black text, adjusted until the target is met. */
+/**
+ * Accent surface (D-043): white text, the fill being darkened until the target is met; except for
+ * yellow hues, which keep a bright fill with near-black text, the fill being lightened if needed.
+ */
 function accentFillColor(params: ThemeParams, scheme: Scheme, target: number): { bg: Color; fg: Color } {
   const chroma = MOODS[params.mood].accentChroma;
   const fill = (l: number) => color(l, chroma, params.hue);
-  const start = fill(ACCENT_FILL_LIGHTNESS[scheme]);
+  const start = ACCENT_FILL_LIGHTNESS[scheme];
+  const yellow = params.hue >= DARK_TEXT_HUES.from && params.hue <= DARK_TEXT_HUES.to;
+  if (!yellow) {
+    const bg = searchLightness(start, 0, fill, WHITE, target);
+    if (bg) return { bg, fg: WHITE };
+  }
   const nearBlack = color(NEAR_BLACK_L, 0, 0);
-  const fg = contrast(start, WHITE) >= contrast(start, nearBlack) ? WHITE : nearBlack;
-  // White text: darken the fill; near-black text: lighten it.
-  const bg = searchLightness(start.l, fg === WHITE ? 0 : 1, fill, fg, target) ?? start;
-  return { bg, fg };
+  return { bg: searchLightness(start, 1, fill, nearBlack, target) ?? fill(start), fg: nearBlack };
 }
 
 function surfaceRoles(

@@ -279,3 +279,9 @@ Les décisions D-001 à D-039 proviennent de la revue du 19 décembre 2026 ([`re
   4. Contrastes WCAG calculés avec `wcagContrast` de `culori` (version 4.0.2 figée), sur les couleurs telles qu'émises.
 - **Raison** : rendre « ramenées dans le gamut en réduisant la chroma » et « dichotomie » déterministes et vérifiables ; le test exhaustif (240 thèmes) passe sans aucun repli sur `fg` pour les rôles colorés.
 - **Docs touchés** : aucun changement de spécification (précisions d'implémentation de 04 §2).
+
+## D-043 — Texte blanc sur l'accent
+- **Date** : 2026-12-19
+- **Décision** : sur la surface `accent`, le texte est blanc et le fond est assombri par dichotomie jusqu'à la cible ; pour les teintes 80 à 120 (jaunes), le texte est quasi noir et le fond est éclairci si nécessaire.
+- **Raison** : avec l'ancienne règle (« ce qui contraste le plus » à L 0.60), le texte était quasi noir pour toutes les teintes, contrairement à l'usage des boutons de marque. En OKLCH, le contraste avec le blanc dépend presque seulement de la luminosité : foncer suffit partout, mais rend les jaunes moutarde ou olive. Choix validé par l'humain.
+- **Docs touchés** : 04 §2.2 et §2.3, 07 (question 11).

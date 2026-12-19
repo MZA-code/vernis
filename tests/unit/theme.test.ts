@@ -74,7 +74,18 @@ describe('generated colors', () => {
   it('put readable text on the accent surface', () => {
     const accent = theme.light.surfaces.accent;
     expect(contrast(accent.fg, accent.bg)).toBeGreaterThanOrEqual(4.5);
-    expect(css(accent.fg)).toMatch(/^oklch\((1 0 0|0\.15 0 0)\)$/);
+  });
+
+  it.each(HUES)('prefer white text on the accent fill, except for yellows (hue %i, D-043)', (hue) => {
+    for (const level of LEVELS) {
+      for (const scheme of ['light', 'dark'] as const) {
+        const { fg, bg } = generateTheme(params({ hue, contrast: level })).theme[scheme].surfaces.accent;
+        const yellow = hue >= 80 && hue <= 120;
+        expect(css(fg)).toBe(yellow ? 'oklch(0.15 0 0)' : 'oklch(1 0 0)');
+        // The fill stays recognizable: not darker than L 0.4 with white text.
+        if (!yellow) expect(bg.l).toBeGreaterThanOrEqual(0.4);
+      }
+    }
   });
 
   it('are deterministic', () => {

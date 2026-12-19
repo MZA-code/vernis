@@ -57,7 +57,7 @@ Les valeurs ci-dessous sont des **valeurs initiales** : elles peuvent être ajus
 | `inverse` | 0.25 | 0.95 |
 | `accent` | voir ci-dessous | voir ci-dessous |
 
-- **Fond `accent`** : teinte `hue`, chroma du `mood`, L 0.60 en clair et 0.65 en sombre. Sa couleur de texte (`fg`) est le blanc (`oklch(1 0 0)`) ou un quasi-noir (L 0.15), selon ce qui contraste le plus. Si la cible n'est pas atteinte, L du fond est ajusté par dichotomie (20 itérations), dans le sens qui augmente le contraste.
+- **Fond `accent`** : teinte `hue`, chroma du `mood`, L de départ 0.60 en clair et 0.65 en sombre. Son texte (`fg`) est **blanc** (`oklch(1 0 0)`), et L du fond est abaissé par dichotomie (20 itérations) jusqu'à atteindre la cible. Exception : pour les teintes jaunes (80 à 120), qu'un fond foncé rendrait moutarde ou olive, le texte est quasi noir (L 0.15) et L du fond est relevé si nécessaire ([D-043](decisions.md)).
 
 ### 2.3 Rôles par surface et matrice de contraste
 
@@ -66,7 +66,7 @@ Chaque surface `S` (`base`, `raised`, `sunken`, `accent`, `inverse`) reçoit, **
 | Rôle sur S | Règle de calcul |
 |---|---|
 | `bg` | fond de S (§2.2) |
-| `fg` | gris de L 0.15 sur fond clair, 0.97 sur fond foncé (seuil : L du fond ≥ 0.6) ; blanc ou quasi-noir sur `accent` |
+| `fg` | gris de L 0.15 sur fond clair, 0.97 sur fond foncé (seuil : L du fond ≥ 0.6) ; blanc, ou quasi-noir pour les jaunes, sur `accent` |
 | `muted` | gris dont le contraste avec `bg` est le plus faible possible tout en restant ≥ T + 0.5 (dichotomie sur L entre `bg` et `fg`) ; `fg` si c'est impossible |
 | `accent` | teinte `hue`, chroma du `mood`, L de départ 0.50 sur fond clair et 0.75 sur fond foncé, éloigné de `bg` par dichotomie jusqu'à un contraste ≥ T + 0.2 ; `fg` si c'est impossible dans le gamut (cas de la surface `accent`) |
 | `success` `warning` `danger` | même règle que `accent`, avec leur teinte et leur chroma |
