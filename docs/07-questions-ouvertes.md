@@ -1,0 +1,27 @@
+# 07 — Questions ouvertes
+
+Les questions tranchées le sont dans [`decisions.md`](decisions.md) ; celles-ci restent à décider par l'humain, ou à éclairer par les expériences.
+
+## Produit
+
+1. **Le nom.** « Vernis » est un nom de code : une fine couche qui protège et met en valeur ce qu'elle recouvre. À confirmer, après vérification de disponibilité (npm, nom de domaine, GitHub).
+2. **TypeScript ou Rust ?** Le prototype est en TypeScript pour aller vite avec Playwright. Comme Rattle, le compilateur pourrait passer en Rust pour la vitesse, mais le goulot d'étranglement sera le rendu navigateur, pas la compilation.
+3. **Des garanties prouvées plutôt que mesurées ?** Les garanties de rendu sont empiriques (un échantillon de largeurs). Peut-on prouver certaines propriétés pour toutes les largeurs, par exemple par analyse d'intervalles sur les contraintes de mise en page ? Ce serait le vrai « Rattle du style ».
+4. **L'esthétique.** Non mesurable aujourd'hui. Piste v2 : une garantie « douce » évaluée par un modèle de vision sur les captures, signalée en avertissement.
+5. **Expressivité contre `raw`.** Quels besoins reviennent le plus souvent dans `raw` ? Les statistiques d'usage doivent guider l'enrichissement du vocabulaire.
+6. **Mouvement et animation.** Quel vocabulaire minimal (`enter fade`, `motion calm`…) sans réintroduire la complexité des keyframes ?
+7. **Contenu dynamique et internationalisation.** Textes longs, mots composés allemands, langues RTL, contenus générés : la garantie `stress` suffira-t-elle ?
+8. **Intégration aux frameworks.** Faut-il des aides pour React, Vue ou Twig (autocomplétion des classes, types générés), ou la convention de classes suffit-elle ?
+9. **Contenu de la *skill*.** Doit-elle inclure des exemples de corrections typiques pour réduire encore les itérations ?
+10. **Licence.** Open source dès le prototype ?
+
+## Ajoutées par la revue du 19 décembre 2026
+
+11. **Valeurs du thème.** Les valeurs chiffrées du doc 04 §2 (espacements, `mood`, fonds des surfaces, ombres) sont des points de départ raisonnables, pas un choix esthétique validé. À revoir avec des captures, éventuellement avec `explore` (v1).
+12. **Modes clair et sombre en intégration.** DTCG ne normalise pas les modes. Faut-il lire des fichiers de tokens par mode, ou des variables CSS redéfinies sous `prefers-color-scheme` ?
+13. **DTCG et variables CSS.** En v0, les valeurs DTCG sont copiées. Faut-il une option pour pointer vers des variables CSS générées par ailleurs à partir de ces tokens (`--ds-color-brand-600`), afin que l'évolution du design system se propage sans recompiler ?
+14. **`target` hors couche.** C'est le seul moyen simple de l'emporter sur le CSS existant, mais cela rend l'ordre de chargement important. À réexaminer avec `no-cascade-conflict` (v1) : peut-être une couche déclarée *après* les couches du site, ou `!important` en couche.
+15. **Sites qui utilisent déjà `@layer`.** L'ordre de nos couches par rapport aux leurs dépend de l'ordre de déclaration. Faut-il une option `layerOrder` dans la configuration ?
+16. **Préfixe par défaut.** `v-` est court mais entre en collision avec Vuetify. Faut-il un préfixe par défaut moins courant (`vn-`) ?
+17. **Déterminisme du rendu.** Polices chargées depuis le réseau, images lentes, animations : faut-il bloquer le réseau extérieur pendant `check`, ou figer les polices, pour que les mesures soient reproductibles ?
+18. **Validation des suggestions.** Le vérificateur pourrait appliquer lui-même la première suggestion et revérifier avant de la proposer (coût : une passe de rendu de plus). Utile en v1 ?

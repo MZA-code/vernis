@@ -1,0 +1,257 @@
+# Journal des décisions
+
+Chaque décision qui complète ou modifie la spécification est consignée ici, **et** reportée dans le document de spécification concerné. Ce journal explique *pourquoi* ; la spécification dit *quoi*.
+
+Modèle :
+
+```markdown
+## D-xxx — Titre court
+- **Date** : AAAA-MM-JJ
+- **Décision** : …
+- **Raison** : … (principe invoqué si possible)
+- **Docs touchés** : …
+```
+
+Les décisions D-001 à D-039 proviennent de la revue du 19 décembre 2026 ([`revue-2026-12-19.md`](revue-2026-12-19.md)).
+
+---
+
+## D-001 — Langue du code et des messages
+- **Date** : 2026-12-19
+- **Décision** : identifiants du code, messages d'erreur, sortie CLI et *skill* en anglais. La spécification reste en français.
+- **Raison** : principe 8 (vocabulaire familier aux modèles) ; cohérence avec les mots-clés anglais ; outil destiné à être partagé. Choix validé par l'humain.
+- **Docs touchés** : 04 §5, CLAUDE.md.
+
+## D-002 — Hiérarchie des documents et procédure de décision
+- **Date** : 2026-12-19
+- **Décision** : en cas de conflit, 01 (principes) > 02 à 05 (spécification) > 06 (plan) > 08 (guide) > 00 (historique). Une décision met à jour la spécification **et** ajoute une entrée ici.
+- **Raison** : sans hiérarchie, deux agents tranchent différemment ; un journal seul laisserait la spécification périmée.
+- **Docs touchés** : CLAUDE.md, 08 §7.
+
+## D-003 — Règles lexicales
+- **Date** : 2026-12-19
+- **Décision** : lecture de « mots » classés en `RANGE`, `RATIO`, `NUMBER`, `LENGTH` (unités `px rem em ch vw vh svh dvh %`), `BYTES` (`kb`), `PATH`, `IDENT` (`[A-Za-z0-9][A-Za-z0-9-]*`, sensible à la casse). `HEX` existe pour diagnostiquer les couleurs littérales. Commentaire = `#` suivi d'une espace, d'une tabulation, d'un `#` ou d'une fin de ligne. CRLF et BOM acceptés ; positions à partir de 1, colonnes en points de code.
+- **Raison** : l'ancienne règle `[a-z][a-z0-9-]*` excluait `2xl`, `3xs`, `AA`, `30kb`, `color.brand.600`, pourtant présents dans les exemples ; `#` comme commentaire avalait silencieusement `text #333`.
+- **Docs touchés** : 02 §3.
+
+## D-004 — Lecture brute de `raw`
+- **Date** : 2026-12-19
+- **Décision** : `raw` suivi de `{` ouvre un bloc lu sans analyse jusqu'à l'accolade appariée (chaînes et commentaires CSS respectés) et validé par Lightning CSS (`VRN107`). Non suivi de `{`, `raw` est une déclaration (`raw max 0`).
+- **Raison** : le CSS contient `#`, des accolades imbriquées et des chaînes ; `policy` utilise `raw` comme mot-clé ordinaire.
+- **Docs touchés** : 02 §7 et §11.
+
+## D-005 — Séparateurs répétables et noms réservés
+- **Date** : 2026-12-19
+- **Décision** : l'EBNF admet des séparateurs multiples et en tête de bloc. Les noms de blocs et les mots-clés du schéma ne peuvent pas nommer un composant (`VRN204`).
+- **Raison** : l'ancienne règle `block` refusait la mise en forme de tous les exemples ; `theme { }` ou `stack { }` rendaient la grammaire ambiguë.
+- **Docs touchés** : 02 §4 et §11.
+
+## D-006 — Imbrication par contexte
+- **Date** : 2026-12-19
+- **Décision** : tableau du doc 02 §4 (une `part` ne contient pas de `part` ; un `variant` peut surcharger une `part` existante ; un `state` ne contient que des déclarations ; `page` n'accepte que `surface` et `text`).
+- **Raison** : l'imbrication n'était pas définie ; c'est la forme la plus simple qui couvre les exemples.
+- **Docs touchés** : 02 §4.
+
+## D-007 — Schéma indexé par contexte
+- **Date** : 2026-12-19
+- **Décision** : chaque mot-clé déclare une signature par contexte (`radius soft` dans `theme`, `radius m` dans un composant, `radius only s m` dans `policy`).
+- **Raison** : plusieurs mots-clés changent de sens selon le bloc ; un schéma plat ne peut pas les décrire.
+- **Docs touchés** : 02 §4, 08 §3.
+
+## D-008 — Sémantique de `use`
+- **Date** : 2026-12-19
+- **Décision** : chemin relatif au fichier courant ; développement en profondeur d'abord ; inclusion unique ; cycle (`VRN206`), fichier absent (`VRN205`) et composant dupliqué (`VRN203`) sont des erreurs ; blocs uniques limités au programme entier.
+- **Raison** : rien n'était défini ; l'ordre de développement fixe aussi l'ordre de sortie du CSS.
+- **Docs touchés** : 02 §2.
+
+## D-009 — `when` et `explore` en v0
+- **Date** : 2026-12-19
+- **Décision** : reconnus par le parseur, refusés par `VRN105`.
+- **Raison** : « parseur complet » contre « hors v0 » ; un refus explicite évite qu'un agent croie la fonctionnalité disponible.
+- **Docs touchés** : 02, 06 §2.
+
+## D-010 — Précisions du vocabulaire
+- **Date** : 2026-12-19
+- **Décision** : `pad [x S] [y S]` (au moins un) ; `width`, `min`, `max` portent sur la taille en ligne ; tous les arguments de `text` sont facultatifs (au moins un) ; `grid min` vaut `16rem` par défaut ; les positions `LENGTH` sont exactement celles du schéma (principe 5 mis à jour).
+- **Raison** : l'exemple `pad y 3xl` contredisait la signature ; `min 44px` était ambigu ; le principe 5 oubliait `width` et `grid min`.
+- **Docs touchés** : 01, 02 §6.
+
+## D-011 — Valeurs par défaut du thème
+- **Date** : 2026-12-19
+- **Décision** : `hue 250`, `mood neutral`, `contrast AA`, `scale 1.25`, `base 16px`, `density comfy`, `radius soft`, `fonts system`, `scheme auto`.
+- **Raison** : sans défaut, `vernis init` et un thème partiel n'avaient pas de sens défini.
+- **Docs touchés** : 02 §9.
+
+## D-012 — Échelles chiffrées
+- **Date** : 2026-12-19
+- **Décision** : tableau du doc 04 §2.1 (espacements par unité × multiplicateur, exposants de `SIZE`, hauteurs de ligne, graisses, ombres 0 à 3, `lift` = +1, durée `150ms`). Valeurs initiales ajustables, avec consignation.
+- **Raison** : les snapshots de J3 exigent des valeurs exactes ; « géométrique selon `density` » ne suffisait pas ; les durées et les ombres étaient citées sans être définies.
+- **Docs touchés** : 04 §2.1.
+
+## D-013 — Effet chiffré de `mood`
+- **Date** : 2026-12-19
+- **Décision** : tableau du doc 04 §2.2, dont `warm` (gris teintés vers 60) et `cool` (vers 250).
+- **Raison** : `warm` et `cool` n'avaient aucun effet défini.
+- **Docs touchés** : 04 §2.2.
+
+## D-014 — Variables `--v-*` normatives
+- **Date** : 2026-12-19
+- **Décision** : liste du doc 04 §2.4, dont `--v-surface-<S>-<R>` et les rôles courants. Les anciens noms `--v-on-accent`, `--v-on-accent-muted` et `--v-surface-raised` sont remplacés par `--v-surface-accent-fg`, `--v-surface-accent-muted` et `--v-surface-raised-bg`.
+- **Raison** : ces variables sont une API publique (blocs `raw`, CSS des sites) ; `--v-on-accent-muted` était utilisé sans être défini.
+- **Docs touchés** : 04 §2.4 et §3.
+
+## D-015 — Surfaces, rôles locaux et matrice de contraste
+- **Date** : 2026-12-19
+- **Décision** : chaque surface porte une valeur par rôle et par mode, calculée selon le doc 04 §2.3 ; la matrice testée par J2 est 6 rôles × 5 surfaces × 2 modes, plus `border-strong` ≥ 3. `surface` fixe aussi `color`.
+- **Raison** : « chaque paire rôle-surface » n'était pas énumérée ; l'accent sert de fond et de texte ; sans `color`, un texte sans rôle explicite héritait d'une couleur déjà calculée et devenait illisible sur `surface accent`.
+- **Docs touchés** : 04 §2.3 et §2.5.
+
+## D-016 — Précédence des garanties
+- **Date** : 2026-12-19
+- **Décision** : jeu intégré → `defaults` (remplace règle par règle) → composant (renforce librement, affaiblit seulement avec `relax`) → `policy` en plancher. Affaiblir sans `relax` : `VRN210` ; relâcher une politique : `VRN211`.
+- **Raison** : « la plus stricte l'emporte toujours » contredisait la possibilité de relâcher un défaut.
+- **Docs touchés** : 03 §1.
+
+## D-017 — Règles de projet et `css-budget`
+- **Date** : 2026-12-19
+- **Décision** : `known-classes` et `focus-visible` toujours actifs ; `css-budget` seulement s'il est déclaré ; mesuré sur le CSS minifié, gzip niveau 9, 1 kb = 1 000 octets.
+- **Raison** : leur activation par défaut et l'unité n'étaient pas précisées.
+- **Docs touchés** : 03 §1.1 et §3.
+
+## D-018 — Mesure de `fits`
+- **Date** : 2026-12-19
+- **Décision** : largeurs = `viewports` ∩ plage ; hauteur 800 px ; tolérance 1 px ; éléments `truncate` exemptés.
+- **Raison** : deux listes de largeurs différentes (doc 03 et doc 04) ; `truncate` échouait par construction.
+- **Docs touchés** : 03 §3.1, 04 §7.
+
+## D-019 — Mesure de `tap`
+- **Date** : 2026-12-19
+- **Décision** : exemption des éléments `display: inline`, invisibles ou désactivés ; la suggestion est le plus petit `pad` suffisant.
+- **Raison** : avec `tap >= 44px` par défaut, tout lien dans un paragraphe échouait ; WCAG 2.5.8 exempte les cibles en ligne.
+- **Docs touchés** : 03 §3.2, 04 §4.
+
+## D-020 — Contraste : `incomplete` et thème
+- **Date** : 2026-12-19
+- **Décision** : les nœuds `incomplete` d'axe produisent l'avertissement `VRN501` ; une garantie plus stricte que le thème produit l'avertissement `VRN305`.
+- **Raison** : dégradés et images (cas typique de `raw`) donnent des résultats indécidables ; deux sens de `contrast` cohabitaient sans règle.
+- **Docs touchés** : 03 §1.2 et §3.3.
+
+## D-021 — Périmètre de `check`
+- **Date** : 2026-12-19
+- **Décision** : seuls les éléments à classe préfixée, ceux visés par `target`, et leurs descendants produisent des diagnostics ; le reste est compté (`summary.outsideScope`).
+- **Raison** : en intégration, les défauts du site existant auraient fait échouer toute vérification.
+- **Docs touchés** : 03 §3.4.
+
+## D-022 — Format unique des diagnostics et catalogue de codes
+- **Date** : 2026-12-19
+- **Décision** : un seul format pour toutes les familles d'erreurs, avec `code`, `severity`, `rule`, `message` ; codes stables `VRN1xx` à `VRN9xx`, catalogue dans `src/schema/diagnostics.ts`.
+- **Raison** : CLAUDE.md exigeait un code que le format ne prévoyait pas ; les erreurs de syntaxe et de configuration n'avaient pas de format.
+- **Docs touchés** : 04 §5.
+
+## D-023 — Corrections sous forme de modifications de texte
+- **Date** : 2026-12-19
+- **Décision** : `fix[].edits[]` = `{ file, range { start, end }, newText }`, plage vide = insertion.
+- **Raison** : `replace`/`with`/`at` ne permettait ni insertion ni plage exacte, ce qui fragilisait l'application automatique de J6.
+- **Docs touchés** : 04 §5.
+
+## D-024 — Sortie JSON et ordre
+- **Date** : 2026-12-19
+- **Décision** : objet `{ version, ok, summary, diagnostics }` ; tri : gravité, occurrences, fichier, ligne, colonne, code.
+- **Raison** : un tableau ne permettait pas de rapporter le résumé (`raw`, troncature, hors périmètre) ; « les plus fréquentes d'abord » n'était pas un ordre total.
+- **Docs touchés** : 04 §5.
+
+## D-025 — Couche thème en intégration
+- **Date** : 2026-12-19
+- **Décision** : uniquement des variables `--v-*` ; ni `color-scheme`, ni reset, ni `page` (`VRN212`).
+- **Raison** : `color-scheme: light dark` sur `:root` changeait le rendu des contrôles du site existant.
+- **Docs touchés** : 04 §3.2, 05 §1.
+
+## D-026 — `target` hors couche
+- **Date** : 2026-12-19
+- **Décision** : les règles `target` sont émises hors couche, en fin de `vernis.css`, qui doit être chargé après le CSS du site.
+- **Raison** : dans une couche, elles perdaient toujours contre le CSS existant hors couche, c'est-à-dire sur les éléments mêmes qu'elles visent. Solution la plus simple ; à revoir (question 14 du doc 07).
+- **Docs touchés** : 04 §3.2, 05 §4.
+
+## D-027 — Import de tokens et `map`
+- **Date** : 2026-12-19
+- **Décision** : DTCG → valeurs copiées, alias résolus ; `css-vars` → références `var()`. Joker vers une échelle seulement si les suffixes sont des noms de crans, sinon mapping cran par cran. Rôles requis `bg`, `fg`, `accent` ; dérivation des autres par `color-mix()`. Contraste insuffisant à l'import : avertissement `VRN304`.
+- **Raison** : un fichier DTCG ne définit pas de variables CSS ; `spacing.* -> space` n'avait pas de sémantique ; `-> neutral` visait un rôle inexistant ; surfaces et `on-accent` n'étaient pas dérivés.
+- **Docs touchés** : 05 §2.
+
+## D-028 — Modes en intégration
+- **Date** : 2026-12-19
+- **Décision** : un seul jeu de valeurs (clair) en v0 ; `schemes` vaut `["light"]` par défaut en intégration.
+- **Raison** : DTCG ne normalise pas les modes ; vérifier un mode sombre que le site ne gère pas ne produirait que du bruit.
+- **Docs touchés** : 04 §7, 05 §2.2.
+
+## D-029 — Options de CLI et fichiers produits
+- **Date** : 2026-12-19
+- **Décision** : `--pages`, `--screenshots`, `--minify` ; map, rapport et CSS dans le dossier de `out` ; nommage des captures fixé.
+- **Raison** : `check --pages` et les captures étaient utilisés (doc 05, J7) sans être définis.
+- **Docs touchés** : 04 §6.
+
+## D-030 — Configuration
+- **Date** : 2026-12-19
+- **Décision** : `mode` vaut `"create"` ou `"integrate"` ; chemins relatifs au fichier de configuration ; pages-fichiers servies par un serveur HTTP local (`root`) ; clés `viewportHeight` et `root` ajoutées ; Lightning CSS figé, cibles Chrome 111, Firefox 113, Safari 16.4.
+- **Raison** : valeur d'intégration inconnue ; `file://` fausse polices et requêtes ; des cibles implicites rendaient les préfixes non déterministes.
+- **Docs touchés** : 04 §3.3 et §7.
+
+## D-031 — Contenu du reset et place de `page`
+- **Date** : 2026-12-19
+- **Décision** : reset minimal listé au doc 04 §3.1 ; le bloc `page` est émis sur `body` dans la couche `vernis.reset`.
+- **Raison** : le contenu du reset n'était pas défini ; éviter d'ajouter une couche.
+- **Docs touchés** : 04 §3.1.
+
+## D-032 — Jalon J0 et scripts npm
+- **Date** : 2026-12-19
+- **Décision** : J0 (git, configuration TypeScript, vitest, `.gitattributes`) ; scripts `typecheck`, `test:unit`, `test:render`, `skill`.
+- **Raison** : le dossier n'était pas un dépôt git alors que la règle impose un commit par jalon ; séparer les tests navigateur garde les tests unitaires rapides.
+- **Docs touchés** : 06 §3 et §5, CLAUDE.md.
+
+## D-033 — Format des fixtures
+- **Date** : 2026-12-19
+- **Décision** : `fixtures/<règle>/<cas>/{main.vrn, index.html, expected.json}`, avec `closedLoop` ; thème fixe ; liste des 15 cas invalides de J1. Le texte trop petit de J5 passe de 10 px à 9 px.
+- **Raison** : J4 à J6 sont pilotés par les données ; avec certains thèmes, 10 px n'est pas sous `xs`.
+- **Docs touchés** : 06 §6.
+
+## D-034 — Critère de non-régression de J7
+- **Date** : 2026-12-19
+- **Décision** : comparaison pixel à pixel avec et sans `vernis.css`, en masquant la fonctionnalité et les éléments visés par `target`.
+- **Raison** : « capture identique hors de la zone » contredisait l'usage volontaire de `target`.
+- **Docs touchés** : 06 §5.
+
+## D-035 — Format et budget de la *skill*
+- **Date** : 2026-12-19
+- **Décision** : format Agent Skills (en-tête `name`, `description`) ; budget mesuré par l'API de comptage si une clé existe, sinon `caractères / 3.5` ≤ 1 800.
+- **Raison** : « moins de 2 000 tokens » n'était pas mesurable sans clé.
+- **Docs touchés** : 06 §5 et §9.
+
+## D-036 — Protocole des expériences
+- **Date** : 2026-12-19
+- **Décision** : briefs et scripts dans `experiments/` ; accord de l'humain avant toute exécution payante ; résultats dans `docs/experiences.md`.
+- **Raison** : E2 et E3 lancent des agents, donc consomment de l'API.
+- **Docs touchés** : 06 §8, `experiences.md`.
+
+## D-037 — Déterminisme multiplateforme
+- **Date** : 2026-12-19
+- **Décision** : sortie en LF, chemins avec `/` dans la map et le rapport, ordre de sortie = ordre de la source (pas de tri alphabétique).
+- **Raison** : le développement se fait aussi sous Windows ; « tri stable » ne disait pas sur quelle clé.
+- **Docs touchés** : 04 §3.3 et §3.4, 08 §5.
+
+## D-038 — `known-classes` sur le DOM rendu
+- **Date** : 2026-12-19
+- **Décision** : la règle s'exécute sur le DOM rendu de chaque page ; la doc avertit de la collision du préfixe `v-` avec Vuetify.
+- **Raison** : en intégration, les pages sont des URL dont le HTML est souvent produit par JavaScript.
+- **Docs touchés** : 03 §3, 05 §5.
+
+## D-039 — Comptage de `raw` et portée des réservations
+- **Date** : 2026-12-19
+- **Décision** : lignes non vides et pas uniquement des commentaires, additionnées sur tout le composant ; les règles `only` et `only in` s'appliquent aussi aux variantes, parties, états et `target`.
+- **Raison** : ni l'unité de `raw max` ni la portée de `only in` n'étaient définies.
+- **Docs touchés** : 02 §7, 03 §5.
+
+## D-040 — Outillage de J0
+- **Date** : 2026-12-19
+- **Décision** : dépendances de développement en version exacte (`typescript` 7.1.2, `vitest` 5.1.2, `@types/node` 26.6.12) ; les autres dépendances du doc 06 §3 sont ajoutées au jalon qui en a besoin. `tsconfig.json` strict (plus `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax`) sert au `typecheck` ; `tsconfig.build.json` compile `src/` vers `dist/`. `test:unit` et `test:render` filtrent par chemin (`vitest run tests/unit/`), car `--dir` ne trouve aucun test avec vitest 5. Le script `skill` existe dès J0 mais échoue avec un message explicite jusqu'à J8. La commande `init` est rattachée à J3.
+- **Raison** : versions figées pour le déterminisme (principe 11) ; n'installer que le nécessaire ; `init` n'était rattachée à aucun jalon.
+- **Docs touchés** : 06 §3.

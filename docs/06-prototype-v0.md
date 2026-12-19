@@ -1,0 +1,159 @@
+# 06 — Prototype v0
+
+## 1. Ce que le prototype doit prouver
+
+| Hypothèse | Mesure |
+|---|---|
+| **H1 — Économie** : pour un même rendu, l'agent écrit nettement moins de tokens qu'en CSS ou en Tailwind | expérience E1 |
+| **H2 — Fiabilité** : les garanties attrapent les défauts habituels (mobile, contraste, zones tactiles) avant que l'humain ne les voie | expérience E2 |
+| **H3 — Intégration** : on peut ajouter une fonctionnalité à un design system existant sans le casser ni s'en écarter | expérience E3 |
+
+## 2. Périmètre
+
+**Dans la v0**
+
+- Parseur complet de la grammaire (doc 02 §11), avec des erreurs de syntaxe localisées ; `when` et `explore` sont reconnus et refusés (`VRN105`).
+- Générateur de thème (doc 04 §2).
+- Vocabulaire v0 : `stack`, `row`, `grid`, `switch`, `center`, `pad`, `surface`, `radius`, `border`, `width`, `min`, `max`, `ratio`, `text`, `measure`, `truncate`, `interactive`, `lift`, `part`, `variant`, `state`, `raw`, `page`, `target`, `use`.
+- `defaults`, `policy`, `ensures`, `relax`.
+- Garanties v0 (doc 03) : `contrast`, `fits`, `tap`, `text >=`, `only-theme-values`, `reduced-motion`, `css-budget`, `known-classes`, `focus-visible` (statique).
+- Import `dtcg` et `css-vars`, avec `map`.
+- CLI : `init`, `build`, `check`, `audit`, sortie texte et JSON, captures (`--screenshots`).
+- `vernis.map.json`, catalogue de diagnostics et suggestions de correction.
+- *Skill* d'écriture pour agents, générée depuis le schéma.
+- Deux exemples complets et trois expériences.
+
+**Hors v0** : `explore`, `when`, `watch`, garanties v1, import Tailwind et Style Dictionary, modes clair/sombre en intégration, extension d'éditeur (LSP), réécriture en Rust.
+
+## 3. Stack technique
+
+| Besoin | Choix | Raison |
+|---|---|---|
+| Langage | TypeScript strict, ESM, Node 22+ | même écosystème que Playwright, itération rapide |
+| Parseur | descente récursive écrite à la main | meilleurs messages d'erreur, reprise après erreur |
+| Couleurs | `culori` | OKLCH, contraste WCAG, retour dans le gamut sRGB |
+| Post-traitement CSS | `lightningcss` (version exacte figée) | validation des blocs `raw`, préfixes, minification, rapidité |
+| Navigateur | `playwright` (Chromium) | rendu réel, contextes parallèles, captures |
+| Accessibilité | `@axe-core/playwright` | mesure de contraste fiable et éprouvée |
+| Fichiers | `fast-glob` | sélection des pages |
+| Serveur de pages | module `node:http` | servir les pages-fichiers sans dépendance |
+| Compression | module `node:zlib` | mesure de `css-budget` |
+| CLI | `cac` | léger |
+| Tests | `vitest` | rapide, snapshots |
+
+Le CSS produit ne dépend d'aucune bibliothèque. Toute dépendance supplémentaire est une décision à consigner.
+
+### Scripts npm
+
+| Script | Rôle |
+|---|---|
+| `npm run build` | compile le CLI dans `dist/` |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run test:unit` | tests sans navigateur (parseur, thème, compilation, garanties statiques, rapport) |
+| `npm run test:render` | tests qui lancent Chromium (vérificateur, boucle fermée, intégration) |
+| `npm test` | les deux |
+| `npm run skill` | régénère `skill/vernis-authoring/SKILL.md` depuis le schéma |
+
+## 4. Organisation du dépôt
+
+```text
+vernis/
+├── CLAUDE.md
+├── README.md
+├── docs/                    # cette spécification, decisions.md, experiences.md
+├── src/
+│   ├── schema/              # mots-clés par contexte et catalogue des diagnostics (source unique)
+│   ├── parser/              # lexer, parseur, AST, erreurs de syntaxe
+│   ├── resolve/             # use, theme from, policy, defaults, valeurs effectives des garanties
+│   ├── theme/               # générateur et import de thèmes
+│   ├── compile/             # programme résolu → CSS, vernis.map.json
+│   ├── checks/
+│   │   ├── static/          # only-theme-values, reduced-motion, budget, focus-visible, politiques
+│   │   └── render/          # contrast, fits, tap, text-min, known-classes (scripts injectés)
+│   ├── verify/              # serveur de pages, orchestration Playwright, regroupement, suggestions
+│   ├── report/              # formats texte et JSON
+│   └── cli.ts
+├── skill/vernis-authoring/SKILL.md   # généré depuis src/schema
+├── examples/
+│   ├── landing/             # mode création
+│   └── ds-integration/      # mode intégration (tokens DTCG + CSS existant)
+├── fixtures/                # cas pilotés par les données (§6)
+├── experiments/             # briefs, sources et scripts des expériences (§8)
+└── tests/
+```
+
+## 5. Jalons
+
+Chaque jalon se termine par des tests verts, une mise à jour de `docs/decisions.md` si des choix ont été faits, et **un commit**. La définition de « terminé » est détaillée au doc 08 §6.
+
+| # | Jalon | Terminé quand |
+|---|---|---|
+| J0 | Amorçage | `git init` ; `package.json` (scripts du §3), `tsconfig.json` strict, `vitest`, `.gitattributes` (`* text=auto eol=lf`), `.gitignore` ; un test trivial vert ; `npm run typecheck` vert |
+| J1 | Schéma, lexer, parseur, AST | tous les exemples des docs 02, 03 et 05 sont analysés sans erreur (sauf l'exemple `explore` du doc 02 §8, qui doit produire `VRN105`) ; 15 fichiers invalides (§6.2) produisent le code attendu, avec ligne et colonne |
+| J2 | Générateur de thème | test **exhaustif** : 12 teintes (0, 30 … 330) × 5 `mood` × 2 modes × `AA` et `AAA` = 240 thèmes ; pour chacun, la matrice du doc 04 §2.3 atteint la cible |
+| J3 | Compilation en CSS | `examples/landing/style/main.vrn` créé (à partir du doc 02 §10, complété : tarifs, FAQ, pied de page) ; snapshots stables pour lui et pour les exemples des docs 02 et 05 ; même entrée, même sortie à l'octet près (deux compilations comparées) ; `vernis.map.json` présent |
+| J4 | Garanties statiques et politiques | une fixture par règle statique et par règle de politique, détectée avec le bon code et la bonne position ; les exemples passent |
+| J5 | Vérificateur de rendu | pages HTML de `examples/landing` écrites ; les fixtures défectueuses (débordement à 320 px, texte peu contrasté en sombre, bouton de 30 px, texte de 9 px, classe `v-*` inconnue) sont toutes détectées ; les exemples propres passent ; `--screenshots` produit les captures |
+| J6 | Diagnostics et suggestions | sur chaque fixture concernée, **appliquer automatiquement la première suggestion corrige le diagnostic** (test en boucle fermée) ; sortie texte et JSON conformes au doc 04 §5 |
+| J7 | Mode intégration | `examples/ds-integration` créé (§7) : import DTCG, `policy`, `target` ; **aucune régression** : captures de la page avec et sans `vernis.css` identiques pixel à pixel, une fois masqués les éléments de la fonctionnalité et ceux visés par `target` (option `mask` des captures Playwright) |
+| J8 | *Skill* agent | `SKILL.md` généré depuis le schéma, au format Agent Skills (en-tête YAML `name` et `description`), avec un exemple et la boucle « check puis corriger » ; budget vérifié par un test (§9) |
+| J9 | Expériences | `docs/experiences.md` rempli avec les résultats de E1, E2 et E3 |
+
+## 6. Fixtures
+
+### 6.1 Format
+
+Chaque cas est un dossier, ce qui permet d'écrire les tests J4 à J6 une seule fois, pilotés par les données :
+
+```text
+fixtures/<règle>/<cas>/
+├── main.vrn          # source, défaut volontaire compris
+├── index.html        # page (absente pour les cas purement statiques)
+├── vernis.config.json   # facultatif ; sinon une configuration par défaut de test
+└── expected.json     # diagnostics attendus
+```
+
+```json
+{
+  "exit": 1,
+  "diagnostics": [ { "code": "VRN503", "source": { "line": 4, "col": 3 } } ],
+  "closedLoop": true
+}
+```
+
+`closedLoop: true` signifie : appliquer la première correction du premier diagnostic, recompiler et revérifier ne doit plus produire ce diagnostic (J6). Les fixtures utilisent un thème fixe (`hue 250`, valeurs par défaut), pour que les seuils exprimés en crans (`text >= xs`) aient une valeur connue. Les défauts que le thème rend impossibles par construction (contraste) sont obtenus par un bloc `raw` ou par le CSS de la page.
+
+### 6.2 Les 15 fichiers invalides de J1
+
+Bloc non fermé (`VRN102`) · chaîne non fermée (`VRN101`) · `raw` non fermé (`VRN102`) · caractère invalide (`VRN100`) · unité inconnue `16pt` (`VRN104`) · mot-clé inconnu avec suggestion `stak` → `stack` (`VRN200`) · valeur hors échelle `pad huge` (`VRN201`) · argument requis manquant `switch gap m` (`VRN202`) · nom réservé (`VRN204`) · composant dupliqué (`VRN203`) · `part` dans une `part` (`VRN209`) · variante qui surcharge une partie inconnue (`VRN208`) · `when` (`VRN105`) · `relax` sans raison (`VRN210`) · cycle de `use` (`VRN206`).
+
+## 7. Exemples à livrer
+
+- **`examples/landing`** (J3, puis J5) : une landing page (hero, fonctionnalités, tarifs, FAQ, pied de page), thème généré, mode sombre automatique. Contenu : `vernis.config.json`, `style/main.vrn`, `index.html` (et éventuellement d'autres pages).
+- **`examples/ds-integration`** (J7) : un petit faux site e-commerce avec son propre CSS (`site/`), ses tokens DTCG (`tokens.json`), `style/theme.vrn` (`theme from` + `policy`) et une configuration en `"mode": "integrate"`. On y ajoute une fonctionnalité « tableau comparatif de produits » écrite en Vernis (`style/compare-table.vrn`). Les pages sont des fichiers servis par le serveur local.
+
+## 8. Expériences de validation
+
+Les briefs, les sources produites et les scripts de comptage vivent dans `experiments/` ; les résultats vont dans `docs/experiences.md` (gabarit fourni).
+
+**E1 — Tokens.** La même landing page écrite en (a) CSS classique, (b) Tailwind, (c) Vernis, à rendu comparable (captures à l'appui). Comptage des tokens avec l'endpoint de comptage de l'API Anthropic si une clé est disponible (`ANTHROPIC_API_KEY`), sinon en caractères. On compte aussi le coût de la *skill*, amorti sur une session.
+
+**E2 — Défauts.** Le même brief (`experiments/e2-defects/brief.md`) confié cinq fois à un agent en Tailwind et cinq fois en Vernis, puis `vernis audit` sur les dix résultats. On compare le nombre de violations livrées et le nombre d'itérations nécessaires.
+
+**E3 — Design system.** Trois fonctionnalités ajoutées à `examples/ds-integration`. On compte les violations de `policy`, les lignes de `raw` et les régressions visuelles.
+
+**Protocole** : E2 et E3 demandent de lancer des agents, donc de consommer de l'API. L'agent qui développe Vernis prépare les briefs et les scripts, puis **demande l'accord de l'humain** avant toute exécution payante, ou lui laisse les lancer. Les résultats sont notés honnêtement, y compris s'ils invalident une hypothèse.
+
+## 9. Budget de la *skill*
+
+Moins de 2 000 tokens. Le test de J8 mesure avec l'endpoint de comptage de l'API Anthropic si `ANTHROPIC_API_KEY` est défini ; sinon, il estime `caractères / 3.5` et exige une estimation ≤ 1 800, pour garder une marge.
+
+## 10. Critères d'acceptation de la v0
+
+- [ ] `vernis check` passe au vert sur les deux exemples.
+- [ ] Toutes les fixtures défectueuses sont détectées, avec le bon code et la bonne position source.
+- [ ] Le test en boucle fermée de J6 passe.
+- [ ] Le CSS produit est déterministe (à l'octet près, y compris entre Windows, macOS et Linux) et sans dépendance.
+- [ ] Le mode intégration ne modifie pas le rendu de la page existante hors de la fonctionnalité et des `target`.
+- [ ] La *skill* fait moins de 2 000 tokens.
+- [ ] Les résultats de E1, E2 et E3 sont documentés.

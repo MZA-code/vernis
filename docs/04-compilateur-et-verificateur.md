@@ -1,0 +1,391 @@
+# 04 — Compilateur et vérificateur
+
+## 1. Pipeline
+
+```text
+.vrn ─► 1. analyse (lexer + parseur) ─► AST avec positions
+     ─► 2. résolution (use, schéma par contexte, theme from, policy, defaults)
+     ─► 3. génération du thème (tokens OKLCH, contrastes garantis)
+     ─► 4. compilation en CSS (@layer, variables, classes)
+     ─► 5. post-traitement (Lightning CSS : validation, préfixes, minification sur option)
+     ─► 6. garanties statiques
+     ─► 7. rendu et mesures (Playwright + Chromium + axe-core)
+     ─► 8. rapport (texte ou JSON, vernis-report.json) et vernis.map.json
+```
+
+Les étapes 1 à 6 forment `vernis build`. `vernis check` ajoute les étapes 7 et 8. Chaque étape **collecte** ses diagnostics au lieu de s'arrêter à la première erreur ; une erreur de syntaxe ou de configuration (code de sortie 2) arrête le pipeline après l'étape où elle survient.
+
+## 2. Génération du thème (mode création)
+
+Tous les calculs se font en **OKLCH**, puis les couleurs sont ramenées dans le gamut sRGB en réduisant la chroma. Les valeurs émises sont arrondies à 3 décimales (L, C) et à l'entier (H) ; **les contrastes sont vérifiés après arrondi et après retour dans le gamut**, sur les valeurs réellement émises.
+
+Les valeurs ci-dessous sont des **valeurs initiales** : elles peuvent être ajustées pendant J2, à condition de consigner le changement dans `decisions.md` ([D-012](decisions.md), [D-013](decisions.md)).
+
+### 2.1 Échelles
+
+| Échelle | Règle |
+|---|---|
+| Espacements | `unité × multiplicateur`. Unité selon `density` : `compact` 0.75rem · `comfy` 1rem · `airy` 1.25rem. Multiplicateurs : `3xs` 0.125 · `2xs` 0.25 · `xs` 0.5 · `s` 0.75 · `m` 1 · `l` 1.5 · `xl` 2 · `2xl` 3 · `3xl` 4. `0` est émis comme `0`. |
+| Texte | `base × scale^n`, en `rem` (arrondi à 4 décimales), avec n : `xs` −2 · `s` −1 · `m` 0 · `l` 1 · `xl` 2 · `2xl` 3 · `3xl` 4 · `4xl` 5. |
+| Hauteur de ligne | 1.5 pour `xs` à `l`, 1.2 pour `xl` à `4xl`. |
+| Graisses | `regular` 400 · `medium` 500 · `strong` 700. |
+| Arrondis | `sharp` : s 0 · m 2px · l 4px ; `soft` : 4px · 8px · 12px ; `round` : 8px · 16px · 24px. `none` = 0, `full` = 9999px. |
+| Ombres | niveaux 0 (aucune) à 3. Clair : 1 = `0 1px 2px oklch(0 0 0 / 0.06), 0 1px 3px oklch(0 0 0 / 0.10)` ; 2 = `0 2px 4px oklch(0 0 0 / 0.06), 0 4px 8px oklch(0 0 0 / 0.10)` ; 3 = `0 4px 8px oklch(0 0 0 / 0.08), 0 12px 24px oklch(0 0 0 / 0.12)`. Sombre : mêmes géométries, opacités doublées. |
+| Mouvement | une durée `150ms` et une courbe `cubic-bezier(0.2, 0, 0, 1)`. |
+| Polices | `system` = `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif` ; `mono` par défaut = `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` ; une police nommée est suivie de la pile système. `display` vaut `body` s'il n'est pas défini. |
+| Focus | anneau `2px solid`, décalé de `2px`, dans la couleur du rôle `accent` de la surface courante. |
+
+### 2.2 Teintes et `mood`
+
+| `mood` | chroma de l'accent | chroma des gris | teinte des gris |
+|---|---|---|---|
+| `neutral` | 0.12 | 0.005 | `hue` |
+| `muted` | 0.08 | 0.004 | `hue` |
+| `vivid` | 0.18 | 0.010 | `hue` |
+| `warm` | 0.13 | 0.015 | 60 |
+| `cool` | 0.12 | 0.015 | 250 |
+
+- **Rampe de gris** : 12 niveaux, L de 0.99 (`gray-1`) à 0.15 (`gray-12`) par pas égaux. En sombre, la rampe est inversée (`gray-1` devient le plus foncé).
+- **Sémantiques** : `success` teinte 145, `warning` 75, `danger` 25, chroma 0.14.
+- **Fonds des surfaces** (L, avec la chroma et la teinte des gris) :
+
+| Surface | Clair | Sombre |
+|---|---|---|
+| `base` | 0.985 | 0.18 |
+| `raised` | 1.0 | 0.23 |
+| `sunken` | 0.955 | 0.15 |
+| `inverse` | 0.25 | 0.95 |
+| `accent` | voir ci-dessous | voir ci-dessous |
+
+- **Fond `accent`** : teinte `hue`, chroma du `mood`, L 0.60 en clair et 0.65 en sombre. Sa couleur de texte (`fg`) est le blanc (`oklch(1 0 0)`) ou un quasi-noir (L 0.15), selon ce qui contraste le plus. Si la cible n'est pas atteinte, L du fond est ajusté par dichotomie (20 itérations), dans le sens qui augmente le contraste.
+
+### 2.3 Rôles par surface et matrice de contraste
+
+Chaque surface `S` (`base`, `raised`, `sunken`, `accent`, `inverse`) reçoit, **dans chaque mode**, une valeur pour chacun des rôles. Cible T : `AA` = 4.5, `AAA` = 7.
+
+| Rôle sur S | Règle de calcul |
+|---|---|
+| `bg` | fond de S (§2.2) |
+| `fg` | gris de L 0.15 sur fond clair, 0.97 sur fond foncé (seuil : L du fond ≥ 0.6) ; blanc ou quasi-noir sur `accent` |
+| `muted` | gris dont le contraste avec `bg` est le plus faible possible tout en restant ≥ T + 0.5 (dichotomie sur L entre `bg` et `fg`) ; `fg` si c'est impossible |
+| `accent` | teinte `hue`, chroma du `mood`, L de départ 0.50 sur fond clair et 0.75 sur fond foncé, éloigné de `bg` par dichotomie jusqu'à un contraste ≥ T + 0.2 ; `fg` si c'est impossible dans le gamut (cas de la surface `accent`) |
+| `success` `warning` `danger` | même règle que `accent`, avec leur teinte et leur chroma |
+| `border-subtle` | gris de contraste ≈ 1.3 avec `bg` (décoratif) |
+| `border-strong` | gris de contraste ≥ 3 avec `bg` (WCAG 1.4.11) |
+
+Les marges (+ 0.5, + 0.2) absorbent les arrondis. **Matrice garantie** (test exhaustif de J2) : pour chaque mode, chaque surface et chacun des rôles `fg muted accent success warning danger`, contraste avec `bg` ≥ T ; et `border-strong` ≥ 3. Un échec du générateur est un bogue ; s'il vient de paramètres extrêmes, il produit `VRN301`.
+
+### 2.4 Variables émises (API publique)
+
+Ces noms sont **normatifs** : les blocs `raw` et le CSS des sites peuvent s'en servir. Les ajouter est libre, les renommer exige une décision.
+
+| Variable | Contenu |
+|---|---|
+| `--v-space-3xs` … `--v-space-3xl` | espacements |
+| `--v-text-xs` … `--v-text-4xl` | tailles de texte |
+| `--v-leading-normal`, `--v-leading-tight` | hauteurs de ligne (1.5 et 1.2) |
+| `--v-weight-regular`, `--v-weight-medium`, `--v-weight-strong` | graisses |
+| `--v-font-body`, `--v-font-display`, `--v-font-mono` | familles de polices |
+| `--v-radius-s`, `--v-radius-m`, `--v-radius-l`, `--v-radius-full` | arrondis (`none` est émis comme `0`) |
+| `--v-shadow-1`, `--v-shadow-2`, `--v-shadow-3` | ombres (le niveau 0 est émis comme `none`) |
+| `--v-duration`, `--v-ease` | mouvement |
+| `--v-measure` | longueur de ligne par défaut (`65ch`) |
+| `--v-gray-1` … `--v-gray-12` | rampe de gris (inversée en sombre) |
+| `--v-surface-<S>-<R>` | valeur du rôle R sur la surface S (S : `base raised sunken accent inverse` ; R : `bg fg muted accent success warning danger border-subtle border-strong`) |
+| `--v-bg`, `--v-fg`, `--v-muted`, `--v-accent`, `--v-success`, `--v-warning`, `--v-danger`, `--v-border-subtle`, `--v-border-strong` | **rôles courants** : ceux de la surface la plus proche ; à `:root`, ceux de `base` |
+
+### 2.5 Ce que compile `surface`
+
+`surface S` (sauf `none`) émet, sur l'élément :
+
+- `background: var(--v-surface-S-bg)` ;
+- **`color: var(--v-surface-S-fg)`** : indispensable, car la couleur héritée a déjà été calculée par le parent et ne suivrait pas les rôles redéfinis ;
+- la redéfinition des neuf rôles courants (`--v-bg: var(--v-surface-S-bg)`, `--v-fg: var(--v-surface-S-fg)`, etc.) ;
+- l'ombre de la surface : `raised` = niveau 1, les autres = aucune.
+
+`surface none` émet `background: transparent` et ne redéfinit rien : l'élément hérite des rôles de son parent. `lift` émet l'ombre du niveau de la surface + 1 (plafond 3).
+
+## 3. CSS produit
+
+### 3.1 Mode création
+
+```css
+@layer vernis.reset, vernis.theme, vernis.components, vernis.raw;
+
+@layer vernis.reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; }
+  :where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, blockquote) { margin: 0; }
+  :where(h1, h2, h3, h4, h5, h6, p) { overflow-wrap: break-word; }
+  :where(img, svg, video, canvas) { display: block; max-inline-size: 100%; block-size: auto; }
+  :where(input, button, textarea, select) { font: inherit; }
+  /* bloc page */
+  body {
+    background: var(--v-surface-base-bg); color: var(--v-surface-base-fg);
+    font-family: var(--v-font-body); font-size: var(--v-text-m); line-height: var(--v-leading-normal);
+  }
+}
+
+@layer vernis.theme {
+  :root {
+    color-scheme: light dark;
+    --v-space-m: 1rem;
+    --v-text-xl: 1.5625rem;
+    --v-radius-m: 8px;
+    --v-surface-base-bg: oklch(0.985 0.015 60);
+    --v-surface-base-fg: oklch(0.15 0.015 60);
+    --v-surface-accent-bg: oklch(0.6 0.13 28);
+    --v-surface-accent-fg: oklch(1 0 0);
+    /* … toutes les variables du §2.4 */
+    --v-bg: var(--v-surface-base-bg);
+    --v-fg: var(--v-surface-base-fg);
+    /* … */
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-scheme="light"]) { /* valeurs sombres de --v-surface-*, --v-gray-*, --v-shadow-* */ }
+  }
+  :root[data-scheme="dark"] { /* idem */ }
+}
+
+@layer vernis.components {
+  .v-card {
+    display: flex; flex-direction: column; gap: var(--v-space-m);
+    padding: var(--v-space-l); border-radius: var(--v-radius-m);
+    background: var(--v-surface-raised-bg); color: var(--v-surface-raised-fg);
+    box-shadow: var(--v-shadow-1);
+    --v-bg: var(--v-surface-raised-bg); --v-fg: var(--v-surface-raised-fg);
+    --v-muted: var(--v-surface-raised-muted); /* … autres rôles */
+  }
+  .v-card__title { font-size: var(--v-text-xl); line-height: var(--v-leading-tight); font-weight: var(--v-weight-strong); }
+  .v-card__body  { font-size: var(--v-text-m); line-height: var(--v-leading-normal); color: var(--v-muted); max-inline-size: var(--v-measure); }
+  .v-card--featured {
+    background: var(--v-surface-accent-bg); color: var(--v-surface-accent-fg); box-shadow: none;
+    --v-bg: var(--v-surface-accent-bg); --v-fg: var(--v-surface-accent-fg);
+    --v-muted: var(--v-surface-accent-muted); /* … */
+  }
+  .v-card:hover { box-shadow: var(--v-shadow-2); }
+}
+```
+
+Avec `scheme light`, le bloc sombre n'est pas émis et `color-scheme` vaut `light` ; avec `scheme dark`, les valeurs sombres sont émises directement sur `:root` et `color-scheme` vaut `dark`.
+
+### 3.2 Mode intégration
+
+```css
+@layer vernis.theme, vernis.components, vernis.raw;
+@layer vernis.theme { :root { /* uniquement des variables --v-* */ } }
+@layer vernis.components { /* … */ }
+@layer vernis.raw { /* … */ }
+
+/* blocs target : hors couche, en fin de fichier */
+.product-card .price { font-size: var(--v-text-l); font-weight: var(--v-weight-strong); color: var(--v-accent); }
+```
+
+- Pas de couche `vernis.reset`, pas de bloc `page`, et la couche thème ne déclare **que des variables `--v-*`** : ni `color-scheme`, ni sélecteur d'élément, pour ne rien changer au site existant.
+- Les règles `target` sont émises **hors couche** ([D-026](decisions.md)), pour pouvoir l'emporter sur le CSS existant qu'elles visent (doc 05 §4). Il en va de même en mode création.
+
+### 3.3 Conventions
+
+- Préfixe de classe configurable (`v-` par défaut). Parties : `__nom`. Variantes : `--nom`. Une partie surchargée par une variante : `.v-card--featured .v-card__title`.
+- États : `hover` → `:hover` ; `focus` → `:focus-visible` ; `active` → `:active` ; `disabled` → `:disabled, [aria-disabled="true"]` ; `selected` → `[aria-selected="true"]` ; `expanded` → `[aria-expanded="true"]`.
+- `switch at` se compile sans media query, avec la technique du *switcher* : `flex-wrap: wrap` sur l'élément et `flex-basis: calc((SEUIL - 100%) * 999); flex-grow: 1` sur ses enfants (`> *`).
+- `grid min` se compile en `grid-template-columns: repeat(auto-fit, minmax(min(MIN, 100%), 1fr))`.
+- `truncate` (une ligne) : `overflow: hidden; text-overflow: ellipsis; white-space: nowrap` ; `truncate lines N` : `display: -webkit-box; -webkit-line-clamp: N; -webkit-box-orient: vertical; overflow: hidden`.
+- `interactive` : `cursor: pointer`, `transition` sur `background-color, color, box-shadow, transform` avec `var(--v-duration) var(--v-ease)`, et l'anneau de focus sous `:focus-visible`.
+- Les transitions générées sont neutralisées par `@media (prefers-reduced-motion: reduce)`.
+- **Ordre de sortie** : couches dans l'ordre ci-dessus ; dans une couche, les composants dans l'ordre de la source après développement des `use` ; dans un composant : racine, parties, variantes (et leurs parties), états. Aucun tri alphabétique, aucun horodatage, fins de ligne LF.
+- **Lightning CSS** : version figée dans `package.json`, cibles fixes Chrome 111, Firefox 113, Safari 16.4 (support d'`oklch`, `color-mix` et `@layer` sans repli). La sortie par défaut est lisible ; `--minify` la minifie.
+
+### 3.4 `vernis.map.json`
+
+Relie chaque classe générée et chaque `target` à sa source :
+
+```json
+{
+  "version": 1,
+  "prefix": "v-",
+  "classes": {
+    "v-card":       { "file": "style/main.vrn", "line": 10, "col": 1, "component": "card" },
+    "v-card__body": { "file": "style/main.vrn", "line": 17, "col": 3, "component": "card", "part": "body" }
+  },
+  "targets": [ { "selector": ".product-card .price", "file": "style/theme.vrn", "line": 30, "col": 1 } ],
+  "raw": [ { "component": "hero", "file": "style/main.vrn", "line": 42, "col": 3, "lines": 1 } ]
+}
+```
+
+Les chemins sont relatifs au dossier de la configuration, avec `/` comme séparateur, sur tous les systèmes. Le vérificateur dispose en plus, en mémoire, du programme résolu avec la position de chaque déclaration, ce qui lui permet de calculer les corrections.
+
+## 4. Le vérificateur
+
+1. Il charge la configuration : pages (fichiers HTML servis par un serveur HTTP local intégré, ou URL d'un serveur de développement), largeurs, modes.
+2. Il lance Chromium avec Playwright, un contexte par combinaison largeur × mode, en parallèle.
+3. Pour chaque page : il la charge, injecte le CSS compilé en fin de `<head>` (`addStyleTag`) si `inject` est vrai et que la page ne référence pas déjà le fichier `out`, puis attend `document.fonts.ready`.
+4. Il exécute les mesures de chaque garantie (script injecté et axe-core), dans le périmètre défini au doc 03 §3.4.
+5. Il relie chaque échec à sa source grâce à `vernis.map.json`.
+6. Il **regroupe** les échecs identiques (même règle, même élément source) entre pages, largeurs et modes.
+7. Il calcule une **suggestion de correction** pour chaque échec.
+8. Avec `--screenshots <dossier>`, il enregistre une capture pleine page par page, largeur et mode.
+
+### Suggestions de correction (v0)
+
+| Échec | Suggestions (la première doit être directement applicable) |
+|---|---|
+| `contrast` | un rôle plus contrasté (`fg` au lieu de `muted`), avec le contraste obtenu calculé depuis le thème ; ou une autre surface |
+| `fits` | `row … wrap`, `switch at …`, un `grid min` plus petit, `truncate`, `measure` |
+| `tap` | le plus petit `pad` (ou `pad y`) qui atteint le seuil, calculé à partir de la taille mesurée |
+| `text >=` | la taille suivante dans l'échelle |
+| `only-theme-values` | le cran ou le rôle le plus proche de la valeur littérale |
+| `known-classes` | la classe connue la plus proche (distance d'édition) |
+| règles de `policy` | la valeur autorisée la plus proche |
+| `css-budget`, `raw max` | pas de correction automatique : la liste des composants les plus lourds |
+
+## 5. Diagnostics
+
+Tous les messages, qu'ils viennent du parseur, de la résolution, du thème, des garanties ou de la configuration, partagent **le même format** ([D-022](decisions.md)). Les textes (`message`, `label`) sont **en anglais** ([D-001](decisions.md)).
+
+```json
+{
+  "code": "VRN500",
+  "severity": "error",
+  "rule": "contrast",
+  "message": "Text contrast 3.8 is below 4.5 in dark mode.",
+  "component": "card",
+  "part": "body",
+  "variant": "featured",
+  "source": { "file": "style/main.vrn", "line": 17, "col": 18 },
+  "where": {
+    "pages": ["index.html"],
+    "selector": ".v-card--featured .v-card__body",
+    "viewports": [320, 1440],
+    "schemes": ["dark"]
+  },
+  "occurrences": 2,
+  "measured": 3.8,
+  "expected": ">= 4.5",
+  "fix": [
+    {
+      "label": "Use role fg instead of muted",
+      "result": "contrast 7.1",
+      "edits": [
+        {
+          "file": "style/main.vrn",
+          "range": { "start": { "line": 17, "col": 24 }, "end": { "line": 17, "col": 30 } },
+          "newText": ""
+        }
+      ]
+    }
+  ]
+}
+```
+
+- `code`, `severity`, `rule`, `message` sont toujours présents. `source` l'est dès qu'une position existe (absent pour `audit` sans source et pour certaines erreurs de configuration). `where`, `occurrences`, `measured`, `expected` ne figurent que pour les garanties mesurées.
+- `fix` est une liste (éventuellement vide) de corrections. Chaque correction contient une ou plusieurs **modifications de texte** : une plage (`start` inclus, `end` exclu, lignes et colonnes à partir de 1) et le texte qui la remplace. Une plage vide est une insertion. Appliquer toutes les `edits` de la première correction, de la fin du fichier vers le début, doit suffire (test en boucle fermée de J6).
+
+### Catalogue des codes
+
+Les codes sont **stables** : un code publié ne change jamais de sens. Le catalogue est défini dans `src/schema/diagnostics.ts`, dont dérivent la documentation et les tests.
+
+| Plage | Famille | Codes initiaux |
+|---|---|---|
+| `VRN1xx` | syntaxe | 100 caractère ou mot invalide · 101 chaîne non fermée · 102 bloc ou `raw` non fermé · 103 lexème inattendu · 104 unité inconnue · 105 fonctionnalité v1 · 107 CSS invalide dans `raw` |
+| `VRN2xx` | résolution et schéma | 200 mot-clé inconnu dans ce contexte (avec le plus proche) · 201 argument invalide · 202 argument requis manquant · 203 composant dupliqué · 204 nom réservé · 205 fichier `use` introuvable · 206 cycle de `use` · 207 bloc unique en double · 208 partie inconnue surchargée · 209 élément interdit dans ce contexte · 210 `relax` sans raison, ou affaiblissement sans `relax` · 211 `relax` d'une règle de `policy` · 212 bloc `page` ignoré (intégration, avertissement) |
+| `VRN3xx` | thème et import | 300 paramètre de thème invalide · 301 cible de contraste inatteignable · 302 fichier de tokens introuvable ou invalide · 303 rôle ou cran non mappé (avec candidats) · 304 contraste insuffisant dans le design system importé (avertissement) · 305 garantie plus stricte que le thème (avertissement) |
+| `VRN4xx` | garanties statiques et de projet | 400 `only-theme-values` · 401 `reduced-motion` · 402 `css-budget` · 403 classe inconnue · 404 composant inutilisé (avertissement) · 405 `focus-visible` · 406 usage de `raw` (avertissement) |
+| `VRN5xx` | garanties de rendu | 500 `contrast` · 501 `contrast-unverified` (avertissement) · 502 `fits` · 503 `tap` · 504 `text >=` |
+| `VRN6xx` | politiques | 600 restriction d'échelle · 601 réservation · 602 `raw max` |
+| `VRN9xx` | configuration, E/S, interne | 900 configuration invalide · 901 page inaccessible · 902 échec du navigateur · 903 erreur interne |
+
+### Sortie
+
+`--format json` renvoie **un objet** :
+
+```json
+{
+  "version": 1,
+  "ok": false,
+  "summary": {
+    "errors": 1, "warnings": 2,
+    "pages": 3, "viewports": [320, 375, 768, 1024, 1440, 1920], "schemes": ["light", "dark"],
+    "raw": { "blocks": 1, "lines": 1 },
+    "outsideScope": 4,
+    "truncated": false
+  },
+  "diagnostics": [ /* … */ ]
+}
+```
+
+Le format texte par défaut en est une version condensée, en anglais :
+
+```text
+error VRN500 contrast  card.body (variant featured)  style/main.vrn:17:18
+  measured 3.8, expected >= 4.5 — dark, 320px and 1440px
+  fix: replace `text m muted` with `text m` (contrast 7.1)
+```
+
+Règles de rédaction :
+
+- Un diagnostic tient en **trois lignes** au format texte.
+- La première suggestion doit être **directement applicable**.
+- **Ordre déterministe** : erreurs puis avertissements, puis nombre d'occurrences décroissant, puis fichier, ligne, colonne et code.
+- Au maximum **20 diagnostics** par exécution (option `--max-errors`) ; `summary.truncated` indique s'il en reste.
+
+## 6. Interface en ligne de commande
+
+| Commande | Rôle | v0 |
+|---|---|---|
+| `vernis init [--hue N --mood M]` | crée `vernis.config.json` et un `style/main.vrn` de départ | ✅ |
+| `vernis build` | compile (étapes 1 à 6) | ✅ |
+| `vernis check` | compile, affiche les pages et vérifie (étapes 1 à 8) | ✅ |
+| `vernis audit --pages …` | vérifie des pages existantes **sans source `.vrn`** : garanties de rendu (`contrast`, `fits`, `tap`, `text >=`) et règles de `policy` mesurables sur le rendu ; tous les éléments sont dans le périmètre | ✅ |
+| `vernis explore` | galerie de variantes valides | v1 |
+| `vernis watch` | recompile et revérifie à chaque modification | v1 |
+
+Options communes : `--format text|json`, `--strict`, `--max-errors N`, `--config <fichier>`.
+Options de `check` et `audit` : `--pages <url|glob>…` (remplace `pages` de la configuration), `--screenshots <dossier>`.
+Options de `build` et `check` : `--minify`.
+
+Sans `--config`, la commande cherche `vernis.config.json` dans le dossier courant.
+
+Codes de sortie : `0` aucune erreur · `1` au moins une garantie violée (ou un avertissement avec `--strict`) · `2` erreur de syntaxe, de résolution ou de configuration (`VRN1xx`, `VRN2xx`, `VRN9xx`).
+
+Fichiers produits, dans le dossier de `out` : le CSS, `vernis.map.json` et, pour `check`, `vernis-report.json` (même contenu que `--format json`, sans la limite `--max-errors`). Captures : `<dossier>/<page>-<largeur>-<mode>.png`, où `<page>` est le chemin de la page sans extension, `/` remplacé par `_`.
+
+## 7. Configuration
+
+```json
+{
+  "entry": "style/main.vrn",
+  "out": "dist/vernis.css",
+  "mode": "create",
+  "prefix": "v-",
+  "root": ".",
+  "pages": ["dist/**/*.html"],
+  "viewports": [320, 375, 768, 1024, 1440, 1920],
+  "viewportHeight": 800,
+  "schemes": ["light", "dark"],
+  "inject": true
+}
+```
+
+| Clé | Type | Défaut | Rôle |
+|---|---|---|---|
+| `entry` | chemin | — (requis pour `build` et `check`) | fichier `.vrn` d'entrée |
+| `out` | chemin | `dist/vernis.css` | CSS produit |
+| `mode` | `"create"` \| `"integrate"` | `"create"` | mode création ou intégration |
+| `prefix` | chaîne | `"v-"` | préfixe des classes |
+| `root` | chemin | `"."` | racine du serveur HTTP local qui sert les pages-fichiers |
+| `pages` | liste de globs ou d'URL | `[]` | pages vérifiées |
+| `viewports` | liste d'entiers | `[320, 375, 768, 1024, 1440, 1920]` | largeurs testées |
+| `viewportHeight` | entier | `800` | hauteur de la fenêtre |
+| `schemes` | liste parmi `light`, `dark` | création : selon `scheme` du thème (`auto` → les deux) ; intégration : `["light"]` | modes testés |
+| `inject` | booléen | `true` | injecter le CSS dans les pages qui ne le référencent pas |
+
+- Tous les chemins sont **relatifs au dossier du fichier de configuration**.
+- Les globs sont résolus depuis ce dossier ; chaque fichier trouvé doit se trouver sous `root` et il est servi à `http://127.0.0.1:<port>/<chemin relatif à root>` (jamais en `file://`, pour que polices et requêtes se comportent comme en production).
+- Une URL (`"http://localhost:8000/produit/42"`) est chargée telle quelle : c'est le cas courant du mode intégration.
+- Une configuration invalide (clé inconnue, type erroné, fichier hors de `root`) produit `VRN900`, avec la clé fautive.
+
+## 8. Objectifs de performance (prototype)
+
+- `vernis build` : moins de 200 ms pour 50 composants.
+- `vernis check` : moins de 15 s pour 10 pages × 6 largeurs × 2 modes, sur un portable récent.
