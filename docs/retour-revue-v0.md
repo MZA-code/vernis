@@ -416,3 +416,19 @@ Je n'ai trouvé **aucune fonctionnalité v1 implémentée par erreur** : `when`,
 6. **Validation des sélecteurs `target`** (R-003) : se limiter à une syntaxe valide, ou interdire aussi les sélecteurs globaux (`*`, `body`, `html`) en mode intégration, au nom du principe 10 ?
 7. **`vernis init`** : faut-il créer une page de départ (R-024) ?
 8. **Code de sortie de `VRN3xx`** (R-007) : faut-il un code 2 pour les erreurs de paramètres de thème et de fichier de tokens, comme pour les autres erreurs de source ?
+
+## Suivi
+
+Ajouté après la revue, sans modifier ce qui précède. Corrigés à la demande de l'humain ([D-051](decisions.md)) :
+
+| Constat | État | Correction |
+|---|---|---|
+| R-001 | corrigé | CSS injecté avant le premier rendu (`addInitScript`, à `DOMContentLoaded`) ; transitions et animations amenées à leur état stable avant toute mesure, CSS injecté ou lié ; indication de `contrast` revue pour un élément qui a déjà une `surface`. Fixtures `contrast/injected-interactive-surface` et `contrast/surface-overridden-by-page-css`, et test qui vérifie cinq fois de suite le projet de `vernis init` (CSS injecté et lié) sans `VRN500` (R-019, en partie). |
+| R-005 | corrigé | `400` pour une URL mal encodée, `500` pour toute autre erreur d'une requête ; tests du serveur et de `check` sur une page avec `<img src="/%E0%A4%A">`. |
+| R-021 | corrigé, vérifié au lancement de E2 (doc 07, question 34) | Dossiers d'exécution sans aucun chemin du dépôt (CLI, dépendances et Tailwind copiés dans `.tools/`, vérification à la préparation et au lancement) ; agents lancés avec `--restricted`, `--tools`, `Bash(node check.mjs)` seul, `--permission-prompts none` et `--strict-mcp-config` (doc 07, question 34). |
+
+Ensuite, le 19 décembre 2026 au soir :
+
+- **E2 et E3 lancées** avec l'accord de l'humain, et documentées dans [`experiences.md`](experiences.md) : le critère « résultats de E1, E2 et E3 documentés » est rempli.
+- **Faux positif trouvé par E2 et corrigé** : `check` et `audit` mesuraient les éléments masqués visuellement (`sr-only`) en `tap`, `fits` et `text >=` ([D-052](decisions.md), fixture `tap/visually-hidden`).
+- Restent ouverts : R-002, R-003, R-004 et les constats mineurs.

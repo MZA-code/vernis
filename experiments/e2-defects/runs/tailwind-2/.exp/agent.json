@@ -1,0 +1,120 @@
+{
+  "duration_api_ms": 160841,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.7264499999999998,
+  "usage": {
+    "input_tokens": 18,
+    "cache_creation_input_tokens": 31638,
+    "cache_read_input_tokens": 175970,
+    "output_tokens": 21904,
+    "output_tokens_details": {
+      "thinking_tokens": 1476
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 31638,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 391,
+        "cache_read_input_tokens": 36485,
+        "cache_creation_input_tokens": 799,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 799
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 18,
+      "outputTokens": 21904,
+      "cacheReadInputTokens": 175970,
+      "cacheCreationInputTokens": 31638,
+      "webSearchRequests": 0,
+      "costUSD": 0.7264499999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1476,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 31638,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_014Kus7RawGgCAo4d5YDi3mf",
+      "tool_input": {
+        "command": "cd \"<runs>/tailwind-2\" && sed -i 's/-3.870-1.37/-3.87-1.37/; s/1.760 1.18/1.76 1.18/; s/3.050 0 0/3.05 0 0/' index.html && node check.mjs",
+        "timeout": 180000
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 17,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "DONE\n\nI built `index.html` with Tailwind v4. I only added colour values to `input.css` and wrote no other CSS files. `node check.mjs` built `dist/tailwind.css` and took all four screenshots. I reviewed the 375 px light and dark and 1440 px dark screenshots and they looked right. I didn't open the 1440 px light one.\n\n- **Phones:** the schedule table turns into stacked cards below 768 px. Field names like \"Speaker:\" stay there for screen readers.\n- **Placeholder links:** the Buy buttons, newsletter form and footer links point to made-up addresses (`*.harbordevdays.example`, `/privacy`, etc.). They need real URLs before the page goes live.\n- **Permission denied:** my first build command was blocked because it used `cd`. I made the same fixes with file edits and ran the build directly, so nothing was lost.",
+  "ttft_ms": 1792,
+  "type": "result",
+  "duration_ms": 163701,
+  "tool_calls": {
+    "refused": {
+      "read_only": 0,
+      "sent": 0,
+      "may_change": 1
+    },
+    "not_refused": {
+      "read_only": 6,
+      "sent": 0,
+      "may_change": 6
+    }
+  },
+  "ttft_stream_ms": 1245,
+  "time_to_request_ms": 204,
+  "first_content_frame_ms": 1245,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

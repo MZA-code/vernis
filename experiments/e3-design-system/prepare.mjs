@@ -1,5 +1,6 @@
 // E3 (docs/06 §8): scaffolds one run folder per feature, each a copy of examples/ds-integration,
-// outside the repository by default. Launches nothing and costs nothing.
+// outside the repository (refused inside); the runs only name `../.tools`, a copy of the built CLI
+// next to them (R-021). Launches nothing and costs nothing.
 // Usage: node experiments/e3-design-system/prepare.mjs [--out <dir>] [--features 1,2,3]
 //   default out: <os temp>/vernis-e3; creates feature-1, feature-2, feature-3.
 import { createHash } from 'node:crypto';
@@ -7,7 +8,7 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync 
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkScript, isMain, option, read, requireBuilt, ROOT, RUN_DIR, SKILL, slash, write } from '../lib.mjs';
+import { assertIsolated, checkScript, isMain, option, prepareTools, read, requireBuilt, ROOT, RUN_DIR, SKILL, slash, write } from '../lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const DS = join(ROOT, 'examples/ds-integration');
@@ -28,6 +29,7 @@ export function prepareFeature(dir, feature) {
   const spec = FEATURES[feature];
   if (!spec) throw new Error(`unknown feature ${feature}`);
   if (existsSync(join(dir, RUN_DIR, 'run.json'))) throw new Error(`${slash(dir)} is already prepared`);
+  prepareTools(dirname(dir));
   mkdirSync(dir, { recursive: true });
   cpSync(DS, dir, { recursive: true, filter: (src) => !/[\\/]dist([\\/]|$)/.test(src.slice(DS.length)) });
   for (const [to, from] of Object.entries(spec.fixtures ?? {})) copyFileSync(join(here, 'fixtures', from), join(dir, to));
@@ -40,6 +42,7 @@ export function prepareFeature(dir, feature) {
   const locked = [...PROTECTED, ...pages.filter((p) => !spec.editable.includes(p)), 'style/compare-table.vrn'];
   const hashes = Object.fromEntries(locked.map((p) => [p, sha256(join(dir, p))]));
   write(join(dir, RUN_DIR, 'run.json'), `${JSON.stringify({ experiment: 'E3', feature: Number(feature), brief: spec.brief, pages, hashes }, null, 2)}\n`);
+  assertIsolated(dir);
 }
 
 function main() {

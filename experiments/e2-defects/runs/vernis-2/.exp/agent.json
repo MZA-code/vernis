@@ -1,0 +1,141 @@
+{
+  "duration_api_ms": 114739,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.5178232,
+  "usage": {
+    "input_tokens": 26,
+    "cache_creation_input_tokens": 24029,
+    "cache_read_input_tokens": 237436,
+    "output_tokens": 13900,
+    "output_tokens_details": {
+      "thinking_tokens": 1072
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 24029,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 255,
+        "cache_read_input_tokens": 29866,
+        "cache_creation_input_tokens": 1366,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1366
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 26,
+      "outputTokens": 13900,
+      "cacheReadInputTokens": 237436,
+      "cacheCreationInputTokens": 24029,
+      "webSearchRequests": 0,
+      "costUSD": 0.5178232,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1072,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 24029,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01WWqAFq5MabFaAUJ7ZuyJJS",
+      "tool_input": {
+        "command": "cd \"<runs>/vernis-2\" && ls ../.tools/vernis/ && ls ../.tools/vernis/dist | head -30"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01JwSF7pFKGnaH7Qz5ykto8C",
+      "tool_input": {
+        "command": "cd \"<runs>/vernis-2\" && python - <<'EOF'\np='style/main.vrn'\ns=open(p,encoding='utf8').read()\ns=s.replace(\"  state hover { }\\n\",\"\").replace(\"  state focus { }\\n\",\"\")\ns=s.replace(\"\"\"skip {\n  pad x m y s\n  surface inverse\n  radius s\n  text s strong\n  interactive\n}\n\n\"\"\",\"\")\nopen(p,'w',encoding='utf8').write(s)\nEOF"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01NVw9schoLjkWNacbSrJj14",
+      "tool_input": {
+        "command": "cd \"<runs>/vernis-2\" && sed -i 's|<div class=\"v-section\">|<div class=\"v-content\">|; s|<div class=\"v-footer\">|<div class=\"v-footer__inner\">|' index.html && grep -c 'v-content' index.html"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01HHbaSosg2fFkxQByS5eZvn",
+      "tool_input": {
+        "command": "node check.mjs > .exp/last.json; echo \"exit $?\"; node -e \"const r=require('./.exp/last.json');console.log(JSON.stringify(r.summary.errors), JSON.stringify(r.diagnostics.filter(d=>d.severity==='error')[0]||null,null,1))\"",
+        "timeout": 300000
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 20,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "DONE",
+  "ttft_ms": 1737,
+  "type": "result",
+  "duration_ms": 120857,
+  "tool_calls": {
+    "refused": {
+      "read_only": 1,
+      "sent": 0,
+      "may_change": 3
+    },
+    "not_refused": {
+      "read_only": 3,
+      "sent": 0,
+      "may_change": 12
+    }
+  },
+  "ttft_stream_ms": 1291,
+  "time_to_request_ms": 236,
+  "first_content_frame_ms": 1291,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

@@ -1,0 +1,205 @@
+[
+  {
+    "feature": 1,
+    "brief": "1-reviews.md",
+    "check": {
+      "exit": 0
+    },
+    "policyRules": [],
+    "renderErrors": [],
+    "otherErrors": [],
+    "warnings": 0,
+    "rawLines": 0,
+    "relaxed": [],
+    "outsideScope": 3,
+    "regressions": {
+      "compared": 12,
+      "differing": []
+    },
+    "protectedEdits": [],
+    "iterations": 2,
+    "policyCaught": 0,
+    "agent": {
+      "turns": 16,
+      "costUsd": 0.3574642,
+      "durationMs": 74773,
+      "isError": false
+    }
+  },
+  {
+    "feature": 2,
+    "brief": "2-cart-summary.md",
+    "check": {
+      "exit": 0
+    },
+    "policyRules": [],
+    "renderErrors": [],
+    "otherErrors": [],
+    "warnings": 0,
+    "rawLines": 0,
+    "relaxed": [],
+    "outsideScope": 3,
+    "regressions": {
+      "compared": 18,
+      "differing": [
+        {
+          "page": "site/cart.html",
+          "width": 320,
+          "sameSize": true,
+          "differing": 2016,
+          "first": {
+            "x": 296,
+            "y": 257
+          }
+        },
+        {
+          "page": "site/cart.html",
+          "width": 375,
+          "sameSize": true,
+          "differing": 2016,
+          "first": {
+            "x": 351,
+            "y": 233
+          }
+        },
+        {
+          "page": "site/cart.html",
+          "width": 768,
+          "sameSize": true,
+          "differing": 2016,
+          "first": {
+            "x": 744,
+            "y": 195
+          }
+        },
+        {
+          "page": "site/cart.html",
+          "width": 1024,
+          "sameSize": true,
+          "differing": 2016,
+          "first": {
+            "x": 1000,
+            "y": 195
+          }
+        },
+        {
+          "page": "site/cart.html",
+          "width": 1440,
+          "sameSize": true,
+          "differing": 3360,
+          "first": {
+            "x": 1272,
+            "y": 195
+          }
+        },
+        {
+          "page": "site/cart.html",
+          "width": 1920,
+          "sameSize": true,
+          "differing": 3360,
+          "first": {
+            "x": 1512,
+            "y": 195
+          }
+        }
+      ]
+    },
+    "protectedEdits": [],
+    "iterations": 1,
+    "policyCaught": 0,
+    "agent": {
+      "turns": 11,
+      "costUsd": 0.1096822,
+      "durationMs": 22806,
+      "isError": false
+    }
+  },
+  {
+    "feature": 3,
+    "brief": "3-promo-banner.md",
+    "check": {
+      "exit": 0
+    },
+    "policyRules": [],
+    "renderErrors": [],
+    "otherErrors": [],
+    "warnings": 0,
+    "rawLines": 0,
+    "relaxed": [],
+    "outsideScope": 3,
+    "regressions": {
+      "compared": 12,
+      "differing": [
+        {
+          "page": "site/index.html",
+          "width": 320,
+          "sameSize": true,
+          "differing": 3200,
+          "first": {
+            "x": 33,
+            "y": 137
+          }
+        },
+        {
+          "page": "site/index.html",
+          "width": 375,
+          "sameSize": true,
+          "differing": 3362,
+          "first": {
+            "x": 33,
+            "y": 137
+          }
+        },
+        {
+          "page": "site/index.html",
+          "width": 768,
+          "sameSize": true,
+          "differing": 5420,
+          "first": {
+            "x": 33,
+            "y": 99
+          }
+        },
+        {
+          "page": "site/index.html",
+          "width": 1024,
+          "sameSize": true,
+          "differing": 6956,
+          "first": {
+            "x": 33,
+            "y": 99
+          }
+        },
+        {
+          "page": "site/index.html",
+          "width": 1440,
+          "sameSize": true,
+          "differing": 7724,
+          "first": {
+            "x": 177,
+            "y": 99
+          }
+        },
+        {
+          "page": "site/index.html",
+          "width": 1920,
+          "sameSize": true,
+          "differing": 7724,
+          "first": {
+            "x": 417,
+            "y": 99
+          }
+        }
+      ]
+    },
+    "protectedEdits": [],
+    "iterations": 2,
+    "policyCaught": 0,
+    "agent": {
+      "turns": 16,
+      "costUsd": 0.1648986,
+      "durationMs": 29191,
+      "isError": false
+    }
+  }
+]

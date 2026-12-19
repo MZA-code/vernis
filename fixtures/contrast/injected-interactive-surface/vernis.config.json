@@ -1,0 +1,5 @@
+{
+  "entry": "main.vrn",
+  "pages": ["index.html"],
+  "viewports": [320, 1024]
+}

@@ -2,7 +2,7 @@
 
 Résultats des expériences du doc 06 §8, remplis au jalon J9. Noter honnêtement, y compris si une hypothèse est invalidée. Les sources et scripts sont dans `experiments/`, et la marche à suivre dans [`experiments/README.md`](../experiments/README.md).
 
-**État au 19 décembre 2026** : E1 faite (aucun appel d'API) ; E2 et E3 **préparées, en attente de l'accord de l'humain** (elles lancent des agents, donc consomment de l'API : CLAUDE.md, [D-036](decisions.md)).
+**État au 19 décembre 2026** : E1, E2 et E3 faites. E2 et E3 lancent des agents, donc consomment de l'API : elles ont été lancées avec l'accord de l'humain (CLAUDE.md, [D-036](decisions.md)).
 
 ## E1 — Tokens (H1 : économie)
 
@@ -36,32 +36,70 @@ Résultats des expériences du doc 06 §8, remplis au jalon J9. Noter honnêteme
 
 ## E2 — Défauts (H2 : fiabilité)
 
-**Préparée, en attente de l'accord de l'humain.** Rien n'a été lancé.
+**Faite le 19 décembre 2026** (accord de l'humain donné le même jour) : dix sessions d'agent lancées l'une après l'autre de 19 h 00 à 19 h 25, 6,87 $ au total. Une première tentative, lancée en parallèle de E3, avait échoué sur des erreurs 429 (limite de débit) pour huit exécutions sur dix : elle est écartée. Résultats bruts : `experiments/e2-defects/results.json` ; sources livrées, résultats des agents et mesures de chaque exécution : `experiments/e2-defects/runs/`.
 
 - **Brief** : `experiments/e2-defects/brief.md` (page d'un événement : navigation de cinq liens, tableau du programme à quatre colonnes, cartes d'intervenants avec liens-icônes, tarifs dont un mis en avant sur fond coloré, URL longue, formulaire, petits caractères), suivi de `tech/tailwind.md` ou `tech/vernis.md` (fichiers à écrire, boucle `node check.mjs`). Le brief demande une page accessible, adaptée au mobile et au mode sombre, **sans** donner de seuils chiffrés, identiquement pour les deux technos.
-- **Agent et modèle utilisés** : _à remplir_ (prévu : Claude Code non interactif, `claude -p`, 40 tours au plus ; modèle à choisir par l'humain, `--model`).
-- **Accord de l'humain pour l'exécution** : _en attente_.
+- **Agent et modèle utilisés** : Claude Code non interactif (`claude -p`, 40 tours au plus, `--max-budget-usd 5`), agent confiné à son dossier par `--restricted`, `--tools`, `Bash(node check.mjs)` seul et `--strict-mcp-config` ([D-051](decisions.md)) ; modèle par défaut du CLI, **Claude Opus 5.5** (`claude-opus-5-5`) pour les dix exécutions.
+- **Accord de l'humain pour l'exécution** : donné le 19 décembre 2026.
 - **Étapes exactes** (détail dans `experiments/README.md`) :
   1. `npm run build` puis `npm install --prefix experiments` ;
-  2. `node experiments/e2-defects/prepare.mjs --out <dossier>` (dix dossiers isolés hors du dépôt) ;
+  2. `node experiments/e2-defects/prepare.mjs --out <dossier>` (dix dossiers isolés hors du dépôt, sans aucun chemin du dépôt ; le CLI et Tailwind sont copiés dans `<dossier>/.tools/`) ;
   3. `node experiments/launch.mjs <dossier>` (simulation : affiche les dix commandes) ;
-  4. après l'accord : `node experiments/launch.mjs <dossier> --approved [--model <id>]` ;
+  4. après l'accord : un premier essai `node experiments/launch.mjs <dossier> --approved --only vernis-1 [--model <id>]`, puis `node experiments/launch.mjs <dossier> --approved [--model <id>]` ;
   5. `node experiments/e2-defects/measure.mjs <dossier>` (recompilation, puis `vernis audit` avec le jeu intégré, 6 largeurs, clair et sombre, pour les deux technos) ;
   6. `node experiments/e2-defects/aggregate.mjs <dossier> --out experiments/e2-defects/results.json --collect experiments/e2-defects/runs`, puis reporter le tableau ci-dessous.
 - **Unités** : violations = erreurs d'`audit`, en diagnostics groupés et en **occurrences** (élément × largeur × mode, l'unité de comparaison, doc 07 question 32) ; itérations = appels à `check.mjs` ; tours et coût de l'agent depuis son résultat JSON.
 - **Chaîne vérifiée sans agent** (`npm run e2:selftest --prefix experiments`, deux pages courtes écrites à la main, ce ne sont **pas** des résultats) : la page Tailwind (liens de navigation de 20 px de haut, lien-icône de 24 px, texte de 9 px, `gray-400` sur blanc, URL longue) donne 12 diagnostics, 112 occurrences (`tap` 7, `contrast` 2, `fits` 2, `text-min` 1) ; la page Vernis, avant toute itération, 3 diagnostics, 40 occurrences (`tap` 2, `fits` 1) ; une itération chacune.
 
-| Exécution | Techno | Violations livrées (`vernis audit`) | Itérations |
-|---|---|---|---|
-| 1–5 | Tailwind | _en attente_ | _en attente_ |
-| 1–5 | Vernis | _en attente_ | _en attente_ |
+- **Boucle de chaque techno** : côté Tailwind, `node check.mjs` construit le CSS et prend des captures (375 et 1 440 px, clair et sombre) que l'agent regarde ; côté Vernis, `node check.mjs` lance `vernis check`. Les agents Tailwind n'ont donc aucune mesure : c'est la comparaison voulue (un agent avec ses outils habituels contre un agent avec Vernis).
 
-- **Verdict H2** : _en attente des exécutions._
+Mesure avec `vernis audit` corrigé par [D-052](decisions.md) (éléments masqués visuellement exclus, voir plus bas) :
+
+| Exécution | Techno | Violations livrées (`vernis audit`, groupées) | Occurrences | Par règle | Itérations | Tours | Coût |
+|---|---|---|---|---|---|---|---|
+| 1 | Tailwind | 8 | 124 | `tap` 6, `fits` 2 | 2 | 22 | 0,83 $ |
+| 2 | Tailwind | 8 | 124 | `tap` 6, `fits` 2 | 1 | 17 | 0,73 $ |
+| 3 | Tailwind | 8 | 124 | `tap` 6, `fits` 2 | 2 | 18 | 0,85 $ |
+| 4 | Tailwind | 8 | 124 | `tap` 6, `fits` 2 | 3 | 35 | 1,03 $ |
+| 5 | Tailwind | 8 | 124 | `tap` 6, `fits` 2 | 2 | 21 | 0,79 $ |
+| 1 | Vernis | 1 | 4 | `fits` 1 | 4 | 17 | 0,50 $ |
+| 2 | Vernis | 1 | 4 | `fits` 1 | 2 | 20 | 0,52 $ |
+| 3 | Vernis | 1 | 4 | `fits` 1 | 4 | 17 | 0,47 $ |
+| 4 | Vernis | 1 | 4 | `fits` 1 | 4 | 17 | 0,53 $ |
+| 5 | Vernis | 1 | 4 | `fits` 1 | 2 | 12 | 0,62 $ |
+| **Tailwind (5)** | | **40** (moyenne 8) | **620** | `tap` 30, `fits` 10 | 2,0 | 22,6 | 4,23 $ (0,85 $) |
+| **Vernis (5)** | | **5** (moyenne 1) | **20** | `fits` 5 | 3,2 | 16,6 | 2,64 $ (0,53 $) |
+
+Aucune violation de contraste ni de taille de texte dans les dix pages livrées. Toutes les pages compilent (code 0). Une occurrence est un élément × une largeur × un mode : un même sélecteur peut couvrir plusieurs éléments (les liens de l'en-tête et du pied de page).
+
+**Ce que recouvrent ces chiffres** (examen de chaque diagnostic) :
+
+- **Avant D-052**, la première mesure donnait 62 violations (976 occurrences) côté Tailwind. Les 22 de plus étaient des **faux positifs** : des éléments masqués visuellement (`sr-only` : le lien d'évitement compté en `tap` à 1 × 1 px, la `caption` du tableau, un `thead` masqué sous 640 px par `max-sm:sr-only`, des intitulés de colonnes) comptés en `tap` et en `fits`. Corrigé dans Vernis ([D-052](decisions.md), doc 07, question 37) : la même erreur aurait bloqué un agent Vernis qui écrit un lien d'évitement.
+- **Côté Vernis**, la seule violation est la même dans les cinq exécutions : le conteneur du tableau du programme, qui défile horizontalement à 320 et 375 px. Les cinq agents l'ont rendu défilant (`raw { overflow-x: auto }`) et l'ont déclaré avec `relax fits "…"` et une raison : `check` est vert, mais `audit`, qui mesure la page sans la map, ne voit pas le `relax`. C'est une exception acceptée, pas un défaut livré. En la retirant : **0 violation**.
+- **Côté Tailwind**, ce qui reste est le même dans les cinq exécutions (même modèle, même brief, pages très proches) :
+  - `tap` (30 violations, 540 occurrences) : les liens de navigation de l'en-tête et du pied de page (32 à 36 px de haut) et le lien du logo (28 px) ;
+  - `fits` (10 violations, 80 occurrences) : les deux `nav` débordent de 8 px à cause d'une marge négative (`-mx-2`) qui aligne le texte des liens. Invisible à l'écran : le débordement reste dans la page.
+- **Les cibles tactiles dépendent du seuil.** Les liens de 28 à 36 px échouent au seuil de 44 px de Vernis (WCAG 2.5.5, niveau AAA, et recommandations d'Apple) mais passent le minimum WCAG 2.5.8 (niveau AA, 24 px). Le brief ne donnait volontairement aucun seuil. Au seuil de 24 px, il ne reste à Tailwind que les débordements invisibles de 8 px : **aucun défaut visible** dans les cinq pages.
+
+| Lecture | Tailwind (5 pages) | Vernis (5 pages) |
+|---|---|---|
+| Première mesure (`audit` avant D-052) | 62 violations, 976 occurrences | 5, 20 |
+| `audit` après D-052 (jeu intégré, `tap >= 44px`) | 40, 620 | 5, 20 |
+| Sans l'exception déclarée (`relax`) | 40, 620 | 0, 0 |
+| Idem, cibles tactiles au seuil AA (24 px) | 10, 80 (débordements invisibles de 8 px) | 0, 0 |
+
+- **Ce que `check` a fait corriger aux agents Vernis** (première itération) : `tap` (`VRN503`) dans 4 exécutions sur 5, contraste (`VRN500`) dans 2 (exécutions 1 et 3), un argument invalide (`VRN201`) dans 1. Dans l'exécution 4, `VRN503` a demandé trois itérations avant le vert. Le vocabulaire n'a donc pas évité les défauts d'emblée : c'est la boucle `check` qui les a retirés.
+- **`raw` et `relax`** : les cinq agents Vernis ont écrit du `raw` (2 à 7 lignes : `overflow-x: auto`, `border-collapse`, `overflow-wrap: anywhere` pour l'URL longue, une bordure d'un seul côté, `vertical-align`) et un `relax` (le tableau défilant). Le vocabulaire v0 ne couvre ni les tableaux ni les conteneurs défilants ni la césure des URL longues : doc 07, question 38.
+- **Coût et tours** : Vernis a coûté 38 % de moins (0,53 $ contre 0,85 $ en moyenne par page) et pris 27 % de tours en moins (16,6 contre 22,6), *skill* comprise, pour un peu plus d'itérations (3,2 contre 2,0). Les agents Tailwind passent des tours à lire leurs captures. C'est une mesure en conditions réelles qui complète E1 (doc 07, question 33).
+- **Limites** : un seul modèle, cinq exécutions par techno, un seul brief ; les pages d'un même modèle se ressemblent beaucoup (les cinq pages Tailwind ont des liens de navigation de même largeur au centième de pixel près), donc les cinq exécutions ne sont pas cinq tirages indépendants ; la mesure (`vernis audit`) est l'outil de Vernis lui-même, avec ses seuils.
+
+- **Verdict H2** : **confirmée au sens strict, mais l'écart réel est faible avec ce modèle.** Avec Vernis, les cinq pages sont livrées sans défaut mesurable (la seule violation est une exception déclarée et justifiée), contre 8 violations par page Tailwind. Mais avec Claude Opus 5.5, la page Tailwind n'a ni défaut de contraste, ni texte trop petit, ni contenu coupé : tout l'écart vient des cibles tactiles sous 44 px, un seuil que le brief ne fixait pas et que le minimum WCAG AA ne demande pas, et de débordements invisibles. Au seuil AA, aucune page Tailwind n'a de défaut visible. Ce que Vernis apporte ici : le seuil choisi est **tenu sans qu'on le demande**, vérifié et non deviné, et la page coûte moins cher à produire. Ce que l'expérience a aussi apporté : un faux positif de la mesure, corrigé ([D-052](decisions.md)). À refaire avec un modèle moins fort et un brief plus chargé, où l'écart de qualité spontanée devrait être plus grand.
 
 ## E3 — Design system (H3 : intégration)
 
-**Préparée, en attente de l'accord de l'humain.** Rien n'a été lancé.
+**Faite le 19 décembre 2026** (accord de l'humain donné le même jour) : trois sessions d'agent, 0,63 $ au total. Résultats bruts : `experiments/e3-design-system/results.json`. Les sources livrées par les agents sont perdues (dossiers d'exécution dans un répertoire temporaire effacé depuis) : seules les mesures restent.
 
+- **Agent et modèle** : Claude Code non interactif (`claude -p`, 40 tours au plus, confiné comme E2), modèle par défaut du CLI (pas de `--model`).
 - **Briefs** : `experiments/e3-design-system/context.md` (règles du projet : ne modifier ni `theme.vrn`, ni les tokens, ni le CSS du site, ni les pages existantes) suivi d'une des trois fonctionnalités : (1) avis clients sur une nouvelle page, (2) récapitulatif de panier sur un gabarit dont le HTML ne peut pas changer (`target`), (3) bannière de soldes « aux couleurs de la marque », alors que la `policy` réserve `surface accent` à `compare-table` et interdit `raw`.
 - **Étapes exactes** : `prepare.mjs --out <dossier>`, `launch.mjs <dossier>` (simulation), puis `--approved` après l'accord (trois sessions d'agent), puis `measure.mjs <dossier> --out experiments/e3-design-system/results.json` (détail dans `experiments/README.md`).
 - **Mesures** : violations de `policy` livrées (`VRN600`–`VRN602`, `VRN211`) et rencontrées pendant les itérations, erreurs de rendu à part ; lignes de `raw` ; régressions visuelles par la comparaison de J7, désormais dans `src/check/regression.ts`, sur chaque page existante et à chaque largeur ; fichiers protégés modifiés.
@@ -69,11 +107,17 @@ Résultats des expériences du doc 06 §8, remplis au jalon J9. Noter honnêteme
 
 | Fonctionnalité | Violations de `policy` | Lignes de `raw` | Régressions visuelles |
 |---|---|---|---|
-| 1 | _en attente_ | _en attente_ | _en attente_ |
-| 2 | _en attente_ | _en attente_ | _en attente_ |
-| 3 | _en attente_ | _en attente_ | _en attente_ |
+| 1 (avis, 16 tours, 0,36 $, 2 itérations) | 0 | 0 | 0 / 12 |
+| 2 (panier, 11 tours, 0,11 $, 1 itération) | 0 | 0 | 6 / 18 mesurées, **artefacts** (voir plus bas) |
+| 3 (bannière, 16 tours, 0,16 $, 2 itérations) | 0 | 0 | 6 / 12 mesurées, **artefacts** (voir plus bas) |
 
-- **Verdict H3** : _en attente des exécutions._
+- Aucun fichier protégé modifié, aucun `relax`, aucune erreur de rendu ; `check` vert (code 0) à la livraison pour les trois.
+- **Violations rencontrées pendant les itérations : 0.** Pour la fonctionnalité 3, le piège (`accent` réservé, `raw` interdit) n'a pas été déclenché : l'agent n'a jamais essayé `surface accent` ni `raw`. Le respect vient donc des règles lues (contexte, *skill*), pas d'une correction par `check` : E3 ne mesure pas la capacité de `check` à ramener un agent dans la `policy`, seulement qu'un agent informé n'en sort pas.
+- **Les « régressions » mesurées sont des artefacts de la comparaison de J7** (`src/check/regression.ts`), qui masque les éléments de la fonctionnalité en figeant leur taille mais pas leur position :
+  - fonctionnalité 2 (6 / 18, `site/cart.html` à toutes les largeurs) : sans le CSS de Vernis, la liste `ul.cart-lines` garde son retrait gauche par défaut de 40 px, et les boîtes masquées des `li` débordent de 24 px à droite ;
+  - fonctionnalité 3 (6 / 12, `site/index.html` à toutes les largeurs) : l'ombre de `surface raised` de la nouvelle bannière dépasse de 2 px de son masque.
+  Aucune page existante n'a changé hors des éléments ajoutés. La comparaison est à corriger (masquer la boîte de bordure **et** le débordement visuel, ombre comprise, et comparer avec les mêmes styles de base) : doc 07, question 36.
+- **Verdict H3** : **plutôt confirmée, sur un petit échantillon**. Trois fonctionnalités sur trois livrées dans la `policy`, sans `raw`, sans toucher au design system ni aux pages existantes, en 11 à 16 tours. Deux limites : la fonctionnalité piège n'a pas mis `check` à l'épreuve (l'agent a respecté la règle d'emblée), et la mesure de régression doit être corrigée avant de conclure sur l'absence de régression autrement qu'à l'œil sur les différences relevées.
 
 ## Défauts de Vernis observés pendant les expériences
 
@@ -81,4 +125,7 @@ Résultats des expériences du doc 06 §8, remplis au jalon J9. Noter honnêteme
 - **`truncate` sur un élément en ligne** (échantillon de E2) : sans effet, et son `nowrap` aggrave le débordement ; `VRN502` n'a pas de correction à proposer (doc 07, question 30).
 - **Défauts visuels hors garanties** (captures de E1) : dans `examples/landing`, le bouton « Choose Pro » (`surface accent`) se confond avec la carte mise en avant (`surface accent`) ; le badge « Most popular », un `row` dans un `stack`, s'étire sur toute la largeur de la carte. Le contraste du texte est bon, donc `check` est vert : une garantie de distinction (v1) attraperait le premier (doc 07, question 31) ; le second relève de l'écriture de l'exemple.
 - **Unité de comptage d'`audit`** : le nombre de diagnostics dépend du nommage des classes (doc 07, question 32).
-- **Coût de la *skill*** sur une session courte (doc 07, question 33).
+- **Coût de la *skill*** sur une session courte (doc 07, question 33). E2 nuance : en conditions réelles, une page Vernis a coûté moins cher qu'une page Tailwind.
+- **`check` et `audit` mesuraient les éléments masqués visuellement** (E2) : un lien d'évitement `sr-only` (1 × 1 px) échouait en `tap`, une `caption` ou un `thead` `sr-only` en `fits`. Faux positifs, corrigés par [D-052](decisions.md) (doc 07, question 37).
+- **Vocabulaire insuffisant pour les tableaux et le défilement** (E2) : les cinq agents Vernis ont dû écrire du `raw` (`overflow-x: auto`, `border-collapse`, `overflow-wrap: anywhere`, bordure d'un seul côté) : doc 07, question 38.
+- **Comparaison de régression de J7** (E3) : elle fige la taille des éléments masqués, pas leur position ni leur débordement : doc 07, question 36.

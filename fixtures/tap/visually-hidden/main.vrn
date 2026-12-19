@@ -1,0 +1,6 @@
+page { surface base; text m }
+
+nav {
+  row gap s
+  part link { pad x m y s; interactive }
+}

@@ -143,8 +143,8 @@ export function contrastFixes(source: ElementSource, theme: Theme, samples: read
   return fixes;
 }
 
-/** The surface declared on the element itself, if any. */
-function surfaceOf(source: ElementSource): SurfaceName | undefined {
+/** The surface declared on the element itself, if any (`surface none` gives back the parent's). */
+export function surfaceOf(source: ElementSource): SurfaceName | undefined {
   const decl = find(source.body, 'surface');
   const value = decl ? matchArgs(decl, source.context)?.values.get('surface') : undefined;
   return typeof value === 'string' && value !== 'none' ? (value as SurfaceName) : undefined;

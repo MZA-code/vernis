@@ -15,7 +15,7 @@ import { declarations, elements } from '../guarantees/walk.js';
 import type { TopNode } from '../parser/ast.js';
 import { diagnostic, type Diagnostic, type DiagnosticCode, type Fix, type Span } from '../schema/diagnostics.js';
 import type { Theme } from '../theme/generate.js';
-import { classFix, classPosition, contrastFixes, declaredSizeReaches, fitsFixes, rawSetsColors, tapFixes, textFixes, type ElementSource, type RenderFix } from './fixes.js';
+import { classFix, classPosition, contrastFixes, declaredSizeReaches, fitsFixes, rawSetsColors, surfaceOf, tapFixes, textFixes, type ElementSource, type RenderFix } from './fixes.js';
 import { closest } from '../util/text.js';
 import { pageSlug, resolvePages, type PageRef } from './pages.js';
 import { probe, type ProbeItem, type ProbeOwner, type ProbeParams, type ProbeResult } from './probe.js';
@@ -220,21 +220,23 @@ class Context {
     const tab = await browserContext.newPage();
     try {
       const url = page.url ?? `${this.server!.origin}/${page.servedPath!.split('/').map(encodeURIComponent).join('/')}`;
+      const compiled = this.input.compiled;
+      if (compiled && this.input.config.inject) {
+        // Injected while the document is parsed (DOMContentLoaded), before the first rendering,
+        // rather than after `load`: a sheet added after the first style computation would start
+        // the transitions of `interactive` and the colors would be measured mid-transition (R-001).
+        const href = this.server && this.outPath ? `${this.server.origin}${this.outPath}` : '';
+        await tab.addInitScript(injectStyle, { css: compiled.css, href });
+      }
       const response = await tab.goto(url, { waitUntil: 'load', timeout: 30_000 });
       if (!response || response.status() >= 400) {
         observation.error = `HTTP ${response?.status() ?? 'no response'}`;
         return observation;
       }
-      const compiled = this.input.compiled;
-      if (compiled && this.input.config.inject) {
-        const outUrl = this.server && this.outPath ? `${this.server.origin}${this.outPath}` : undefined;
-        const linked = await tab.evaluate(
-          (href) => [...document.querySelectorAll('link[rel~="stylesheet"]')].some((link) => (link as HTMLLinkElement).href === href),
-          outUrl ?? '',
-        );
-        if (!linked) await tab.addStyleTag({ content: compiled.css });
-      }
       await tab.evaluate(() => document.fonts.ready.then(() => undefined));
+      // Every measurement reads the stable state: transitions and finite animations at their end,
+      // infinite animations removed (the page's own and Vernis'), whether the CSS is injected or linked.
+      await tab.evaluate(settleAnimations);
       observation.probe = await tab.evaluate(probe, this.params);
 
       const contrastRules = this.needsAAA() ? ['color-contrast', 'color-contrast-enhanced'] : ['color-contrast'];
@@ -431,9 +433,10 @@ class Context {
             const samples = [...group].sort((a, b) => a.score - b.score).map((f) => ({ scheme: f.scheme, ...(f.background ? { background: f.background } : {}) }));
             return contrastFixes(owner.element, theme, samples, contrast.ratio);
           },
-          hint:
-            owner.element && rawSetsColors(owner.element)
-              ? ' Its colors come from a raw block: use a surface and a text role instead.'
+          hint: owner.element && rawSetsColors(owner.element)
+            ? ' Its colors come from a raw block: use a surface and a text role instead.'
+            : owner.element && surfaceOf(owner.element)
+              ? ` It declares \`surface ${surfaceOf(owner.element)}\`, whose text roles the theme guarantees: the measured colors are not the compiled ones. Look for page CSS that overrides its color or background, and check that the page loads the compiled CSS (a link to ${this.input.config.out}, or "inject": true).`
               : ' Its background comes from the page CSS or an ancestor: give it a surface, or a more contrasted text role.',
         });
       }
@@ -548,6 +551,49 @@ class Context {
     if (!page.file) return undefined;
     return classFix(readFileSync(page.file, 'utf8'), page.name, cls, this.known);
   }
+}
+
+/**
+ * Init script (runs in the page before its own scripts): appends the compiled CSS at the end of
+ * `<head>` as soon as the document is parsed, unless the page links the `out` file (`href`).
+ */
+function injectStyle({ css, href }: { css: string; href: string }): void {
+  if (window !== window.top) return;
+  const inject = () => {
+    const linked = [...document.querySelectorAll('link[rel~="stylesheet"]')].some((link) => (link as HTMLLinkElement).href === href);
+    if (linked) return;
+    const style = document.createElement('style');
+    style.setAttribute('data-vernis', 'injected');
+    style.textContent = css;
+    (document.head ?? document.documentElement).appendChild(style);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inject, { once: true });
+  else inject();
+}
+
+/**
+ * Brings the page to a stable state before measuring (as Playwright's `animations: "disabled"`):
+ * finite transitions and animations are finished (end state), infinite ones are cancelled
+ * (initial state). Repeated while finishing starts new ones, then waits two frames.
+ */
+async function settleAnimations(): Promise<void> {
+  const frame = () => new Promise<void>((done) => requestAnimationFrame(() => done()));
+  for (let round = 0; round < 5; round++) {
+    const animations = document.getAnimations().filter((a) => a.playState !== 'finished');
+    if (animations.length === 0) break;
+    for (const animation of animations) {
+      const end = animation.effect?.getComputedTiming().endTime;
+      try {
+        if (end === undefined || end === Infinity || Number.isNaN(Number(end))) animation.cancel();
+        else animation.finish();
+      } catch {
+        animation.cancel();
+      }
+    }
+    await frame();
+  }
+  await frame();
+  await frame();
 }
 
 /** VRN404: a component whose classes appear in none of the checked pages. */

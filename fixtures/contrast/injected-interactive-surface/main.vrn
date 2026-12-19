@@ -1,0 +1,20 @@
+theme {
+  hue 250
+  mood neutral
+  contrast AA
+  scheme auto
+}
+
+page { surface base; text m }
+
+shell { center max 72rem pad m }
+
+button {
+  row gap xs align center
+  pad x l y s
+  radius full
+  text m medium
+  surface accent
+  interactive
+  state hover { lift }
+}

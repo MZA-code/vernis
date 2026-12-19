@@ -7,6 +7,28 @@ import { join, resolve } from 'node:path';
 import { isMain, RUN_DIR, runFolders } from '../lib.mjs';
 import { TECHS } from './prepare.mjs';
 
+/** Identifiers of the session and the account, not needed to read a run. */
+const PRIVATE_KEYS = ['session_id', 'uuid', 'credential_expires_at'];
+
+/**
+ * The collected agent result is committed: drop the session and account identifiers, and replace
+ * the local runs folder (in any of its spellings) with `<runs>`.
+ */
+export function sanitizeAgent(file, runsDir) {
+  if (!existsSync(file)) return;
+  const agent = JSON.parse(readFileSync(file, 'utf8'));
+  for (const key of PRIVATE_KEYS) delete agent[key];
+  const forward = runsDir.replace(/\\/g, '/');
+  const spellings = [forward, forward.replace(/\//g, '\\'), forward.replace(/^([A-Za-z]):/, (_, d) => `/${d.toLowerCase()}`)];
+  const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  let text = JSON.stringify(agent, null, 2);
+  for (const spelling of spellings) {
+    // As it appears inside a JSON string (backslashes doubled); drive letters vary in case.
+    text = text.replace(new RegExp(escape(JSON.stringify(spelling).slice(1, -1)), 'gi'), '<runs>');
+  }
+  writeFileSync(file, `${text}\n`);
+}
+
 const mean = (xs) => (xs.length === 0 ? null : Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10);
 const median = (xs) => {
   if (xs.length === 0) return null;
@@ -85,6 +107,7 @@ function main() {
         recursive: true,
         filter: (src) => !/[\\/](dist|screenshots|node_modules|\.claude)([\\/]|$)/.test(src.slice(join(runsDir, r.name).length)),
       });
+      sanitizeAgent(join(to, RUN_DIR, 'agent.json'), resolve(runsDir));
     }
   }
 }

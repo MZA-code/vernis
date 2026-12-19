@@ -1,6 +1,6 @@
 # Vernis — un langage de style pour agents IA
 
-> **Nom de code provisoire.** Extension de fichier : `.vrn` · Commande : `vernis` · Statut : spécification v0.2 (19 décembre 2026, après [revue](docs/revue-2026-12-19.md)) ; **prototype v0 implémenté** (jalons J0 à J9) ; expérience E1 faite, E2 et E3 préparées, **en attente de l'accord de l'humain** pour être lancées ([résultats](docs/experiences.md))
+> **Nom de code provisoire.** Extension de fichier : `.vrn` · Commande : `vernis` · Statut : spécification v0.2, **prototype v0** (jalons J0 à J9) et expériences E1 à E3 faites ([résultats](docs/experiences.md)). Prototype de recherche : ni publié sur npm, ni stable.
 
 Vernis est un langage de style front **écrit par des agents IA et vérifié par une machine**, plutôt que relu ligne à ligne par un humain.
 
@@ -11,8 +11,6 @@ L'agent décrit une **intention** (mise en page, surfaces, typographie, thème) 
 3. **refuse la compilation** si une garantie est violée, avec une erreur rédigée pour que l'agent se corrige seul.
 
 L'idée vient de [Rattle](https://github.com/anthropics/rattle), le langage de recherche d'Anthropic où chaque fonction porte des contrats `requires` / `ensures` vérifiés par la machine.
-
-## Le principe en une image
 
 ```text
   fichier .vrn (intention + contrats)
@@ -28,6 +26,37 @@ L'idée vient de [Rattle](https://github.com/anthropics/rattle), le langage de r
     ✓ OK     ✗ erreurs structurées ──► l'agent corrige ──► recompile
 ```
 
+## Aperçu
+
+```vrn
+theme {
+  hue 210
+  mood vivid
+  scheme auto
+}
+
+defaults {
+  ensures { contrast AA; fits 320..1920; tap >= 44px; only-theme-values }
+}
+
+page { surface base; text m }
+
+site-header {
+  row wrap gap m align center justify between
+  part link { pad xs; text m muted; interactive; state hover { text m fg } }
+}
+```
+
+Le HTML utilise les classes générées (`v-site-header`, `v-site-header__link`). Quand une garantie échoue, `vernis check` dit où, ce qu'il a mesuré, et propose une modification du source :
+
+```text
+error VRN503 tap  button  main.vrn:4:3
+  measured 37.08×31.19px, expected >= 44px — light and dark, every width
+  fix: Replace `pad x xs y 2xs` with `pad s` (about 44×44px)
+```
+
+Avec `--format json`, le même rapport est structuré (code `VRNxxx`, position, mesure, correction applicable) : c'est la boucle qu'un agent répète jusqu'au vert.
+
 ## Deux usages visés
 
 | | Mode **création** | Mode **intégration** |
@@ -37,7 +66,93 @@ L'idée vient de [Rattle](https://github.com/anthropics/rattle), le langage de r
 | Règles | garanties par défaut | politiques du design system, non négociables |
 | CSS produit | autonome (avec reset) | isolé dans des `@layer`, sans reset, coexiste avec l'existant (seuls les `target` sont hors couche) |
 
-## Lire dans l'ordre
+## Installation
+
+Prérequis : Node 22 ou plus récent.
+
+```bash
+git clone https://github.com/MZA-code/vernis.git
+cd vernis
+npm install
+npx playwright install chromium
+npm run build
+```
+
+## Utilisation
+
+```bash
+node dist/cli.js init --hue 210 --mood vivid    # crée vernis.config.json et style/main.vrn
+node dist/cli.js build                          # compile le .vrn en CSS (dist/vernis.css + vernis.map.json)
+node dist/cli.js check                          # compile, affiche dans Chromium et vérifie les garanties
+node dist/cli.js audit --pages "site/*.html"    # mesure des pages existantes, sans source .vrn
+```
+
+Options communes : `--config <fichier>`, `--format text|json`, `--strict` (les avertissements font aussi échouer), `--pages <url|glob>`, `--screenshots <dossier>`. Le détail est dans le [doc 04](docs/04-compilateur-et-verificateur.md) §6 (commandes) et §7 (configuration).
+
+Deux exemples complets :
+
+```bash
+node dist/cli.js check --config examples/landing/vernis.config.json            # mode création
+node dist/cli.js check --config examples/ds-integration/vernis.config.json     # mode intégration (tokens DTCG, policy)
+```
+
+### Pour les agents
+
+La *skill* [`skill/vernis-authoring/SKILL.md`](skill/vernis-authoring/SKILL.md) (environ 1 640 tokens) donne à un agent le vocabulaire, les signatures et la boucle de travail. Elle est générée depuis `src/schema/` (`npm run skill`), source unique des mots-clés et des codes de diagnostic.
+
+## Garanties vérifiées en v0
+
+| Garantie | Syntaxe | Mesure |
+|---|---|---|
+| Contraste | `contrast AA` · `contrast >= 4.5` | axe-core sur le rendu, chaque largeur, clair et sombre |
+| Pas de débordement | `fits 320..1920` | `scrollWidth` des éléments du périmètre |
+| Zones tactiles | `tap >= 44px` | boîte des éléments interactifs |
+| Taille de texte minimale | `text >= s` | `font-size` calculée |
+| Valeurs du thème | `only-theme-values` | statique, sur la source |
+| Mouvement réduit | `reduced-motion` | statique |
+| Budget CSS | `css-budget 30kb` | taille minifiée et compressée |
+| Classes connues | `known-classes` | DOM rendu contre `vernis.map.json` |
+| Focus visible | `focus-visible` | statique (rendu en v1) |
+
+Catalogue complet, méthodes de mesure et exemptions : [doc 03](docs/03-garanties.md). Une exception se déclare dans la source, avec une raison : `ensures { relax fits "le tableau défile dans son conteneur" }`.
+
+## Résultats des expériences
+
+Détails, protocoles et limites : [`docs/experiences.md`](docs/experiences.md).
+
+- **E1 (tokens)** : à rendu égal, la source Vernis est 16 à 23 % plus courte que Tailwind et que le CSS classique, et la part style seule 31 à 41 % plus courte. La *skill* coûte plus que l'économie faite sur une seule page.
+- **E2 (défauts)**, dix sessions de Claude Opus 5.5 sur une même page (cinq en Tailwind, cinq en Vernis) :
+  - les pages Vernis sont livrées sans défaut mesuré (une seule exception, déclarée) ; les pages Tailwind ont 8 violations chacune ;
+  - mais tout l'écart vient des cibles tactiles sous 44 px et de débordements invisibles : au seuil WCAG AA, aucune page Tailwind n'a de défaut visible ;
+  - une page Vernis a coûté 38 % de moins à produire.
+- **E3 (design system)** : trois fonctionnalités sur trois livrées dans la `policy`, sans CSS brut, sans toucher au design system ni aux pages existantes.
+
+## Développement
+
+```bash
+npm run typecheck      # tsc --noEmit
+npm run test:unit      # sans navigateur, rapide
+npm run test:render    # avec Chromium
+npm test               # tout
+npm run build          # compile le CLI dans dist/
+npm run skill          # régénère skill/vernis-authoring/SKILL.md
+```
+
+TypeScript strict, ESM, sans framework applicatif. La sortie CSS est déterministe. Les étapes du pipeline sont des fonctions pures qui renvoient des diagnostics. Consignes de travail pour les agents : [`CLAUDE.md`](CLAUDE.md) et [doc 08](docs/08-guide-implementation.md).
+
+| Dossier | Contenu |
+|---|---|
+| `src/` | parseur, résolution, thème, compilateur, garanties, vérificateur, CLI ; `src/schema/` est la source unique du vocabulaire |
+| `tests/` | tests unitaires et de rendu |
+| `fixtures/` | un cas par garantie et par diagnostic, avec le résultat attendu |
+| `examples/` | `landing` (mode création) et `ds-integration` (mode intégration) |
+| `skill/` | *skill* générée pour les agents |
+| `experiments/` | scripts, briefs et résultats de E1 à E3 |
+| `docs/` | spécification, plan, décisions, expériences |
+
+## Documentation
+
+La documentation est en français ; le code, les messages et la *skill* sont en anglais.
 
 | Fichier | Contenu |
 |---|---|
@@ -51,7 +166,13 @@ L'idée vient de [Rattle](https://github.com/anthropics/rattle), le langage de r
 | [`docs/07-questions-ouvertes.md`](docs/07-questions-ouvertes.md) | ce qui reste à trancher |
 | [`docs/08-guide-implementation.md`](docs/08-guide-implementation.md) | pour les agents : flux de données, schéma, tests, pièges, définition de « terminé » |
 | [`docs/decisions.md`](docs/decisions.md) | journal des décisions (le pourquoi de chaque choix) |
-| [`docs/revue-2026-12-19.md`](docs/revue-2026-12-19.md) | revue de la v0.1 : défauts trouvés et corrections |
+| [`docs/revue-2026-12-19.md`](docs/revue-2026-12-19.md) | revue de la spécification v0.1 |
+| [`docs/retour-revue-v0.md`](docs/retour-revue-v0.md) | revue du prototype v0 et suivi des corrections |
 | [`docs/experiences.md`](docs/experiences.md) | résultats des expériences E1 à E3 |
-| [`experiments/README.md`](experiments/README.md) | marche à suivre des expériences (briefs, scripts, lancement après accord) |
-| [`CLAUDE.md`](CLAUDE.md) | consignes de travail pour Claude Code |
+| [`experiments/README.md`](experiments/README.md) | marche à suivre des expériences |
+
+## Limites connues
+
+- Prototype v0 : le vocabulaire ne couvre pas encore les tableaux, les conteneurs défilants ni la césure des URL longues (CSS brut `raw` nécessaire, [question 38](docs/07-questions-ouvertes.md)).
+- Plusieurs constats de la [revue du prototype](docs/retour-revue-v0.md) restent ouverts (dont R-002 à R-004).
+- Licence : pas encore choisie.

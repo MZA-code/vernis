@@ -1,0 +1,196 @@
+theme { hue 200; mood cool; contrast AA; scale 1.25; density comfy; radius soft; scheme auto }
+page { surface base; text m }
+
+skip {
+  pad x m y s
+  surface accent
+  text s strong
+  interactive
+}
+
+header {
+  pad x m y s
+  surface raised
+  border subtle
+}
+headerin {
+  center max 72rem
+  row gap m align center justify between wrap
+}
+brand {
+  text l strong font display
+  pad y xs
+  interactive
+}
+nav {
+  row gap xs wrap
+}
+navlink {
+  pad x s y m
+  radius s
+  text s medium
+  interactive
+  state hover { surface sunken }
+}
+
+wrap {
+  center max 72rem pad m
+}
+
+hero {
+  pad y 3xl
+  stack gap l
+}
+herotitle { text 4xl strong font display; measure 18ch }
+herosub { text l muted; measure }
+ctas { row gap s wrap }
+
+button {
+  row gap xs align center justify center
+  pad x l y s
+  radius full
+  text m medium
+  surface accent
+  interactive
+  state hover { lift }
+  variant ghost { surface none; border strong; text fg }
+}
+
+section {
+  pad y 2xl
+  stack gap l
+}
+h2 { text 2xl strong font display }
+
+tablewrap {
+  width fill
+  radius m
+  border subtle
+  surface raised
+  interactive
+  ensures { relax fits "the schedule table scrolls horizontally inside its own focusable region on narrow screens" }
+  raw { overflow-x: auto; }
+}
+table {
+  width fill
+  text s
+  raw { border-collapse: collapse; min-width: 40rem; }
+}
+th {
+  pad x m y s
+  text s strong muted align start
+  surface sunken
+}
+td {
+  pad x m y s
+  text s
+  border subtle
+}
+time { text s strong font mono }
+
+grid4 { grid min 14rem gap m }
+grid3 { grid min 16rem gap m }
+
+card {
+  stack gap s align center
+  pad l
+  surface raised
+  radius m
+  border subtle
+  text align center
+  part name { text l strong }
+  part role { text s muted }
+  part links { row gap xs justify center }
+}
+avatar {
+  width 6rem
+  ratio 1/1
+  radius full
+  surface accent
+  row align center justify center
+  text xl strong font display
+}
+iconlink {
+  row align center justify center
+  width fit
+  min 2.75rem
+  pad x xs y s
+  radius full
+  border subtle
+  text fg
+  interactive
+  state hover { surface sunken }
+}
+
+tier {
+  stack gap m
+  pad l
+  surface raised
+  radius l
+  border subtle
+  part name { text l strong }
+  part price { text 3xl strong font display }
+  part badge { text xs strong; pad x s y 3xs; radius full; surface inverse; width fit }
+  part list { stack gap xs; text s }
+  variant featured { surface accent; lift }
+}
+
+address {
+  stack gap s
+  surface raised
+  radius m
+  pad l
+  border subtle
+  part line { text l medium }
+  part gps { text s muted; raw { overflow-wrap: anywhere; } }
+}
+link {
+  text accent medium
+  interactive
+  raw { overflow-wrap: anywhere; }
+}
+
+newsletter {
+  stack gap m
+  pad l
+  surface sunken
+  radius l
+  part form { switch at 30rem gap s }
+  part field { stack gap 2xs; width fill }
+  part label { text s strong }
+  part hint { text s muted }
+}
+input {
+  pad x m y s
+  radius m
+  border strong
+  surface base
+  text m
+  width fill
+  interactive
+}
+
+sponsors {
+  row gap m wrap justify center
+}
+logo {
+  pad x m y s
+  text l strong muted font display
+}
+
+footer {
+  pad y xl
+  surface sunken
+  border subtle
+}
+footerin {
+  center max 72rem pad m
+  stack gap m
+}
+footlinks { row gap s wrap }
+footlink {
+  pad x xs y m
+  text s medium accent
+  interactive
+}
+small { text s muted; measure }

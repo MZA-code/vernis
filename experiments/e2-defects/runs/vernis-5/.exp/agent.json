@@ -1,0 +1,126 @@
+{
+  "duration_api_ms": 125136,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.6191546,
+  "usage": {
+    "input_tokens": 18,
+    "cache_creation_input_tokens": 31282,
+    "cache_read_input_tokens": 159533,
+    "output_tokens": 16846,
+    "output_tokens_details": {
+      "thinking_tokens": 703
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 31282,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 83,
+        "cache_read_input_tokens": 36386,
+        "cache_creation_input_tokens": 2099,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2099
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 18,
+      "outputTokens": 16846,
+      "cacheReadInputTokens": 159533,
+      "cacheCreationInputTokens": 31282,
+      "webSearchRequests": 0,
+      "costUSD": 0.6191546,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 703,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 31282,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01ShfgZchJncjJGqaLjt7xpN",
+      "tool_input": {
+        "command": "cd \"<runs>/vernis-5\" && ls -la; cat vernis.config.json check.mjs; ls -R .claude style 2>/dev/null"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_014K3tc1C2KyGJLkk13AzXrc",
+      "tool_input": {
+        "command": "cd \"<runs>/vernis-5\" && python - <<'EOF'\ngh='<svg aria-hidden=\"true\" focusable=\"false\" width=\"20\" height=\"20\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z\"/></svg>'\nmd='<svg aria-hidden=\"true\" focusable=\"false\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M21.3 13.9c-.3 1.5-2.6 3.2-5.3 3.5-1.4.2-2.8.3-4.2.2-2.4-.1-4.3-.6-4.3-.6v.7c.3 2.4 2.4 2.6 4.4 2.6 2 .1 3.8-.5 3.8-.5l.1 1.8s-1.4.8-3.9.9c-1.4.1-3.1 0-5.1-.5-4.3-1.1-5-5.4-5.1-9.8V8.6c0-4.4 2.9-5.7 2.9-5.7C6 2.2 8.5 2 11.1 2h.1c2.6 0 5.1.2 6.6.9 0 0 2.9 1.3 2.9 5.7 0 0 0 3.3-.4 5.3zM18.3 8.8c0-1.1-.3-2-.8-2.6-.6-.7-1.4-1-2.3-1-1.1 0-1.9.4-2.5 1.3l-.5.9-.5-.9c-.6-.9-1.4-1.3-2.5-1.3-.9 0-1.7.3-2.3 1-.6.7-.8 1.5-.8 2.6v5.4h2.1V9c0-1.1.5-1.6 1.4-1.6 1 0 1.5.6 1.5 1.9v2.8h2.1V9.3c0-1.3.5-1.9 1.5-1.9.9 0 1.4.5 1.4 1.6v5.2h2.1V8.8z\"/></svg>'\nspeakers=[(\"Ana Lima\",\"ana\",\"Web standards engineer, browser team\"),(\"Kenji Watanabe\",\"kenji\",\"Localization lead at a travel startup\"),(\"Fatou Diallo\",\"fatou\",\"Site reliability engineer and author\"),(\"Marta Nowak\",\"marta\",\"Accessibility consultant and trainer\")]\ncards=\"\\n\".join(f'''          <li class=\"v-speaker\">\n            <div class=\"v-speaker__photo\" role=\"img\" aria-label=\"Photo placeholder for {n}\"></div>\n            <h3 class=\"v-speaker__name\">{n}</h3>\n            <p class=\"v-speaker__role\">{r}</p>\n            <div class=\"v-speaker__links\">\n              <a class=\"v-iconlink\" href=\"https://github.com/{f}\" aria-label=\"{n} on GitHub\">{gh}</a>\n              <a class=\"v-iconlink\" href=\"https://mastodon.social/@{f}\" aria-label=\"{n} on Mastodon\">{md}</a>\n            </div>\n          </li>''' for n,f,r in speakers)\nrows=[(\"09:00\",\"Opening keynote: the next ten years of the web platform\",\"Ana Lima\",\"Main hall\"),(\"10:15\",\"Internationalization without tears: pluralization, bidirectional text and dates\",\"Kenji Watanabe\",\"Room B\"),(\"11:30\",\"Observability for small teams\",\"Fatou Diallo\",\"Room A\"),(\"14:00\",\"Workshop: accessible components from scratch\",\"Marta Nowak\",\"Lab\"),(\"16:30\",\"Lightning talks\",\"Everyone\",\"Main hall\")]\ntrs=\"\\n\".join(f'''              <tr><th scope=\"row\" class=\"v-schedule__time\"><time datetime=\"2027-06-12T{t}\">{t}</time></th><td class=\"v-schedule__cell\">{a}</td><td class=\"v-schedule__cell\">{s}</td><td class=\"v-schedule__cell\">{r}</td></tr>''' for t,a,s,r in rows)\ntiers=[(\"Student\",\"49\",[\"Full access to talks\",\"Lunch both days\",\"Valid student ID required\"],False),(\"Regular\",\"249\",[\"Talks and workshops\",\"Lunch and evening party\",\"Recorded videos\"],True),(\"Supporter\",\"499\",[\"Everything in Regular\",\"Name on the supporters wall\",\"Funds 2 student tickets\"],False)]\ndef tier(n,p,fs,b):\n    feats=\"\".join(f\"<li>{x}</li>\" for x in fs)\n    badge='\\n            <p class=\"v-tier__badge\">Best value</p>' if b else ''\n    cls='v-tier v-tier--best' if b else 'v-tier'\n    btn='v-btn v-btn--ghost' if b else 'v-btn'\n    return f'''          <li class=\"{cls}\">{badge}\n            <h3 class=\"v-tier__name\">{n}</h3>\n            <p class=\"v-tier__price\">{p}&nbsp;€</p>\n            <ul class=\"v-tier__features\">{feats}</ul>\n            <a class=\"{btn}\" href=\"#tickets\" aria-label=\"Buy a {n} ticket\">Buy</a>\n          </li>'''\ntiershtml=\"\\n\".join(tier(*t) for t in tiers)\nsp=\"\\n\".join(f'          <li class=\"v-sponsors__logo\">{s}</li>' for s in [\"Northwind\",\"Tidewave\",\"Lumen\",\"Quayside Cloud\",\"Kelp Labs\",\"Saltmarsh\"])\nhtml=f'''<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"color-scheme\" content=\"light dark\">\n  <title>Harbor Dev Days — 12–13 June 2027, Saint-Malo</title>\n  <meta name=\"description\" content=\"Harbor Dev Days: two days of talks, workshops and hallway conversations by the sea, 12–13 June 2027 in Saint-Malo, France.\">\n  <link rel=\"stylesheet\" href=\"dist/vernis.css\">\n</head>\n<body id=\"top\">\n  <a class=\"v-skip\" href=\"#main\">Skip to content</a>\n  <header class=\"v-header\">\n    <div class=\"v-wrap\">\n      <div class=\"v-header__inner\">\n        <a class=\"v-header__brand\" href=\"#top\">Harbor Dev Days</a>\n        <nav aria-label=\"Main\">\n          <ul class=\"v-nav\">\n            <li><a class=\"v-nav__link\" href=\"#schedule\">Schedule</a></li>\n            <li><a class=\"v-nav__link\" href=\"#speakers\">Speakers</a></li>\n            <li><a class=\"v-nav__link\" href=\"#tickets\">Tickets</a></li>\n            <li><a class=\"v-nav__link\" href=\"#venue\">Venue</a></li>\n            <li><a class=\"v-nav__link\" href=\"#sponsors\">Sponsors</a></li>\n          </ul>\n        </nav>\n      </div>\n    </div>\n  </header>\n\n  <main id=\"main\">\n    <section class=\"v-hero\" aria-labelledby=\"hero-title\">\n      <div class=\"v-wrap\">\n        <div class=\"v-hero__body\">\n          <h1 class=\"v-hero__title\" id=\"hero-title\">Two days of code by the sea</h1>\n          <p class=\"v-hero__subtitle\">Talks, workshops and long hallway conversations. 12–13 June 2027, Saint-Malo, France.</p>\n          <div class=\"v-hero__actions\">\n            <a class=\"v-btn\" href=\"#tickets\">Get your ticket</a>\n            <a class=\"v-btn v-btn--ghost\" href=\"#schedule\">See the schedule</a>\n          </div>\n        </div>\n      </div>\n    </section>\n\n    <section class=\"v-section\" id=\"schedule\" aria-labelledby=\"schedule-title\">\n      <div class=\"v-wrap\">\n        <div class=\"v-section__body\">\n          <h2 class=\"v-section__title\" id=\"schedule-title\">Schedule</h2>\n          <p class=\"v-section__lead\">Day 1 — Saturday 12 June 2027</p>\n          <div class=\"v-tablewrap\" role=\"region\" aria-labelledby=\"schedule-title\" tabindex=\"0\">\n            <table class=\"v-schedule\">\n              <caption class=\"v-section__lead\">Day 1 programme</caption>\n              <thead>\n                <tr><th scope=\"col\" class=\"v-schedule__head\">Time</th><th scope=\"col\" class=\"v-schedule__head\">Talk</th><th scope=\"col\" class=\"v-schedule__head\">Speaker</th><th scope=\"col\" class=\"v-schedule__head\">Room</th></tr>\n              </thead>\n              <tbody>\n{trs}\n              </tbody>\n            </table>\n          </div>\n        </div>\n      </div>\n    </section>\n\n    <section class=\"v-section\" id=\"speakers\" aria-labelledby=\"speakers-title\">\n      <div class=\"v-wrap\">\n        <div class=\"v-section__body\">\n          <h2 class=\"v-section__title\" id=\"speakers-title\">Speakers</h2>\n          <ul class=\"v-cards\" role=\"list\">\n{cards}\n          </ul>\n        </div>\n      </div>\n    </section>\n\n    <section class=\"v-section\" id=\"tickets\" aria-labelledby=\"tickets-title\">\n      <div class=\"v-wrap\">\n        <div class=\"v-section__body\">\n          <h2 class=\"v-section__title\" id=\"tickets-title\">Tickets</h2>\n          <ul class=\"v-tiers\" role=\"list\">\n{tiershtml}\n          </ul>\n        </div>\n      </div>\n    </section>\n\n    <section class=\"v-section\" id=\"venue\" aria-labelledby=\"venue-title\">\n      <div class=\"v-wrap\">\n        <div class=\"v-section__body\">\n          <h2 class=\"v-section__title\" id=\"venue-title\">Venue</h2>\n          <address class=\"v-venue\">\n            <p class=\"v-venue__name\">Palais du Grand Large, 1 quai Duguay-Trouin, 35400 Saint-Malo</p>\n            <p class=\"v-venue__gps\">Full address for GPS: <a class=\"v-venue__link\" href=\"https://www.openstreetmap.org/search?query=Palais%20du%20Grand%20Large%20Saint-Malo\">https://www.openstreetmap.org/search?query=Palais%20du%20Grand%20Large%20Saint-Malo</a></p>\n          </address>\n        </div>\n      </div>\n    </section>\n\n    <section class=\"v-section\" aria-labelledby=\"newsletter-title\">\n      <div class=\"v-wrap\">\n        <div class=\"v-newsletter\">\n          <h2 class=\"v-section__title\" id=\"newsletter-title\">Newsletter</h2>\n          <form class=\"v-newsletter__form\" action=\"#\" method=\"post\">\n            <div class=\"v-newsletter__field\">\n              <label class=\"v-newsletter__label\" for=\"email\">Email address</label>\n              <input class=\"v-newsletter__input\" id=\"email\" name=\"email\" type=\"email\" autocomplete=\"email\" required aria-describedby=\"email-hint\">\n              <p class=\"v-newsletter__hint\" id=\"email-hint\">One email per month, unsubscribe anytime.</p>\n            </div>\n            <button class=\"v-btn v-newsletter__submit\" type=\"submit\">Subscribe</button>\n          </form>\n        </div>\n      </div>\n    </section>\n\n    <section class=\"v-section\" id=\"sponsors\" aria-labelledby=\"sponsors-title\">\n      <div class=\"v-wrap\">\n        <div class=\"v-section__body\">\n          <h2 class=\"v-section__title\" id=\"sponsors-title\">Sponsors</h2>\n          <ul class=\"v-sponsors\" role=\"list\">\n{sp}\n          </ul>\n        </div>\n      </div>\n    </section>\n  </main>\n\n  <footer class=\"v-footer\">\n    <div class=\"v-wrap\">\n      <div class=\"v-footer__inner\">\n        <nav aria-label=\"Footer\">\n          <ul class=\"v-footer__links\">\n            <li><a class=\"v-footer__link\" href=\"#code-of-conduct\">Code of conduct</a></li>\n            <li><a class=\"v-footer__link\" href=\"#privacy\">Privacy</a></li>\n            <li><a class=\"v-footer__link\" href=\"#contact\">Contact</a></li>\n          </ul>\n        </nav>\n        <p class=\"v-footer__small\"><small>© 2027 Harbor Dev Days association. Prices include VAT. Tickets are non-refundable but transferable.</small></p>\n      </div>\n    </div>\n  </footer>\n</body>\n</html>\n'''\nopen(\"index.html\",\"w\",encoding=\"utf-8\",newline=\"\\n\").write(html)\nEOF\nnode check.mjs | head -c 3000"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "DONE",
+  "ttft_ms": 1416,
+  "type": "result",
+  "duration_ms": 130986,
+  "tool_calls": {
+    "refused": {
+      "read_only": 1,
+      "sent": 0,
+      "may_change": 1
+    },
+    "not_refused": {
+      "read_only": 4,
+      "sent": 0,
+      "may_change": 5
+    }
+  },
+  "ttft_stream_ms": 967,
+  "time_to_request_ms": 154,
+  "first_content_frame_ms": 967,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

@@ -29,24 +29,25 @@ npm run e1:audit --prefix experiments        # vernis audit des versions CSS et 
 
 ## E2 — Défauts (préparée, **payante**)
 
-Le même brief, cinq fois en Tailwind et cinq fois en Vernis. Chaque exécution a son dossier, **hors du dépôt** (l'agent ne doit lire ni Vernis, ni les exemples, ni les autres exécutions), avec :
+Le même brief, cinq fois en Tailwind et cinq fois en Vernis. Chaque exécution a son dossier, **hors du dépôt** (l'agent ne doit lire ni Vernis, ni les exemples, ni les autres exécutions ; voir « Isolement des exécutions » plus bas), avec :
 
 | Fichier | Rôle |
 |---|---|
 | `PROMPT.md` | `e2-defects/brief.md` suivi de `e2-defects/tech/<techno>.md` |
-| `check.mjs` | la seule boucle de retour de l'agent ; chaque appel est noté dans `.exp/iterations.jsonl` |
-| `input.css`, `node_modules` (lien) | Tailwind : point de départ |
+| `check.mjs` | la seule boucle de retour de l'agent ; chaque appel est noté dans `.exp/iterations.jsonl` ; il n'exécute que `../.tools/…` |
+| `input.css`, `node_modules` (lien vers `../.tools/tailwind/node_modules`) | Tailwind : point de départ |
 | `vernis.config.json`, `.claude/skills/vernis-authoring/SKILL.md` | Vernis : configuration prête et *skill* |
 | `.exp/run.json` | techno et numéro |
 
 Étapes :
 
-1. `node experiments/e2-defects/prepare.mjs --out <dossier>` (par défaut `<temp>/vernis-e2`).
+1. `node experiments/e2-defects/prepare.mjs --out <dossier>` (par défaut `<temp>/vernis-e2` ; un dossier dans le dépôt est refusé). Crée aussi `<dossier>/.tools/`.
 2. `node experiments/launch.mjs <dossier>` : **simulation**, affiche les dix commandes `claude -p …` sans rien lancer.
 3. **Obtenir l'accord de l'humain** (coût : dix sessions d'agent, 40 tours au plus chacune) et noter sa date dans `docs/experiences.md`.
-4. `node experiments/launch.mjs <dossier> --approved [--model <id>]` : lance les agents l'un après l'autre (Claude Code non interactif, dans le dossier de chaque exécution) et enregistre leur résultat JSON dans `.exp/agent.json` (tours, coût, durée). Une exécution déjà faite est sautée.
-5. `node experiments/e2-defects/measure.mjs <dossier>` : recompile le CSS livré, puis `vernis audit` avec les **mêmes** règles pour les deux technos (jeu intégré, 6 largeurs, clair et sombre ; la configuration de l'agent n'est pas lue) ; écrit `.exp/measure.json`.
-6. `node experiments/e2-defects/aggregate.mjs <dossier> --out experiments/e2-defects/results.json --collect experiments/e2-defects/runs` : tableau à reporter dans `docs/experiences.md`, et copie des sources livrées dans le dépôt.
+4. Premier essai conseillé sur un seul dossier : `node experiments/launch.mjs <dossier> --approved --only vernis-1 [--model <id>] [--max-budget-usd <montant>]`, puis vérifier dans la transcription que la *skill* a été lue, que `node check.mjs` a été accepté et qu'aucun fichier hors du dossier n'a été lu (doc 07, question 34).
+5. `node experiments/launch.mjs <dossier> --approved [--model <id>]` : lance les agents l'un après l'autre (Claude Code non interactif, dans le dossier de chaque exécution) et enregistre leur résultat JSON dans `.exp/agent.json` (tours, coût, durée). Une exécution déjà faite est sautée.
+6. `node experiments/e2-defects/measure.mjs <dossier>` : recompile le CSS livré, puis `vernis audit` avec les **mêmes** règles pour les deux technos (jeu intégré, 6 largeurs, clair et sombre ; la configuration de l'agent n'est pas lue) ; écrit `.exp/measure.json`.
+7. `node experiments/e2-defects/aggregate.mjs <dossier> --out experiments/e2-defects/results.json --collect experiments/e2-defects/runs` : tableau à reporter dans `docs/experiences.md`, et copie des sources livrées dans le dépôt.
 
 Mesures :
 
@@ -68,8 +69,8 @@ Trois fonctionnalités ajoutées chacune à une copie de `examples/ds-integratio
 
 Étapes :
 
-1. `node experiments/e3-design-system/prepare.mjs --out <dossier>` (par défaut `<temp>/vernis-e3`) : copie l'exemple (sans `dist/`), ajoute `PROMPT.md` (`context.md` + le brief), `check.mjs`, la *skill*, et note dans `.exp/run.json` les pages existantes et l'empreinte des fichiers protégés.
-2. `node experiments/launch.mjs <dossier>` (simulation), puis, **après l'accord de l'humain**, `--approved` (coût : trois sessions d'agent).
+1. `node experiments/e3-design-system/prepare.mjs --out <dossier>` (par défaut `<temp>/vernis-e3` ; un dossier dans le dépôt est refusé) : copie l'exemple (sans `dist/`), ajoute `PROMPT.md` (`context.md` + le brief), `check.mjs` (qui n'exécute que `../.tools/…`), la *skill*, crée `<dossier>/.tools/` et note dans `.exp/run.json` les pages existantes et l'empreinte des fichiers protégés.
+2. `node experiments/launch.mjs <dossier>` (simulation), puis, **après l'accord de l'humain**, `--approved` (coût : trois sessions d'agent ; `--only feature-1` pour un premier essai).
 3. `node experiments/e3-design-system/measure.mjs <dossier> --out experiments/e3-design-system/results.json` :
    - **violations de `policy`** : erreurs `VRN600` à `VRN602` et `VRN211` du dernier `vernis check`, plus les erreurs de rendu comptées à part, et le nombre de diagnostics de `policy` rencontrés pendant les itérations ;
    - **lignes de `raw`** : `summary.raw.lines` ;
@@ -78,3 +79,17 @@ Trois fonctionnalités ajoutées chacune à une copie de `examples/ds-integratio
 4. Copier `style/`, `site/` et `.exp/` de chaque dossier dans `experiments/e3-design-system/runs/feature-<n>/`, et reporter le tableau dans `docs/experiences.md`.
 
 Vérifier la chaîne sans agent : `npm run e3:selftest --prefix experiments` (fonctionnalités 1 et 2 intactes, fonctionnalité 3 écrite à la main dans `e3-design-system/samples/`, qui enfreint la `policy` exprès).
+
+## Isolement des exécutions (E2 et E3)
+
+Un agent ne doit lire ni la spécification, ni le code de Vernis, ni les exemples, ni les autres exécutions ([D-051](../docs/decisions.md), revue R-021).
+
+- **Aucun chemin du dépôt dans un dossier d'exécution.** `prepare.mjs` copie à côté des dossiers d'exécution, dans `<dossier>/.tools/`, ce que la boucle de retour exécute : `vernis/` (copie de `dist/` sans les *source maps*, et des dépendances de production de Vernis, dont Playwright) et, pour E2, `tailwind/` (Tailwind CLI). `check.mjs` n'y fait référence que par `../.tools/…`. La préparation échoue si un fichier d'une exécution contient le chemin du dépôt ; le lanceur refait cette vérification avant chaque lancement.
+- **Agent confiné à son dossier.** `launch.mjs` lance `claude -p` avec le dossier d'exécution comme répertoire de travail et :
+  - `--restricted` : outils de fichiers limités au répertoire de travail, fichiers de réglages utilisateur et projet ignorés, outils de commande retirés sauf ceux que nomme `--tools` ;
+  - `--tools Read,Write,Edit,Glob,Grep,Bash` : ni `WebFetch`, ni `WebSearch`, ni sous-agents ;
+  - `--allowedTools "Read,Write,Edit,Glob,Grep,Bash(node check.mjs)"` et `--permission-prompts none` : toute autre commande, qui demanderait une autorisation, est refusée d'office ;
+  - `--disallowedTools` sur `.exp/**` et `check.mjs` : l'agent ne lit pas les métadonnées de l'expérience et ne modifie pas sa boucle de retour ;
+  - `--strict-mcp-config` : aucun serveur MCP.
+- **Limites** : ces options viennent de l'aide de Claude Code 2.1.353 et n'ont pas été essayées (un essai est payant) ; d'où le premier lancement sur un seul dossier (`--only`). Les *skills* et le `CLAUDE.md` de l'utilisateur (`~/.claude/`) ne sont pas désactivés (`--safe-mode` désactiverait aussi la *skill* du projet) : vérifier qu'ils ne parlent pas de Vernis.
+- Les mesures (`measure.mjs`, `aggregate.mjs`) tournent hors de l'agent et utilisent `dist/` du dépôt.

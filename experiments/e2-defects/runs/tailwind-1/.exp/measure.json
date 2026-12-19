@@ -1,0 +1,177 @@
+{
+  "tech": "tailwind",
+  "run": 1,
+  "delivered": true,
+  "build": {
+    "exit": 0
+  },
+  "audit": {
+    "exit": 1,
+    "rules": "built-in",
+    "violations": 8,
+    "occurrences": 124,
+    "warnings": 5,
+    "byRule": {
+      "tap": 6,
+      "fits": 2
+    },
+    "diagnostics": [
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(1) > a.block.rounded-md.px-2",
+        "measured": "73.5×36px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(2) > a.block.rounded-md.px-2",
+        "measured": "72.66×36px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(3) > a.block.rounded-md.px-2",
+        "measured": "59.61×36px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN502",
+        "rule": "fits",
+        "selector": "#top > footer.border-t.border-slate-200.bg-slate-50 > div.mx-auto.flex.max-w-6xl > nav",
+        "measured": "8px overflow",
+        "expected": "no overflow",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "#top > header.sticky.top-0.z-40 > div.mx-auto.flex.max-w-6xl > a.flex.items-center.gap-2",
+        "measured": "172.48×28px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(4) > a.block.rounded-md.px-2",
+        "measured": "55.31×36px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(5) > a.block.rounded-md.px-2",
+        "measured": "74.3×36px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN502",
+        "rule": "fits",
+        "selector": "#top > header.sticky.top-0.z-40 > div.mx-auto.flex.max-w-6xl > nav",
+        "measured": "8px overflow",
+        "expected": "no overflow",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375
+        ]
+      }
+    ]
+  },
+  "iterations": 2,
+  "lastCheckExit": 0,
+  "agent": {
+    "turns": 22,
+    "costUsd": 0.8275564000000002,
+    "durationMs": 165195,
+    "isError": false
+  }
+}

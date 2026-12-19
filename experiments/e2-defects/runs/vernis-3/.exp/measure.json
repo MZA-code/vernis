@@ -1,0 +1,47 @@
+{
+  "tech": "vernis",
+  "run": 3,
+  "delivered": true,
+  "build": {
+    "exit": 0,
+    "errors": 0,
+    "codes": []
+  },
+  "relax": 1,
+  "rawLines": 2,
+  "audit": {
+    "exit": 1,
+    "rules": "built-in",
+    "violations": 1,
+    "occurrences": 4,
+    "warnings": 0,
+    "byRule": {
+      "fits": 1
+    },
+    "diagnostics": [
+      {
+        "code": "VRN502",
+        "rule": "fits",
+        "selector": "#schedule > div.v-container.v-section__body > div.v-tablewrap",
+        "measured": "63px overflow",
+        "expected": "no overflow",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375
+        ]
+      }
+    ]
+  },
+  "iterations": 4,
+  "lastCheckExit": 0,
+  "agent": {
+    "turns": 17,
+    "costUsd": 0.4686923999999999,
+    "durationMs": 108562,
+    "isError": false
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "duration_api_ms": 192340,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 1.034516,
+  "usage": {
+    "input_tokens": 34,
+    "cache_creation_input_tokens": 53163,
+    "cache_read_input_tokens": 502280,
+    "output_tokens": 25431,
+    "output_tokens_details": {
+      "thinking_tokens": 2395
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 53163,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 69,
+        "cache_read_input_tokens": 56960,
+        "cache_creation_input_tokens": 3406,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3406
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 34,
+      "outputTokens": 25431,
+      "cacheReadInputTokens": 502280,
+      "cacheCreationInputTokens": 53163,
+      "webSearchRequests": 0,
+      "costUSD": 1.034516,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2395,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 53163,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_017q4QYeEhgEpNHPVt6njTm9",
+      "tool_input": {
+        "command": "cd \"<runs>/tailwind-4\"; ls -la; cat input.css; cat check.mjs; cat package.json"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01KqEuCCEg78wsGchDA2UPNc",
+      "tool_input": {
+        "command": "cd <runs>/tailwind-4 && python - index.html <<'EOF'\nimport sys,re\np=sys.argv[1]; s=open(p,encoding='utf-8').read()\ns=s.replace('text-sea-100 sm:h-32 dark:text-sea-900','text-white sm:h-32 dark:text-sea-950')\ns=s.replace('12–13 June 2027, Saint-Malo, France.</p>','12–13 June 2027, <span class=\"whitespace-nowrap\">Saint-Malo</span>, France.</p>')\ns=s.replace('<div class=\"mt-8 overflow-x-auto rounded-xl border border-slate-200 focus-visible:outline-3 focus-visible:outline-amber-500 dark:border-sea-800\" tabindex=\"0\" role=\"region\" aria-labelledby=\"schedule-caption\">\\n          <table class=\"w-full min-w-[40rem] text-left text-sm sm:text-base\">',\n '<div class=\"mt-8 overflow-hidden rounded-xl border border-slate-200 dark:border-sea-800\">\\n          <table role=\"table\" class=\"block w-full text-left text-base sm:table\">')\ns=s.replace('<thead class=\"bg-sea-50','<thead role=\"rowgroup\" class=\"sr-only bg-sea-50 sm:not-sr-only sm:table-header-group')\ns=s.replace('<tr>\\n                <th','<tr role=\"row\">\\n                <th')\ns=s.replace('<th scope=\"col\"','<th role=\"columnheader\" scope=\"col\"')\ns=s.replace('<tbody class=\"divide-y','<tbody role=\"rowgroup\" class=\"block divide-y sm:table-row-group')\ns=s.replace('<tr>\\n                <td','<tr role=\"row\" class=\"grid grid-cols-[4.5rem_1fr] gap-x-2 px-4 py-4 sm:table-row sm:p-0\">\\n                <td')\ntime='px-4 py-4 align-top font-mono font-semibold whitespace-nowrap text-sea-700 dark:text-sea-300'\ns=s.replace(f'<td class=\"{time}\">',f'<td role=\"cell\" class=\"row-span-3 font-mono font-semibold whitespace-nowrap text-sea-700 sm:table-cell sm:px-4 sm:py-4 sm:align-top dark:text-sea-300\">')\ns=s.replace('<td class=\"px-4 py-4 align-top font-medium','<td role=\"cell\" class=\"font-medium sm:table-cell sm:px-4 sm:py-4 sm:align-top')\ncells=re.findall(r'<td class=\"px-4 py-4 align-top whitespace-nowrap\">([^<]*)</td>',s)\ns=re.sub(r'<td class=\"px-4 py-4 align-top whitespace-nowrap\">',\n '<td role=\"cell\" class=\"col-start-2 mt-1 text-sm text-slate-600 sm:table-cell sm:mt-0 sm:px-4 sm:py-4 sm:align-top sm:text-base sm:whitespace-nowrap sm:text-inherit dark:text-slate-400 sm:dark:text-inherit\">',s)\ns=s.replace('<p class=\"mt-3 text-sm text-slate-600 sm:hidden dark:text-slate-400\">Scroll the table sideways to see all columns.</p>\\n','')\nopen(p,'w',encoding='utf-8').write(s)\nEOF\ngrep -c 'role=\"cell\"' index.html; node check.mjs",
+        "timeout": 180000
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 35,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "DONE",
+  "ttft_ms": 1610,
+  "type": "result",
+  "duration_ms": 198822,
+  "tool_calls": {
+    "refused": {
+      "read_only": 1,
+      "sent": 0,
+      "may_change": 1
+    },
+    "not_refused": {
+      "read_only": 12,
+      "sent": 0,
+      "may_change": 13
+    }
+  },
+  "ttft_stream_ms": 1166,
+  "time_to_request_ms": 225,
+  "first_content_frame_ms": 1166,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

@@ -1,0 +1,4 @@
+{"tool":"vernis check","exit":1,"errors":3,"warnings":5,"codes":["VRN503","VRN500","VRN503","VRN406","VRN406","VRN406","VRN406","VRN406"]}
+{"tool":"vernis check","exit":1,"errors":2,"warnings":5,"codes":["VRN500","VRN503","VRN406","VRN406","VRN406","VRN406","VRN406"]}
+{"tool":"vernis check","exit":1,"errors":1,"warnings":5,"codes":["VRN503","VRN406","VRN406","VRN406","VRN406","VRN406"]}
+{"tool":"vernis check","exit":0,"errors":0,"warnings":5,"codes":["VRN406","VRN406","VRN406","VRN406","VRN406"]}

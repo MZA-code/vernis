@@ -50,7 +50,7 @@ Le `contrast` du thème est la **cible de génération** (doc 04 §2). Le `contr
 | Contraste | `contrast AA` · `contrast AAA` · `contrast >= 4.5` | rendu (+ statique sur le thème) | règle `color-contrast` d'axe-core (`color-contrast-enhanced` pour `AAA`) sur chaque page, dans chaque mode ; pour un seuil numérique, comparaison avec le ratio que fournit axe pour chaque nœud. Le générateur de thème vérifie aussi chaque paire rôle-surface à l'avance | ✅ |
 | Pas de débordement | `fits 320..1920` | rendu | voir §3.1 | ✅ |
 | Zones tactiles | `tap >= 44px` | rendu | voir §3.2 (WCAG 2.2 : 24 px au niveau AA, 44 px au niveau AAA) | ✅ |
-| Taille de texte minimale | `text >= s` · `text >= 14px` | rendu | `font-size` calculée de chaque élément visible qui contient directement du texte non vide ; une valeur d'échelle est convertie en px avec le thème | ✅ |
+| Taille de texte minimale | `text >= s` · `text >= 14px` | rendu | `font-size` calculée de chaque élément visible (§3.5) qui contient directement du texte non vide ; une valeur d'échelle est convertie en px avec le thème | ✅ |
 | Valeurs du thème uniquement | `only-theme-values` | statique | aucune couleur, aucun espacement ni aucune taille littérale dans la source, hors positions typées `LENGTH` (principe 5) et blocs `raw`. Relâchée avec `relax`, la valeur littérale est compilée telle quelle | ✅ |
 | Mouvement réduit | `reduced-motion` | statique | toute transition ou animation générée est neutralisée sous `prefers-reduced-motion: reduce` ; un bloc `raw` qui déclare `transition…` ou `animation…` (valeur autre que `none` ou `0s`) est signalé, sauf s'il contient lui-même une règle `prefers-reduced-motion` | ✅ |
 | Budget CSS | `css-budget 30kb` | statique (projet) | taille du CSS produit, **minifié** puis compressé en gzip (niveau 9) ; 1 kb = 1 000 octets | ✅ |
@@ -67,18 +67,19 @@ Le `contrast` du thème est la **cible de génération** (doc 04 §2). Le `contr
 - **Largeurs testées** : celles de `viewports` (configuration, doc 04 §7) comprises dans la plage. Il n'y a pas d'autre liste. Hauteur de la fenêtre : `viewportHeight` (800 px par défaut).
 - **Page** : `document.documentElement.scrollWidth <= clientWidth + 1`.
 - **Éléments** : pour chaque élément dans le périmètre (§3.4), `scrollWidth <= clientWidth + 1`. La tolérance de 1 px absorbe les arrondis de sous-pixel.
-- **Exemption** : les éléments produits par `truncate` (texte coupé volontairement) ne sont pas mesurés (détectés par `text-overflow: ellipsis` ou `-webkit-line-clamp`).
+- **Exemptions** : les éléments produits par `truncate` (texte coupé volontairement) ne sont pas mesurés (détectés par `text-overflow: ellipsis` ou `-webkit-line-clamp`), ni les éléments masqués visuellement (§3.5).
 - **Élément signalé** : seuls les éléments qui débordent **sans descendant qui déborde lui-même** sont signalés : un conteneur trop étroit pour ses enfants l'est, pas ses ancêtres. Le débordement de la page n'est signalé que si aucun élément ne l'explique.
 
 ### 3.2 Mesure de `tap`
 
 - **Éléments mesurés** : `a[href]`, `button`, `input` (sauf `type="hidden"`), `select`, `textarea`, `[role="button"]`, `[tabindex]` (sauf `-1`), et les composants `interactive`.
-- **Exemptions** : les éléments en `display: inline` (liens dans un paragraphe : exception « inline » du critère WCAG 2.5.8), les éléments invisibles (`display: none`, `visibility: hidden`, taille nulle) et les éléments désactivés.
+- **Exemptions** : les éléments en `display: inline` (liens dans un paragraphe : exception « inline » du critère WCAG 2.5.8), les éléments invisibles (`display: none`, `visibility: hidden`, taille nulle, ou masqués visuellement, §3.5) et les éléments désactivés.
 - **Mesure** : la largeur **et** la hauteur de la boîte englobante sont supérieures ou égales au seuil.
 
 ### 3.3 Mesure de `contrast`
 
 - Le mode sombre est émulé par Playwright (`colorScheme: "dark"`).
+- Le contraste, comme toutes les mesures de rendu, est mesuré sur l'**état stable** de la page : transitions et animations finies terminées, animations infinies annulées, quel que soit le moment où le CSS arrive (injecté ou lié). Une couleur intermédiaire, par exemple pendant la transition de `interactive`, n'est jamais mesurée (doc 04 §4, point 3, [D-051](decisions.md)).
 - `contrast AA` et `contrast AAA` reprennent le verdict d'axe-core (`color-contrast`, `color-contrast-enhanced`), qui tient compte du grand texte (3 en AA, 4.5 en AAA). Un seuil numérique (`contrast >= 5`) est comparé au ratio mesuré par axe pour chaque nœud, quelle que soit la taille du texte.
 - Sans bloc `page`, le fond du mode sombre est celui du canevas du navigateur, qui n'est pas une surface Vernis : axe ne sait pas le lire (`VRN501`) et les rôles n'y sont pas garantis. Une page Vernis en mode création déclare donc `page { surface base }`.
 - Les nœuds qu'axe ne sait pas trancher (`incomplete` : fond en dégradé ou en image, superpositions) ne font **pas** échouer : ils produisent l'avertissement `contrast-unverified` (`VRN501`), qui invite à vérifier la capture.
@@ -86,6 +87,10 @@ Le `contrast` du thème est la **cible de génération** (doc 04 §2). Le `contr
 ### 3.4 Périmètre de `vernis check`
 
 `check` ne signale que les éléments **dont Vernis est responsable** : ceux qui portent une classe préfixée connue, ceux qu'un `target` sélectionne, et leurs descendants. En mode création, le bloc `page` stylise `body` : toute la page est donc dans le périmètre. Les défauts hors périmètre sont seulement **comptés** dans le résumé (`summary.outsideScope`) ; `vernis audit` sert à les examiner. Un élément sans classe est rattaché à la source de son plus proche ancêtre connu.
+
+### 3.5 Éléments masqués visuellement
+
+Un élément est **masqué visuellement** quand lui-même ou l'un de ses ancêtres découpe tout ce qu'il peint : `clip-path: inset(…)` dont les retraits se rejoignent (`inset(50%)`), `clip: rect(…)` sans surface sur un élément positionné en `absolute` ou `fixed`, ou une boîte d'au plus 1 × 1 px qui masque son débordement. C'est le motif `sr-only` des textes réservés aux lecteurs d'écran (liens d'évitement, légendes de tableau). Rien de ces éléments n'est à l'écran : `fits`, `tap` et `text >=` ne les mesurent pas, et axe-core les exclut déjà de `contrast`. Un lien d'évitement qui devient visible au focus n'est mesuré que dans l'état sans focus : la mesure de l'état `:focus` est en v1 ([D-052](decisions.md)).
 
 ## 4. Gravité
 

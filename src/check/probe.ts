@@ -111,19 +111,59 @@ export function probe(params: ProbeParams): ProbeResult {
     return { ...(owner ? { owner } : {}), inScope: params.wholePage || owner !== undefined, selector: selectorOf(element) };
   };
 
+  /** A length of a computed `clip-path: inset(…)`, in px against `size` (percentages included). */
+  const insetLength = (token: string, size: number): number =>
+    token.endsWith('%') ? (parseFloat(token) / 100) * size : parseFloat(token) || 0;
+
+  /**
+   * The box itself clips everything it paints away (docs/03 §3.5): `clip-path: inset(…)` that
+   * meets in the middle, `clip: rect(…)` with no area, or a box of at most 1 × 1 px that hides its
+   * overflow. That is the "visually hidden" pattern (`sr-only`) used for screen-reader-only text.
+   */
+  const clipsAway = (element: Element): boolean => {
+    const style = getComputedStyle(element);
+    const rect = element.getBoundingClientRect();
+    const clipPath = style.clipPath.trim();
+    if (clipPath.startsWith('inset(')) {
+      const tokens = clipPath.slice(6, clipPath.indexOf(')')).split(/\s+round\s+/)[0]!.trim().split(/\s+/);
+      const [t, r = t, b = t, l = r] = tokens as [string, string?, string?, string?];
+      const vertical = insetLength(t, rect.height) + insetLength(b!, rect.height);
+      const horizontal = insetLength(r!, rect.width) + insetLength(l!, rect.width);
+      if (vertical >= rect.height || horizontal >= rect.width) return true;
+    }
+    if ((style.position === 'absolute' || style.position === 'fixed') && style.clip.startsWith('rect(')) {
+      const edges = style.clip.slice(5, -1).split(/[\s,]+/).filter((v) => v !== '');
+      if (edges.length === 4 && !edges.includes('auto')) {
+        const [top, right, bottom, left] = edges.map((v) => parseFloat(v)) as [number, number, number, number];
+        if (right - left <= 0 || bottom - top <= 0) return true;
+      }
+    }
+    const hidesOverflow = style.overflowX !== 'visible' && style.overflowY !== 'visible';
+    return hidesOverflow && rect.width <= 1 && rect.height <= 1;
+  };
+
+  /** The element or one of its ancestors clips it away: nothing of it is on screen. */
+  const visuallyHidden = (element: Element): boolean => {
+    for (let e: Element | null = element; e && e !== document.documentElement; e = e.parentElement) {
+      if (clipsAway(e)) return true;
+    }
+    return false;
+  };
+
   const visible = (element: Element): boolean => {
     const style = getComputedStyle(element);
     if (style.display === 'none' || style.visibility === 'hidden') return false;
     const rect = element.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0;
+    return rect.width > 0 && rect.height > 0 && !visuallyHidden(element);
   };
 
   const all = [document.body, ...document.body.querySelectorAll('*')];
 
-  // fits: deepest overflowing elements, except truncated text.
+  // fits: deepest overflowing elements, except truncated text and visually hidden elements.
   const overflowing = all.filter((element) => {
     if (!(element instanceof HTMLElement) || element.clientWidth === 0) return false;
     if (element.scrollWidth <= element.clientWidth + 1) return false;
+    if (visuallyHidden(element)) return false;
     const style = getComputedStyle(element);
     return !(style.textOverflow === 'ellipsis' || (style.webkitLineClamp !== 'none' && style.webkitLineClamp !== ''));
   });
@@ -149,7 +189,7 @@ export function probe(params: ProbeParams): ProbeResult {
     };
   });
 
-  // tap: interactive elements, except inline, hidden and disabled ones (docs/03 §3.2).
+  // tap: interactive elements, except inline, hidden (§3.5 included) and disabled ones (docs/03 §3.2).
   const tapSelector = 'a[href], button, input:not([type="hidden"]), select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])';
   const tap = all
     .filter((element) => element.matches(tapSelector) || [...element.classList].some((c) => interactive.has(c)))

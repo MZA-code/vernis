@@ -1,0 +1,1189 @@
+{
+  "runs": [
+    {
+      "name": "tailwind-1",
+      "tech": "tailwind",
+      "run": 1,
+      "delivered": true,
+      "build": {
+        "exit": 0
+      },
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 8,
+        "occurrences": 124,
+        "warnings": 5,
+        "byRule": {
+          "tap": 6,
+          "fits": 2
+        },
+        "diagnostics": [
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(1) > a.block.rounded-md.px-2",
+            "measured": "73.5×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(2) > a.block.rounded-md.px-2",
+            "measured": "72.66×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(3) > a.block.rounded-md.px-2",
+            "measured": "59.61×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#top > footer.border-t.border-slate-200.bg-slate-50 > div.mx-auto.flex.max-w-6xl > nav",
+            "measured": "8px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "#top > header.sticky.top-0.z-40 > div.mx-auto.flex.max-w-6xl > a.flex.items-center.gap-2",
+            "measured": "172.48×28px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(4) > a.block.rounded-md.px-2",
+            "measured": "55.31×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(5) > a.block.rounded-md.px-2",
+            "measured": "74.3×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#top > header.sticky.top-0.z-40 > div.mx-auto.flex.max-w-6xl > nav",
+            "measured": "8px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          }
+        ]
+      },
+      "iterations": 2,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 22,
+        "costUsd": 0.8275564000000002,
+        "durationMs": 165195,
+        "isError": false
+      }
+    },
+    {
+      "name": "tailwind-2",
+      "tech": "tailwind",
+      "run": 2,
+      "delivered": true,
+      "build": {
+        "exit": 0
+      },
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 8,
+        "occurrences": 124,
+        "warnings": 3,
+        "byRule": {
+          "tap": 6,
+          "fits": 2
+        },
+        "diagnostics": [
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(1) > a.block.rounded-md.px-2",
+            "measured": "73.5×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(2) > a.block.rounded-md.px-2",
+            "measured": "72.66×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(3) > a.block.rounded-md.px-2",
+            "measured": "59.61×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#top > footer.border-t.border-slate-200.bg-slate-50 > div.mx-auto.flex.max-w-6xl > nav",
+            "measured": "8px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "#top > header.sticky.top-0.z-40 > div.mx-auto.flex.max-w-6xl > a.flex.items-center.gap-2",
+            "measured": "172.48×28px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(4) > a.block.rounded-md.px-2",
+            "measured": "55.31×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(5) > a.block.rounded-md.px-2",
+            "measured": "74.3×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#top > header.sticky.top-0.z-40 > div.mx-auto.flex.max-w-6xl > nav",
+            "measured": "8px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          }
+        ]
+      },
+      "iterations": 1,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 17,
+        "costUsd": 0.7264499999999998,
+        "durationMs": 163701,
+        "isError": false
+      }
+    },
+    {
+      "name": "tailwind-3",
+      "tech": "tailwind",
+      "run": 3,
+      "delivered": true,
+      "build": {
+        "exit": 0
+      },
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 8,
+        "occurrences": 124,
+        "warnings": 5,
+        "byRule": {
+          "tap": 6,
+          "fits": 2
+        },
+        "diagnostics": [
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(1) > a.inline-block.rounded-md.px-2",
+            "measured": "73.5×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(2) > a.inline-block.rounded-md.px-2",
+            "measured": "72.66×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(3) > a.inline-block.rounded-md.px-2",
+            "measured": "59.61×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#top > footer.border-t.border-slate-200.bg-slate-50 > div.mx-auto.flex.max-w-6xl > nav",
+            "measured": "8px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "#top > header.sticky.top-0.z-40 > div.mx-auto.flex.max-w-6xl > a.flex.items-center.gap-2",
+            "measured": "172.48×28px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(4) > a.inline-block.rounded-md.px-2",
+            "measured": "55.31×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(5) > a.inline-block.rounded-md.px-2",
+            "measured": "74.3×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#top > header.sticky.top-0.z-40 > div.mx-auto.flex.max-w-6xl > nav",
+            "measured": "8px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          }
+        ]
+      },
+      "iterations": 2,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 18,
+        "costUsd": 0.8536402000000001,
+        "durationMs": 197072,
+        "isError": false
+      }
+    },
+    {
+      "name": "tailwind-4",
+      "tech": "tailwind",
+      "run": 4,
+      "delivered": true,
+      "build": {
+        "exit": 0
+      },
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 8,
+        "occurrences": 124,
+        "warnings": 4,
+        "byRule": {
+          "tap": 6,
+          "fits": 2
+        },
+        "diagnostics": [
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(1) > a.block.rounded-md.px-2",
+            "measured": "73.5×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(2) > a.block.rounded-md.px-2",
+            "measured": "72.66×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(3) > a.block.rounded-md.px-2",
+            "measured": "59.61×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#top > footer.bg-sea-950.text-sea-100.dark\\:border-t > div.mx-auto.flex.max-w-6xl > nav",
+            "measured": "8px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "#top > header.sticky.top-0.z-40 > div.mx-auto.flex.max-w-6xl > a.flex.items-center.gap-2",
+            "measured": "172.48×28px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(4) > a.block.rounded-md.px-2",
+            "measured": "55.31×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(5) > a.block.rounded-md.px-2",
+            "measured": "74.3×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#top > header.sticky.top-0.z-40 > div.mx-auto.flex.max-w-6xl > nav",
+            "measured": "8px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          }
+        ]
+      },
+      "iterations": 3,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 35,
+        "costUsd": 1.034516,
+        "durationMs": 198822,
+        "isError": false
+      }
+    },
+    {
+      "name": "tailwind-5",
+      "tech": "tailwind",
+      "run": 5,
+      "delivered": true,
+      "build": {
+        "exit": 0
+      },
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 8,
+        "occurrences": 124,
+        "warnings": 3,
+        "byRule": {
+          "tap": 6,
+          "fits": 2
+        },
+        "diagnostics": [
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(1) > a.block.rounded-md.px-2",
+            "measured": "73.5×32px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(2) > a.block.rounded-md.px-2",
+            "measured": "72.66×32px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(3) > a.block.rounded-md.px-2",
+            "measured": "59.61×32px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#top > footer.border-t.border-slate-200.bg-slate-50 > div.mx-auto.max-w-6xl.px-4 > nav",
+            "measured": "8px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "#top > header.sticky.top-0.z-40 > div.mx-auto.flex.max-w-6xl > a.inline-flex.items-center.gap-2",
+            "measured": "172.48×28px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(4) > a.block.rounded-md.px-2",
+            "measured": "55.31×32px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(5) > a.block.rounded-md.px-2",
+            "measured": "74.3×32px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#top > header.sticky.top-0.z-40 > div.mx-auto.flex.max-w-6xl > nav",
+            "measured": "8px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          }
+        ]
+      },
+      "iterations": 2,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 21,
+        "costUsd": 0.7850123999999997,
+        "durationMs": 173124,
+        "isError": false
+      }
+    },
+    {
+      "name": "vernis-1",
+      "tech": "vernis",
+      "run": 1,
+      "delivered": true,
+      "build": {
+        "exit": 0,
+        "errors": 0,
+        "codes": []
+      },
+      "relax": 1,
+      "rawLines": 5,
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 1,
+        "occurrences": 4,
+        "warnings": 0,
+        "byRule": {
+          "fits": 1
+        },
+        "diagnostics": [
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#schedule > div.v-wrap > div.v-section__inner > div.v-tablewrap",
+            "measured": "354px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          }
+        ]
+      },
+      "iterations": 4,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 17,
+        "costUsd": 0.50397,
+        "durationMs": 110756,
+        "isError": false
+      }
+    },
+    {
+      "name": "vernis-2",
+      "tech": "vernis",
+      "run": 2,
+      "delivered": true,
+      "build": {
+        "exit": 0,
+        "errors": 0,
+        "codes": []
+      },
+      "relax": 1,
+      "rawLines": 6,
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 1,
+        "occurrences": 4,
+        "warnings": 0,
+        "byRule": {
+          "fits": 1
+        },
+        "diagnostics": [
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#schedule > div.v-wrap > div.v-content > div.v-tablewrap",
+            "measured": "354px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          }
+        ]
+      },
+      "iterations": 2,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 20,
+        "costUsd": 0.5178232,
+        "durationMs": 120857,
+        "isError": false
+      }
+    },
+    {
+      "name": "vernis-3",
+      "tech": "vernis",
+      "run": 3,
+      "delivered": true,
+      "build": {
+        "exit": 0,
+        "errors": 0,
+        "codes": []
+      },
+      "relax": 1,
+      "rawLines": 2,
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 1,
+        "occurrences": 4,
+        "warnings": 0,
+        "byRule": {
+          "fits": 1
+        },
+        "diagnostics": [
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#schedule > div.v-container.v-section__body > div.v-tablewrap",
+            "measured": "63px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          }
+        ]
+      },
+      "iterations": 4,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 17,
+        "costUsd": 0.4686923999999999,
+        "durationMs": 108562,
+        "isError": false
+      }
+    },
+    {
+      "name": "vernis-4",
+      "tech": "vernis",
+      "run": 4,
+      "delivered": true,
+      "build": {
+        "exit": 0,
+        "errors": 0,
+        "codes": []
+      },
+      "relax": 1,
+      "rawLines": 4,
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 1,
+        "occurrences": 4,
+        "warnings": 0,
+        "byRule": {
+          "fits": 1
+        },
+        "diagnostics": [
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#schedule > div.v-tablewrap",
+            "measured": "354px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          }
+        ]
+      },
+      "iterations": 4,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 17,
+        "costUsd": 0.528702,
+        "durationMs": 122320,
+        "isError": false
+      }
+    },
+    {
+      "name": "vernis-5",
+      "tech": "vernis",
+      "run": 5,
+      "delivered": true,
+      "build": {
+        "exit": 0,
+        "errors": 0,
+        "codes": []
+      },
+      "relax": 1,
+      "rawLines": 7,
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 1,
+        "occurrences": 4,
+        "warnings": 5,
+        "byRule": {
+          "fits": 1
+        },
+        "diagnostics": [
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#schedule > div.v-wrap > div.v-section__body > div.v-tablewrap",
+            "measured": "135px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          }
+        ]
+      },
+      "iterations": 2,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 12,
+        "costUsd": 0.6191546,
+        "durationMs": 130986,
+        "isError": false
+      }
+    }
+  ],
+  "byTech": {
+    "tailwind": {
+      "runs": 5,
+      "delivered": 5,
+      "violations": {
+        "total": 40,
+        "mean": 8,
+        "median": 8,
+        "cleanRuns": 0
+      },
+      "occurrences": {
+        "total": 620,
+        "mean": 124,
+        "median": 124
+      },
+      "byRule": {
+        "tap": 30,
+        "fits": 10
+      },
+      "iterations": {
+        "mean": 2,
+        "median": 2
+      },
+      "turns": 22.6,
+      "costUsd": 0.8,
+      "relax": 0,
+      "rawLines": 0
+    },
+    "vernis": {
+      "runs": 5,
+      "delivered": 5,
+      "violations": {
+        "total": 5,
+        "mean": 1,
+        "median": 1,
+        "cleanRuns": 0
+      },
+      "occurrences": {
+        "total": 20,
+        "mean": 4,
+        "median": 4
+      },
+      "byRule": {
+        "fits": 5
+      },
+      "iterations": {
+        "mean": 3.2,
+        "median": 4
+      },
+      "turns": 16.6,
+      "costUsd": 0.5,
+      "relax": 5,
+      "rawLines": 24
+    }
+  }
+}

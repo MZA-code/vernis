@@ -1,0 +1,119 @@
+{
+  "duration_api_ms": 192462,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.8536402000000001,
+  "usage": {
+    "input_tokens": 20,
+    "cache_creation_input_tokens": 37310,
+    "cache_read_input_tokens": 211301,
+    "output_tokens": 25641,
+    "output_tokens_details": {
+      "thinking_tokens": 2939
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 37310,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 63,
+        "cache_read_input_tokens": 43728,
+        "cache_creation_input_tokens": 785,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 785
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 25641,
+      "cacheReadInputTokens": 211301,
+      "cacheCreationInputTokens": 37310,
+      "webSearchRequests": 0,
+      "costUSD": 0.8536402000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2939,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 37310,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_011L26Gg5K7779dnRjBND5aa",
+      "tool_input": {
+        "command": "cd \"<runs>/tailwind-3\" && cat > input.css <<'EOF'\n@import \"tailwindcss\";\n\n@theme {\n  --font-sans: ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif;\n  --color-brand-50: oklch(0.97 0.02 220);\n  --color-brand-100: oklch(0.93 0.04 220);\n  --color-brand-200: oklch(0.87 0.07 220);\n  --color-brand-300: oklch(0.79 0.1 220);\n  --color-brand-400: oklch(0.7 0.12 225);\n  --color-brand-500: oklch(0.6 0.13 230);\n  --color-brand-600: oklch(0.5 0.13 235);\n  --color-brand-700: oklch(0.43 0.12 240);\n  --color-brand-800: oklch(0.36 0.1 245);\n  --color-brand-900: oklch(0.29 0.08 250);\n  --color-brand-950: oklch(0.2 0.05 255);\n}\nEOF"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 18,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "DONE",
+  "ttft_ms": 1521,
+  "type": "result",
+  "duration_ms": 197072,
+  "tool_calls": {
+    "refused": {
+      "read_only": 0,
+      "sent": 0,
+      "may_change": 1
+    },
+    "not_refused": {
+      "read_only": 7,
+      "sent": 0,
+      "may_change": 5
+    }
+  },
+  "ttft_stream_ms": 1076,
+  "time_to_request_ms": 191,
+  "first_content_frame_ms": 1076,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

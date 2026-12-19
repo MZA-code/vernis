@@ -1,0 +1,140 @@
+{
+  "duration_api_ms": 111512,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.528702,
+  "usage": {
+    "input_tokens": 26,
+    "cache_creation_input_tokens": 26362,
+    "cache_read_input_tokens": 263910,
+    "output_tokens": 13246,
+    "output_tokens_details": {
+      "thinking_tokens": 700
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 26362,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 69,
+        "cache_read_input_tokens": 32306,
+        "cache_creation_input_tokens": 1259,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1259
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 26,
+      "outputTokens": 13246,
+      "cacheReadInputTokens": 263910,
+      "cacheCreationInputTokens": 26362,
+      "webSearchRequests": 0,
+      "costUSD": 0.528702,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 700,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 26362,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01B7YgDP2ATeYbEz5R6jANG7",
+      "tool_input": {
+        "command": "cd \"<runs>/vernis-4\" && mkdir -p style && cat > style/main.vrn <<'EOF'\ntheme { hue 200; mood cool; contrast AA; scale 1.25; density comfy; radius soft; scheme auto }\npage { surface base; text m }\n\nskip {\n  pad x m y s\n  surface accent\n  text s strong\n  interactive\n}\n\nheader {\n  pad x m y s\n  surface raised\n  border subtle\n}\nheaderin {\n  center max 72rem\n  row gap m align center justify between wrap\n}\nbrand {\n  text l strong font display\n  pad y xs\n  interactive\n}\nnav {\n  row gap xs wrap\n}\nnavlink {\n  pad x s y xs\n  radius s\n  text s medium\n  interactive\n  state hover { surface sunken }\n}\n\nwrap {\n  center max 72rem pad m\n}\n\nhero {\n  pad y 3xl\n  stack gap l\n}\nherotitle { text 4xl strong font display; measure 18ch }\nherosub { text l muted; measure }\nctas { row gap s wrap }\n\nbutton {\n  row gap xs align center justify center\n  pad x l y s\n  radius full\n  text m medium\n  surface accent\n  interactive\n  state hover { lift }\n  variant ghost { surface none; border strong; text fg }\n}\n\nsection {\n  pad y 2xl\n  stack gap l\n}\nh2 { text 2xl strong font display }\n\ntablewrap {\n  width fill\n  radius m\n  border subtle\n  surface raised\n  interactive\n  ensures { relax fits \"the schedule table scrolls horizontally inside its own focusable region on narrow screens\" }\n  raw { overflow-x: auto; }\n}\ntable {\n  width fill\n  text s\n  raw { border-collapse: collapse; min-width: 40rem; }\n}\nth {\n  pad x m y s\n  text s strong muted align start\n  surface sunken\n}\ntd {\n  pad x m y s\n  text s\n  border subtle\n}\ntime { text s strong font mono }\n\ngrid4 { grid min 14rem gap m }\ngrid3 { grid min 16rem gap m }\n\ncard {\n  stack gap s align center\n  pad l\n  surface raised\n  radius m\n  border subtle\n  text align center\n  part name { text l strong }\n  part role { text s muted }\n  part links { row gap xs justify center }\n}\navatar {\n  width 6rem\n  ratio 1/1\n  radius full\n  surface accent\n  row align center justify center\n  text xl strong font display\n}\niconlink {\n  row align center justify center\n  width fit\n  min 2.75rem\n  pad xs\n  radius full\n  border subtle\n  text fg\n  interactive\n  state hover { surface sunken }\n}\n\ntier {\n  stack gap m\n  pad l\n  surface raised\n  radius l\n  border subtle\n  part name { text l strong }\n  part price { text 3xl strong font display }\n  part badge { text xs strong; pad x s y 3xs; radius full; surface inverse; width fit }\n  part list { stack gap xs; text s }\n  variant featured { surface accent; lift }\n}\n\naddress {\n  stack gap s\n  surface raised\n  radius m\n  pad l\n  border subtle\n  part line { text l medium }\n  part gps { text s muted; raw { overflow-wrap: anywhere; } }\n}\nlink {\n  text accent medium\n  interactive\n  raw { overflow-wrap: anywhere; }\n}\n\nnewsletter {\n  stack gap m\n  pad l\n  surface sunken\n  radius l\n  part form { switch at 30rem gap s }\n  part field { stack gap 2xs; width fill }\n  part label { text s strong }\n  part hint { text s muted }\n}\ninput {\n  pad x m y s\n  radius m\n  border strong\n  surface base\n  text m\n  width fill\n  interactive\n}\n\nsponsors {\n  row gap m wrap justify center\n}\nlogo {\n  pad x m y s\n  text l strong muted font display\n}\n\nfooter {\n  pad y xl\n  surface sunken\n  border subtle\n}\nfooterin {\n  center max 72rem pad m\n  stack gap m\n}\nfootlinks { row gap s wrap }\nfootlink {\n  pad x xs y xs\n  text s medium accent\n  interactive\n}\nsmall { text s muted; measure }\nEOF"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01TXvhdkucaWEN1fPHUbJHJb",
+      "tool_input": {
+        "command": "cd \"<runs>/vernis-4\" && node check.mjs | head -c 3000"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_0138Zj9LeS7uoJBB5JqBsi3w",
+      "tool_input": {
+        "command": "node <runs>/vernis-4/check.mjs"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01XAhGprJ7RR3CmvSAVyb6kV",
+      "tool_input": {
+        "command": "node check.mjs > .exp/last.json; echo \"exit $?\""
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 17,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "DONE",
+  "ttft_ms": 1446,
+  "type": "result",
+  "duration_ms": 122320,
+  "tool_calls": {
+    "refused": {
+      "read_only": 0,
+      "sent": 0,
+      "may_change": 4
+    },
+    "not_refused": {
+      "read_only": 3,
+      "sent": 0,
+      "may_change": 9
+    }
+  },
+  "ttft_stream_ms": 999,
+  "time_to_request_ms": 100,
+  "first_content_frame_ms": 999,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

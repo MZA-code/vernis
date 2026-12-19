@@ -1,0 +1,8 @@
+page { surface base; text m }
+
+button {
+  pad x l y s
+  text m medium
+  surface accent
+  interactive
+}

@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sea-50: #eff8ff;
+  --color-sea-100: #dbeefe;
+  --color-sea-200: #bfe1fd;
+  --color-sea-300: #93cdfb;
+  --color-sea-400: #5fb0f7;
+  --color-sea-500: #3a8ff2;
+  --color-sea-600: #1f6fd6;
+  --color-sea-700: #1a59b0;
+  --color-sea-800: #1b4b8f;
+  --color-sea-900: #1b3f73;
+  --color-sea-950: #0f2547;
+}

@@ -1,0 +1,128 @@
+theme { hue 200; mood cool; contrast AA; scale 1.25; density comfy; radius soft; scheme auto; fonts { body system; display system; mono system } }
+policy { focus-visible }
+page { surface base; text m }
+
+container { center max 72rem pad m }
+
+header {
+  pad y s
+  surface raised
+  border subtle
+  part inner { row gap m align center justify between wrap }
+  part brand { text l strong fg font display; interactive; pad y xs }
+  part nav { row gap xs wrap }
+  part link { text s medium fg; pad x s y s; radius s; interactive; state hover { surface sunken } }
+}
+
+hero {
+  pad y 3xl
+  surface sunken
+  part body { stack gap l align start }
+  part title { text 4xl strong fg font display; measure 20ch }
+  part subtitle { text l muted; measure }
+  part actions { row gap s wrap }
+}
+
+button {
+  row gap xs align center justify center
+  pad x l y s
+  radius full
+  text m medium
+  surface accent
+  interactive
+  state hover { lift }
+  variant ghost { surface none; border strong; text fg }
+  variant block { width fill }
+}
+
+section {
+  pad y 2xl
+  part body { stack gap l }
+  part title { text 2xl strong fg font display }
+  part lead { text m muted; measure }
+}
+
+tablewrap {
+  surface raised
+  radius m
+  border subtle
+  raw { overflow-x: auto }
+  ensures { relax fits "the schedule table scrolls horizontally inside its own container on narrow phones" }
+}
+
+schedule {
+  width fill
+  text s
+  part caption { text s muted; pad s; text align start }
+  part head { text s strong muted; pad x s y s; text align start }
+  part cell { text s fg; pad x s y s; border subtle }
+  part time { text s strong accent font mono; pad x s y s; border subtle }
+}
+
+speakers { grid min 14rem gap m }
+
+speaker {
+  stack gap s align center
+  pad l
+  surface raised
+  radius m
+  border subtle
+  part photo { width 6rem; ratio 1/1; radius full; surface accent; row align center justify center; text 2xl strong }
+  part name { text l strong fg; text align center }
+  part role { text s muted; text align center }
+  part links { row gap xs justify center }
+  part link { row align center justify center; width 2.75rem; ratio 1/1; radius full; border subtle; text fg; interactive; state hover { surface sunken } }
+}
+
+tiers { grid min 15rem gap m }
+
+tier {
+  stack gap m
+  pad l
+  surface raised
+  radius l
+  border subtle
+  part badge { text xs strong; pad x s y 3xs; radius full; surface inverse; width fit }
+  part name { text xl strong font display }
+  part price { text 3xl strong font display }
+  part features { stack gap xs; text s }
+  variant featured { surface accent; lift }
+}
+
+venue {
+  stack gap s
+  pad l
+  surface raised
+  radius m
+  border subtle
+  part address { text l medium fg }
+  part gps { text s muted; raw { overflow-wrap: anywhere } }
+  part link { text s accent; interactive }
+}
+
+newsletter {
+  stack gap s
+  pad l
+  surface sunken
+  radius m
+  part title { text xl strong font display }
+  part form { switch at 32rem gap s }
+  part field { stack gap 2xs; width fill }
+  part label { text s medium fg }
+  part input { pad x m y s; radius m; border strong; surface base; text m fg; width fill; interactive }
+  part hint { text xs muted }
+}
+
+sponsors {
+  row gap l justify center wrap
+  part logo { text xl strong muted font display; pad x s y xs }
+}
+
+footer {
+  pad y xl
+  surface inverse
+  part inner { stack gap m }
+  part links { row gap s wrap }
+  part link { surface inverse; text s; pad y s; interactive }
+  part small { text xs; measure }
+}
