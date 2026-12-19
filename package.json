@@ -1,0 +1,26 @@
+{
+  "name": "vernis",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A style language for AI agents that compiles to standard CSS and verifies guarantees on the real rendering.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "vernis": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "test:unit": "vitest run tests/unit/ --passWithNoTests",
+    "test:render": "vitest run tests/render/ --passWithNoTests",
+    "skill": "npm run build && node dist/skill/generate.js"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}
