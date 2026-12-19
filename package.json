@@ -19,8 +19,12 @@
     "skill": "npm run build && node dist/skill/generate.js"
   },
   "devDependencies": {
+    "@types/culori": "4.0.1",
     "@types/node": "26.6.12",
     "typescript": "7.1.2",
     "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "culori": "4.0.2"
   }
 }

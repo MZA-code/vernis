@@ -269,3 +269,13 @@ Les décisions D-001 à D-039 proviennent de la revue du 19 décembre 2026 ([`re
   8. Un mot-clé qui suit une déclaration sans séparateur (`stack gap m part title { … }`) produit `VRN201` avec un message explicite et une correction qui insère `; `.
 - **Raison** : cas non couverts par la spécification, tranchés au plus simple ; le point 8 vient de la boucle de travail des agents (une erreur fréquente qui doit se corriger seule).
 - **Docs touchés** : 02 §4, 03 §1, 04 §5, 08 §2.
+
+## D-042 — Choix d'implémentation de J2
+- **Date** : 2026-12-19
+- **Décision** :
+  1. Retour dans le gamut sRGB : dichotomie sur la chroma (24 itérations), puis troncature à 3 décimales et, si l'arrondi ressort du gamut, retrait de 0.001 jusqu'à ce que la couleur soit affichable. Une couleur de chroma nulle est émise avec une teinte 0 (`oklch(1 0 0)`).
+  2. Recherche de luminosité (`muted`, rôles colorés, bordures, fond `accent`) : la valeur de départ est gardée si elle atteint déjà la cible ; sinon dichotomie de 20 itérations, puis pas de 0.001 vers l'extrémité si l'arrondi fait repasser sous la cible.
+  3. Les deux modes sont toujours générés ; c'est l'émission CSS (J3) qui choisit selon `scheme`.
+  4. Contrastes WCAG calculés avec `wcagContrast` de `culori` (version 4.0.2 figée), sur les couleurs telles qu'émises.
+- **Raison** : rendre « ramenées dans le gamut en réduisant la chroma » et « dichotomie » déterministes et vérifiables ; le test exhaustif (240 thèmes) passe sans aucun repli sur `fg` pour les rôles colorés.
+- **Docs touchés** : aucun changement de spécification (précisions d'implémentation de 04 §2).

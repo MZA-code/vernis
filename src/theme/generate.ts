@@ -1,0 +1,249 @@
+/**
+ * Theme generator of creation mode (docs/04 §2). Pure and deterministic: the same parameters
+ * always give the same values, rounded as they will be emitted.
+ */
+import { diagnostic, type Diagnostic } from '../schema/diagnostics.js';
+import { SIZE, SPACE } from '../schema/scales.js';
+import { color, contrast, searchLightness, WHITE, type Color } from './color.js';
+import type { FontChoice, Mood, ThemeParams } from './params.js';
+
+export const SURFACES = ['base', 'raised', 'sunken', 'accent', 'inverse'] as const;
+export type SurfaceName = (typeof SURFACES)[number];
+
+/** Text roles of the contrast matrix (docs/04 §2.3). */
+export const TEXT_ROLES = ['fg', 'muted', 'accent', 'success', 'warning', 'danger'] as const;
+export type TextRole = (typeof TEXT_ROLES)[number];
+
+export const SURFACE_ROLES = ['bg', ...TEXT_ROLES, 'border-subtle', 'border-strong'] as const;
+export type SurfaceRole = (typeof SURFACE_ROLES)[number];
+
+export type Scheme = 'light' | 'dark';
+
+export interface SchemeColors {
+  /** `--v-gray-1` … `--v-gray-12`. */
+  gray: Color[];
+  surfaces: Record<SurfaceName, Record<SurfaceRole, Color>>;
+  shadows: { 1: string; 2: string; 3: string };
+}
+
+export interface ThemeTokens {
+  space: Record<string, string>;
+  text: Record<string, string>;
+  leading: { normal: string; tight: string };
+  weight: { regular: string; medium: string; strong: string };
+  font: { body: string; display: string; mono: string };
+  radius: { s: string; m: string; l: string; full: string };
+  duration: string;
+  ease: string;
+  measure: string;
+}
+
+export interface Theme {
+  params: ThemeParams;
+  /** Contrast target T of the matrix. */
+  target: number;
+  tokens: ThemeTokens;
+  light: SchemeColors;
+  dark: SchemeColors;
+}
+
+export interface ThemeResult {
+  theme: Theme;
+  diagnostics: Diagnostic[];
+}
+
+// ------------------------------------------------------------ initial values (D-012, D-013)
+
+const MOODS: Record<Mood, { accentChroma: number; grayChroma: number; grayHue?: number }> = {
+  neutral: { accentChroma: 0.12, grayChroma: 0.005 },
+  muted: { accentChroma: 0.08, grayChroma: 0.004 },
+  vivid: { accentChroma: 0.18, grayChroma: 0.01 },
+  warm: { accentChroma: 0.13, grayChroma: 0.015, grayHue: 60 },
+  cool: { accentChroma: 0.12, grayChroma: 0.015, grayHue: 250 },
+};
+
+const SEMANTIC_HUES = { success: 145, warning: 75, danger: 25 } as const;
+const SEMANTIC_CHROMA = 0.14;
+
+const SURFACE_LIGHTNESS: Record<Exclude<SurfaceName, 'accent'>, Record<Scheme, number>> = {
+  base: { light: 0.985, dark: 0.18 },
+  raised: { light: 1, dark: 0.23 },
+  sunken: { light: 0.955, dark: 0.15 },
+  inverse: { light: 0.25, dark: 0.95 },
+};
+
+const ACCENT_FILL_LIGHTNESS: Record<Scheme, number> = { light: 0.6, dark: 0.65 };
+const NEAR_BLACK_L = 0.15;
+const LIGHT_FG_L = 0.97;
+/** A background at or above this lightness is "light" (docs/04 §2.3). */
+const LIGHT_BG = 0.6;
+
+const MUTED_MARGIN = 0.5;
+const COLOR_MARGIN = 0.2;
+const BORDER_SUBTLE = 1.3;
+const BORDER_STRONG = 3;
+
+const SPACE_UNIT_REM = { compact: 0.75, comfy: 1, airy: 1.25 } as const;
+const SPACE_MULTIPLIERS: Record<string, number> = { '3xs': 0.125, '2xs': 0.25, xs: 0.5, s: 0.75, m: 1, l: 1.5, xl: 2, '2xl': 3, '3xl': 4 };
+const SIZE_EXPONENTS: Record<string, number> = { xs: -2, s: -1, m: 0, l: 1, xl: 2, '2xl': 3, '3xl': 4, '4xl': 5 };
+const RADII = { sharp: [0, 2, 4], soft: [4, 8, 12], round: [8, 16, 24] } as const;
+
+const SYSTEM_FONTS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const MONO_FONTS = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+
+const SHADOW_GEOMETRY = [
+  ['0 1px 2px', 0.06, '0 1px 3px', 0.1],
+  ['0 2px 4px', 0.06, '0 4px 8px', 0.1],
+  ['0 4px 8px', 0.08, '0 12px 24px', 0.12],
+] as const;
+
+// ------------------------------------------------------------ generator
+
+export function generateTheme(params: ThemeParams): ThemeResult {
+  const target = params.contrast === 'AAA' ? 7 : 4.5;
+  const theme: Theme = {
+    params,
+    target,
+    tokens: tokens(params),
+    light: schemeColors(params, 'light', target),
+    dark: schemeColors(params, 'dark', target),
+  };
+  const diagnostics = matrixFailures(theme).map((f) =>
+    diagnostic('VRN301', `Theme cannot reach contrast ${target} for role \`${f.role}\` on surface \`${f.surface}\` in ${f.scheme} mode (got ${f.ratio.toFixed(2)}). Try another hue or mood.`),
+  );
+  return { theme, diagnostics };
+}
+
+function schemeColors(params: ThemeParams, scheme: Scheme, target: number): SchemeColors {
+  const mood = MOODS[params.mood];
+  const grayHue = mood.grayHue ?? params.hue;
+  const gray = (l: number) => color(l, mood.grayChroma, grayHue);
+
+  const ramp = Array.from({ length: 12 }, (_, i) => gray(0.99 - (i * (0.99 - 0.15)) / 11));
+  if (scheme === 'dark') ramp.reverse();
+
+  const accentFill = accentFillColor(params, scheme, target);
+  const surfaces = {} as SchemeColors['surfaces'];
+  for (const surface of SURFACES) {
+    const bg = surface === 'accent' ? accentFill.bg : gray(SURFACE_LIGHTNESS[surface][scheme]);
+    const fg = surface === 'accent' ? accentFill.fg : gray(bg.l >= LIGHT_BG ? NEAR_BLACK_L : LIGHT_FG_L);
+    surfaces[surface] = surfaceRoles(params, bg, fg, gray, target);
+  }
+  return { gray: ramp, surfaces, shadows: shadows(scheme) };
+}
+
+/** Accent surface: fill, and white or near-black text, adjusted until the target is met. */
+function accentFillColor(params: ThemeParams, scheme: Scheme, target: number): { bg: Color; fg: Color } {
+  const chroma = MOODS[params.mood].accentChroma;
+  const fill = (l: number) => color(l, chroma, params.hue);
+  const start = fill(ACCENT_FILL_LIGHTNESS[scheme]);
+  const nearBlack = color(NEAR_BLACK_L, 0, 0);
+  const fg = contrast(start, WHITE) >= contrast(start, nearBlack) ? WHITE : nearBlack;
+  // White text: darken the fill; near-black text: lighten it.
+  const bg = searchLightness(start.l, fg === WHITE ? 0 : 1, fill, fg, target) ?? start;
+  return { bg, fg };
+}
+
+function surfaceRoles(
+  params: ThemeParams,
+  bg: Color,
+  fg: Color,
+  gray: (l: number) => Color,
+  target: number,
+): Record<SurfaceRole, Color> {
+  const light = bg.l >= LIGHT_BG;
+  const away = light ? 0 : 1;
+  const chroma = MOODS[params.mood].accentChroma;
+
+  // Lowest contrast still >= T + margin, searched from the background toward the text color.
+  const muted = searchLightness(bg.l, fg.l, gray, bg, target + MUTED_MARGIN) ?? fg;
+
+  const colored = (hue: number, c: number): Color =>
+    searchLightness(light ? 0.5 : 0.75, away, (l) => color(l, c, hue), bg, target + COLOR_MARGIN) ?? fg;
+
+  return {
+    bg,
+    fg,
+    muted,
+    accent: colored(params.hue, chroma),
+    success: colored(SEMANTIC_HUES.success, SEMANTIC_CHROMA),
+    warning: colored(SEMANTIC_HUES.warning, SEMANTIC_CHROMA),
+    danger: colored(SEMANTIC_HUES.danger, SEMANTIC_CHROMA),
+    'border-subtle': searchLightness(bg.l, away, gray, bg, BORDER_SUBTLE) ?? fg,
+    'border-strong': searchLightness(bg.l, away, gray, bg, BORDER_STRONG) ?? fg,
+  };
+}
+
+function shadows(scheme: Scheme): SchemeColors['shadows'] {
+  const factor = scheme === 'dark' ? 2 : 1;
+  const [one, two, three] = SHADOW_GEOMETRY.map(
+    ([g1, a1, g2, a2]) => `${g1} oklch(0 0 0 / ${num(a1 * factor, 2)}), ${g2} oklch(0 0 0 / ${num(a2 * factor, 2)})`,
+  );
+  return { 1: one!, 2: two!, 3: three! };
+}
+
+function tokens(params: ThemeParams): ThemeTokens {
+  const unit = SPACE_UNIT_REM[params.density];
+  const space: Record<string, string> = {};
+  for (const step of SPACE) space[step] = step === '0' ? '0' : `${num(unit * SPACE_MULTIPLIERS[step]!, 4)}rem`;
+
+  const base = params.basePx / 16;
+  const text: Record<string, string> = {};
+  for (const step of SIZE) text[step] = `${num(base * params.scale ** SIZE_EXPONENTS[step]!, 4)}rem`;
+
+  const [s, m, l] = RADII[params.radius].map((px) => (px === 0 ? '0' : `${px}px`));
+  const body = fontStack(params.fonts.body, SYSTEM_FONTS);
+  return {
+    space,
+    text,
+    leading: { normal: '1.5', tight: '1.2' },
+    weight: { regular: '400', medium: '500', strong: '700' },
+    font: {
+      body,
+      display: params.fonts.display ? fontStack(params.fonts.display, SYSTEM_FONTS) : body,
+      mono: params.fonts.mono ? fontStack(params.fonts.mono, MONO_FONTS) : MONO_FONTS,
+    },
+    radius: { s: s!, m: m!, l: l!, full: '9999px' },
+    duration: '150ms',
+    ease: 'cubic-bezier(0.2, 0, 0, 1)',
+    measure: '65ch',
+  };
+}
+
+function fontStack(choice: FontChoice, fallback: string): string {
+  return 'system' in choice ? fallback : `"${choice.name.replace(/"/g, '\\"')}", ${fallback}`;
+}
+
+/** Number text without trailing zeros: 1.5625, 0.8, 1. */
+function num(value: number, decimals: number): string {
+  return String(Number(value.toFixed(decimals)));
+}
+
+// ------------------------------------------------------------ contrast matrix (J2)
+
+export interface MatrixEntry {
+  scheme: Scheme;
+  surface: SurfaceName;
+  role: TextRole | 'border-strong';
+  ratio: number;
+  required: number;
+}
+
+/** Every pair of the guaranteed matrix (docs/04 §2.3), with its contrast. */
+export function contrastMatrix(theme: Theme): MatrixEntry[] {
+  const entries: MatrixEntry[] = [];
+  for (const scheme of ['light', 'dark'] as const) {
+    for (const surface of SURFACES) {
+      const roles = theme[scheme].surfaces[surface];
+      for (const role of TEXT_ROLES) {
+        entries.push({ scheme, surface, role, ratio: contrast(roles[role], roles.bg), required: theme.target });
+      }
+      entries.push({ scheme, surface, role: 'border-strong', ratio: contrast(roles['border-strong'], roles.bg), required: BORDER_STRONG });
+    }
+  }
+  return entries;
+}
+
+export function matrixFailures(theme: Theme): MatrixEntry[] {
+  return contrastMatrix(theme).filter((entry) => entry.ratio < entry.required);
+}
