@@ -1,0 +1,4 @@
+carousel {
+  row gap m
+  ensures { relax fits }
+}

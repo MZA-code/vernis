@@ -1,0 +1,5 @@
+use "b.vrn"
+
+card {
+  stack gap m
+}

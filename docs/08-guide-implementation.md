@@ -24,7 +24,7 @@ Les noms exacts sont libres ; la forme ne l'est pas.
 interface Pos  { line: number; col: number }          // à partir de 1, col en points de code
 interface Span { file: string; start: Pos; end: Pos } // file : relatif à la config, séparateur '/'
 
-type Context = 'theme' | 'theme-from' | 'policy' | 'defaults' | 'ensures' | 'page'
+type Context = 'theme' | 'fonts' | 'theme-from' | 'policy' | 'defaults' | 'ensures' | 'page'
              | 'component' | 'part' | 'variant' | 'state' | 'target';
 
 interface Declaration { keyword: string; args: Arg[]; span: Span }   // chaque Arg a aussi son Span

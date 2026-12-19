@@ -1,0 +1,6 @@
+carousel {
+  row gap m
+  ensures {
+    relax fits "intentional scroll
+  }
+}

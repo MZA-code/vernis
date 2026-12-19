@@ -103,7 +103,7 @@ Une déclaration est un **mot-clé suivi d'arguments**. Les arguments sont soit 
 
 Un même mot-clé peut avoir **une signature différente selon le contexte** : `radius soft` (thème), `radius m` (composant), `radius only s m` (politique). La signature de chaque mot-clé est donc définie **par contexte** dans le schéma unique (`src/schema/`), dont dérivent le parseur, la documentation et la *skill* destinée aux agents (forme d'une entrée : doc 08 §3).
 
-Contextes : `theme`, `theme-from`, `policy`, `defaults`, `ensures`, `page`, `component`, `part`, `variant`, `state`, `target`.
+Contextes : `theme`, `fonts` (le bloc `fonts { }` du thème), `theme-from`, `policy`, `defaults` (le bloc `ensures` de `defaults`), `ensures`, `page`, `component`, `part`, `variant`, `state`, `target`.
 
 ### Ce que chaque bloc peut contenir
 

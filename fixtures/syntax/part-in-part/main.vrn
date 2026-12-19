@@ -1,0 +1,5 @@
+card {
+  part header {
+    part title { text xl }
+  }
+}

@@ -255,3 +255,17 @@ Les décisions D-001 à D-039 proviennent de la revue du 19 décembre 2026 ([`re
 - **Décision** : dépendances de développement en version exacte (`typescript` 7.1.2, `vitest` 5.1.2, `@types/node` 26.6.12) ; les autres dépendances du doc 06 §3 sont ajoutées au jalon qui en a besoin. `tsconfig.json` strict (plus `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax`) sert au `typecheck` ; `tsconfig.build.json` compile `src/` vers `dist/`. `test:unit` et `test:render` filtrent par chemin (`vitest run tests/unit/`), car `--dir` ne trouve aucun test avec vitest 5. Le script `skill` existe dès J0 mais échoue avec un message explicite jusqu'à J8. La commande `init` est rattachée à J3.
 - **Raison** : versions figées pour le déterminisme (principe 11) ; n'installer que le nécessaire ; `init` n'était rattachée à aucun jalon.
 - **Docs touchés** : 06 §3.
+
+## D-041 — Choix d'implémentation de J1
+- **Date** : 2026-12-19
+- **Décision** :
+  1. Le schéma ajoute deux contextes internes : `fonts` (le bloc `fonts { }` du thème) et `defaults` désigne le bloc `ensures` de `defaults`. Les règles de projet (`css-budget`, `known-classes`, `focus-visible`) n'y sont admises qu'avec `policy`, d'où `VRN209` dans l'`ensures` d'un composant.
+  2. Toute erreur d'argument dans `theme` ou `fonts` est rapportée en `VRN300` (paramètre de thème invalide) plutôt qu'en `VRN201`.
+  3. `VRN203` couvre toute définition dupliquée : composant (dans le programme), partie ou variante (dans un composant).
+  4. Un mot invalide reste un lexème marqué `bad` : il n'est signalé qu'une fois (par le lexer) et la déclaration qui le contient n'est pas revalidée.
+  5. Un `raw` non fermé avale la fin du fichier : les blocs englobants ne sont pas signalés une seconde fois. Seul le bloc non fermé le plus intérieur est signalé.
+  6. Les valeurs littérales (`pad 16px`, `text #333`) sont acceptées par le validateur et marquées ; `only-theme-values` les signalera au jalon J4, qui sait si la règle est relâchée.
+  7. `relax` nomme la règle par le mot-clé de la garantie (`relax text`, et non `relax text-min`).
+  8. Un mot-clé qui suit une déclaration sans séparateur (`stack gap m part title { … }`) produit `VRN201` avec un message explicite et une correction qui insère `; `.
+- **Raison** : cas non couverts par la spécification, tranchés au plus simple ; le point 8 vient de la boucle de travail des agents (une erreur fréquente qui doit se corriger seule).
+- **Docs touchés** : 02 §4, 03 §1, 04 §5, 08 §2.

@@ -23,7 +23,7 @@ carousel {
 }
 ```
 
-La raison est obligatoire (`VRN210` sinon) et reprise dans le rapport.
+La raison est obligatoire (`VRN210` sinon) et reprise dans le rapport. La règle se nomme comme le mot-clé de la garantie : `relax contrast`, `relax fits`, `relax tap`, `relax text` (pour `text >= …`), `relax only-theme-values`, `relax reduced-motion`.
 
 « Plus strict » signifie : `AAA` plus strict que `AA`, et un ratio plus élevé plus strict ; pour `fits`, une plage qui en contient une autre ; pour `tap` et `text >=`, une valeur plus grande ; pour les règles sans valeur, présente plus stricte qu'absente.
 

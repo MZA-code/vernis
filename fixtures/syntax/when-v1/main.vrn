@@ -1,0 +1,4 @@
+card {
+  stack gap m
+  when narrow { stack gap s }
+}

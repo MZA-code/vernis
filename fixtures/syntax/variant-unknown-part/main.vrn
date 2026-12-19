@@ -1,0 +1,6 @@
+card {
+  part title { text xl }
+  variant featured {
+    part body { text m }
+  }
+}

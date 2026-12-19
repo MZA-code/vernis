@@ -1,0 +1,7 @@
+card {
+  stack gap m
+}
+
+card {
+  row gap s
+}
