@@ -1,6 +1,6 @@
 # Vernis — un langage de style pour agents IA
 
-> **Nom de code provisoire.** Extension de fichier : `.vrn` · Commande : `vernis` · Statut : spécification v0.2 (19 décembre 2026, après [revue](docs/revue-2026-12-19.md))
+> **Nom de code provisoire.** Extension de fichier : `.vrn` · Commande : `vernis` · Statut : spécification v0.2 (19 décembre 2026, après [revue](docs/revue-2026-12-19.md)) ; **prototype v0 implémenté** (jalons J0 à J9) ; expérience E1 faite, E2 et E3 préparées, **en attente de l'accord de l'humain** pour être lancées ([résultats](docs/experiences.md))
 
 Vernis est un langage de style front **écrit par des agents IA et vérifié par une machine**, plutôt que relu ligne à ligne par un humain.
 
@@ -53,4 +53,5 @@ L'idée vient de [Rattle](https://github.com/anthropics/rattle), le langage de r
 | [`docs/decisions.md`](docs/decisions.md) | journal des décisions (le pourquoi de chaque choix) |
 | [`docs/revue-2026-12-19.md`](docs/revue-2026-12-19.md) | revue de la v0.1 : défauts trouvés et corrections |
 | [`docs/experiences.md`](docs/experiences.md) | résultats des expériences E1 à E3 |
+| [`experiments/README.md`](experiments/README.md) | marche à suivre des expériences (briefs, scripts, lancement après accord) |
 | [`CLAUDE.md`](CLAUDE.md) | consignes de travail pour Claude Code |

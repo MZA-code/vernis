@@ -136,13 +136,13 @@ Bloc non fermé (`VRN102`) · chaîne non fermée (`VRN101`) · `raw` non fermé
 
 Les briefs, les sources produites et les scripts de comptage vivent dans `experiments/` ; les résultats vont dans `docs/experiences.md` (gabarit fourni).
 
-**E1 — Tokens.** La même landing page écrite en (a) CSS classique, (b) Tailwind, (c) Vernis, à rendu comparable (captures à l'appui). Comptage des tokens avec l'endpoint de comptage de l'API Anthropic si une clé est disponible (`ANTHROPIC_API_KEY`), sinon en caractères. On compte aussi le coût de la *skill*, amorti sur une session.
+**E1 — Tokens.** La même landing page écrite en (a) CSS classique, (b) Tailwind, (c) Vernis, à rendu comparable (captures à l'appui). Comptage des tokens avec l'endpoint de comptage de l'API Anthropic si une clé est disponible (`ANTHROPIC_API_KEY`), sinon en caractères (`caractères / 3.5`, comme au §9, avec un second décompte en morceaux lexicaux comme contrôle de sensibilité). Seules les sources que l'agent écrit sont comptées (HTML, feuille de style, `.vrn`, configuration), jamais le CSS généré ; on isole aussi la part « style » (feuille de style ou `.vrn`, plus le contenu des attributs `class`). On compte aussi le coût de la *skill*, amorti sur une session. Tailwind n'est rendu que pour l'expérience, par un paquet à part (`experiments/package.json`), jamais une dépendance de Vernis ([D-050](decisions.md)).
 
-**E2 — Défauts.** Le même brief (`experiments/e2-defects/brief.md`) confié cinq fois à un agent en Tailwind et cinq fois en Vernis, puis `vernis audit` sur les dix résultats. On compare le nombre de violations livrées et le nombre d'itérations nécessaires.
+**E2 — Défauts.** Le même brief (`experiments/e2-defects/brief.md`) confié cinq fois à un agent en Tailwind et cinq fois en Vernis, puis `vernis audit` sur les dix résultats. On compare le nombre de violations livrées et le nombre d'itérations nécessaires. Chaque exécution a lieu dans un dossier isolé, hors du dépôt ; la seule boucle de retour de l'agent est `node check.mjs` (`vernis check` en Vernis ; compilation Tailwind et captures à 375 et 1 440 px, clair et sombre, en Tailwind), et chaque appel compte pour une itération. L'audit applique aux deux technologies le **même** jeu de garanties, le jeu intégré, en clair et en sombre, sans lire la configuration de l'agent (un `relax` ne masque donc rien). Les violations sont rapportées en deux unités : les diagnostics groupés d'`audit` (qui dépendent du nommage des classes : cinq liens sans classe font cinq diagnostics, cinq liens d'une même classe un seul) et les **occurrences** (élément × largeur × mode), indépendantes du nommage, qui servent à la comparaison ([D-050](decisions.md)).
 
-**E3 — Design system.** Trois fonctionnalités ajoutées à `examples/ds-integration`. On compte les violations de `policy`, les lignes de `raw` et les régressions visuelles.
+**E3 — Design system.** Trois fonctionnalités ajoutées à `examples/ds-integration`. On compte les violations de `policy`, les lignes de `raw` et les régressions visuelles. Les violations de `policy` sont les erreurs `VRN600` à `VRN602` et `VRN211` du dernier `vernis check` (les erreurs de rendu, dont la `policy` fixe les seuils, sont comptées à part), plus celles rencontrées pendant les itérations ; les régressions sont les couples (page existante, largeur) où la comparaison de J7 (`src/check/regression.ts`) trouve une différence ; on note aussi toute modification d'un fichier protégé (`theme.vrn`, tokens, CSS du site, pages existantes).
 
-**Protocole** : E2 et E3 demandent de lancer des agents, donc de consommer de l'API. L'agent qui développe Vernis prépare les briefs et les scripts, puis **demande l'accord de l'humain** avant toute exécution payante, ou lui laisse les lancer. Les résultats sont notés honnêtement, y compris s'ils invalident une hypothèse.
+**Protocole** : E2 et E3 demandent de lancer des agents, donc de consommer de l'API. L'agent qui développe Vernis prépare les briefs et les scripts, puis **demande l'accord de l'humain** avant toute exécution payante, ou lui laisse les lancer. Le lanceur (`experiments/launch.mjs`) n'affiche que les commandes tant qu'on ne lui passe pas `--approved`. Les étapes sont décrites dans `experiments/README.md`. Les résultats sont notés honnêtement, y compris s'ils invalident une hypothèse.
 
 ## 9. Budget de la *skill*
 
@@ -152,10 +152,12 @@ Le test (`tests/unit/skill.test.ts`) appelle l'endpoint avec le `fetch` de Node 
 
 ## 10. Critères d'acceptation de la v0
 
-- [ ] `vernis check` passe au vert sur les deux exemples.
-- [ ] Toutes les fixtures défectueuses sont détectées, avec le bon code et la bonne position source.
-- [ ] Le test en boucle fermée de J6 passe.
-- [ ] Le CSS produit est déterministe (à l'octet près, y compris entre Windows, macOS et Linux) et sans dépendance.
-- [ ] Le mode intégration ne modifie pas le rendu de la page existante hors de la fonctionnalité et des `target`.
-- [ ] La *skill* fait moins de 2 000 tokens.
-- [ ] Les résultats de E1, E2 et E3 sont documentés.
+État au 19 décembre 2026, fin de J9 :
+
+- [x] `vernis check` passe au vert sur les deux exemples.
+- [x] Toutes les fixtures défectueuses sont détectées, avec le bon code et la bonne position source.
+- [x] Le test en boucle fermée de J6 passe.
+- [ ] Le CSS produit est déterministe (à l'octet près, y compris entre Windows, macOS et Linux) et sans dépendance. *Vérifié sous Windows seulement (deux compilations identiques, LF, chemins en `/`) ; macOS et Linux restent à vérifier.*
+- [x] Le mode intégration ne modifie pas le rendu de la page existante hors de la fonctionnalité et des `target`.
+- [ ] La *skill* fait moins de 2 000 tokens. *Estimée à 1 640 tokens (`caractères / 3.5`) ; pas encore mesurée par l'endpoint de comptage, faute de clé (doc 07, question 29).*
+- [ ] Les résultats de E1, E2 et E3 sont documentés. *E1 fait ; E2 et E3 préparés, en attente de l'accord de l'humain ([`experiences.md`](experiences.md)).*

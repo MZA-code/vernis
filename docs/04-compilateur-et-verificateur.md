@@ -234,7 +234,7 @@ Les chemins sont relatifs au dossier de la configuration, avec `/` comme sépara
 8. Avec `--screenshots <dossier>`, il enregistre une capture pleine page par page, largeur et mode (`<page>-<largeur>-<mode>.png`, voir §6).
 9. Une classe préfixée absente de la map produit `VRN403`, positionné dans le fichier HTML ; un composant dont aucune classe n'apparaît dans les pages vérifiées produit l'avertissement `VRN404`.
 
-`vernis audit` reprend les mêmes mesures sans source : jeu intégré de garanties (thème par défaut pour `text >= xs`), toute la page dans le périmètre, pas d'injection, diagnostics sans `source`. Sans map, `known-classes` ne s'y applique pas : toute classe préfixée y serait inconnue ([D-048](decisions.md)). La configuration y est facultative ; les pages viennent de `--pages` (et des arguments qui suivent) ou de `pages`.
+`vernis audit` reprend les mêmes mesures sans source compilée : toute la page dans le périmètre, pas d'injection, diagnostics sans `source`. Sans map, `known-classes` ne s'y applique pas : toute classe préfixée y serait inconnue ([D-048](decisions.md)). La configuration y est facultative ; les pages viennent de `--pages` (et des arguments qui suivent) ou de `pages`. **Garanties appliquées** ([D-050](decisions.md)) : si une configuration est fournie et que son fichier `entry` existe, le programme est lu et résolu (étapes 1 à 4, sans compilation) et chaque élément reçoit le jeu de `page`, c'est-à-dire les `defaults` puis le plancher de la `policy` (`text >= 14px`, `contrast AAA`…, seuils en crans calculés sur le thème du programme) ; une erreur qui arrête la résolution (syntaxe, schéma, thème introuvable) arrête `audit` avec ses diagnostics. Sinon (pas de configuration, ou `entry` encore absent : on audite avant d'écrire le premier `.vrn`), c'est le jeu intégré, avec le thème par défaut pour `text >= xs`. `summary.rules` indique le jeu appliqué : `"built-in"` ou le chemin de `entry`. Les `ensures` des composants ne s'appliquent pas, faute de map pour rattacher les éléments.
 
 ### Suggestions de correction (v0)
 
@@ -349,7 +349,7 @@ error VRN500 contrast  card.body (variant featured)  style/main.vrn:17:18
 ✗ 1 error, 0 warnings
 ```
 
-- `summary` compte **tous** les diagnostics (`errors`, `warnings`), même ceux que `--max-errors` ne liste pas. `build` y ajoute `out`, `bytes`, `raw` et `relaxed` ; `check` ajoute `pages`, `viewports`, `schemes` et `outsideScope`.
+- `summary` compte **tous** les diagnostics (`errors`, `warnings`), même ceux que `--max-errors` ne liste pas. `build` y ajoute `out`, `bytes`, `raw` et `relaxed` ; `check` ajoute `pages`, `viewports`, `schemes` et `outsideScope` ; `audit` ajoute `rules` (jeu de garanties appliqué, §4) puis les mêmes clés que `check`.
 - `summary.relaxed` liste chaque garantie relâchée par `relax` : règle, propriétaire (`defaults`, composant ou `target "<sélecteur>"`), **raison** et position ; `defaults` d'abord, puis composants et `target` dans l'ordre de la source (doc 03 §1, [D-047](decisions.md)).
 - Format texte, ligne par ligne : (1) gravité, code, règle, propriétaire, position (`fichier:ligne:col` ; pour `audit`, la page et le sélecteur) ; (2) pour une garantie de rendu, `measured …, expected … — <pages si plusieurs>, <modes>, <largeurs>` (`every width` quand toutes échouent), sinon le message ; (3) `fix: <label> (<result>)` pour la première correction ; sans correction, une garantie de rendu y affiche son message, qui dit où chercher. Viennent ensuite `wrote …`, `checked …`, une ligne `relaxed <règle> in <propriétaire>: "<raison>"  <position>` par garantie relâchée, et le décompte (`✓`/`✗`, et le nombre de diagnostics non affichés).
 
@@ -369,7 +369,7 @@ Règles de rédaction :
 | `vernis init [--hue N --mood M]` | crée `vernis.config.json` et un `style/main.vrn` de départ | ✅ |
 | `vernis build` | compile (étapes 1 à 6) | ✅ |
 | `vernis check` | compile, affiche les pages et vérifie (étapes 1 à 8) | ✅ |
-| `vernis audit --pages …` | vérifie des pages existantes **sans source `.vrn`** : garanties de rendu (`contrast`, `fits`, `tap`, `text >=`) et règles de `policy` mesurables sur le rendu ; tous les éléments sont dans le périmètre | ✅ |
+| `vernis audit --pages …` | vérifie des pages existantes **sans source `.vrn` compilée** : garanties de rendu (`contrast`, `fits`, `tap`, `text >=`), avec le jeu intégré ou, si la configuration a un `entry` existant, ses `defaults` et les règles de sa `policy` mesurables sur le rendu (§4) ; tous les éléments sont dans le périmètre | ✅ |
 | `vernis explore` | galerie de variantes valides | v1 |
 | `vernis watch` | recompile et revérifie à chaque modification | v1 |
 

@@ -121,7 +121,7 @@ Avant d'écrire une seule ligne de `.vrn`, on peut lancer les garanties de rendu
 vernis audit --pages "http://localhost:8000/" "http://localhost:8000/panier" --format json
 ```
 
-`audit` mesure `contrast`, `fits`, `tap` et `text >=` sur **toute** la page (pas de périmètre), avec le jeu intégré ou, si une configuration est fournie, les valeurs de sa `policy`. Les règles qui portent sur la source (`only-theme-values`, `radius only …`, `raw max`) ne s'appliquent pas. On obtient l'état de référence du site et un argument concret pour adopter l'outil.
+`audit` mesure `contrast`, `fits`, `tap` et `text >=` sur **toute** la page (pas de périmètre), avec le jeu intégré ou, si une configuration est fournie et que son fichier `entry` existe (`style/theme.vrn` inclus par `use`, par exemple), ses `defaults` et les valeurs de sa `policy` : `text >= 14px` y est alors mesuré sur tout le site ([D-050](decisions.md)). `summary.rules` dit quel jeu a servi. Les règles qui portent sur la source (`only-theme-values`, `radius only …`, `raw max`) ne s'appliquent pas, ni les `ensures` des composants. On obtient l'état de référence du site et un argument concret pour adopter l'outil.
 
 ## 7. Déroulé type : une nouvelle fonctionnalité sur un gros site
 

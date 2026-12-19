@@ -1,0 +1,34 @@
+# E2 pipeline sample (hand-written, not an experiment result).
+theme { hue 200; mood cool; scheme auto }
+
+page { surface base; text m }
+
+shell { center max 64rem pad m }
+
+site-header {
+  row wrap gap m align center justify between
+  pad y m
+  part brand { text l strong }
+  part links { row wrap gap s }
+  part link { pad xs; text m muted; interactive }
+}
+
+speaker {
+  row gap m align center
+  pad m
+  surface raised
+  radius l
+  part photo { width 3rem; ratio 1/1; radius full; surface sunken }
+  part name { text m strong }
+  part role { text s muted }
+  part social { pad s; text m accent; interactive }
+}
+
+venue {
+  part link { text m accent; truncate }
+}
+
+site-footer {
+  pad y l
+  part legal { text xs muted }
+}

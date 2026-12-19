@@ -1,0 +1,61 @@
+{
+  "method": "characters / 3.5, CRLF normalized to LF; sensitivity check: lexical pieces",
+  "skill": {
+    "file": "skill/vernis-authoring/SKILL.md",
+    "chars": 5739,
+    "tokens": 1640,
+    "pieces": 1606
+  },
+  "versions": {
+    "css": {
+      "files": [
+        "experiments/e1-tokens/css/index.html",
+        "experiments/e1-tokens/css/style.css"
+      ],
+      "sourceChars": 10834,
+      "sourceTokens": 3095,
+      "sourcePieces": 3635,
+      "styleFileChars": 5052,
+      "classAttributeChars": 1044,
+      "styleTokens": 1742,
+      "stylePieces": 2140,
+      "documentationTokens": 0,
+      "sessionTokens": 3095
+    },
+    "tailwind": {
+      "files": [
+        "experiments/e1-tokens/tailwind/index.html",
+        "experiments/e1-tokens/tailwind/input.css"
+      ],
+      "sourceChars": 9908,
+      "sourceTokens": 2831,
+      "sourcePieces": 3216,
+      "styleFileChars": 88,
+      "classAttributeChars": 5151,
+      "styleTokens": 1497,
+      "stylePieces": 1754,
+      "documentationTokens": 0,
+      "sessionTokens": 2831
+    },
+    "vernis": {
+      "files": [
+        "examples/landing/index.html",
+        "examples/landing/style/main.vrn",
+        "examples/landing/vernis.config.json"
+      ],
+      "sourceChars": 8366,
+      "sourceTokens": 2390,
+      "sourcePieces": 2505,
+      "styleFileChars": 2412,
+      "classAttributeChars": 1210,
+      "styleTokens": 1035,
+      "stylePieces": 1008,
+      "documentationTokens": 1640,
+      "sessionTokens": 4030
+    }
+  },
+  "breakEvenPages": {
+    "css": 3,
+    "tailwind": 4
+  }
+}

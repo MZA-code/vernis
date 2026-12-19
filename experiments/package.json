@@ -1,0 +1,25 @@
+{
+  "name": "vernis-experiments",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Experiments E1 to E3 (docs/06 §8). Tailwind is only used to render the Tailwind versions; it is not a dependency of Vernis.",
+  "type": "module",
+  "scripts": {
+    "e1:tailwind": "tailwindcss --cwd e1-tokens/tailwind --input input.css --output dist/tailwind.css",
+    "e1:count": "node e1-tokens/count.mjs",
+    "e1:screenshots": "node e1-tokens/screenshot.mjs",
+    "e1:audit": "node ../dist/cli.js audit --config e1-tokens/audit.config.json",
+    "e2:prepare": "node e2-defects/prepare.mjs",
+    "e2:measure": "node e2-defects/measure.mjs",
+    "e2:aggregate": "node e2-defects/aggregate.mjs",
+    "e2:selftest": "node e2-defects/selftest.mjs",
+    "e3:prepare": "node e3-design-system/prepare.mjs",
+    "e3:measure": "node e3-design-system/measure.mjs",
+    "e3:selftest": "node e3-design-system/selftest.mjs",
+    "launch": "node launch.mjs"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "tailwindcss": "4.3.5"
+  }
+}

@@ -161,6 +161,43 @@ describe('vernis audit', { timeout: 120_000 }, () => {
     expect(report.diagnostics.every((d) => d.source === undefined && d.where.pages[0] === 'legacy.html')).toBe(true);
   });
 
+  it('applies the defaults and the measurable policy of the configuration, without injecting CSS', async () => {
+    const legacy = page('<p style="font-size:13px">Small print</p><button class="v-unknown" style="width:30px;height:30px;padding:0;font-size:16px">x</button>');
+    // Built-in set: 13px passes `text >= xs` (10.24px), the 30px button fails `tap >= 44px`.
+    const bare = temp({ 'legacy.html': legacy });
+    const builtin = capture(bare);
+    expect(await runCli(['audit', '--pages', 'legacy.html', '--format', 'json'], builtin)).toBe(1);
+    const before = JSON.parse(builtin.stdout) as { summary: { rules: string }; diagnostics: { code: string }[] };
+    expect(before.summary.rules).toBe('built-in');
+    expect(before.diagnostics.map((d) => d.code)).toEqual(['VRN503']);
+
+    const dir = temp({
+      'vernis.config.json': JSON.stringify({ entry: 'style/main.vrn', mode: 'integrate', pages: ['legacy.html'] }),
+      'style/main.vrn': 'policy {\n  text >= 14px\n}\n\ndefaults {\n  ensures { tap >= 24px }\n}\n',
+      'legacy.html': legacy,
+    });
+    const io = capture(dir);
+    expect(await runCli(['audit', '--format', 'json'], io)).toBe(1);
+    const report = JSON.parse(io.stdout) as { summary: { rules: string }; diagnostics: { code: string; expected: string; source?: unknown }[] };
+    expect(report.summary.rules).toBe('style/main.vrn');
+    // Policy floor `text >= 14px` applies; `tap >= 24px` from defaults replaces the built-in 44px; no VRN403 (no map).
+    expect(report.diagnostics.map((d) => [d.code, d.expected])).toEqual([['VRN504', '>= 14px']]);
+    expect(report.diagnostics[0]!.source).toBeUndefined();
+  });
+
+  it('falls back to the built-in set when the entry does not exist yet, and stops on a source error', async () => {
+    const legacy = page('<p style="font-size:13px">Small print</p>');
+    const missing = temp({ 'vernis.config.json': JSON.stringify({ entry: 'style/main.vrn', pages: ['legacy.html'] }), 'legacy.html': legacy });
+    const io = capture(missing);
+    expect(await runCli(['audit', '--format', 'json'], io)).toBe(0);
+    expect((JSON.parse(io.stdout) as { summary: { rules: string } }).summary.rules).toBe('built-in');
+
+    const broken = temp({ 'vernis.config.json': JSON.stringify({ entry: 'main.vrn', pages: ['legacy.html'] }), 'main.vrn': 'policy {\n', 'legacy.html': legacy });
+    const stopped = capture(broken);
+    expect(await runCli(['audit'], stopped)).toBe(2);
+    expect(stopped.stdout).toContain('VRN102');
+  });
+
   it('needs pages', async () => {
     const io = capture(temp({}));
     expect(await runCli(['audit'], io)).toBe(2);

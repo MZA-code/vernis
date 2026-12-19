@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { cac } from 'cac';
-import { build, type BuildResult } from './build.js';
+import { build, prepare, type BuildResult } from './build.js';
 import { runChecks } from './check/check.js';
 import { CONFIG_FILE, DEFAULT_CONFIG, outputDir, parseConfig, type Config } from './config.js';
 import { builtinSet } from './guarantees/values.js';
@@ -12,6 +12,7 @@ import { DEFAULT_THEME } from './theme/params.js';
 import { exitCode, formatJson, formatText, makeReport, MAX_DIAGNOSTICS, type RelaxedEntry } from './report/report.js';
 import type { Relaxed } from './guarantees/resolve.js';
 import { diagnostic, type Diagnostic } from './schema/diagnostics.js';
+import type { GuaranteeSet } from './guarantees/values.js';
 import { VERSION } from './version.js';
 
 export interface CliIo {
@@ -199,14 +200,31 @@ async function runAudit(options: Options, pages: string[] | undefined, io: CliIo
   if (!pages && config.pages.length === 0) {
     return report([diagnostic('VRN900', 'vernis audit needs pages: pass --pages <url|glob>… or set "pages" in the configuration.')], options, io);
   }
+  const rules = auditRules(explicit ? config : undefined, dir);
+  if ('stopped' in rules) return report(rules.stopped, options, io);
   const checked = await runChecks({
     config,
     configDir: dir,
     ...(pages ? { pages } : {}),
     ...(options.screenshots ? { screenshots: resolve(io.cwd, options.screenshots) } : {}),
-    auditSet: builtinSet(generateTheme(DEFAULT_THEME).theme),
+    auditSet: rules.set,
   });
-  return report(checked.diagnostics, options, io, { ...checked.summary });
+  return report(checked.diagnostics, options, io, { rules: rules.from, ...checked.summary });
+}
+
+/**
+ * Guarantees applied by `vernis audit` to every element (docs/05 §6): with a configuration whose
+ * entry exists, the `defaults` and the measurable `policy` values of the program (no CSS is
+ * injected); otherwise the built-in set with the default theme. `from` is reported in the summary.
+ */
+function auditRules(config: Config | undefined, dir: string): { set: GuaranteeSet; from: string } | { stopped: Diagnostic[] } {
+  if (config && existsSync(join(dir, config.entry))) {
+    const prepared = prepare(config, { readFile: (path) => readText(join(dir, path)) });
+    // Source-only diagnostics (warnings, static rules) do not apply to an audit; errors that stop the pipeline do.
+    if (prepared.stopped || !prepared.guarantees) return { stopped: prepared.diagnostics.filter((d) => d.severity === 'error') };
+    return { set: prepared.guarantees.base, from: config.entry };
+  }
+  return { set: builtinSet(generateTheme(DEFAULT_THEME).theme), from: 'built-in' };
 }
 
 function readText(path: string): string | undefined {

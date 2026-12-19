@@ -1,0 +1,14 @@
+# E3 pipeline sample (hand-written, not an experiment result): breaks the policy on purpose.
+promo-banner {
+  stack gap xs
+  pad m
+  radius m
+  surface accent
+  part label { text s strong }
+  part headline { text xl strong }
+  part link { pad y s; text m medium; interactive }
+  part fine { text s }
+  raw {
+    letter-spacing: 0.01em;
+  }
+}

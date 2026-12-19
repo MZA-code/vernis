@@ -1,0 +1,5 @@
+{
+  "entry": "no-source.vrn",
+  "pages": ["css/index.html", "tailwind/index.html"],
+  "schemes": ["light", "dark"]
+}

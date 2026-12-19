@@ -26,10 +26,20 @@ export interface BuildResult {
   diagnostics: Diagnostic[];
 }
 
-export function build(config: Config, host: SourceHost, options: BuildOptions = {}): BuildResult {
+/** Program, theme and effective guarantees: steps 1 to 4 of docs/04 §1, shared by `build` and `audit`. */
+export interface Prepared {
+  nodes?: readonly TopNode[];
+  theme?: Theme;
+  guarantees?: Guarantees;
+  /** Set when a syntax, schema, configuration or theme error stopped the pipeline. */
+  stopped: boolean;
+  diagnostics: Diagnostic[];
+}
+
+export function prepare(config: Config, host: SourceHost): Prepared {
   const program = loadProgram(config.entry, host);
   const diagnostics = [...program.diagnostics];
-  if (hasUsageError(diagnostics)) return { diagnostics };
+  if (hasUsageError(diagnostics)) return { stopped: true, diagnostics };
 
   const themeFrom = program.nodes.find((node): node is ThemeFromNode => node.type === 'theme-from');
   if (config.mode === 'create' && themeFrom) {
@@ -38,7 +48,7 @@ export function build(config: Config, host: SourceHost, options: BuildOptions = 
         span: themeFrom.span,
       }),
     );
-    return { diagnostics };
+    return { stopped: true, diagnostics };
   }
 
   // Integrate mode imports the theme (docs/05 §2); without `theme from`, the generated theme is used (D-048).
@@ -46,7 +56,7 @@ export function build(config: Config, host: SourceHost, options: BuildOptions = 
   if (themeFrom) {
     const imported = importTheme(themeFrom, program.nodes, host);
     diagnostics.push(...imported.diagnostics);
-    if (!imported.theme) return { diagnostics };
+    if (!imported.theme) return { stopped: true, diagnostics };
     theme = imported.theme;
   } else {
     const themeNode = program.nodes.find((node): node is ThemeNode => node.type === 'theme');
@@ -57,23 +67,30 @@ export function build(config: Config, host: SourceHost, options: BuildOptions = 
 
   const resolved = resolveGuarantees(program.nodes, theme);
   diagnostics.push(...resolved.diagnostics);
-  if (hasUsageError(resolved.diagnostics)) return { diagnostics };
+  if (hasUsageError(resolved.diagnostics)) return { stopped: true, diagnostics };
+  return { nodes: program.nodes, theme, guarantees: resolved.guarantees, stopped: false, diagnostics };
+}
 
-  const compiled = compile(program.nodes, theme, config, { minify: options.minify ?? false, filename: config.out });
+export function build(config: Config, host: SourceHost, options: BuildOptions = {}): BuildResult {
+  const prepared = prepare(config, host);
+  const { nodes, theme, guarantees, diagnostics } = prepared;
+  if (prepared.stopped || !nodes || !theme || !guarantees) return { diagnostics };
+
+  const compiled = compile(nodes, theme, config, { minify: options.minify ?? false, filename: config.out });
   diagnostics.push(...compiled.diagnostics);
   if (hasUsageError(compiled.diagnostics) || compiled.diagnostics.some((d) => d.code === 'VRN107')) return { diagnostics };
 
   // Static guarantee failures (exit code 1) do not prevent writing the CSS.
   diagnostics.push(
     ...checkStatic({
-      nodes: program.nodes,
+      nodes,
       theme,
-      guarantees: resolved.guarantees,
+      guarantees,
       minified: compiled.minified,
       componentBytes: compiled.componentBytes,
     }),
   );
-  return { css: compiled.css, map: compiled.map, guarantees: resolved.guarantees, nodes: program.nodes, theme, diagnostics };
+  return { css: compiled.css, map: compiled.map, guarantees, nodes, theme, diagnostics };
 }
 
 function hasUsageError(diagnostics: readonly Diagnostic[]): boolean {
