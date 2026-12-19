@@ -1,0 +1,7 @@
+theme from "tokens.css" format css-vars {
+  map "--white" -> bg
+  map "--ink" -> fg
+  map "--brnd" -> accent
+  map "--space-*" -> space
+}
+card { pad m; text accent }

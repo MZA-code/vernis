@@ -50,7 +50,7 @@ Un fichier `.vrn` contient des **blocs de premier niveau** :
 | Bloc | Rôle | Nombre |
 |---|---|---|
 | `theme { }` | paramètres du thème généré (mode création) | au plus 1 par programme |
-| `theme from "<fichier>" format <f> { }` | thème importé depuis des tokens existants (mode intégration, voir doc 05) | au plus 1, exclusif avec `theme { }` |
+| `theme from "<fichier>" format <f> { }` | thème importé depuis des tokens existants (mode intégration, voir doc 05) ; chemin relatif au fichier qui le contient | au plus 1, exclusif avec `theme { }` |
 | `policy { }` | règles globales non négociables (design system) | au plus 1 |
 | `defaults { }` | garanties appliquées par défaut à chaque composant | au plus 1 |
 | `page { }` | styles de base de la page : fond, texte (ignoré en mode intégration, avec un avertissement) | au plus 1 |

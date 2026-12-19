@@ -187,6 +187,7 @@ Le bloc `page` est émis sur `body`, précédé de `font-family: var(--v-font-bo
 ```
 
 - Pas de couche `vernis.reset`, pas de bloc `page`, et la couche thème ne déclare **que des variables `--v-*`** : ni `color-scheme`, ni sélecteur d'élément, pour ne rien changer au site existant.
+- Avec `theme from`, la couche thème émet, dans l'ordre : les crans mappés (`--v-space-*`, `--v-text-*`), hauteurs de ligne et graisses, polices (`inherit` sans `map`), arrondis (`--v-radius-full: 9999px` par défaut), ombres claires, durée, courbe et `--v-measure`, puis les `--v-surface-<S>-<R>` (valeurs copiées, `var()` pour `css-vars`, `color-mix(in oklch, …)` pour les dérivations du doc 05 §2.1) et les rôles courants. Pas de rampe `--v-gray-*`, et aucune variable pour un rôle sémantique non mappé. Sans `theme from`, ce sont les valeurs claires du thème généré, rampe comprise ([D-048](decisions.md)).
 - Les règles `target` sont émises **hors couche** ([D-026](decisions.md)), pour pouvoir l'emporter sur le CSS existant qu'elles visent (doc 05 §4). Il en va de même en mode création.
 
 ### 3.3 Conventions
@@ -233,7 +234,7 @@ Les chemins sont relatifs au dossier de la configuration, avec `/` comme sépara
 8. Avec `--screenshots <dossier>`, il enregistre une capture pleine page par page, largeur et mode (`<page>-<largeur>-<mode>.png`, voir §6).
 9. Une classe préfixée absente de la map produit `VRN403`, positionné dans le fichier HTML ; un composant dont aucune classe n'apparaît dans les pages vérifiées produit l'avertissement `VRN404`.
 
-`vernis audit` reprend les mêmes mesures sans source : jeu intégré de garanties (thème par défaut pour `text >= xs`), toute la page dans le périmètre, pas d'injection, diagnostics sans `source`. La configuration y est facultative ; les pages viennent de `--pages` (et des arguments qui suivent) ou de `pages`.
+`vernis audit` reprend les mêmes mesures sans source : jeu intégré de garanties (thème par défaut pour `text >= xs`), toute la page dans le périmètre, pas d'injection, diagnostics sans `source`. Sans map, `known-classes` ne s'y applique pas : toute classe préfixée y serait inconnue ([D-048](decisions.md)). La configuration y est facultative ; les pages viennent de `--pages` (et des arguments qui suivent) ou de `pages`.
 
 ### Suggestions de correction (v0)
 
@@ -254,6 +255,9 @@ Une correction est une liste de modifications de texte (§5) avec un `label` et,
 | `relax` sans raison | ajouter `"<reason>"` (la raison est à écrire) |
 | `relax` d'une règle de `policy` | supprimer le `relax` |
 | garantie plus stricte que le thème | passer le thème en `contrast AAA` |
+| token inconnu dans `map` (`VRN302`) | le nom de token le plus proche dans le fichier |
+| rôle ou cran non mappé (`VRN303`) | quand un seul token candidat se détache (même type, nom de la même famille), ajouter `map <token> -> <cible>` en fin de bloc `theme from` |
+| bloc `page` en intégration (`VRN212`) | supprimer le bloc |
 | `css-budget`, `raw max` | pas de correction automatique : la liste des composants les plus lourds |
 | syntaxe et schéma | caractère invalide (`VRN100`) : le supprimer ; `#` sans espace : en faire un commentaire ; chaîne non fermée (`VRN101`) : `"` en fin de ligne ; bloc ou `raw` non fermé (`VRN102`) : les `}` manquants en fin de fichier ; unité inconnue (`VRN104`) : conversion en px des unités absolues (`16pt` → `21.33px`) ou unité la plus proche (`16rme` → `16rem`) ; mot-clé ou valeur inconnus (`VRN200`, `VRN201`, `VRN300`) : le plus proche ; argument requis manquant (`VRN202`) : la valeur de l'exemple du schéma (`switch at 48rem`) ; définition dupliquée (`VRN203`) : renommer en `<nom>-2` ; nom réservé (`VRN204`) : renommer en `<nom>-block` ; cycle de `use` (`VRN206`) : supprimer le `use` qui ferme le cycle ; partie inconnue d'une variante (`VRN208`) : la partie la plus proche, sinon déclarer `part <nom> { }` dans le composant |
 

@@ -33,7 +33,13 @@ function rootRoles(): Prop[] {
   return SURFACE_ROLES.map((role) => [`--v-${role}`, `var(--v-surface-base-${role})`] as const);
 }
 
-export function themeLayer(theme: Theme): Node[] {
+/**
+ * Integrate mode (docs/04 §3.2): only `--v-*` variables on `:root`, no `color-scheme` and a single
+ * set of values (light): those of the imported theme, or the light values of a generated one.
+ */
+export function themeLayer(theme: Theme, mode: 'create' | 'integrate' = 'create'): Node[] {
+  if (theme.imported) return [{ selector: ':root', props: [...theme.imported.props] }];
+  if (mode === 'integrate') return [{ selector: ':root', props: [...tokenProps(theme), ...colorProps(theme.light), ...rootRoles()] }];
   const scheme = theme.params.scheme;
   const root: Rule = { selector: ':root', props: [] };
   if (scheme === 'auto') {

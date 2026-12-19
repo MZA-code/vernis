@@ -111,21 +111,28 @@ const atLeastOne = (what: string) => (m: ReadonlyMap<string, unknown>) => (m.siz
 export const RELAXABLE_RULES = ['contrast', 'fits', 'tap', 'text', 'only-theme-values', 'reduced-motion'] as const;
 
 /** Targets of `map` (docs/05 §2.1). */
-const MAP_ROLES = ['bg', 'fg', 'muted', 'accent', 'success', 'warning', 'danger'];
-const MAP_SCALES: Record<string, readonly string[]> = {
+export const MAP_ROLES = ['bg', 'fg', 'muted', 'accent', 'success', 'warning', 'danger'];
+export const MAP_SCALES: Record<string, readonly string[]> = {
   space: SCALES.SPACE,
   text: SCALES.SIZE,
   radius: SCALES.RADIUS,
   font: ['body', 'display', 'mono'],
 };
 
+/** A whole scale (`space`) needs a wildcard source (`spacing.*`), and a wildcard needs a whole scale (docs/05 §2.1). */
 function checkMapTarget(m: ReadonlyMap<string, unknown>): string | undefined {
   const target = m.get('target');
-  if (typeof target !== 'string') return undefined;
-  if (MAP_ROLES.includes(target) || (target in MAP_SCALES && target !== 'font')) return undefined;
+  const source = m.get('source');
+  if (typeof target !== 'string' || typeof source !== 'string') return undefined;
+  const wildcard = source.endsWith('*');
+  if (source.indexOf('*') !== source.length - 1 && source.includes('*')) return `Invalid map source \`${source}\`: the wildcard \`*\` is only allowed as the last segment (\`spacing.*\`, \`"--space-*"\`).`;
+  if (target in MAP_SCALES && target !== 'font') {
+    return wildcard ? undefined : `\`map ${source} -> ${target}\` maps a single token to a whole scale: use a wildcard (\`map spacing.* -> ${target}\`) or a step (\`map ${source} -> ${target}.m\`).`;
+  }
   const [family, step, ...rest] = target.split('.');
-  if (family !== undefined && step !== undefined && rest.length === 0 && MAP_SCALES[family]?.includes(step)) return undefined;
-  return `Invalid map target \`${target}\`: use a role (${MAP_ROLES.join(', ')}), a scale (space, text, radius) or a step (space.m, text.xl, radius.s, font.body).`;
+  const valid = MAP_ROLES.includes(target) || (family !== undefined && step !== undefined && rest.length === 0 && MAP_SCALES[family]?.includes(step));
+  if (!valid) return `Invalid map target \`${target}\`: use a role (${MAP_ROLES.join(', ')}), a scale (space, text, radius) or a step (space.m, text.xl, radius.s, font.body).`;
+  return wildcard ? `The wildcard \`${source}\` maps several tokens: its target must be a whole scale (space, text or radius), not \`${target}\`.` : undefined;
 }
 
 function policyScaleForms(keyword: string): Form[] {

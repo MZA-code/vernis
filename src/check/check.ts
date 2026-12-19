@@ -450,8 +450,8 @@ class Context {
           message: (where) => `Contrast of ${owner.name} could not be measured (gradient, image or overlapping element)${where}: check the screenshot.`,
         });
       }
-      // known-classes
-      for (const u of result.unknown) {
+      // known-classes: only against a compiled map (`vernis audit` has none, docs/04 §4).
+      for (const u of this.input.compiled ? result.unknown : []) {
         failures.push({
           ...base,
           code: 'VRN403',

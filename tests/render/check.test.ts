@@ -79,20 +79,11 @@ describe('vernis check', { timeout: 180_000 }, () => {
       'main.vrn': 'page { surface base; text m }\ncard { pad m; text m }\n',
       'index.html': page('<div class="v-card">Hello</div><button style="padding:0;font-size:9px">x</button>'),
     });
-    // Scope is the whole page in creation mode; with a limited scope (integrate mode), the button is outside.
-    const scoped = await checkDir(dir, { mode: 'integrate', schemes: ['light'] });
-    expect(scoped.build.map((d) => d.code)).toEqual(['VRN900']);
-    const { runChecks } = await import('../../src/check/check.js');
-    const { build } = await import('../../src/build.js');
-    const config = { ...(await import('../../src/config.js')).DEFAULT_CONFIG, entry: 'main.vrn', pages: ['index.html'], viewports: [1024] };
-    const built = build(config, { readFile: (p) => readFileSync(join(dir, p), 'utf8') });
-    const result = await runChecks({
-      config: { ...config, mode: 'integrate', schemes: ['light'] },
-      configDir: dir,
-      compiled: { css: built.css!, map: built.map!, nodes: built.nodes!, theme: built.theme!, guarantees: built.guarantees! },
-    });
-    expect(result.diagnostics).toEqual([]);
-    expect(result.summary.outsideScope).toBe(2);
+    // Scope is the whole page in creation mode; with a limited scope (integrate mode, here with the
+    // generated theme and the page block ignored, D-048), the button is outside.
+    const scoped = await checkDir(dir, { mode: 'integrate' });
+    expect(scoped.diagnostics.map((d) => d.code)).toEqual(['VRN212']);
+    expect(scoped.summary).toMatchObject({ schemes: ['light'], outsideScope: 2 });
     const whole = await checkDir(dir);
     expect(whole.diagnostics.map((d) => d.code).sort()).toEqual(['VRN503', 'VRN504']);
   });

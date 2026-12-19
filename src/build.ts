@@ -3,10 +3,11 @@ import { compile, type SourceMap } from './compile/compile.js';
 import { resolveGuarantees, type Guarantees } from './guarantees/resolve.js';
 import { checkStatic } from './guarantees/static.js';
 import type { Config } from './config.js';
-import type { ThemeNode, TopNode } from './parser/ast.js';
+import type { ThemeFromNode, ThemeNode, TopNode } from './parser/ast.js';
 import { loadProgram, type SourceHost } from './resolve/load.js';
 import { diagnostic, isUsageError, type Diagnostic } from './schema/diagnostics.js';
 import { generateTheme, type Theme } from './theme/generate.js';
+import { importTheme } from './theme/import.js';
 import { themeParams } from './theme/params.js';
 
 export interface BuildOptions {
@@ -30,7 +31,7 @@ export function build(config: Config, host: SourceHost, options: BuildOptions = 
   const diagnostics = [...program.diagnostics];
   if (hasUsageError(diagnostics)) return { diagnostics };
 
-  const themeFrom = program.nodes.find((node) => node.type === 'theme-from');
+  const themeFrom = program.nodes.find((node): node is ThemeFromNode => node.type === 'theme-from');
   if (config.mode === 'create' && themeFrom) {
     diagnostics.push(
       diagnostic('VRN900', '`theme from` imports a design system: set `"mode": "integrate"` in the configuration, or use `theme { … }`.', {
@@ -39,20 +40,26 @@ export function build(config: Config, host: SourceHost, options: BuildOptions = 
     );
     return { diagnostics };
   }
-  if (config.mode === 'integrate') {
-    diagnostics.push(diagnostic('VRN900', '"mode": "integrate" (token import) is not available yet: it arrives with milestone J7.'));
-    return { diagnostics };
+
+  // Integrate mode imports the theme (docs/05 §2); without `theme from`, the generated theme is used (D-048).
+  let theme: Theme;
+  if (themeFrom) {
+    const imported = importTheme(themeFrom, program.nodes, host);
+    diagnostics.push(...imported.diagnostics);
+    if (!imported.theme) return { diagnostics };
+    theme = imported.theme;
+  } else {
+    const themeNode = program.nodes.find((node): node is ThemeNode => node.type === 'theme');
+    const generated = generateTheme(themeParams(themeNode));
+    diagnostics.push(...generated.diagnostics);
+    theme = generated.theme;
   }
 
-  const themeNode = program.nodes.find((node): node is ThemeNode => node.type === 'theme');
-  const theme = generateTheme(themeParams(themeNode));
-  diagnostics.push(...theme.diagnostics);
-
-  const resolved = resolveGuarantees(program.nodes, theme.theme);
+  const resolved = resolveGuarantees(program.nodes, theme);
   diagnostics.push(...resolved.diagnostics);
   if (hasUsageError(resolved.diagnostics)) return { diagnostics };
 
-  const compiled = compile(program.nodes, theme.theme, config, { minify: options.minify ?? false, filename: config.out });
+  const compiled = compile(program.nodes, theme, config, { minify: options.minify ?? false, filename: config.out });
   diagnostics.push(...compiled.diagnostics);
   if (hasUsageError(compiled.diagnostics) || compiled.diagnostics.some((d) => d.code === 'VRN107')) return { diagnostics };
 
@@ -60,13 +67,13 @@ export function build(config: Config, host: SourceHost, options: BuildOptions = 
   diagnostics.push(
     ...checkStatic({
       nodes: program.nodes,
-      theme: theme.theme,
+      theme,
       guarantees: resolved.guarantees,
       minified: compiled.minified,
       componentBytes: compiled.componentBytes,
     }),
   );
-  return { css: compiled.css, map: compiled.map, guarantees: resolved.guarantees, nodes: program.nodes, theme: theme.theme, diagnostics };
+  return { css: compiled.css, map: compiled.map, guarantees: resolved.guarantees, nodes: program.nodes, theme, diagnostics };
 }
 
 function hasUsageError(diagnostics: readonly Diagnostic[]): boolean {

@@ -1,0 +1,5 @@
+use "theme.vrn"
+use "compare-table.vrn"
+
+# The product cards come from the shop's templates: no new class, a target instead (docs/05 §4).
+target ".product-card .price" { text l strong accent }

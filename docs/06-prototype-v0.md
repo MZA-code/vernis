@@ -95,7 +95,7 @@ Chaque jalon se termine par des tests verts, une mise à jour de `docs/decisions
 | J4 | Garanties statiques et politiques | une fixture par règle statique et par règle de politique, détectée avec le bon code et la bonne position ; les exemples passent |
 | J5 | Vérificateur de rendu | pages HTML de `examples/landing` écrites ; les fixtures défectueuses (débordement à 320 px, texte peu contrasté en sombre, bouton de 30 px, texte de 9 px, classe `v-*` inconnue) sont toutes détectées ; les exemples propres passent ; `--screenshots` produit les captures |
 | J6 | Diagnostics et suggestions | sur chaque fixture concernée, **appliquer automatiquement la première suggestion corrige le diagnostic** (test en boucle fermée) ; sortie texte et JSON conformes au doc 04 §5 |
-| J7 | Mode intégration | `examples/ds-integration` créé (§7) : import DTCG, `policy`, `target` ; **aucune régression** : captures de la page avec et sans `vernis.css` identiques pixel à pixel, une fois masqués les éléments de la fonctionnalité et ceux visés par `target` (option `mask` des captures Playwright) |
+| J7 | Mode intégration | `examples/ds-integration` créé (§7) : import DTCG, `policy`, `target` ; **aucune régression** : captures de la page avec et sans `vernis.css` identiques pixel à pixel, une fois masqués les éléments de la fonctionnalité et ceux visés par `target` (option `mask` des captures Playwright). Les éléments masqués reçoivent, dans les deux captures, la taille mesurée avec `vernis.css`, pour que la hauteur propre de la fonctionnalité ne décale pas le reste de la page ([D-048](decisions.md)) |
 | J8 | *Skill* agent | `SKILL.md` généré depuis le schéma, au format Agent Skills (en-tête YAML `name` et `description`), avec un exemple et la boucle « check puis corriger » ; budget vérifié par un test (§9) |
 | J9 | Expériences | `docs/experiences.md` rempli avec les résultats de E1, E2 et E3 |
 
@@ -130,7 +130,7 @@ Bloc non fermé (`VRN102`) · chaîne non fermée (`VRN101`) · `raw` non fermé
 ## 7. Exemples à livrer
 
 - **`examples/landing`** (J3, puis J5) : une landing page (hero, fonctionnalités, tarifs, FAQ, pied de page), thème généré, mode sombre automatique. Contenu : `vernis.config.json`, `style/main.vrn`, `index.html` (et éventuellement d'autres pages).
-- **`examples/ds-integration`** (J7) : un petit faux site e-commerce avec son propre CSS (`site/`), ses tokens DTCG (`tokens.json`), `style/theme.vrn` (`theme from` + `policy`) et une configuration en `"mode": "integrate"`. On y ajoute une fonctionnalité « tableau comparatif de produits » écrite en Vernis (`style/compare-table.vrn`). Les pages sont des fichiers servis par le serveur local.
+- **`examples/ds-integration`** (J7) : un petit faux site e-commerce avec son propre CSS (`site/`), ses tokens DTCG (`tokens.json`), `style/theme.vrn` (`theme from` + `policy`) et une configuration en `"mode": "integrate"`. On y ajoute une fonctionnalité « tableau comparatif de produits » écrite en Vernis (`style/compare-table.vrn`). Les pages sont des fichiers servis par le serveur local. Contenu livré : `site/site.css`, `site/index.html` (catalogue, prix stylisés par un `target`), `site/compare.html` (la fonctionnalité), `style/main.vrn` (les `use` et le `target`). Les pages lient `../dist/vernis.css` **après** le CSS du site ; le site garde volontairement trois défauts (texte de 11 px peu contrasté, logo de 30 px de haut), hors du périmètre de `check` et comptés dans `summary.outsideScope`.
 
 ## 8. Expériences de validation
 

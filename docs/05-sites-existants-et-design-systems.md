@@ -6,7 +6,7 @@ Vernis doit servir aussi bien un petit site généré de A à Z par une IA que l
 
 | | Création (`"mode": "create"`) | Intégration (`"mode": "integrate"`) |
 |---|---|---|
-| Thème | généré (`theme { hue … }`) | importé (`theme from …`) |
+| Thème | généré (`theme { hue … }`) | importé (`theme from …`) ; à défaut, généré, valeurs claires seulement ([D-048](decisions.md)) |
 | Reset CSS | oui | **non** |
 | Couches | `vernis.reset` à `vernis.raw` | `vernis.theme` à `vernis.raw`, sous le CSS existant |
 | Couche thème | variables, `color-scheme`, modes clair et sombre | **uniquement** des variables `--v-*` |
@@ -31,20 +31,24 @@ theme from "./design-tokens.json" format dtcg {
 }
 ```
 
+Le chemin du fichier de tokens est **relatif au fichier `.vrn` qui contient `theme from`**, comme pour `use` ([D-048](decisions.md)). Un fichier introuvable ou illisible (JSON invalide, aucun token, aucune propriété personnalisée) produit `VRN302` à la position du chemin, et arrête la compilation : sans thème, rien ne peut être émis.
+
 Formats d'entrée :
 
 | Format | Exemple | Ce que deviennent les variables Vernis | v0 |
 |---|---|---|---|
 | `dtcg` | JSON au format du Design Tokens Community Group du W3C (`$value`, `$type`, alias `{color.brand.600}`) | **valeurs copiées**, alias résolus : un fichier DTCG ne définit aucune variable CSS | ✅ |
-| `css-vars` | fichier CSS déclarant des propriétés personnalisées (`--brand-600: …`) | **références** : `--v-accent: var(--brand-600)` ; une évolution du design system se propage sans recompiler | ✅ |
+| `css-vars` | fichier CSS déclarant des propriétés personnalisées (`--brand-600: …`) | **références** : `--v-accent: var(--brand-600)` ; une évolution du design system se propage sans recompiler. La **première** déclaration de chaque propriété fait foi (les suivantes sont en général des surcharges sombres ou de media, hors v0) ; les `var()` sont résolus dans le fichier pour les mesures | ✅ |
 | `tailwind` | configuration ou thème Tailwind | — | v1 |
 | `style-dictionary` | sortie Style Dictionary | — | v1 |
 
 ### 2.1 Sémantique de `map`
 
-- **Source** : un `PATH` de tokens (`color.brand.600`) pour `dtcg` ; une chaîne contenant le nom de la propriété pour `css-vars` (`map "--brand-600" -> accent`). Le joker `*` n'est admis qu'en dernier segment (`spacing.*`, `"--space-*"`).
+- **Source** : un `PATH` de tokens (`color.brand.600`) pour `dtcg` (ou une chaîne, pour un nom qui ne s'écrit pas comme un `PATH`) ; une chaîne contenant le nom de la propriété pour `css-vars` (`map "--brand-600" -> accent`). Le joker `*` n'est admis qu'en dernier segment (`spacing.*`, `"--space-*"`). En DTCG, `$type` s'hérite des groupes, et un alias prend le type du token visé ; les valeurs objet du format 2025 (dimension `{ value, unit }`, couleur `{ colorSpace, components, hex }`) et les listes de polices sont acceptées.
 - **Cible** : un rôle (`bg`, `fg`, `muted`, `accent`, `success`, `warning`, `danger`), une échelle entière (`space`, `text`, `radius`) ou un cran précis (`space.m`, `text.xl`, `radius.s`), ou une police (`font.body`, `font.display`, `font.mono`).
-- **Joker vers une échelle** : `map spacing.* -> space` associe chaque token `spacing.<suffixe>` dont le suffixe **est un nom de cran Vernis** (`spacing.m` → `space.m`). Les autres sont ignorés. Si les noms diffèrent (`spacing.100`), on mappe cran par cran : `map spacing.100 -> space.m`.
+- **Joker vers une échelle** : `map spacing.* -> space` associe chaque token `spacing.<suffixe>` dont le suffixe **est un nom de cran Vernis** (`spacing.m` → `space.m`). Les autres sont ignorés. Si les noms diffèrent (`spacing.100`), on mappe cran par cran : `map spacing.100 -> space.m`. Un joker ne vise qu'une échelle entière, et une échelle entière exige un joker (`VRN201` sinon). Un joker qui ne trouve aucun suffixe de cran produit `VRN302`, avec les tokens trouvés sous le préfixe.
+- **Ordre** : quand deux `map` visent la même cible, le dernier l'emporte (`map spacing.* -> space` puis `map spacing.huge -> space.3xl`).
+- **Erreurs de `map`** (`VRN302`, à la position de la source) : token absent du fichier (avec le nom le plus proche en correction), alias cassé ou cyclique, valeur illisible, type incompatible avec la cible (un rôle veut une couleur, une échelle une dimension, une police une famille), source `--x` avec `format dtcg` ou l'inverse.
 - **Rôles requis** : `bg`, `fg`, `accent`. Les autres se **dérivent** s'ils ne sont pas mappés, avec `color-mix()` en `oklch` (pour garder le lien avec les variables d'origine) :
 
 | Rôle ou surface | Dérivation par défaut |
@@ -55,15 +59,20 @@ Formats d'entrée :
 | surface `sunken` | fond = 94 % `bg`, 6 % `fg` |
 | surface `inverse` | fond = `fg`, texte = `bg` |
 | surface `accent` | fond = `accent`, texte = `bg` ou `fg`, celui qui contraste le plus (calculé à l'import sur les valeurs résolues) |
+| rôles sur `raised` et `sunken` | ceux de `base` (`muted`, `accent`, `success`…) ; bordures recalculées sur le fond de la surface |
+| rôles sur `inverse` et `accent` | `muted` et bordures recalculés (70 % du texte de la surface dans son fond, etc.) ; rôles colorés repris de `base` |
 
-- `success`, `warning`, `danger`, les crans d'échelle et les polices ne sont requis **que s'ils sont utilisés** par la source. Un rôle ou un cran utilisé mais ni mappé ni dérivable produit `VRN303`, qui liste les tokens candidats (même `$type`, ou même famille de noms).
-- Sans polices mappées, `--v-font-*` vaut `inherit`. Les ombres et la durée reprennent les valeurs du mode création (doc 04 §2.1).
+**Repli** ([D-048](decisions.md)) : toute valeur **dérivée** (mélange, ou rôle de `base` repris sur une autre surface) qui n'atteint pas sa cible sur sa surface (T pour un texte, 3 pour `border-strong`) est remplacée par le texte de la surface, `var(--v-surface-<S>-fg)`. Ce choix se fait à l'import, sur les valeurs résolues : un `accent` illisible sur `inverse` y devient le texte de la surface. Les valeurs **du design system** (les rôles mappés, sur `base`, et le texte des surfaces) ne sont jamais remplacées : elles sont signalées par `VRN304`.
+
+- `success`, `warning`, `danger` et les crans d'échelle ne sont requis **que s'ils sont utilisés** par la source : déclarations de style (`pad l`, `text danger`, `radius s`) et seuils de garanties (`text >= s` dans `policy`, `defaults` ou `ensures`). Un rôle ou un cran utilisé mais ni mappé ni dérivable produit `VRN303`, à la position du premier usage (à celle de `theme from` pour un rôle requis), qui liste les tokens candidats : même type, et nom de la même famille (`error` pour `danger`, `spacing.xxl` pour `space.2xl`). Quand **un seul** candidat se détache, la correction ajoute le `map` en fin de bloc `theme from`. Les crans non mappés et non utilisés ne sont pas émis.
+- Sans polices mappées, `--v-font-*` vaut `inherit` (la police du site) : les polices ne produisent donc jamais `VRN303`. `--v-radius-full` vaut `9999px` sauf s'il est mappé ; `radius none` et `space 0` s'émettent `0`. Les ombres, la durée, la courbe, les hauteurs de ligne, les graisses et `--v-measure` reprennent les valeurs du mode création (doc 04 §2.1). La rampe `--v-gray-*` n'est pas émise pour un thème importé. Sans `text.xs` mappé, le seuil du jeu intégré `text >= xs` vaut 10 px (doc 03 §1.1).
 - Les échelles importées peuvent porter d'autres noms : `map` fait la traduction. L'agent continue d'écrire `pad m`, quel que soit le nom côté design system.
 
 ### 2.2 Contrastes et modes
 
-- Les contrastes du thème importé (rôles × surfaces, comme la matrice du doc 04 §2.3) sont calculés dès l'import, sur les valeurs résolues. Un design system qui ne passe pas la cible produit l'avertissement `VRN304` : il est **signalé, jamais modifié**. Le rendu mesuré (`contrast`) reste, lui, une erreur.
+- Les contrastes du thème importé (rôles × surfaces, comme la matrice du doc 04 §2.3) sont calculés dès l'import, sur les valeurs résolues (`color-mix()` calculé en OKLCH). La cible T vaut 4.5 (`AA`), ou le `contrast` de la `policy` s'il est plus strict. Un design system qui ne passe pas la cible produit l'avertissement `VRN304` (un par rôle, avec les surfaces en cause, la mesure la plus défavorable et la position de son `map`) : il est **signalé, jamais modifié**. Le rendu mesuré (`contrast`) reste, lui, une erreur. `VRN305` (garantie plus stricte que le thème) ne s'applique pas à un thème importé, qui ne garantit rien par construction ([D-048](decisions.md)).
 - En v0, le mode intégration ne gère **qu'un seul jeu de valeurs** (clair) : `schemes` vaut `["light"]` par défaut. La prise en charge des modes d'un design system est une question ouverte (doc 07).
+- **Sans `theme from`**, le mode intégration utilise le thème généré (`theme { }` ou ses valeurs par défaut), avec les mêmes contraintes : uniquement des variables `--v-*`, valeurs claires seulement (`scheme` est ignoré), pas de `color-scheme` ([D-048](decisions.md)). Un site sans tokens peut ainsi adopter Vernis progressivement.
 
 ## 3. Traduire les règles du design system en politiques
 

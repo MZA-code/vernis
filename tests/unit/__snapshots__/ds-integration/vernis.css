@@ -1,0 +1,204 @@
+@layer vernis.theme, vernis.components, vernis.raw;
+
+@layer vernis.theme {
+  :root {
+    --v-space-xs: 4px;
+    --v-space-s: 8px;
+    --v-space-m: 16px;
+    --v-space-l: 24px;
+    --v-space-xl: 32px;
+    --v-space-2xl: 48px;
+    --v-text-s: 14px;
+    --v-text-m: 16px;
+    --v-text-l: 20px;
+    --v-text-xl: 24px;
+    --v-text-2xl: 32px;
+    --v-leading-normal: 1.5;
+    --v-leading-tight: 1.2;
+    --v-weight-regular: 400;
+    --v-weight-medium: 500;
+    --v-weight-strong: 700;
+    --v-font-body: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --v-font-display: inherit;
+    --v-font-mono: inherit;
+    --v-radius-s: 4px;
+    --v-radius-m: 8px;
+    --v-radius-full: 9999px;
+    --v-shadow-1: 0 1px 2px oklch(0 0 0 / 0.06), 0 1px 3px oklch(0 0 0 / 0.1);
+    --v-shadow-2: 0 2px 4px oklch(0 0 0 / 0.06), 0 4px 8px oklch(0 0 0 / 0.1);
+    --v-shadow-3: 0 4px 8px oklch(0 0 0 / 0.08), 0 12px 24px oklch(0 0 0 / 0.12);
+    --v-duration: 150ms;
+    --v-ease: cubic-bezier(0.2, 0, 0, 1);
+    --v-measure: 65ch;
+    --v-surface-base-bg: #ffffff;
+    --v-surface-base-fg: #1b1f24;
+    --v-surface-base-muted: #4a5361;
+    --v-surface-base-accent: #0b5cad;
+    --v-surface-base-success: #1a7f37;
+    --v-surface-base-danger: #b42318;
+    --v-surface-base-border-subtle: color-mix(in oklch, var(--v-surface-base-fg) 12%, var(--v-surface-base-bg));
+    --v-surface-base-border-strong: color-mix(in oklch, var(--v-surface-base-fg) 45%, var(--v-surface-base-bg));
+    --v-surface-raised-bg: var(--v-surface-base-bg);
+    --v-surface-raised-fg: var(--v-surface-base-fg);
+    --v-surface-raised-muted: var(--v-surface-base-muted);
+    --v-surface-raised-accent: var(--v-surface-base-accent);
+    --v-surface-raised-success: var(--v-surface-base-success);
+    --v-surface-raised-danger: var(--v-surface-base-danger);
+    --v-surface-raised-border-subtle: var(--v-surface-base-border-subtle);
+    --v-surface-raised-border-strong: var(--v-surface-base-border-strong);
+    --v-surface-sunken-bg: color-mix(in oklch, var(--v-surface-base-bg) 94%, var(--v-surface-base-fg));
+    --v-surface-sunken-fg: var(--v-surface-base-fg);
+    --v-surface-sunken-muted: var(--v-surface-base-muted);
+    --v-surface-sunken-accent: var(--v-surface-base-accent);
+    --v-surface-sunken-success: var(--v-surface-sunken-fg);
+    --v-surface-sunken-danger: var(--v-surface-base-danger);
+    --v-surface-sunken-border-subtle: color-mix(in oklch, var(--v-surface-sunken-fg) 12%, var(--v-surface-sunken-bg));
+    --v-surface-sunken-border-strong: color-mix(in oklch, var(--v-surface-sunken-fg) 45%, var(--v-surface-sunken-bg));
+    --v-surface-accent-bg: var(--v-surface-base-accent);
+    --v-surface-accent-fg: var(--v-surface-base-bg);
+    --v-surface-accent-muted: var(--v-surface-accent-fg);
+    --v-surface-accent-accent: var(--v-surface-accent-fg);
+    --v-surface-accent-success: var(--v-surface-accent-fg);
+    --v-surface-accent-danger: var(--v-surface-accent-fg);
+    --v-surface-accent-border-subtle: color-mix(in oklch, var(--v-surface-accent-fg) 12%, var(--v-surface-accent-bg));
+    --v-surface-accent-border-strong: var(--v-surface-accent-fg);
+    --v-surface-inverse-bg: var(--v-surface-base-fg);
+    --v-surface-inverse-fg: var(--v-surface-base-bg);
+    --v-surface-inverse-muted: color-mix(in oklch, var(--v-surface-inverse-fg) 70%, var(--v-surface-inverse-bg));
+    --v-surface-inverse-accent: var(--v-surface-inverse-fg);
+    --v-surface-inverse-success: var(--v-surface-inverse-fg);
+    --v-surface-inverse-danger: var(--v-surface-inverse-fg);
+    --v-surface-inverse-border-subtle: color-mix(in oklch, var(--v-surface-inverse-fg) 12%, var(--v-surface-inverse-bg));
+    --v-surface-inverse-border-strong: color-mix(in oklch, var(--v-surface-inverse-fg) 45%, var(--v-surface-inverse-bg));
+    --v-bg: var(--v-surface-base-bg);
+    --v-fg: var(--v-surface-base-fg);
+    --v-muted: var(--v-surface-base-muted);
+    --v-accent: var(--v-surface-base-accent);
+    --v-success: var(--v-surface-base-success);
+    --v-danger: var(--v-surface-base-danger);
+    --v-border-subtle: var(--v-surface-base-border-subtle);
+    --v-border-strong: var(--v-surface-base-border-strong);
+  }
+}
+
+@layer vernis.components {
+  .v-compare-table {
+    display: flex;
+    flex-direction: column;
+    gap: var(--v-space-m);
+  }
+
+  .v-compare-table__heading {
+    font-size: var(--v-text-xl);
+    line-height: var(--v-leading-tight);
+    font-weight: var(--v-weight-strong);
+  }
+
+  .v-compare-table__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+    gap: var(--v-space-m);
+  }
+
+  .v-compare-table__product {
+    display: flex;
+    flex-direction: column;
+    gap: var(--v-space-s);
+    padding: var(--v-space-m);
+    background: var(--v-surface-sunken-bg);
+    color: var(--v-surface-sunken-fg);
+    box-shadow: none;
+    --v-bg: var(--v-surface-sunken-bg);
+    --v-fg: var(--v-surface-sunken-fg);
+    --v-muted: var(--v-surface-sunken-muted);
+    --v-accent: var(--v-surface-sunken-accent);
+    --v-success: var(--v-surface-sunken-success);
+    --v-warning: var(--v-surface-sunken-warning);
+    --v-danger: var(--v-surface-sunken-danger);
+    --v-border-subtle: var(--v-surface-sunken-border-subtle);
+    --v-border-strong: var(--v-surface-sunken-border-strong);
+    border-radius: var(--v-radius-m);
+    border: 1px solid var(--v-border-subtle);
+  }
+
+  .v-compare-table__name {
+    font-size: var(--v-text-l);
+    line-height: var(--v-leading-normal);
+    font-weight: var(--v-weight-strong);
+  }
+
+  .v-compare-table__price {
+    font-size: var(--v-text-xl);
+    line-height: var(--v-leading-tight);
+    font-weight: var(--v-weight-strong);
+    color: var(--v-accent);
+  }
+
+  .v-compare-table__specs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--v-space-xs);
+  }
+
+  .v-compare-table__spec {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--v-space-s);
+    justify-content: space-between;
+    font-size: var(--v-text-s);
+    line-height: var(--v-leading-normal);
+    color: var(--v-muted);
+  }
+
+  .v-compare-table__stock {
+    font-size: var(--v-text-s);
+    line-height: var(--v-leading-normal);
+    color: var(--v-success);
+  }
+
+  .v-compare-table__pick {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    padding-inline: var(--v-space-l);
+    padding-block: var(--v-space-m);
+    border-radius: var(--v-radius-s);
+    border: none;
+    font-size: var(--v-text-m);
+    line-height: var(--v-leading-normal);
+    font-weight: var(--v-weight-medium);
+    background: var(--v-surface-accent-bg);
+    color: var(--v-surface-accent-fg);
+    box-shadow: none;
+    --v-bg: var(--v-surface-accent-bg);
+    --v-fg: var(--v-surface-accent-fg);
+    --v-muted: var(--v-surface-accent-muted);
+    --v-accent: var(--v-surface-accent-accent);
+    --v-success: var(--v-surface-accent-success);
+    --v-warning: var(--v-surface-accent-warning);
+    --v-danger: var(--v-surface-accent-danger);
+    --v-border-subtle: var(--v-surface-accent-border-subtle);
+    --v-border-strong: var(--v-surface-accent-border-strong);
+    cursor: pointer;
+    transition: background-color var(--v-duration) var(--v-ease), color var(--v-duration) var(--v-ease), box-shadow var(--v-duration) var(--v-ease), transform var(--v-duration) var(--v-ease);
+  }
+
+  .v-compare-table__pick:focus-visible {
+    outline: 2px solid var(--v-accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .v-compare-table__pick {
+      transition: none;
+    }
+  }
+}
+
+.product-card .price {
+  font-size: var(--v-text-l);
+  line-height: var(--v-leading-normal);
+  font-weight: var(--v-weight-strong);
+  color: var(--v-accent);
+}

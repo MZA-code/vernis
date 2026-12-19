@@ -1,0 +1,27 @@
+# Feature: product comparison table (docs/06 §7).
+compare-table {
+  stack gap m
+  part heading { text xl strong }
+  part grid { grid min 14rem gap m }
+  part product {
+    stack gap s
+    pad m
+    surface sunken
+    radius m
+    border subtle
+  }
+  part name { text l strong }
+  part price { text xl strong accent }
+  part specs { stack gap xs }
+  part spec { row gap s justify between wrap; text s muted }
+  part stock { text s success }
+  part pick {
+    row justify center
+    pad x l y m
+    radius s
+    border none
+    text m medium
+    surface accent
+    interactive
+  }
+}

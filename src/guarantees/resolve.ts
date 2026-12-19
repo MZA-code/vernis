@@ -147,8 +147,9 @@ export function resolveGuarantees(nodes: readonly TopNode[], theme: Theme): { gu
     else if (node.type === 'target') targets.set(node, owned(ensuresOf(node.body), `target "${node.selector}"`));
   }
 
-  // VRN305: a contrast guarantee stricter than the theme's generation target.
-  for (const entry of [...defaultsEntries, ...policy, ...ensuresEntries(nodes, theme)]) {
+  // VRN305: a contrast guarantee stricter than the theme's generation target. An imported theme
+  // holds nothing by construction: its contrasts are measured at import (VRN304).
+  for (const entry of theme.imported ? [] : [...defaultsEntries, ...policy, ...ensuresEntries(nodes, theme)]) {
     if (entry.rule !== 'contrast' || !entry.setting) continue;
     const ratio = (entry.setting.value as ContrastValue).ratio;
     if (ratio > theme.target) diagnostics.push(stricterThanTheme(entry, ratio, theme, themeNode));

@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "prefix": "v-",
+  "classes": {
+    "v-compare-table": {
+      "file": "style/compare-table.vrn",
+      "line": 2,
+      "col": 1,
+      "component": "compare-table"
+    },
+    "v-compare-table__heading": {
+      "file": "style/compare-table.vrn",
+      "line": 4,
+      "col": 3,
+      "component": "compare-table",
+      "part": "heading"
+    },
+    "v-compare-table__grid": {
+      "file": "style/compare-table.vrn",
+      "line": 5,
+      "col": 3,
+      "component": "compare-table",
+      "part": "grid"
+    },
+    "v-compare-table__product": {
+      "file": "style/compare-table.vrn",
+      "line": 6,
+      "col": 3,
+      "component": "compare-table",
+      "part": "product"
+    },
+    "v-compare-table__name": {
+      "file": "style/compare-table.vrn",
+      "line": 13,
+      "col": 3,
+      "component": "compare-table",
+      "part": "name"
+    },
+    "v-compare-table__price": {
+      "file": "style/compare-table.vrn",
+      "line": 14,
+      "col": 3,
+      "component": "compare-table",
+      "part": "price"
+    },
+    "v-compare-table__specs": {
+      "file": "style/compare-table.vrn",
+      "line": 15,
+      "col": 3,
+      "component": "compare-table",
+      "part": "specs"
+    },
+    "v-compare-table__spec": {
+      "file": "style/compare-table.vrn",
+      "line": 16,
+      "col": 3,
+      "component": "compare-table",
+      "part": "spec"
+    },
+    "v-compare-table__stock": {
+      "file": "style/compare-table.vrn",
+      "line": 17,
+      "col": 3,
+      "component": "compare-table",
+      "part": "stock"
+    },
+    "v-compare-table__pick": {
+      "file": "style/compare-table.vrn",
+      "line": 18,
+      "col": 3,
+      "component": "compare-table",
+      "part": "pick"
+    }
+  },
+  "targets": [
+    {
+      "selector": ".product-card .price",
+      "file": "style/main.vrn",
+      "line": 5,
+      "col": 1
+    }
+  ],
+  "raw": []
+}

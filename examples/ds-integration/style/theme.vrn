@@ -1,0 +1,23 @@
+# Design system of Atelier Nord, maintained by the humans of the project (docs/05 §7).
+theme from "../tokens.json" format dtcg {
+  map color.bg.default        -> bg
+  map color.text.default      -> fg
+  map color.text.subtle       -> muted
+  map color.brand.600         -> accent
+  map color.feedback.success  -> success
+  map color.feedback.error    -> danger
+  map spacing.*               -> space
+  map font.size.*             -> text
+  map radius.sm               -> radius.s
+  map radius.md               -> radius.m
+  map font.family.body        -> font.body
+}
+
+policy {
+  contrast AA
+  text >= 14px
+  tap >= 44px
+  radius only s m
+  surface accent only in compare-table
+  raw max 0
+}

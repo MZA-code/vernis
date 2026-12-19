@@ -1,0 +1,11 @@
+theme from "tokens.json" format dtcg {
+  map color.bg.default -> bg
+  map color.text.default -> fg
+  map color.brand.600 -> accent
+  map spacing.* -> space
+}
+
+alert {
+  pad m
+  text danger
+}

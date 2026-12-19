@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atelier Nord: compare lamps</title>
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="../dist/vernis.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="index.html">Atelier Nord</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="index.html">Lamps</a>
+      <a href="compare.html">Compare</a>
+      <a href="index.html#cart">Cart (0)</a>
+    </nav>
+  </header>
+  <main class="page">
+    <h1>Compare lamps</h1>
+    <p class="lead">Side by side, to choose the lamp that fits your desk.</p>
+
+    <!-- New feature, written in Vernis (style/compare-table.vrn). -->
+    <section class="v-compare-table" aria-labelledby="compare-heading">
+      <h2 class="v-compare-table__heading" id="compare-heading">Our three lamps</h2>
+      <div class="v-compare-table__grid">
+        <article class="v-compare-table__product">
+          <h3 class="v-compare-table__name">Fjord</h3>
+          <p class="v-compare-table__price">€129</p>
+          <dl class="v-compare-table__specs">
+            <div class="v-compare-table__spec"><dt>Light</dt><dd>Warm LED, 800 lm</dd></div>
+            <div class="v-compare-table__spec"><dt>Dimmer</dt><dd>Touch, stepless</dd></div>
+            <div class="v-compare-table__spec"><dt>Weight</dt><dd>1.4 kg</dd></div>
+          </dl>
+          <p class="v-compare-table__stock">In stock</p>
+          <button class="v-compare-table__pick" type="button">Choose Fjord</button>
+        </article>
+        <article class="v-compare-table__product">
+          <h3 class="v-compare-table__name">Tundra</h3>
+          <p class="v-compare-table__price">€149</p>
+          <dl class="v-compare-table__specs">
+            <div class="v-compare-table__spec"><dt>Light</dt><dd>Warm LED, 650 lm</dd></div>
+            <div class="v-compare-table__spec"><dt>Dimmer</dt><dd>Three levels</dd></div>
+            <div class="v-compare-table__spec"><dt>Weight</dt><dd>2.1 kg</dd></div>
+          </dl>
+          <p class="v-compare-table__stock">In stock</p>
+          <button class="v-compare-table__pick" type="button">Choose Tundra</button>
+        </article>
+        <article class="v-compare-table__product">
+          <h3 class="v-compare-table__name">Polar</h3>
+          <p class="v-compare-table__price">€99</p>
+          <dl class="v-compare-table__specs">
+            <div class="v-compare-table__spec"><dt>Light</dt><dd>Tunable LED, 700 lm</dd></div>
+            <div class="v-compare-table__spec"><dt>Dimmer</dt><dd>App and button</dd></div>
+            <div class="v-compare-table__spec"><dt>Weight</dt><dd>0.9 kg</dd></div>
+          </dl>
+          <p class="v-compare-table__stock">Ships in two weeks</p>
+          <button class="v-compare-table__pick" type="button">Choose Polar</button>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Still hesitating?</h2>
+      <p>Every lamp can be returned within 60 days. <a href="index.html">Back to all lamps</a>.</p>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <p>Atelier Nord, workshop and shop in Tromsø.</p>
+    <p class="legal">Prices include VAT. Free repairs for five years.</p>
+  </footer>
+</body>
+</html>

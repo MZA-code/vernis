@@ -1,0 +1,7 @@
+:root {
+  --white: #ffffff;
+  --ink: #1b1f24;
+  --brand-600: #0b5cad;
+  --brand: var(--brand-600);
+  --space-m: 1rem;
+}

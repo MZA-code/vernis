@@ -75,7 +75,7 @@ export function compile(nodes: readonly TopNode[], theme: Theme, config: Config,
   }
   const layers: Node[] = [];
   if (config.mode === 'create') layers.push({ prelude: '@layer vernis.reset', body: [...RESET, ...c.pageRules] });
-  layers.push({ prelude: '@layer vernis.theme', body: themeLayer(theme) });
+  layers.push({ prelude: '@layer vernis.theme', body: themeLayer(theme, config.mode) });
   layers.push({ prelude: '@layer vernis.components', body: [...c.componentRules, ...reducedMotion(c.motionSelectors)] });
   layers.push({ prelude: '@layer vernis.raw', body: c.rawRules });
 
@@ -182,7 +182,13 @@ class Compiler {
 
   page(node: SimpleTopNode): void {
     if (this.config.mode !== 'create') {
-      this.diagnostics.push(diagnostic('VRN212', 'The `page` block is ignored in integrate mode: the site keeps its own base styles.', { span: node.span }));
+      const keyword = { file: node.span.file, start: node.span.start, end: { line: node.span.start.line, col: node.span.start.col + 'page'.length } };
+      this.diagnostics.push(
+        diagnostic('VRN212', 'The `page` block is ignored in integrate mode: the site keeps its own base styles (body background, text and font).', {
+          span: keyword,
+          fix: [{ label: 'Remove the page block', edits: [{ file: node.span.file, range: { start: node.span.start, end: node.span.end }, newText: '' }] }],
+        }),
+      );
       return;
     }
     const rule: Rule = { selector: 'body', props: [['font-family', 'var(--v-font-body)']] };

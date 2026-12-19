@@ -102,6 +102,7 @@ function nearestRole(literal: string, theme: Theme): { step: string; result: str
   const distance = differenceEuclidean('oklch');
   let best: { role: string; d: number; value: string } | undefined;
   for (const role of TEXT_ROLES) {
+    if (theme.imported && !theme.imported.roles.has(role)) continue;
     const value = colorCss(theme.light.surfaces.base[role]);
     const d = distance(target, parse(value) as CuloriColor);
     if (!best || d < best.d) best = { role, d, value };

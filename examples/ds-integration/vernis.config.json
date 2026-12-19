@@ -1,0 +1,6 @@
+{
+  "entry": "style/main.vrn",
+  "out": "dist/vernis.css",
+  "mode": "integrate",
+  "pages": ["site/*.html"]
+}

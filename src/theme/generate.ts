@@ -32,19 +32,30 @@ export interface ThemeTokens {
   leading: { normal: string; tight: string };
   weight: { regular: string; medium: string; strong: string };
   font: { body: string; display: string; mono: string };
-  radius: { s: string; m: string; l: string; full: string };
+  /** `s`, `m`, `l`, `full` (an imported theme may lack some steps, docs/05 §2.1). */
+  radius: Record<string, string>;
   duration: string;
   ease: string;
   measure: string;
 }
 
 export interface Theme {
+  /** Creation parameters; for an imported theme, the defaults with `scheme light` (docs/05 §2.2). */
   params: ThemeParams;
   /** Contrast target T of the matrix. */
   target: number;
   tokens: ThemeTokens;
   light: SchemeColors;
   dark: SchemeColors;
+  /** Set for a theme imported with `theme from` (docs/05 §2): what the theme layer emits instead. */
+  imported?: ImportedTheme;
+}
+
+export interface ImportedTheme {
+  /** Custom properties of `:root` in `@layer vernis.theme`, in emission order. */
+  props: (readonly [string, string])[];
+  /** Text roles the design system provides (mapped or derived); the others are placeholders. */
+  roles: ReadonlySet<TextRole>;
 }
 
 export interface ThemeResult {
@@ -186,7 +197,7 @@ function surfaceRoles(
   };
 }
 
-function shadows(scheme: Scheme): SchemeColors['shadows'] {
+export function shadows(scheme: Scheme): SchemeColors['shadows'] {
   const factor = scheme === 'dark' ? 2 : 1;
   const [one, two, three] = SHADOW_GEOMETRY.map(
     ([g1, a1, g2, a2]) => `${g1} oklch(0 0 0 / ${num(a1 * factor, 2)}), ${g2} oklch(0 0 0 / ${num(a2 * factor, 2)})`,
@@ -194,7 +205,8 @@ function shadows(scheme: Scheme): SchemeColors['shadows'] {
   return { 1: one!, 2: two!, 3: three! };
 }
 
-function tokens(params: ThemeParams): ThemeTokens {
+/** Scale tokens of a generated theme (docs/04 §2.1). */
+export function tokens(params: ThemeParams): ThemeTokens {
   const unit = SPACE_UNIT_REM[params.density];
   const space: Record<string, string> = {};
   for (const step of SPACE) space[step] = step === '0' ? '0' : `${num(unit * SPACE_MULTIPLIERS[step]!, 4)}rem`;

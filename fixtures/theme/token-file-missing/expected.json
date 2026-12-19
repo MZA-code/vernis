@@ -1,0 +1,1 @@
+{ "exit": 1, "diagnostics": [{ "code": "VRN302", "source": { "line": 1, "col": 12 } }], "closedLoop": false }

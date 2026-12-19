@@ -1,0 +1,7 @@
+theme from "tokens.json" format dtcg {
+  map color.bg.defualt -> bg
+  map color.text.default -> fg
+  map color.brand.600 -> accent
+  map spacing.* -> space
+}
+card { pad m }

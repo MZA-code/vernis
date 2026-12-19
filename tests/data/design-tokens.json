@@ -1,0 +1,48 @@
+{
+  "color": {
+    "$type": "color",
+    "gray": {
+      "0": { "$value": "#ffffff" },
+      "600": { "$value": "#4b5563" },
+      "900": { "$value": "#111827" }
+    },
+    "brand": {
+      "100": { "$value": "#dbeafe" },
+      "600": { "$value": "#1d4ed8" }
+    },
+    "bg": { "default": { "$value": "{color.gray.0}" } },
+    "text": {
+      "default": { "$value": "{color.gray.900}" },
+      "subtle": { "$value": "{color.gray.600}" }
+    },
+    "feedback": {
+      "error": { "$value": "#b91c1c" },
+      "success": { "$value": "#15803d" }
+    }
+  },
+  "spacing": {
+    "$type": "dimension",
+    "xs": { "$value": "4px" },
+    "s": { "$value": "8px" },
+    "m": { "$value": "16px" },
+    "l": { "$value": "24px" },
+    "xl": { "$value": "32px" }
+  },
+  "font": {
+    "size": {
+      "$type": "dimension",
+      "s": { "$value": "0.875rem" },
+      "m": { "$value": "1rem" },
+      "l": { "$value": "1.25rem" },
+      "xl": { "$value": "1.5rem" }
+    },
+    "family": {
+      "body": { "$type": "fontFamily", "$value": ["Inter", "system-ui", "sans-serif"] }
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "4": { "$value": "4px" },
+    "8": { "$value": "8px" }
+  }
+}
