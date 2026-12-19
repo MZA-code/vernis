@@ -7,7 +7,7 @@
      ─► 2. résolution (use, schéma par contexte, theme from, policy, defaults)
      ─► 3. génération du thème (tokens OKLCH, contrastes garantis)
      ─► 4. compilation en CSS (@layer, variables, classes)
-     ─► 5. post-traitement (Lightning CSS : validation, préfixes, minification sur option)
+     ─► 5. post-traitement (Lightning CSS : validation et transpilation des blocs raw, minification sur option)
      ─► 6. garanties statiques
      ─► 7. rendu et mesures (Playwright + Chromium + axe-core)
      ─► 8. rapport (texte ou JSON, vernis-report.json) et vernis.map.json
@@ -144,7 +144,8 @@ Ces noms sont **normatifs** : les blocs `raw` et le CSS des sites peuvent s'en s
   @media (prefers-color-scheme: dark) {
     :root:not([data-scheme="light"]) { /* valeurs sombres de --v-surface-*, --v-gray-*, --v-shadow-* */ }
   }
-  :root[data-scheme="dark"] { /* idem */ }
+  :root[data-scheme="light"] { color-scheme: light; }
+  :root[data-scheme="dark"] { color-scheme: dark; /* + les valeurs sombres */ }
 }
 
 @layer vernis.components {
@@ -167,7 +168,9 @@ Ces noms sont **normatifs** : les blocs `raw` et le CSS des sites peuvent s'en s
 }
 ```
 
-Avec `scheme light`, le bloc sombre n'est pas émis et `color-scheme` vaut `light` ; avec `scheme dark`, les valeurs sombres sont émises directement sur `:root` et `color-scheme` vaut `dark`.
+Avec `scheme light`, le bloc sombre n'est pas émis et `color-scheme` vaut `light` ; avec `scheme dark`, les valeurs sombres sont émises directement sur `:root` et `color-scheme` vaut `dark`. Avec `scheme auto`, l'attribut `data-scheme` force un mode, `color-scheme` compris.
+
+Le bloc `page` est émis sur `body`, précédé de `font-family: var(--v-font-body)` ; sans bloc `page`, le reset seul est émis. Les blocs `raw` d'un composant vont dans `vernis.raw`, dans l'ordre de la source, sous le sélecteur de l'élément qui les contient.
 
 ### 3.2 Mode intégration
 
@@ -192,9 +195,10 @@ Avec `scheme light`, le bloc sombre n'est pas émis et `color-scheme` vaut `ligh
 - `grid min` se compile en `grid-template-columns: repeat(auto-fit, minmax(min(MIN, 100%), 1fr))`.
 - `truncate` (une ligne) : `overflow: hidden; text-overflow: ellipsis; white-space: nowrap` ; `truncate lines N` : `display: -webkit-box; -webkit-line-clamp: N; -webkit-box-orient: vertical; overflow: hidden`.
 - `interactive` : `cursor: pointer`, `transition` sur `background-color, color, box-shadow, transform` avec `var(--v-duration) var(--v-ease)`, et l'anneau de focus sous `:focus-visible`.
-- Les transitions générées sont neutralisées par `@media (prefers-reduced-motion: reduce)`.
+- Les transitions générées sont neutralisées par `@media (prefers-reduced-motion: reduce)` : un seul bloc à la fin de `vernis.components`, qui liste les éléments `interactive` (et un autre après les règles `target`, s'il y a lieu).
 - **Ordre de sortie** : couches dans l'ordre ci-dessus ; dans une couche, les composants dans l'ordre de la source après développement des `use` ; dans un composant : racine, parties, variantes (et leurs parties), états. Aucun tri alphabétique, aucun horodatage, fins de ligne LF.
-- **Lightning CSS** : version figée dans `package.json`, cibles fixes Chrome 111, Firefox 113, Safari 16.4 (support d'`oklch`, `color-mix` et `@layer` sans repli). La sortie par défaut est lisible ; `--minify` la minifie.
+- **Lightning CSS** : version figée dans `package.json`, cibles fixes Chrome 111, Firefox 113, Safari 16.4 (support d'`oklch`, `color-mix` et `@layer` sans repli). La sortie par défaut est **imprimée par Vernis** dans les formes ci-dessus, car Lightning CSS fusionnerait des règles voisines et réécrirait des valeurs (`calc`, couleurs) ; il valide chaque bloc `raw` et le transpile vers les cibles (imbrication `&`), relit la sortie entière, et la minifie sur `--minify` ([D-044](decisions.md)). Les propriétés émises par Vernis ne demandent aucun préfixe pour ces cibles.
+- Une erreur dans un bloc `raw` produit `VRN107`, à la position exacte dans le `.vrn`.
 
 ### 3.4 `vernis.map.json`
 

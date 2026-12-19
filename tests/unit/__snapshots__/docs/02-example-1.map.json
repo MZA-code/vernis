@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "prefix": "v-",
+  "classes": {
+    "v-card": {
+      "file": "main.vrn",
+      "line": 10,
+      "col": 1,
+      "component": "card"
+    },
+    "v-card__title": {
+      "file": "main.vrn",
+      "line": 16,
+      "col": 3,
+      "component": "card",
+      "part": "title"
+    },
+    "v-card__body": {
+      "file": "main.vrn",
+      "line": 17,
+      "col": 3,
+      "component": "card",
+      "part": "body"
+    },
+    "v-card__actions": {
+      "file": "main.vrn",
+      "line": 18,
+      "col": 3,
+      "component": "card",
+      "part": "actions"
+    },
+    "v-card--featured": {
+      "file": "main.vrn",
+      "line": 20,
+      "col": 3,
+      "component": "card",
+      "variant": "featured"
+    }
+  },
+  "targets": [],
+  "raw": []
+}

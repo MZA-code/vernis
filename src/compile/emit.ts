@@ -1,0 +1,166 @@
+/**
+ * CSS produced by each style declaration (docs/02 §6, docs/04 §2.5 and §3.3). Arguments are read
+ * through the schema (`matchDeclaration`), never re-parsed here.
+ */
+import type { Declaration } from '../parser/ast.js';
+import { isLiteral, matchDeclaration, type ArgValue } from '../resolve/validate.js';
+import type { Context } from '../schema/keywords.js';
+import { SURFACE_ROLES } from '../theme/generate.js';
+import type { Prop } from './rules.js';
+
+export interface Emitted {
+  props: Prop[];
+  /** Extra rules on derived selectors, e.g. ` > *` for `switch`, `:focus-visible` for `interactive`. */
+  children: { suffix: string; props: Prop[] }[];
+  /** True when the declaration adds a transition (to neutralize under reduced motion). */
+  motion: boolean;
+}
+
+/** Shadow level of each surface (docs/04 §2.5). */
+export function surfaceLevel(surface: string): number {
+  return surface === 'raised' ? 1 : 0;
+}
+
+const ALIGN: Record<string, string> = { start: 'flex-start', center: 'center', end: 'flex-end', stretch: 'stretch' };
+const JUSTIFY: Record<string, string> = { start: 'flex-start', center: 'center', end: 'flex-end', between: 'space-between' };
+const TIGHT_SIZES = new Set(['xl', '2xl', '3xl', '4xl']);
+const TRANSITION = ['background-color', 'color', 'box-shadow', 'transform'].map((p) => `${p} var(--v-duration) var(--v-ease)`).join(', ');
+
+const space = (v: ArgValue): string => (isLiteral(v) ? v.literal : v === '0' ? '0' : `var(--v-space-${String(v)})`);
+const size = (v: ArgValue): string => (isLiteral(v) ? v.literal : `var(--v-text-${String(v)})`);
+const radius = (v: ArgValue): string => (isLiteral(v) ? v.literal : v === 'none' ? '0' : `var(--v-radius-${String(v)})`);
+const role = (v: ArgValue): string => (isLiteral(v) ? v.literal : `var(--v-${String(v)})`);
+const ratio = (v: ArgValue): string => String(v).replace('/', ' / ');
+
+/**
+ * Emits one declaration. `level` is the shadow level of the element before this declaration,
+ * used by `lift`. Returns undefined for a declaration that does not match its schema (already
+ * reported by the validator).
+ */
+export function emit(decl: Declaration, context: Context, level: number): Emitted | undefined {
+  const m = matchDeclaration(decl, context);
+  if (!m) return undefined;
+  const props: Prop[] = [];
+  const children: Emitted['children'] = [];
+  let motion = false;
+  const add = (property: string, value: string) => props.push([property, value]);
+  const gap = () => {
+    if (m.has('gap')) add('gap', space(m.get('gap')));
+  };
+
+  switch (decl.keyword) {
+    case 'stack':
+      add('display', 'flex');
+      add('flex-direction', 'column');
+      gap();
+      if (m.has('align')) add('align-items', ALIGN[String(m.get('align'))]!);
+      break;
+    case 'row':
+      add('display', 'flex');
+      add('flex-direction', 'row');
+      if (m.has('wrap')) add('flex-wrap', 'wrap');
+      gap();
+      if (m.has('align')) add('align-items', ALIGN[String(m.get('align'))]!);
+      if (m.has('justify')) add('justify-content', JUSTIFY[String(m.get('justify'))]!);
+      break;
+    case 'grid':
+      add('display', 'grid');
+      add('grid-template-columns', `repeat(auto-fit, minmax(min(${String(m.get('min') ?? '16rem')}, 100%), 1fr))`);
+      gap();
+      break;
+    case 'switch':
+      add('display', 'flex');
+      add('flex-wrap', 'wrap');
+      gap();
+      children.push({ suffix: ' > *', props: [['flex-grow', '1'], ['flex-basis', `calc((${String(m.get('at'))} - 100%) * 999)`]] });
+      break;
+    case 'center':
+      add('margin-inline', 'auto');
+      if (m.has('max')) add('max-inline-size', String(m.get('max')));
+      if (m.has('pad')) add('padding-inline', space(m.get('pad')));
+      break;
+    case 'pad':
+      if (m.has('all')) add('padding', space(m.get('all')));
+      if (m.has('x')) add('padding-inline', space(m.get('x')));
+      if (m.has('y')) add('padding-block', space(m.get('y')));
+      break;
+    case 'surface':
+      props.push(...surfaceProps(String(m.get('surface'))));
+      break;
+    case 'radius':
+      add('border-radius', radius(m.get('radius')));
+      break;
+    case 'border': {
+      const border = String(m.get('border'));
+      add('border', border === 'none' ? 'none' : `1px solid var(--v-border-${border})`);
+      break;
+    }
+    case 'width': {
+      const width = String(m.get('width'));
+      add('inline-size', width === 'fill' ? '100%' : width === 'fit' ? 'fit-content' : width);
+      break;
+    }
+    case 'min':
+      add('min-inline-size', String(m.get('min')));
+      break;
+    case 'max':
+      add('max-inline-size', String(m.get('max')));
+      break;
+    case 'ratio':
+      add('aspect-ratio', ratio(m.get('ratio')));
+      break;
+    case 'text': {
+      if (m.has('size')) {
+        const value = m.get('size');
+        add('font-size', size(value));
+        add('line-height', !isLiteral(value) && TIGHT_SIZES.has(String(value)) ? 'var(--v-leading-tight)' : 'var(--v-leading-normal)');
+      }
+      if (m.has('weight')) add('font-weight', `var(--v-weight-${String(m.get('weight'))})`);
+      if (m.has('role')) add('color', role(m.get('role')));
+      if (m.has('font')) add('font-family', `var(--v-font-${String(m.get('font'))})`);
+      if (m.has('align')) add('text-align', String(m.get('align')));
+      break;
+    }
+    case 'measure':
+      add('max-inline-size', m.has('measure') ? String(m.get('measure')) : 'var(--v-measure)');
+      break;
+    case 'truncate': {
+      const lines = m.get('lines');
+      if (lines === undefined || lines === 1) {
+        add('overflow', 'hidden');
+        add('text-overflow', 'ellipsis');
+        add('white-space', 'nowrap');
+      } else {
+        add('display', '-webkit-box');
+        add('-webkit-line-clamp', String(lines));
+        add('-webkit-box-orient', 'vertical');
+        add('overflow', 'hidden');
+      }
+      break;
+    }
+    case 'interactive':
+      add('cursor', 'pointer');
+      add('transition', TRANSITION);
+      children.push({ suffix: ':focus-visible', props: [['outline', '2px solid var(--v-accent)'], ['outline-offset', '2px']] });
+      motion = true;
+      break;
+    case 'lift':
+      add('box-shadow', `var(--v-shadow-${Math.min(3, level + 1)})`);
+      break;
+    default:
+      return undefined;
+  }
+  return { props, children, motion };
+}
+
+/** `surface S`: background, text color, local roles and shadow (docs/04 §2.5). */
+export function surfaceProps(surface: string): Prop[] {
+  if (surface === 'none') return [['background', 'transparent']];
+  const props: Prop[] = [
+    ['background', `var(--v-surface-${surface}-bg)`],
+    ['color', `var(--v-surface-${surface}-fg)`],
+    ['box-shadow', surfaceLevel(surface) > 0 ? `var(--v-shadow-${surfaceLevel(surface)})` : 'none'],
+  ];
+  for (const r of SURFACE_ROLES) props.push([`--v-${r}`, `var(--v-surface-${surface}-${r})`]);
+  return props;
+}

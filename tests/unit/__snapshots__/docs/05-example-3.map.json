@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "prefix": "v-",
+  "classes": {},
+  "targets": [
+    {
+      "selector": ".product-card .price",
+      "file": "main.vrn",
+      "line": 1,
+      "col": 1
+    },
+    {
+      "selector": ".checkout-summary",
+      "file": "main.vrn",
+      "line": 2,
+      "col": 1
+    }
+  ],
+  "raw": []
+}

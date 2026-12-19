@@ -1,0 +1,52 @@
+/** `vernis build`: steps 1 to 5 of docs/04 §1 (static guarantees arrive in J4). */
+import { compile, type SourceMap } from './compile/compile.js';
+import type { Config } from './config.js';
+import type { ThemeNode } from './parser/ast.js';
+import { loadProgram, type SourceHost } from './resolve/load.js';
+import { diagnostic, isUsageError, type Diagnostic } from './schema/diagnostics.js';
+import { generateTheme } from './theme/generate.js';
+import { themeParams } from './theme/params.js';
+
+export interface BuildOptions {
+  minify?: boolean;
+}
+
+export interface BuildResult {
+  /** Present unless a syntax, schema or configuration error stopped the pipeline. */
+  css?: string;
+  map?: SourceMap;
+  diagnostics: Diagnostic[];
+}
+
+export function build(config: Config, host: SourceHost, options: BuildOptions = {}): BuildResult {
+  const program = loadProgram(config.entry, host);
+  const diagnostics = [...program.diagnostics];
+  if (hasUsageError(diagnostics)) return { diagnostics };
+
+  const themeFrom = program.nodes.find((node) => node.type === 'theme-from');
+  if (config.mode === 'create' && themeFrom) {
+    diagnostics.push(
+      diagnostic('VRN900', '`theme from` imports a design system: set `"mode": "integrate"` in the configuration, or use `theme { … }`.', {
+        span: themeFrom.span,
+      }),
+    );
+    return { diagnostics };
+  }
+  if (config.mode === 'integrate') {
+    diagnostics.push(diagnostic('VRN900', '"mode": "integrate" (token import) is not available yet: it arrives with milestone J7.'));
+    return { diagnostics };
+  }
+
+  const themeNode = program.nodes.find((node): node is ThemeNode => node.type === 'theme');
+  const theme = generateTheme(themeParams(themeNode));
+  diagnostics.push(...theme.diagnostics);
+
+  const compiled = compile(program.nodes, theme.theme, config, { minify: options.minify ?? false, filename: config.out });
+  diagnostics.push(...compiled.diagnostics);
+  if (hasUsageError(compiled.diagnostics) || compiled.diagnostics.some((d) => d.code === 'VRN107')) return { diagnostics };
+  return { css: compiled.css, map: compiled.map, diagnostics };
+}
+
+function hasUsageError(diagnostics: readonly Diagnostic[]): boolean {
+  return diagnostics.some((d) => d.severity === 'error' && isUsageError(d.code));
+}

@@ -1,0 +1,254 @@
+{
+  "version": 1,
+  "prefix": "v-",
+  "classes": {
+    "v-shell": {
+      "file": "style/main.vrn",
+      "line": 20,
+      "col": 1,
+      "component": "shell"
+    },
+    "v-site-header": {
+      "file": "style/main.vrn",
+      "line": 24,
+      "col": 1,
+      "component": "site-header"
+    },
+    "v-site-header__brand": {
+      "file": "style/main.vrn",
+      "line": 27,
+      "col": 3,
+      "component": "site-header",
+      "part": "brand"
+    },
+    "v-site-header__links": {
+      "file": "style/main.vrn",
+      "line": 28,
+      "col": 3,
+      "component": "site-header",
+      "part": "links"
+    },
+    "v-site-header__link": {
+      "file": "style/main.vrn",
+      "line": 29,
+      "col": 3,
+      "component": "site-header",
+      "part": "link"
+    },
+    "v-hero": {
+      "file": "style/main.vrn",
+      "line": 34,
+      "col": 1,
+      "component": "hero"
+    },
+    "v-hero__title": {
+      "file": "style/main.vrn",
+      "line": 37,
+      "col": 3,
+      "component": "hero",
+      "part": "title"
+    },
+    "v-hero__lead": {
+      "file": "style/main.vrn",
+      "line": 38,
+      "col": 3,
+      "component": "hero",
+      "part": "lead"
+    },
+    "v-hero__actions": {
+      "file": "style/main.vrn",
+      "line": 39,
+      "col": 3,
+      "component": "hero",
+      "part": "actions"
+    },
+    "v-section": {
+      "file": "style/main.vrn",
+      "line": 44,
+      "col": 1,
+      "component": "section"
+    },
+    "v-section__title": {
+      "file": "style/main.vrn",
+      "line": 47,
+      "col": 3,
+      "component": "section",
+      "part": "title"
+    },
+    "v-section__intro": {
+      "file": "style/main.vrn",
+      "line": 48,
+      "col": 3,
+      "component": "section",
+      "part": "intro"
+    },
+    "v-features": {
+      "file": "style/main.vrn",
+      "line": 51,
+      "col": 1,
+      "component": "features"
+    },
+    "v-feature": {
+      "file": "style/main.vrn",
+      "line": 53,
+      "col": 1,
+      "component": "feature"
+    },
+    "v-feature__icon": {
+      "file": "style/main.vrn",
+      "line": 58,
+      "col": 3,
+      "component": "feature",
+      "part": "icon"
+    },
+    "v-feature__title": {
+      "file": "style/main.vrn",
+      "line": 59,
+      "col": 3,
+      "component": "feature",
+      "part": "title"
+    },
+    "v-feature__body": {
+      "file": "style/main.vrn",
+      "line": 60,
+      "col": 3,
+      "component": "feature",
+      "part": "body"
+    },
+    "v-plans": {
+      "file": "style/main.vrn",
+      "line": 65,
+      "col": 1,
+      "component": "plans"
+    },
+    "v-plan": {
+      "file": "style/main.vrn",
+      "line": 67,
+      "col": 1,
+      "component": "plan"
+    },
+    "v-plan__name": {
+      "file": "style/main.vrn",
+      "line": 73,
+      "col": 3,
+      "component": "plan",
+      "part": "name"
+    },
+    "v-plan__price": {
+      "file": "style/main.vrn",
+      "line": 74,
+      "col": 3,
+      "component": "plan",
+      "part": "price"
+    },
+    "v-plan__period": {
+      "file": "style/main.vrn",
+      "line": 75,
+      "col": 3,
+      "component": "plan",
+      "part": "period"
+    },
+    "v-plan__features": {
+      "file": "style/main.vrn",
+      "line": 76,
+      "col": 3,
+      "component": "plan",
+      "part": "features"
+    },
+    "v-plan__feature": {
+      "file": "style/main.vrn",
+      "line": 77,
+      "col": 3,
+      "component": "plan",
+      "part": "feature"
+    },
+    "v-plan--featured": {
+      "file": "style/main.vrn",
+      "line": 78,
+      "col": 3,
+      "component": "plan",
+      "variant": "featured"
+    },
+    "v-badge": {
+      "file": "style/main.vrn",
+      "line": 86,
+      "col": 1,
+      "component": "badge"
+    },
+    "v-button": {
+      "file": "style/main.vrn",
+      "line": 94,
+      "col": 1,
+      "component": "button"
+    },
+    "v-button--ghost": {
+      "file": "style/main.vrn",
+      "line": 102,
+      "col": 3,
+      "component": "button",
+      "variant": "ghost"
+    },
+    "v-faq": {
+      "file": "style/main.vrn",
+      "line": 107,
+      "col": 1,
+      "component": "faq"
+    },
+    "v-faq-item": {
+      "file": "style/main.vrn",
+      "line": 109,
+      "col": 1,
+      "component": "faq-item"
+    },
+    "v-faq-item__question": {
+      "file": "style/main.vrn",
+      "line": 114,
+      "col": 3,
+      "component": "faq-item",
+      "part": "question"
+    },
+    "v-faq-item__answer": {
+      "file": "style/main.vrn",
+      "line": 115,
+      "col": 3,
+      "component": "faq-item",
+      "part": "answer"
+    },
+    "v-site-footer": {
+      "file": "style/main.vrn",
+      "line": 121,
+      "col": 1,
+      "component": "site-footer"
+    },
+    "v-site-footer__brand": {
+      "file": "style/main.vrn",
+      "line": 125,
+      "col": 3,
+      "component": "site-footer",
+      "part": "brand"
+    },
+    "v-site-footer__links": {
+      "file": "style/main.vrn",
+      "line": 126,
+      "col": 3,
+      "component": "site-footer",
+      "part": "links"
+    },
+    "v-site-footer__link": {
+      "file": "style/main.vrn",
+      "line": 127,
+      "col": 3,
+      "component": "site-footer",
+      "part": "link"
+    },
+    "v-site-footer__legal": {
+      "file": "style/main.vrn",
+      "line": 128,
+      "col": 3,
+      "component": "site-footer",
+      "part": "legal"
+    }
+  },
+  "targets": [],
+  "raw": []
+}

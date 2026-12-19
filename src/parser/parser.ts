@@ -252,7 +252,8 @@ class Parser {
       case 'raw': {
         if (this.at('RAW_CSS')) {
           const raw = this.next();
-          return { type: 'raw', css: raw.text, span: this.spanFrom(start, raw) };
+          const cssStart = { line: raw.span.start.line, col: raw.span.start.col + 1 };
+          return { type: 'raw', css: raw.text, cssStart, span: this.spanFrom(start, raw) };
         }
         return this.declaration(keyword);
       }

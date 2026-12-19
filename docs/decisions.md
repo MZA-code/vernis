@@ -285,3 +285,18 @@ Les décisions D-001 à D-039 proviennent de la revue du 19 décembre 2026 ([`re
 - **Décision** : sur la surface `accent`, le texte est blanc et le fond est assombri par dichotomie jusqu'à la cible ; pour les teintes 80 à 120 (jaunes), le texte est quasi noir et le fond est éclairci si nécessaire.
 - **Raison** : avec l'ancienne règle (« ce qui contraste le plus » à L 0.60), le texte était quasi noir pour toutes les teintes, contrairement à l'usage des boutons de marque. En OKLCH, le contraste avec le blanc dépend presque seulement de la luminosité : foncer suffit partout, mais rend les jaunes moutarde ou olive. Choix validé par l'humain.
 - **Docs touchés** : 04 §2.2 et §2.3, 07 (question 11).
+
+## D-044 — Choix d'implémentation de J3
+- **Date** : 2026-12-19
+- **Décision** :
+  1. **La sortie lisible est imprimée par Vernis**, dans les formes du doc 04 §3. Lightning CSS (1.33.0, figé) valide et transpile chaque bloc `raw` vers les cibles (`&` imbriqué), relit la sortie entière (une erreur y serait un bug : `VRN903`) et la minifie sur `--minify`, sans la fonctionnalité `light-dark` (qui ajoute des variables `--lightningcss-*`). La déclaration `@layer …;` est ajoutée après coup.
+  2. Thème `scheme auto` : `:root[data-scheme="light"]` et `:root[data-scheme="dark"]` fixent aussi `color-scheme`.
+  3. `page` émet toujours `font-family: var(--v-font-body)` sur `body`, avant ses propres déclarations.
+  4. Neutralisation du mouvement : un bloc `@media (prefers-reduced-motion: reduce)` en fin de `vernis.components`, un autre après les règles `target`.
+  5. `lift` part du niveau d'ombre de l'élément avant la déclaration ; une variante part du niveau de la racine, un état du niveau final de son élément.
+  6. `theme from` en mode création produit `VRN900` (il exige `"mode": "integrate"`) ; le mode intégration produit `VRN900` jusqu'à J7.
+  7. Erreurs de `raw` (`VRN107`) : position convertie depuis Lightning CSS (lignes à partir de 1, colonnes à partir de 0) ; le message cite le texte fautif au lieu du jeton interne (`unexpected "red"`), avec un rappel de la forme `propriété: valeur;`.
+  8. CLI : `cac` 7.1.1 (figé) pour l'analyse des arguments ; une option inconnue donne le code 2. `vernis init` refuse d'écraser un fichier ; `--hue` et `--mood` sont validés (`VRN900`).
+  9. Snapshots : `tests/unit/__snapshots__/` (CSS et map) pour `examples/landing` et pour les exemples des docs 02 et 05, sauf ceux qui utilisent `explore` (v1) ou `theme from` (J7).
+- **Raison** : Lightning CSS fusionne les règles voisines (`.v-b:hover, .v-c`) et réécrit `calc((40rem - 100%) * 999)` en `calc(39960rem - 99900%)` sans option pour l'en empêcher : la sortie ne correspondrait plus aux formes normatives du doc 04 et serait moins lisible pour les agents. Les autres points précisent des cas que la spécification laissait ouverts, au plus simple.
+- **Docs touchés** : 04 §1, §3.1 et §3.3, 06 §3.

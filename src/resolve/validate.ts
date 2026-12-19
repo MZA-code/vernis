@@ -215,10 +215,39 @@ class Validator {
 
 type Accept = { ok: true; value: unknown } | { ok: false; message?: string };
 
+/** A value matched to a slot: a scale step, an enum value, a number, a flag (`true`), a list… */
+export type ArgValue = unknown;
+
+/** A scale position holding a literal value (`pad 16px`, `text #333`), see `only-theme-values`. */
+export interface LiteralValue {
+  literal: string;
+}
+
+export function isLiteral(value: unknown): value is LiteralValue {
+  return typeof value === 'object' && value !== null && 'literal' in value;
+}
+
+/**
+ * Arguments of an already validated declaration, by slot name (key, flag, value name), using the
+ * schema of `context`. Returns undefined if the declaration does not match its schema.
+ */
+export function matchDeclaration(decl: Declaration, context: Context): ReadonlyMap<string, ArgValue> | undefined {
+  const spec = findKeyword(decl.keyword, context);
+  if (!spec || spec.since === 1) return undefined;
+  const sink = new Validator();
+  const matcher = new ArgMatcher(sink, decl, spec, context);
+  matcher.run();
+  return sink.diagnostics.length === 0 ? matcher.result : undefined;
+}
+
 /** Matches the arguments of one declaration against its keyword's forms (docs/02 §4). */
 class ArgMatcher {
   private readonly matched = new Map<string, unknown>();
   private failed = false;
+
+  get result(): ReadonlyMap<string, unknown> {
+    return this.matched;
+  }
 
   constructor(
     private readonly v: Validator,

@@ -1,4 +1,4 @@
-import type { Span } from '../schema/diagnostics.js';
+import type { Pos, Span } from '../schema/diagnostics.js';
 import type { TokenKind } from './tokens.js';
 
 /** A declaration argument: a token, or a nested block (`fonts { … }`). */
@@ -49,6 +49,8 @@ export interface RawBlock {
   type: 'raw';
   /** CSS between the braces, unparsed. */
   css: string;
+  /** Position of the first character after `{`. */
+  cssStart: Pos;
   span: Span;
 }
 

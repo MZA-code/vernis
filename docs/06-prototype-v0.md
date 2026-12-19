@@ -32,7 +32,7 @@
 | Langage | TypeScript strict, ESM, Node 22+ | même écosystème que Playwright, itération rapide |
 | Parseur | descente récursive écrite à la main | meilleurs messages d'erreur, reprise après erreur |
 | Couleurs | `culori` | OKLCH, contraste WCAG, retour dans le gamut sRGB |
-| Post-traitement CSS | `lightningcss` (version exacte figée) | validation des blocs `raw`, préfixes, minification, rapidité |
+| Post-traitement CSS | `lightningcss` (version exacte figée) | validation et transpilation des blocs `raw`, minification, rapidité |
 | Navigateur | `playwright` (Chromium) | rendu réel, contextes parallèles, captures |
 | Accessibilité | `@axe-core/playwright` | mesure de contraste fiable et éprouvée |
 | Fichiers | `fast-glob` | sélection des pages |

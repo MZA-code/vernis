@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "prefix": "v-",
+  "classes": {
+    "v-hero": {
+      "file": "main.vrn",
+      "line": 1,
+      "col": 1,
+      "component": "hero"
+    }
+  },
+  "targets": [],
+  "raw": [
+    {
+      "component": "hero",
+      "file": "main.vrn",
+      "line": 3,
+      "col": 3,
+      "lines": 1
+    }
+  ]
+}

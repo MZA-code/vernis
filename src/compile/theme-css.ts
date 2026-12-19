@@ -1,0 +1,61 @@
+/** `@layer vernis.theme` in creation mode (docs/04 §2.4 and §3.1). */
+import { css } from '../theme/color.js';
+import { SURFACES, SURFACE_ROLES, type SchemeColors, type Theme } from '../theme/generate.js';
+import type { Node, Prop, Rule } from './rules.js';
+
+/** Scale tokens: identical in both schemes. */
+function tokenProps(theme: Theme): Prop[] {
+  const t = theme.tokens;
+  const props: Prop[] = [];
+  for (const [step, value] of Object.entries(t.space)) if (step !== '0') props.push([`--v-space-${step}`, value]);
+  for (const [step, value] of Object.entries(t.text)) props.push([`--v-text-${step}`, value]);
+  props.push(['--v-leading-normal', t.leading.normal], ['--v-leading-tight', t.leading.tight]);
+  for (const [name, value] of Object.entries(t.weight)) props.push([`--v-weight-${name}`, value]);
+  for (const [name, value] of Object.entries(t.font)) props.push([`--v-font-${name}`, value]);
+  for (const [name, value] of Object.entries(t.radius)) props.push([`--v-radius-${name}`, value]);
+  props.push(['--v-duration', t.duration], ['--v-ease', t.ease], ['--v-measure', t.measure]);
+  return props;
+}
+
+/** Colors and shadows: they change with the scheme. */
+function colorProps(colors: SchemeColors): Prop[] {
+  const props: Prop[] = [];
+  colors.gray.forEach((gray, i) => props.push([`--v-gray-${i + 1}`, css(gray)]));
+  for (const surface of SURFACES) {
+    for (const role of SURFACE_ROLES) props.push([`--v-surface-${surface}-${role}`, css(colors.surfaces[surface][role])]);
+  }
+  for (const level of [1, 2, 3] as const) props.push([`--v-shadow-${level}`, colors.shadows[level]]);
+  return props;
+}
+
+/** Current roles at the root: those of the `base` surface. */
+function rootRoles(): Prop[] {
+  return SURFACE_ROLES.map((role) => [`--v-${role}`, `var(--v-surface-base-${role})`] as const);
+}
+
+export function themeLayer(theme: Theme): Node[] {
+  const scheme = theme.params.scheme;
+  const root: Rule = { selector: ':root', props: [] };
+  if (scheme === 'auto') {
+    root.props.push(['color-scheme', 'light dark'], ...tokenProps(theme), ...colorProps(theme.light), ...rootRoles());
+    const dark = colorProps(theme.dark);
+    return [
+      root,
+      { prelude: '@media (prefers-color-scheme: dark)', body: [{ selector: ':root:not([data-scheme="light"])', props: dark }] },
+      { selector: ':root[data-scheme="light"]', props: [['color-scheme', 'light']] },
+      { selector: ':root[data-scheme="dark"]', props: [['color-scheme', 'dark'], ...dark] },
+    ];
+  }
+  root.props.push(['color-scheme', scheme], ...tokenProps(theme), ...colorProps(theme[scheme]), ...rootRoles());
+  return [root];
+}
+
+/** Minimal reset of creation mode (docs/04 §3.1). */
+export const RESET: Rule[] = [
+  { selector: '*, *::before, *::after', props: [['box-sizing', 'border-box']] },
+  { selector: 'body', props: [['margin', '0']] },
+  { selector: ':where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, blockquote)', props: [['margin', '0']] },
+  { selector: ':where(h1, h2, h3, h4, h5, h6, p)', props: [['overflow-wrap', 'break-word']] },
+  { selector: ':where(img, svg, video, canvas)', props: [['display', 'block'], ['max-inline-size', '100%'], ['block-size', 'auto']] },
+  { selector: ':where(input, button, textarea, select)', props: [['font', 'inherit']] },
+];
