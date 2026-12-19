@@ -1,22 +1,29 @@
 /**
- * Fixes for render failures (docs/04 §4): edits of the `.vrn` declaration responsible, computed
- * with the theme and the measurement. Undefined when no direct edit is known.
+ * Fixes for render failures (docs/04 §4, suggestion table): edits of the `.vrn` declarations
+ * responsible, computed with the theme and the measurements. Each function returns the fixes in
+ * order of preference (the first one applies as is), possibly none.
  */
-import { parse, wcagContrast } from 'culori';
+import { differenceEuclidean, parse, wcagContrast, type Color as CuloriColor } from 'culori';
 import type { Block, Declaration } from '../parser/ast.js';
 import { closest } from '../util/text.js';
 import { isLiteral, matchArgs } from '../resolve/validate.js';
-import { replaceFix, type Fix, type Pos } from '../schema/diagnostics.js';
+import { replaceFix, type Fix, type Pos, type Span } from '../schema/diagnostics.js';
 import type { Context } from '../schema/keywords.js';
 import { SCALES } from '../schema/scales.js';
 import { css } from '../theme/color.js';
-import type { Theme } from '../theme/generate.js';
-import { stepToPx } from '../guarantees/values.js';
-import { declarations } from '../guarantees/walk.js';
+import { SURFACES, type SurfaceName, type TextRole, type Theme } from '../theme/generate.js';
+import { ROOT_PX, stepToPx } from '../guarantees/values.js';
+import { declarations, rawBlocks } from '../guarantees/walk.js';
 
 export interface ElementSource {
   body: Block;
   context: Context;
+}
+
+/** A fix, and the declaration it changes in the failing element (the diagnostic's position). */
+export interface RenderFix {
+  fix: Fix;
+  at?: Span;
 }
 
 const insertAfterBrace = (body: Block, text: string): Fix['edits'][number] => {
@@ -31,14 +38,22 @@ function spaceAtLeast(theme: Theme, px: number): string | undefined {
   return SCALES.SPACE.find((step) => step !== '0' && (stepToPx(theme, 'space', step) ?? -1) >= px - 0.01);
 }
 
+/** True when a raw block of the element sets one of these properties. */
+function rawSets(body: Block, properties: readonly string[]): boolean {
+  const pattern = new RegExp(`(^|[\\s;{])(${properties.join('|')})\\s*:`);
+  return rawBlocks(body).some((raw) => pattern.test(raw.css));
+}
+
+// ------------------------------------------------------------ tap
+
 /** `tap`: the smallest `pad` that reaches the threshold, from the measured size and padding. */
-export function tapFix(source: ElementSource, theme: Theme, measured: { width: number; height: number; padding: [number, number, number, number] }, min: number): Fix | undefined {
+export function tapFixes(source: ElementSource, theme: Theme, measured: { width: number; height: number; padding: [number, number, number, number] }, min: number): RenderFix[] {
   const [top, right, bottom, left] = measured.padding;
   const needY = measured.height < min ? Math.max(top, bottom) + (min - measured.height) / 2 : undefined;
   const needX = measured.width < min ? Math.max(left, right) + (min - measured.width) / 2 : undefined;
   const y = needY === undefined ? undefined : spaceAtLeast(theme, needY);
   const x = needX === undefined ? undefined : spaceAtLeast(theme, needX);
-  if ((needY !== undefined && !y) || (needX !== undefined && !x)) return undefined;
+  if ((needY !== undefined && !y) || (needX !== undefined && !x)) return [];
   const decl = find(source.body, 'pad');
   // Keep what the declaration already sets on the axis that is large enough.
   const values = decl ? matchArgs(decl, source.context)?.values : undefined;
@@ -51,47 +66,151 @@ export function tapFix(source: ElementSource, theme: Theme, measured: { width: n
   const newY = y ?? keep('y');
   const text = newX !== undefined && newY !== undefined ? (newX === newY ? `pad ${newX}` : `pad x ${newX} y ${newY}`) : newY !== undefined ? `pad y ${newY}` : `pad x ${newX!}`;
   const result = `about ${Math.round(Math.max(measured.width, min))}×${Math.round(Math.max(measured.height, min))}px`;
-  if (decl) return { ...replaceFix(`Replace \`${declText(decl)}\` with \`${text}\``, decl.span, text), result };
-  return { label: `Add \`${text}\``, result, edits: [insertAfterBrace(source.body, text)] };
+  if (decl) return [{ fix: { ...replaceFix(`Replace \`${declText(decl)}\` with \`${text}\``, decl.span, text), result }, at: decl.span }];
+  return [{ fix: { label: `Add \`${text}\``, result, edits: [insertAfterBrace(source.body, text)] } }];
 }
 
-/** `text >=`: the next size of the scale that reaches the threshold. */
-export function textFix(source: ElementSource, theme: Theme, min: number): Fix | undefined {
+// ------------------------------------------------------------ text >=
+
+/** `text >=`: the smallest size of the scale that reaches the threshold. */
+export function textFixes(source: ElementSource, theme: Theme, min: number): RenderFix[] {
   const step = SCALES.SIZE.find((s) => (stepToPx(theme, 'text', s) ?? 0) >= min - 0.01);
-  if (!step) return undefined;
+  if (!step) return [];
   const result = `${step} = ${round(stepToPx(theme, 'text', step)!)}px`;
   const decl = find(source.body, 'text');
-  if (!decl) return { label: `Add \`text ${step}\``, result, edits: [insertAfterBrace(source.body, `text ${step}`)] };
+  if (!decl) return [{ fix: { label: `Add \`text ${step}\``, result, edits: [insertAfterBrace(source.body, `text ${step}`)] } }];
   const size = matchArgs(decl, source.context)?.args.find((a) => a.slot === 'size');
   // A size already large enough means the small text comes from elsewhere (raw, page CSS).
-  if (size && (isLiteral(size.value) || (stepToPx(theme, 'text', String(size.value)) ?? 0) >= min - 0.01)) return undefined;
-  if (size) return { ...replaceFix(`Use text size ${step}`, size.span, step), result };
+  if (size && (isLiteral(size.value) || (stepToPx(theme, 'text', String(size.value)) ?? 0) >= min - 0.01)) return [];
+  if (size) return [{ fix: { ...replaceFix(`Use text size ${step} instead of ${String(size.value)}`, size.span, step), result }, at: decl.span }];
   const at = decl.keywordSpan.end;
-  return { label: `Use text size ${step}`, result, edits: [{ file: decl.span.file, range: { start: at, end: at }, newText: ` ${step}` }] };
+  return [{ fix: { label: `Use text size ${step}`, result, edits: [{ file: decl.span.file, range: { start: at, end: at }, newText: ` ${step}` }] }, at: decl.span }];
 }
 
-/** `contrast`: role `fg` instead of a weaker role, with the contrast it gives on the measured background. */
-export function contrastFix(source: ElementSource, theme: Theme, scheme: 'light' | 'dark', background: string | undefined, min: number): Fix | undefined {
+/** True when the declared text size of the element reaches `min`: small text then comes from raw or the page. */
+export function declaredSizeReaches(source: ElementSource, theme: Theme, min: number): boolean {
   const decl = find(source.body, 'text');
-  if (!decl) return undefined;
-  const role = matchArgs(decl, source.context)?.args.find((a) => a.slot === 'role');
-  if (!role || role.value === 'fg' || isLiteral(role.value)) return undefined;
-  const fg = css(theme[scheme].surfaces.base.fg);
-  const bg = background ? parse(background) : undefined;
-  const ratio = bg ? Math.round(wcagContrast(fg, bg) * 100) / 100 : undefined;
-  if (ratio !== undefined && ratio < min) return undefined;
-  return { ...replaceFix(`Use role fg instead of ${String(role.value)}`, role.span, 'fg'), ...(ratio !== undefined ? { result: `contrast ${ratio}` } : {}) };
+  const size = decl ? matchArgs(decl, source.context)?.args.find((a) => a.slot === 'size') : undefined;
+  return size !== undefined && !isLiteral(size.value) && (stepToPx(theme, 'text', String(size.value)) ?? 0) >= min - 0.01;
 }
 
-/** `fits`: let a `row` wrap. */
-export function fitsFix(source: ElementSource): Fix | undefined {
-  const row = find(source.body, 'row');
-  if (row && !row.args.some((a) => a.kind !== 'BLOCK' && a.text === 'wrap')) {
-    const at = row.keywordSpan.end;
-    return { label: 'Let the row wrap', edits: [{ file: row.span.file, range: { start: at, end: at }, newText: ' wrap' }] };
-  }
-  return undefined;
+// ------------------------------------------------------------ contrast
+
+/** One failing measurement: the scheme and the background axe-core read. */
+export interface ContrastSample {
+  scheme: 'light' | 'dark';
+  background?: string;
 }
+
+/**
+ * `contrast`: (1) the role `fg` instead of a weaker role, with the contrast it gives on every
+ * measured background; (2) a surface on the element, whose roles the theme guarantees, closest to
+ * the measured background. A fix is kept only if its computed contrast reaches `min` everywhere.
+ */
+export function contrastFixes(source: ElementSource, theme: Theme, samples: readonly ContrastSample[], min: number): RenderFix[] {
+  const fixes: RenderFix[] = [];
+  const decl = find(source.body, 'text');
+  const roleArg = decl ? matchArgs(decl, source.context)?.args.find((a) => a.slot === 'role') : undefined;
+  const role = roleArg && !isLiteral(roleArg.value) ? (String(roleArg.value) as TextRole) : undefined;
+  const surface = surfaceOf(source);
+  const backgrounds = samples.flatMap((s) => (s.background && parse(s.background) ? [{ scheme: s.scheme, bg: parse(s.background)! }] : []));
+
+  // 1. A more contrasted role, measured against the real backgrounds.
+  if (decl && roleArg && role && role !== 'fg' && backgrounds.length === samples.length && backgrounds.length > 0) {
+    const ratio = Math.min(...backgrounds.map(({ scheme, bg }) => wcagContrast(css(theme[scheme].surfaces[surface ?? 'base'].fg), bg)));
+    if (ratio >= min) fixes.push({ fix: { ...replaceFix(`Use role fg instead of ${role}`, roleArg.span, 'fg'), result: `contrast ${round(ratio)}` }, at: decl.span });
+  }
+
+  // 2. Another surface: the theme guarantees its roles, unless raw CSS overrides the colors.
+  if (!find(source.body, 'surface') && !rawSets(source.body, ['background', 'background-color', 'color']) && backgrounds.length > 0) {
+    const worst = backgrounds[0]!;
+    const distance = differenceEuclidean('oklch');
+    const candidates = SURFACES.filter((s) => s !== 'accent' || role === undefined || role === 'fg');
+    let best: { surface: SurfaceName; d: number } | undefined;
+    for (const candidate of candidates) {
+      const d = distance(parse(css(theme[worst.scheme].surfaces[candidate].bg)) as CuloriColor, worst.bg);
+      if (!best || d < best.d) best = { surface: candidate, d };
+    }
+    if (best) {
+      const schemes = [...new Set(samples.map((s) => s.scheme))];
+      const roleName = role ?? 'fg';
+      const ratio = Math.min(...schemes.map((scheme) => wcagContrast(css(theme[scheme].surfaces[best.surface][roleName]), css(theme[scheme].surfaces[best.surface].bg))));
+      if (ratio >= min) {
+        fixes.push({ fix: { label: `Add \`surface ${best.surface}\``, result: `contrast ${round(ratio)}`, edits: [insertAfterBrace(source.body, `surface ${best.surface}`)] } });
+      }
+    }
+  }
+  return fixes;
+}
+
+/** The surface declared on the element itself, if any. */
+function surfaceOf(source: ElementSource): SurfaceName | undefined {
+  const decl = find(source.body, 'surface');
+  const value = decl ? matchArgs(decl, source.context)?.values.get('surface') : undefined;
+  return typeof value === 'string' && value !== 'none' ? (value as SurfaceName) : undefined;
+}
+
+/** True when a raw block of the element sets its colors: a contrast failure then comes from it. */
+export function rawSetsColors(source: ElementSource): boolean {
+  return rawSets(source.body, ['background', 'background-color', 'color']);
+}
+
+// ------------------------------------------------------------ fits
+
+/** What the measurements say about an overflowing element, over its whole group. */
+export interface OverflowInfo {
+  /** Largest content width measured (scrollWidth, px). */
+  scrollWidth: number;
+  /** Smallest content box measured (clientWidth minus padding, px). */
+  contentWidth: number;
+  /** A direct child wider than the content box on its own, with its source if it carries a class. */
+  child?: { source?: ElementSource; name?: string; width: number };
+  /** The overflow comes from the element's own text (a long word, a URL). */
+  text: boolean;
+}
+
+/**
+ * `fits`, in order: let a `row` wrap, or turn it into a `switch` (a column below the measured
+ * content width); replace the fixed `width` of a child that is too wide by a `max`, or lower its
+ * `min`; `truncate` text that cannot wrap. Raising `switch at`, a smaller `grid min` or a
+ * `measure` never removes an overflow: a switcher always wraps, `grid min` compiles to
+ * `min(MIN, 100%)` and `measure` to a maximum width (D-047).
+ */
+export function fitsFixes(source: ElementSource | undefined, info: OverflowInfo): RenderFix[] {
+  const fixes: RenderFix[] = [];
+  const threshold = `${Math.ceil(info.scrollWidth / ROOT_PX)}rem`;
+  if (source) {
+    const row = find(source.body, 'row');
+    if (row && !row.args.some((a) => a.kind !== 'BLOCK' && a.text === 'wrap')) {
+      const at = row.keywordSpan.end;
+      fixes.push({ fix: { label: 'Let the row wrap', edits: [{ file: row.span.file, range: { start: at, end: at }, newText: ' wrap' }] }, at: row.span });
+      const gap = matchArgs(row, source.context)?.values.get('gap');
+      const text = `switch at ${threshold}${typeof gap === 'string' ? ` gap ${gap}` : ''}`;
+      fixes.push({ fix: { ...replaceFix(`Replace \`${declText(row)}\` with \`${text}\``, row.span, text), result: `a column below ${threshold}` }, at: row.span });
+    }
+  }
+  const child = info.child?.source;
+  if (child) {
+    const width = find(child.body, 'width');
+    const widthValue = width ? matchArgs(width, child.context)?.values.get('width') : undefined;
+    if (width && typeof widthValue === 'string' && widthValue !== 'fill' && widthValue !== 'fit') {
+      const text = `max ${widthValue}`;
+      fixes.push({ fix: { ...replaceFix(`Replace \`${declText(width)}\` of ${info.child!.name ?? 'the child'} with \`${text}\``, width.span, text), result: 'shrinks with its container' } });
+    }
+    const min = find(child.body, 'min');
+    const minValue = min ? matchArgs(min, child.context)?.args.find((a) => a.slot === 'min') : undefined;
+    const fitting = Math.floor(info.contentWidth / ROOT_PX);
+    if (min && minValue && typeof minValue.value === 'string' && fitting > 0) {
+      fixes.push({ fix: { ...replaceFix(`Lower \`min\` of ${info.child!.name ?? 'the child'} to ${fitting}rem`, minValue.span, `${fitting}rem`), result: `${fitting * ROOT_PX}px fits in ${Math.floor(info.contentWidth)}px` } });
+    }
+  }
+  if (source && info.text && !info.child && !find(source.body, 'truncate')) {
+    fixes.push({ fix: { label: 'Add `truncate` (cuts the text with an ellipsis)', edits: [insertAfterBrace(source.body, 'truncate')] } });
+  }
+  return fixes;
+}
+
+// ------------------------------------------------------------ known-classes
 
 /** `known-classes`: the closest known class, replaced in the HTML file. */
 export function classFix(html: string, file: string, cls: string, known: readonly string[]): Fix | undefined {

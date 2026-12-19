@@ -1,9 +1,10 @@
-import { cpSync, existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build } from '../../src/build.js';
 import { runChecks, type CheckResult } from '../../src/check/check.js';
 import { parseConfig, type Config } from '../../src/config.js';
+import { sortDiagnostics } from '../../src/report/report.js';
 import type { Diagnostic } from '../../src/schema/diagnostics.js';
 
 /** `vernis check` without the CLI: build, then render checks; build diagnostics come first. */
@@ -29,4 +30,19 @@ export function copyToTemp(dir: string): string {
   const copy = mkdtempSync(join(tmpdir(), 'vernis-render-'));
   cpSync(dir, copy, { recursive: true });
   return copy;
+}
+
+/**
+ * `vernis check` on a render fixture, in report order. With `files`, runs on a temporary copy
+ * where these files are replaced (the browser needs the files on disk).
+ */
+export async function checkFixture(dir: string, files: Readonly<Record<string, string>> = {}): Promise<Diagnostic[]> {
+  if (Object.keys(files).length === 0) return sortDiagnostics((await checkDir(dir)).diagnostics);
+  const copy = copyToTemp(dir);
+  try {
+    for (const [file, text] of Object.entries(files)) writeFileSync(join(copy, file), text);
+    return sortDiagnostics((await checkDir(copy)).diagnostics);
+  } finally {
+    rmSync(copy, { recursive: true, force: true });
+  }
 }

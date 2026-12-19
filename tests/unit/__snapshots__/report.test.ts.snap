@@ -1,0 +1,331 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`reports of fixtures (snapshots) > css-budget/over-budget > json 1`] = `
+"{
+  "version": 1,
+  "ok": false,
+  "summary": {
+    "errors": 1,
+    "warnings": 0,
+    "truncated": false
+  },
+  "diagnostics": [
+    {
+      "code": "VRN402",
+      "severity": "error",
+      "rule": "css-budget",
+      "message": "CSS is 1650 bytes gzipped, over the budget of 1000 bytes (\`css-budget 1kb\`). Heaviest components (uncompressed): card (684 bytes).",
+      "source": {
+        "file": "main.vrn",
+        "line": 1,
+        "col": 10
+      },
+      "measured": 1650,
+      "expected": "<= 1000",
+      "fix": []
+    }
+  ]
+}
+"
+`;
+
+exports[`reports of fixtures (snapshots) > css-budget/over-budget > text 1`] = `
+"error VRN402 css-budget  main.vrn:1:10
+  CSS is 1650 bytes gzipped, over the budget of 1000 bytes (\`css-budget 1kb\`). Heaviest components (uncompressed): card (684 bytes).
+✗ 1 error, 0 warnings
+"
+`;
+
+exports[`reports of fixtures (snapshots) > policy/scale-restriction > json 1`] = `
+"{
+  "version": 1,
+  "ok": false,
+  "summary": {
+    "errors": 1,
+    "warnings": 0,
+    "truncated": false
+  },
+  "diagnostics": [
+    {
+      "code": "VRN600",
+      "severity": "error",
+      "rule": "policy",
+      "message": "\`l\` is not allowed by the policy (\`radius only s m\`) in card. Nearest allowed value: \`m\`.",
+      "component": "card",
+      "source": {
+        "file": "main.vrn",
+        "line": 5,
+        "col": 10
+      },
+      "fix": [
+        {
+          "label": "Replace l with m",
+          "edits": [
+            {
+              "file": "main.vrn",
+              "range": {
+                "start": {
+                  "line": 5,
+                  "col": 10
+                },
+                "end": {
+                  "line": 5,
+                  "col": 11
+                }
+              },
+              "newText": "m"
+            }
+          ],
+          "result": "m = 8px"
+        }
+      ]
+    }
+  ]
+}
+"
+`;
+
+exports[`reports of fixtures (snapshots) > policy/scale-restriction > text 1`] = `
+"error VRN600 policy  card  main.vrn:5:10
+  \`l\` is not allowed by the policy (\`radius only s m\`) in card. Nearest allowed value: \`m\`.
+  fix: Replace l with m (m = 8px)
+✗ 1 error, 0 warnings
+"
+`;
+
+exports[`reports of fixtures (snapshots) > reduced-motion/raw-transition > json 1`] = `
+"{
+  "version": 1,
+  "ok": false,
+  "summary": {
+    "errors": 1,
+    "warnings": 1,
+    "truncated": false
+  },
+  "diagnostics": [
+    {
+      "code": "VRN401",
+      "severity": "error",
+      "rule": "reduced-motion",
+      "message": "\`transition\` in raw CSS of card is not neutralized under prefers-reduced-motion.",
+      "component": "card",
+      "source": {
+        "file": "main.vrn",
+        "line": 4,
+        "col": 5
+      },
+      "fix": [
+        {
+          "label": "Neutralize motion under prefers-reduced-motion",
+          "edits": [
+            {
+              "file": "main.vrn",
+              "range": {
+                "start": {
+                  "line": 5,
+                  "col": 1
+                },
+                "end": {
+                  "line": 5,
+                  "col": 1
+                }
+              },
+              "newText": "    @media (prefers-reduced-motion: reduce) { transition: none; animation: none; }\\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "VRN406",
+      "severity": "warning",
+      "rule": "raw",
+      "message": "Raw CSS in card (1 line): theme values and policy scales are not checked inside it. Prefer the vocabulary when it covers the need.",
+      "component": "card",
+      "source": {
+        "file": "main.vrn",
+        "line": 3,
+        "col": 3
+      },
+      "fix": []
+    }
+  ]
+}
+"
+`;
+
+exports[`reports of fixtures (snapshots) > reduced-motion/raw-transition > text 1`] = `
+"error VRN401 reduced-motion  card  main.vrn:4:5
+  \`transition\` in raw CSS of card is not neutralized under prefers-reduced-motion.
+  fix: Neutralize motion under prefers-reduced-motion
+warning VRN406 raw  card  main.vrn:3:3
+  Raw CSS in card (1 line): theme values and policy scales are not checked inside it. Prefer the vocabulary when it covers the need.
+✗ 1 error, 1 warning
+"
+`;
+
+exports[`reports of fixtures (snapshots) > relax/weaker-without-relax > json 1`] = `
+"{
+  "version": 1,
+  "ok": false,
+  "summary": {
+    "errors": 1,
+    "warnings": 0,
+    "truncated": false
+  },
+  "diagnostics": [
+    {
+      "code": "VRN210",
+      "severity": "error",
+      "rule": "relax",
+      "message": "\`tap >= 24px\` is weaker than the default \`tap >= 44px\`: weakening a guarantee needs \`relax tap \\"<reason>\\"\`.",
+      "component": "chip",
+      "source": {
+        "file": "main.vrn",
+        "line": 3,
+        "col": 13
+      },
+      "fix": [
+        {
+          "label": "Add relax tap \\"<reason>\\" (explain why) before tap >= 24px",
+          "edits": [
+            {
+              "file": "main.vrn",
+              "range": {
+                "start": {
+                  "line": 3,
+                  "col": 13
+                },
+                "end": {
+                  "line": 3,
+                  "col": 13
+                }
+              },
+              "newText": "relax tap \\"<reason>\\"; "
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+"
+`;
+
+exports[`reports of fixtures (snapshots) > relax/weaker-without-relax > text 1`] = `
+"error VRN210 relax  chip  main.vrn:3:13
+  \`tap >= 24px\` is weaker than the default \`tap >= 44px\`: weakening a guarantee needs \`relax tap "<reason>"\`.
+  fix: Add relax tap "<reason>" (explain why) before tap >= 24px
+✗ 1 error, 0 warnings
+"
+`;
+
+exports[`reports of fixtures (snapshots) > syntax/unclosed-raw > json 1`] = `
+"{
+  "version": 1,
+  "ok": false,
+  "summary": {
+    "errors": 1,
+    "warnings": 0,
+    "truncated": false
+  },
+  "diagnostics": [
+    {
+      "code": "VRN102",
+      "severity": "error",
+      "rule": "syntax",
+      "message": "Unclosed \`raw\` block: add the matching \`}\`.",
+      "source": {
+        "file": "main.vrn",
+        "line": 2,
+        "col": 7
+      },
+      "fix": [
+        {
+          "label": "Close the 2 open blocks at the end of the file",
+          "edits": [
+            {
+              "file": "main.vrn",
+              "range": {
+                "start": {
+                  "line": 4,
+                  "col": 1
+                },
+                "end": {
+                  "line": 4,
+                  "col": 1
+                }
+              },
+              "newText": "  }\\n}\\n"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+"
+`;
+
+exports[`reports of fixtures (snapshots) > syntax/unclosed-raw > text 1`] = `
+"error VRN102 syntax  main.vrn:2:7
+  Unclosed \`raw\` block: add the matching \`}\`.
+  fix: Close the 2 open blocks at the end of the file
+✗ 1 error, 0 warnings
+"
+`;
+
+exports[`reports of fixtures (snapshots) > syntax/unknown-keyword > json 1`] = `
+"{
+  "version": 1,
+  "ok": false,
+  "summary": {
+    "errors": 1,
+    "warnings": 0,
+    "truncated": false
+  },
+  "diagnostics": [
+    {
+      "code": "VRN200",
+      "severity": "error",
+      "rule": "schema",
+      "message": "Unknown keyword \`stak\` in a component. Did you mean \`stack\`?",
+      "source": {
+        "file": "main.vrn",
+        "line": 2,
+        "col": 3
+      },
+      "fix": [
+        {
+          "label": "Replace stak with stack",
+          "edits": [
+            {
+              "file": "main.vrn",
+              "range": {
+                "start": {
+                  "line": 2,
+                  "col": 3
+                },
+                "end": {
+                  "line": 2,
+                  "col": 7
+                }
+              },
+              "newText": "stack"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+"
+`;
+
+exports[`reports of fixtures (snapshots) > syntax/unknown-keyword > text 1`] = `
+"error VRN200 schema  main.vrn:2:3
+  Unknown keyword \`stak\` in a component. Did you mean \`stack\`?
+  fix: Replace stak with stack
+✗ 1 error, 0 warnings
+"
+`;

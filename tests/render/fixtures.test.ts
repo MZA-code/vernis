@@ -1,46 +1,23 @@
-import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { applyEdits } from '../../src/fix/apply.js';
-import { exitCode, sortDiagnostics } from '../../src/report/report.js';
-import type { Diagnostic } from '../../src/schema/diagnostics.js';
-import { checkDir, copyToTemp } from './helpers.js';
+import { exitCode } from '../../src/report/report.js';
+import { listFixtures, position, wanted } from '../fixtures.js';
+import { checkFixture } from './helpers.js';
 
-/** Render fixtures (docs/06 J5): every fixture folder with an index.html. */
-const ROOT = fileURLToPath(new URL('../../fixtures/', import.meta.url));
-
-interface Expected {
-  exit: number;
-  diagnostics: { code: string; source: { file?: string; line: number; col: number } }[];
-  closedLoop?: boolean;
-}
-
-const cases = readdirSync(ROOT, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
-  .flatMap((rule) =>
-    readdirSync(join(ROOT, rule.name), { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => `${rule.name}/${entry.name}`),
-  )
-  .filter((name) => existsSync(join(ROOT, name, 'index.html')))
-  .sort();
-
-const position = (d: Diagnostic) => ({ code: d.code, source: { file: d.source?.file, line: d.source?.line, col: d.source?.col } });
+/** Render fixtures (docs/06 J5): every fixture folder with an index.html. The closed loop is in closed-loop.test.ts. */
+const cases = listFixtures('render');
 
 describe('render fixtures', { timeout: 120_000 }, () => {
   it('covers the defects of docs/06 J5', () => {
-    const codes = cases.flatMap((name) => (JSON.parse(readFileSync(join(ROOT, name, 'expected.json'), 'utf8')) as Expected).diagnostics.map((d) => d.code));
+    const codes = cases.flatMap((f) => f.expected.diagnostics.map((d) => d.code));
     for (const code of ['VRN500', 'VRN502', 'VRN503', 'VRN504', 'VRN403']) expect(codes).toContain(code);
   });
 
-  it.each(cases)('%s', async (name) => {
-    const dir = join(ROOT, name);
-    const expected = JSON.parse(readFileSync(join(dir, 'expected.json'), 'utf8')) as Expected;
-    const diagnostics = sortDiagnostics((await checkDir(dir)).diagnostics);
-    const wanted = expected.diagnostics.map((d) => ({ code: d.code, source: { file: d.source.file ?? 'main.vrn', line: d.source.line, col: d.source.col } }));
-    expect(diagnostics.map(position)).toEqual(wanted);
-    expect(exitCode(diagnostics)).toBe(expected.exit);
+  it.each(cases.map((f) => [f.name, f] as const))('%s', async (_, fixture) => {
+    const diagnostics = await checkFixture(fixture.dir);
+    expect(diagnostics.map(position)).toEqual(wanted(fixture.expected));
+    expect(exitCode(diagnostics)).toBe(fixture.expected.exit);
+    // A fixture whose first diagnostic has a fix is in the closed loop (closed-loop.test.ts).
+    expect(Boolean(fixture.expected.closedLoop)).toBe((diagnostics[0]?.fix.length ?? 0) > 0);
     for (const d of diagnostics.filter((d) => d.code.startsWith('VRN5'))) {
       // Render diagnostics carry where, occurrences, measured and expected (docs/04 §5).
       expect(d.where?.pages).toEqual(['index.html']);
@@ -48,24 +25,6 @@ describe('render fixtures', { timeout: 120_000 }, () => {
       expect(d.occurrences).toBeGreaterThan(0);
       expect(d.measured).toBeDefined();
       expect(d.expected).toBeDefined();
-    }
-
-    if (expected.closedLoop) {
-      // Applying the first fix of the first diagnostic removes that diagnostic.
-      const first = diagnostics[0]!;
-      expect(first.fix.length, `${first.code} has no fix`).toBeGreaterThan(0);
-      const copy = copyToTemp(dir);
-      try {
-        const edits = first.fix[0]!.edits;
-        for (const file of new Set(edits.map((e) => e.file))) {
-          const path = join(copy, file);
-          writeFileSync(path, applyEdits(readFileSync(path, 'utf8'), edits.filter((e) => e.file === file)));
-        }
-        const after = (await checkDir(copy)).diagnostics;
-        expect(after.filter((d) => d.severity === 'error').map(position)).toEqual([]);
-      } finally {
-        rmSync(copy, { recursive: true, force: true });
-      }
     }
   });
 });

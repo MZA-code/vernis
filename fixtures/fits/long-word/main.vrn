@@ -1,0 +1,6 @@
+page { surface base; text m }
+
+path {
+  pad s
+  text s
+}

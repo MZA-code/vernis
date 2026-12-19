@@ -1,6 +1,6 @@
 import { diagnostic, type Diagnostic, type Pos, type Span } from '../schema/diagnostics.js';
 import type { Arg, Block, Item, TokenArg, TopNode, FileAst } from './ast.js';
-import { lex } from './lexer.js';
+import { closeBlocksFix, lex } from './lexer.js';
 import { ARG_KINDS, type Token, type TokenKind } from './tokens.js';
 
 export interface ParseResult {
@@ -204,7 +204,12 @@ class Parser {
       }
       if (this.at('EOF')) {
         // Only the innermost unclosed block is reported: its outer blocks are unclosed for the same reason.
-        if (!this.unclosedReported) this.error('VRN102', 'Unclosed block: add the matching `}`.', open.span);
+        if (!this.unclosedReported) {
+          const depth = this.tokens.reduce((n, token) => n + (token.kind === 'LBRACE' ? 1 : token.kind === 'RBRACE' ? -1 : 0), 0);
+          this.diagnostics.push(
+            diagnostic('VRN102', 'Unclosed block: add the matching `}`.', { span: open.span, fix: [closeBlocksFix(this.fileName, this.peek().span.start, Math.max(1, depth))] }),
+          );
+        }
         this.unclosedReported = true;
         return { items, span: this.spanFrom(open.span.start, this.peek()) };
       }

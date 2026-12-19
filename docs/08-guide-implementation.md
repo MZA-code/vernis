@@ -76,7 +76,7 @@ interface Fix { label: string; result?: string; edits: { file: string; range: { 
 | Snapshot | CSS et `vernis.map.json` des exemples ; un test compile deux fois et compare les octets | `tests/snapshots/` |
 | Données | chaque dossier de `fixtures/` (doc 06 §6) : code, position, code de sortie | `tests/fixtures.test.ts` |
 | Rendu | vérificateur sur les fixtures de rendu et les exemples (Chromium) | `tests/render/` |
-| Boucle fermée | appliquer la première correction, recompiler, revérifier | `tests/render/closed-loop` |
+| Boucle fermée | appliquer la première correction, recompiler, revérifier ; listage des fixtures et outils communs dans `tests/fixtures.ts` | `tests/render/closed-loop` |
 
 `npm run test:unit` ne lance jamais de navigateur, pour rester sous quelques secondes.
 

@@ -1,8 +1,8 @@
 import { posix } from 'node:path';
 import type { TopNode, UseNode } from '../parser/ast.js';
 import { parse } from '../parser/parser.js';
-import { diagnostic, type Diagnostic } from '../schema/diagnostics.js';
-import { validateFile } from './validate.js';
+import { diagnostic, replaceFix, type Diagnostic } from '../schema/diagnostics.js';
+import { freeName, validateFile } from './validate.js';
 
 /** Reads source files; paths are relative to the config directory, with `/` separators. */
 export interface SourceHost {
@@ -38,13 +38,14 @@ export function loadProgram(entry: string, host: SourceHost): LoadedProgram {
   const visit = (path: string, from?: UseNode): void => {
     if (stack.includes(path)) {
       const cycle = [...stack.slice(stack.indexOf(path)), path].join(' → ');
-      result.diagnostics.push(diagnostic('VRN206', `Use cycle: ${cycle}. Remove one of these \`use\`.`, from ? { span: from.pathSpan } : {}));
+      const fix = from ? [{ label: `Remove use "${from.path}"`, edits: [{ file: from.span.file, range: { start: from.span.start, end: from.span.end }, newText: '' }] }] : [];
+      result.diagnostics.push(diagnostic('VRN206', `Use cycle: ${cycle}. Remove one of these \`use\`.`, from ? { span: from.pathSpan, fix } : {}));
       return;
     }
     if (done.has(path)) return;
     const text = host.readFile(path);
     if (text === undefined) {
-      result.diagnostics.push(diagnostic('VRN205', `File not found: \`${path}\`.`, from ? { span: from.pathSpan } : {}));
+      result.diagnostics.push(diagnostic('VRN205', `File not found: \`${path}\` (\`use\` paths are relative to the file that contains them).`, from ? { span: from.pathSpan } : {}));
       return;
     }
     const { ast, diagnostics } = parse(text, path);
@@ -79,8 +80,12 @@ function programChecks(nodes: readonly TopNode[]): Diagnostic[] {
     if (node.type === 'component') {
       const first = components.get(node.name);
       if (first) {
+        const replacement = freeName(node.name, new Set(nodes.flatMap((n) => (n.type === 'component' ? [n.name] : []))));
         diagnostics.push(
-          diagnostic('VRN203', `Component \`${node.name}\` is already defined in ${first.nameSpan.file}:${first.nameSpan.start.line}.`, { span: node.nameSpan }),
+          diagnostic('VRN203', `Component \`${node.name}\` is already defined in ${first.nameSpan.file}:${first.nameSpan.start.line}: merge the two blocks, or rename this one.`, {
+            span: node.nameSpan,
+            fix: [replaceFix(`Rename to ${replacement}`, node.nameSpan, replacement)],
+          }),
         );
       } else {
         components.set(node.name, node);

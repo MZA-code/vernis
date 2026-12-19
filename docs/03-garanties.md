@@ -23,7 +23,7 @@ carousel {
 }
 ```
 
-La raison est obligatoire (`VRN210` sinon) et reprise dans le rapport. La règle se nomme comme le mot-clé de la garantie : `relax contrast`, `relax fits`, `relax tap`, `relax text` (pour `text >= …`), `relax only-theme-values`, `relax reduced-motion`.
+La raison est obligatoire (`VRN210` sinon) et reprise dans le rapport (`summary.relaxed`, et une ligne `relaxed …` au format texte, doc 04 §5). La règle se nomme comme le mot-clé de la garantie : `relax contrast`, `relax fits`, `relax tap`, `relax text` (pour `text >= …`), `relax only-theme-values`, `relax reduced-motion`.
 
 « Plus strict » signifie : `AAA` plus strict que `AA`, et un ratio plus élevé plus strict ; pour `fits`, une plage qui en contient une autre (si aucune ne contient l'autre, le plancher de la `policy` donne leur union) ; pour `tap` et `text >=`, une valeur plus grande ; pour les règles sans valeur, présente plus stricte qu'absente. Les longueurs se convertissent en px avec 1rem = 1em = 16px ; un cran (`text >= xs`) avec le thème.
 

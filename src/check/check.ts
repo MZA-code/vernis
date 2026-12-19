@@ -13,9 +13,10 @@ import type { Guarantees } from '../guarantees/resolve.js';
 import type { ContrastValue, GuaranteeSet } from '../guarantees/values.js';
 import { declarations, elements } from '../guarantees/walk.js';
 import type { TopNode } from '../parser/ast.js';
-import { diagnostic, type Diagnostic, type DiagnosticCode, type Fix } from '../schema/diagnostics.js';
+import { diagnostic, type Diagnostic, type DiagnosticCode, type Fix, type Span } from '../schema/diagnostics.js';
 import type { Theme } from '../theme/generate.js';
-import { classFix, classPosition, contrastFix, fitsFix, tapFix, textFix, type ElementSource } from './fixes.js';
+import { classFix, classPosition, contrastFixes, declaredSizeReaches, fitsFixes, rawSetsColors, tapFixes, textFixes, type ElementSource, type RenderFix } from './fixes.js';
+import { closest } from '../util/text.js';
 import { pageSlug, resolvePages, type PageRef } from './pages.js';
 import { probe, type ProbeItem, type ProbeOwner, type ProbeParams, type ProbeResult } from './probe.js';
 import { startServer, type PageServer } from './server.js';
@@ -60,11 +61,21 @@ interface Failure {
   measured: string | number;
   expected: string;
   message: (where: string) => string;
-  /** Fix computed from every failure of the group (same rule, same source element). */
-  fix?: (group: Failure[]) => Fix | undefined;
+  /** Fixes computed from every failure of the group (same rule, same source element), best first. */
+  fix?: (group: Failure[]) => RenderFix[];
+  /** Appended to the message when no fix is found: where the cause probably is. */
+  hint?: string;
   /** Tap measurement, merged over the group for the fix. */
   tap?: { width: number; height: number; padding: [number, number, number, number] };
+  /** Overflow measurement, merged over the group for the fix. */
+  overflow?: ProbeResult['overflow'][number];
+  /** Background read by axe-core, for the contrast fix. */
+  background?: string;
+  /** Unknown class (known-classes), grouped by class rather than by owner. */
+  cls?: string;
 }
+
+const NO_OWN_CLASS = ' The element has no class of its own: give it a part (or a component class) so that a fix can target it.';
 
 const CONCURRENCY = 4;
 
@@ -320,7 +331,9 @@ class Context {
       const base = { page: obs.page.name, viewport: obs.width, scheme: obs.scheme };
       const result = obs.probe!;
       // fits
-      const overflow = result.overflow.length > 0 ? result.overflow : result.page.scrollWidth > result.page.clientWidth + 1 ? [{ inScope: true, selector: 'html', ...result.page }] : [];
+      const pageOverflow = result.page.scrollWidth > result.page.clientWidth + 1;
+      const overflow: ProbeResult['overflow'] =
+        result.overflow.length > 0 ? result.overflow : pageOverflow ? [{ inScope: true, selector: 'html', ...result.page, contentWidth: result.page.clientWidth, text: false }] : [];
       for (const o of overflow) {
         const owner = this.resolve(o.owner);
         const fits = owner.set.fits?.value;
@@ -334,7 +347,19 @@ class Context {
           measured: `${excess}px overflow`,
           expected: 'no overflow',
           message: (where) => `${owner.name} overflows by ${excess}px (${o.scrollWidth}px of content in ${o.clientWidth}px)${where}.`,
-          fix: () => (owner.element && o.owner?.direct ? fitsFix(owner.element) : undefined),
+          overflow: o,
+          fix: (group) => {
+            const all = group.map((f) => f.overflow!);
+            const child = all.find((x) => x.child)?.child;
+            const childOwner = child?.owner?.direct ? this.resolve(child.owner) : undefined;
+            return fitsFixes(owner.element && o.owner?.direct ? owner.element : undefined, {
+              scrollWidth: Math.max(...all.map((x) => x.scrollWidth)),
+              contentWidth: Math.min(...all.map((x) => x.contentWidth)),
+              ...(child ? { child: { width: child.width, ...(childOwner?.element ? { source: childOwner.element, name: childOwner.name } : {}) } } : {}),
+              text: all.every((x) => x.text),
+            });
+          },
+          hint: o.owner?.direct || !o.owner ? ' Let the content wrap or shrink, or relax fits with a reason.' : NO_OWN_CLASS,
         });
       }
       // tap
@@ -351,13 +376,14 @@ class Context {
           expected: `>= ${min}px`,
           message: (where) => `Tap target of ${owner.name} is ${round(t.width)}×${round(t.height)}px, below ${min}px${where}.`,
           tap: t,
+          hint: t.owner?.direct ? ' Its size comes from a raw block or the page CSS.' : NO_OWN_CLASS,
           fix: (group) => {
-            if (!owner.element || !theme || !t.owner?.direct) return undefined;
+            if (!owner.element || !theme || !t.owner?.direct) return [];
             // The smallest width and the smallest height of the group, each with its padding.
             const narrow = group.reduce((a, b) => (b.tap!.width < a.tap!.width ? b : a)).tap!;
             const short = group.reduce((a, b) => (b.tap!.height < a.tap!.height ? b : a)).tap!;
             const padding: [number, number, number, number] = [short.padding[0], narrow.padding[1], short.padding[2], narrow.padding[3]];
-            return tapFix(owner.element, theme, { width: narrow.width, height: short.height, padding }, min);
+            return tapFixes(owner.element, theme, { width: narrow.width, height: short.height, padding }, min);
           },
         });
       }
@@ -374,7 +400,13 @@ class Context {
           measured: `${round(t.fontSize)}px`,
           expected: `>= ${round(min.value)}px`,
           message: (where) => `Text of ${owner.name} is ${round(t.fontSize)}px, below the minimum ${round(min.value)}px (\`${min.label}\`)${where}.`,
-          fix: () => (owner.element && theme && t.owner?.direct ? textFix(owner.element, theme, min.value) : undefined),
+          fix: () => (owner.element && theme && t.owner?.direct ? textFixes(owner.element, theme, min.value) : []),
+          hint:
+            owner.element && theme && t.owner?.direct && declaredSizeReaches(owner.element, theme, min.value)
+              ? ' The declared text size reaches the minimum: the small text comes from a raw block or the page CSS.'
+              : t.owner?.direct || !t.owner
+                ? ''
+                : NO_OWN_CLASS,
         });
       }
       // contrast
@@ -392,7 +424,17 @@ class Context {
           measured: round(node.ratio),
           expected: `>= ${contrast.level === undefined ? contrast.ratio : `${contrast.ratio} (${contrast.level}, 3 for large text${contrast.level === 'AAA' ? ': 4.5' : ''})`}`,
           message: (where) => `Text contrast ${round(node.ratio)} of ${owner.name} is below ${contrast.ratio}${where}.`,
-          fix: () => (owner.element && theme ? contrastFix(owner.element, theme, obs.scheme, node.background, contrast.ratio) : undefined),
+          ...(node.background ? { background: node.background } : {}),
+          fix: (group) => {
+            if (!owner.element || !theme) return [];
+            // Worst sample first: the surface fix is chosen for it.
+            const samples = [...group].sort((a, b) => a.score - b.score).map((f) => ({ scheme: f.scheme, ...(f.background ? { background: f.background } : {}) }));
+            return contrastFixes(owner.element, theme, samples, contrast.ratio);
+          },
+          hint:
+            owner.element && rawSetsColors(owner.element)
+              ? ' Its colors come from a raw block: use a surface and a text role instead.'
+              : ' Its background comes from the page CSS or an ancestor: give it a surface, or a more contrasted text role.',
         });
       }
       for (const item of obs.incomplete ?? []) {
@@ -417,10 +459,17 @@ class Context {
           score: 0,
           measured: u.cls,
           expected: 'a class of vernis.map.json',
-          message: (where) => `Unknown class \`${u.cls}\`${where}: no component, part or variant generates it.`,
-          fix: () => this.unknownClassFix(obs.page, u.cls),
+          message: () => {
+            const near = closest(u.cls, this.known);
+            return `Unknown class \`${u.cls}\` in ${obs.page.name}: no component, part or variant generates it.${near ? ` Did you mean \`${near}\`?` : ''}`;
+          },
+          fix: () => {
+            const fix = this.unknownClassFix(obs.page, u.cls);
+            return fix ? [{ fix }] : [];
+          },
+          hint: ' Declare it in the .vrn source, or remove it from the page.',
+          cls: u.cls,
         });
-        (failures[failures.length - 1] as Failure & { cls?: string }).cls = u.cls;
       }
     }
 
@@ -430,7 +479,7 @@ class Context {
     const outsideKeys = new Set<string>();
     for (const failure of failures) {
       const owner = this.resolve(failure.item.owner);
-      const cls = (failure as Failure & { cls?: string }).cls;
+      const cls = failure.cls;
       const key = `${failure.code}|${cls ?? (owner.key || failure.item.selector)}`;
       if (!failure.item.inScope) {
         if (!outsideKeys.has(key)) outsideScope++;
@@ -452,13 +501,18 @@ class Context {
       const widths = viewports.length === this.viewports.length ? ' at every width' : ` at ${viewports.map((v) => `${v}px`).join(', ')}`;
       const modes = schemes.length === this.schemes.length ? '' : ` in ${schemes.join(' and ')} mode`;
       const where = `${widths}${modes}`;
-      const fix = worst.fix?.(list);
-      const cls = (worst as Failure & { cls?: string }).cls;
+      const fixes = this.input.compiled ? (worst.fix?.(list) ?? []) : [];
+      const cls = worst.cls;
       const htmlSource = cls ? this.htmlSource(list, cls) : undefined;
-      const d = diagnostic(worst.code, worst.message(where), {
-        ...(owner.source && !cls ? { span: { file: owner.source.file, start: { line: owner.source.line, col: owner.source.col }, end: { line: owner.source.line, col: owner.source.col } } } : {}),
-        ...(htmlSource ? { span: htmlSource } : {}),
-        fix: fix ? [fix] : [],
+      // Position: the declaration that the first fix changes, else the element (vernis.map.json).
+      const elementSpan: Span | undefined = owner.source
+        ? { file: owner.source.file, start: { line: owner.source.line, col: owner.source.col }, end: { line: owner.source.line, col: owner.source.col } }
+        : undefined;
+      const span = htmlSource ?? fixes[0]?.at ?? elementSpan;
+      const hint = fixes.length === 0 && this.input.compiled ? (worst.hint ?? '') : '';
+      const d = diagnostic(worst.code, `${worst.message(where)}${hint}`, {
+        ...(span ? { span } : {}),
+        fix: fixes.map((f) => f.fix),
         ...(cls ? {} : owner.fields),
       });
       d.where = { pages, selector: worst.item.selector, viewports, schemes };

@@ -1,6 +1,6 @@
-import { diagnostic, type Diagnostic, type Pos, type Span } from '../schema/diagnostics.js';
+import { diagnostic, type Diagnostic, type Fix, type Pos, type Span } from '../schema/diagnostics.js';
 import { DIGIT_STEPS, LENGTH_UNITS } from '../schema/scales.js';
-import { orList } from '../util/text.js';
+import { closest, orList } from '../util/text.js';
 import type { Token, TokenKind } from './tokens.js';
 
 export interface LexResult {
@@ -69,7 +69,8 @@ class Lexer {
       } else {
         const start = this.pos();
         this.advance();
-        this.report('VRN100', `Unexpected character \`${ch}\`.`, start);
+        const span = this.span(start);
+        this.report('VRN100', `Unexpected character \`${ch}\`: remove it.`, start, [{ label: `Remove ${ch}`, edits: [{ file: this.file, range: { start: span.start, end: span.end }, newText: '' }] }]);
       }
     }
     const end = this.pos();
@@ -117,8 +118,13 @@ class Lexer {
     if (kind === 'LBRACE') this.maybeRaw();
   }
 
-  private report(code: 'VRN100' | 'VRN101' | 'VRN102' | 'VRN104', message: string, start: Pos): void {
-    this.diagnostics.push(diagnostic(code, message, { span: this.span(start) }));
+  private report(code: 'VRN100' | 'VRN101' | 'VRN102' | 'VRN104', message: string, start: Pos, fix: Fix[] = []): void {
+    this.diagnostics.push(diagnostic(code, message, { span: this.span(start), fix }));
+  }
+
+  /** Blocks opened and not yet closed so far. */
+  private openBlocks(): number {
+    return this.tokens.reduce((depth, token) => depth + (token.kind === 'LBRACE' ? 1 : token.kind === 'RBRACE' ? -1 : 0), 0);
   }
 
   private atLineEnd(offset = 0): boolean {
@@ -136,7 +142,10 @@ class Lexer {
     let value = '';
     while (true) {
       if (this.atLineEnd()) {
-        this.report('VRN101', 'Unterminated string: add the closing `"` on the same line.', start);
+        const end = this.pos();
+        this.report('VRN101', 'Unterminated string: add the closing `"` on the same line.', start, [
+          { label: 'Close the string at the end of the line', edits: [{ file: this.file, range: { start: end, end }, newText: '"' }] },
+        ]);
         break;
       }
       const ch = this.peek();
@@ -174,7 +183,10 @@ class Lexer {
     }
     this.advance();
     while (WORD_CHAR.test(this.peek())) this.advance();
-    this.report('VRN100', 'Unexpected `#`: a comment needs a space after `#` (`# comment`).', start);
+    const after = { line: start.line, col: start.col + 1 };
+    this.report('VRN100', 'Unexpected `#`: a comment needs a space after `#` (`# comment`); a color needs 3 to 8 hex digits.', start, [
+      { label: 'Make it a comment', edits: [{ file: this.file, range: { start: after, end: after }, newText: ' ' }] },
+    ]);
   }
 
   private word(): void {
@@ -185,7 +197,10 @@ class Lexer {
     const kind = classify(text);
     const unknownUnit = NUMBER_WITH_SUFFIX_RE.test(text) && kind !== 'LENGTH' && kind !== 'BYTES' && !DIGIT_STEPS.has(text);
     if (unknownUnit) {
-      this.report('VRN104', `Unknown unit in \`${text}\`. Allowed units: ${orList(LENGTH_UNITS)}.`, start);
+      const replacement = convertUnit(text);
+      const fix: Fix[] = replacement ? [{ label: `Replace ${text} with ${replacement}`, edits: [{ file: this.file, range: { start, end: this.pos() }, newText: replacement }] }] : [];
+      const hint = replacement ? ` Use \`${replacement}\`.` : '';
+      this.report('VRN104', `Unknown unit in \`${text}\`. Allowed units: ${orList(LENGTH_UNITS)}.${hint}`, start, fix);
     } else if (kind === undefined) {
       this.report('VRN100', `Invalid word \`${text}\`.`, start);
     }
@@ -242,6 +257,7 @@ class Lexer {
       this.diagnostics.push(
         diagnostic('VRN102', 'Unclosed `raw` block: add the matching `}`.', {
           span: { file: this.file, start, end: { line: start.line, col: start.col + 1 } },
+          fix: [closeBlocksFix(this.file, this.pos(), this.openBlocks() + 1)],
         }),
       );
       contentEnd = this.src.length;
@@ -296,4 +312,32 @@ export function classify(text: string): TokenKind | undefined {
   if (PATH_RE.test(text)) return 'PATH';
   if (IDENT_RE.test(text)) return 'IDENT';
   return undefined;
+}
+
+/** Absolute units converted to px (CSS: 1in = 96px). */
+const UNIT_PX: Record<string, number> = { pt: 4 / 3, pc: 16, in: 96, cm: 96 / 2.54, mm: 96 / 25.4, q: 96 / 101.6 };
+
+/** `16pt` → `21.33px`; a misspelled unit (`16rme`) → the closest allowed one. */
+function convertUnit(text: string): string | undefined {
+  const match = /^(\d+(?:\.\d+)?)([A-Za-z]+)$/.exec(text);
+  if (!match) return undefined;
+  const value = Number(match[1]);
+  const unit = match[2]!;
+  const factor = UNIT_PX[unit.toLowerCase()];
+  if (factor !== undefined) return `${Math.round(value * factor * 100) / 100}px`;
+  // Swapped letters (`rme`) first, then the closest spelling (`pxx`).
+  const sorted = (word: string) => [...word.toLowerCase()].sort().join('');
+  const near = LENGTH_UNITS.find((u) => sorted(u) === sorted(unit)) ?? closest(unit.toLowerCase(), LENGTH_UNITS);
+  return near ? `${match[1]}${near}` : undefined;
+}
+
+/**
+ * Closes `depth` open blocks at the end of the file (VRN102), one `}` per line, innermost first.
+ * `end` is the position of the end of the file.
+ */
+export function closeBlocksFix(file: string, end: Pos, depth: number): Fix {
+  const lines: string[] = [];
+  for (let level = depth - 1; level >= 0; level--) lines.push(`${'  '.repeat(level)}}`);
+  const newText = `${end.col === 1 ? '' : '\n'}${lines.join('\n')}\n`;
+  return { label: depth === 1 ? 'Close the block at the end of the file' : `Close the ${depth} open blocks at the end of the file`, edits: [{ file, range: { start: end, end }, newText }] };
 }

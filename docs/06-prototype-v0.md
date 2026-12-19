@@ -121,7 +121,7 @@ fixtures/<règle>/<cas>/
 }
 ```
 
-`closedLoop: true` signifie : appliquer la première correction du premier diagnostic, recompiler et revérifier ne doit plus produire ce diagnostic (J6). Les fixtures utilisent un thème fixe (`hue 250`, valeurs par défaut), pour que les seuils exprimés en crans (`text >= xs`) aient une valeur connue. Les défauts que le thème rend impossibles par construction (contraste) sont obtenus par un bloc `raw` ou par le CSS de la page.
+`closedLoop: true` signifie : appliquer toutes les modifications de la première correction du premier diagnostic (dans le `.vrn` ou dans la page HTML), relancer le pipeline (`build` pour les cas de syntaxe et statiques, `check` pour les cas de rendu) ne doit plus produire ce diagnostic — même code, même élément source (composant, partie, variante ; position pour les diagnostics sans élément) — ni aucune nouvelle erreur (J6). Toute fixture dont le premier diagnostic a une correction porte `closedLoop: true` ; un test le vérifie ([D-047](decisions.md)). Les fixtures utilisent un thème fixe (`hue 250`, valeurs par défaut), pour que les seuils exprimés en crans (`text >= xs`) aient une valeur connue. Les défauts que le thème rend impossibles par construction (contraste) sont obtenus par un bloc `raw` ou par le CSS de la page.
 
 ### 6.2 Les 15 fichiers invalides de J1
 

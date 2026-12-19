@@ -227,9 +227,9 @@ Les chemins sont relatifs au dossier de la configuration, avec `/` comme sépara
 2. Il lance Chromium avec Playwright, un contexte par combinaison largeur × mode, quatre contextes à la fois au plus. Si Chromium ne démarre pas : `VRN902`, avec la commande d'installation.
 3. Pour chaque page : il la charge, injecte le CSS compilé en fin de `<head>` (`addStyleTag`) si `inject` est vrai et que la page ne référence pas déjà le fichier `out`, puis attend `document.fonts.ready`. Le serveur local répond **depuis la mémoire** à l'adresse de `out` (si `out` est sous `root`) : une page qui lie `dist/vernis.css` reçoit le CSS qui vient d'être compilé. Une réponse HTTP d'erreur produit `VRN901`.
 4. Il exécute les mesures de chaque garantie (script injecté et axe-core), dans le périmètre défini au doc 03 §3.4.
-5. Il relie chaque échec à sa source grâce à `vernis.map.json` : l'élément, ou son plus proche ancêtre, qui porte une classe connue (une classe de partie de préférence, sinon celle du composant ; la variante est lue sur la racine du composant) ou qu'un `target` sélectionne. Les garanties appliquées sont celles de ce composant ou de ce `target` ; sans propriétaire, celles de `page` (`defaults` + `policy`).
+5. Il relie chaque échec à sa source grâce à `vernis.map.json` : l'élément, ou son plus proche ancêtre, qui porte une classe connue (une classe de partie de préférence, sinon celle du composant ; la variante est lue sur la racine du composant) ou qu'un `target` sélectionne. Les garanties appliquées sont celles de ce composant ou de ce `target` ; sans propriétaire, celles de `page` (`defaults` + `policy`). La position (`source`) du diagnostic est celle de la **déclaration que modifie la première correction** quand elle appartient à cet élément (`pad`, `text`, `row`…), sinon celle de l'élément dans la map ([D-047](decisions.md)).
 6. Il **regroupe** les échecs identiques — même règle, même élément source (même classe ou même `target` ; à défaut, même sélecteur) — entre pages, largeurs, modes et éléments. Le diagnostic garde la mesure la plus défavorable, `where` (pages, sélecteur du pire cas, largeurs, modes) et `occurrences`. L'ordre ne dépend pas de l'ordre de fin des visites.
-7. Il calcule une **suggestion de correction** pour chaque échec ; pour `tap`, à partir de la plus petite largeur et de la plus petite hauteur du groupe.
+7. Il calcule les **suggestions de correction** de chaque groupe, à partir de toutes ses mesures : pour `tap`, la plus petite largeur et la plus petite hauteur ; pour `contrast`, chaque fond mesuré ; pour `fits`, la plus grande largeur de contenu. Sans correction, le message dit où chercher la cause (bloc `raw`, CSS de la page, élément sans classe).
 8. Avec `--screenshots <dossier>`, il enregistre une capture pleine page par page, largeur et mode (`<page>-<largeur>-<mode>.png`, voir §6).
 9. Une classe préfixée absente de la map produit `VRN403`, positionné dans le fichier HTML ; un composant dont aucune classe n'apparaît dans les pages vérifiées produit l'avertissement `VRN404`.
 
@@ -237,21 +237,25 @@ Les chemins sont relatifs au dossier de la configuration, avec `/` comme sépara
 
 ### Suggestions de correction (v0)
 
-| Échec | Suggestions (la première doit être directement applicable) |
+Une correction est une liste de modifications de texte (§5) avec un `label` et, quand on sait le calculer, un `result`. Les suggestions sont classées : **la première s'applique telle quelle** et fait disparaître le diagnostic (test en boucle fermée de J6, doc 06 §6.1) ; les suivantes sont des variantes ([D-047](decisions.md)).
+
+| Échec | Suggestions, dans l'ordre |
 |---|---|
-| `contrast` | un rôle plus contrasté (`fg` au lieu de `muted`), avec le contraste obtenu calculé depuis le thème ; ou une autre surface |
-| `fits` | `row … wrap`, `switch at …`, un `grid min` plus petit, `truncate`, `measure` (v0 : seul `row … wrap` est calculé ; les autres arrivent avec J6) |
+| `contrast` | 1. le rôle `fg` au lieu du rôle déclaré (`muted`, `accent`…), si son contraste, calculé depuis le thème sur **chaque fond mesuré**, atteint le seuil (`result` : `contrast 11.76`) ; 2. une `surface` sur l'élément, la plus proche du fond mesuré (distance OKLCH), dont le thème garantit les rôles (`result` : contraste calculé). Pas de surface si l'élément en a déjà une ou si un bloc `raw` fixe ses couleurs : le message désigne alors le `raw` ou le CSS de la page |
+| `fits` | 1. `row … wrap` ; 2. remplacer `row` par `switch at <largeur du contenu>` (même `gap`) ; pour un enfant trop large à lui seul et qui porte une classe : remplacer son `width L` par `max L`, ou abaisser son `min` à la largeur disponible ; pour un texte qui ne peut pas se couper (mot long, URL) : `truncate`. Relever `switch at`, réduire `grid min` ou ajouter `measure` ne supprime jamais un débordement (un *switcher* passe toujours à la ligne, `grid min` se compile en `min(MIN, 100%)`, `measure` est une largeur maximale) : ces suggestions ne sont pas proposées |
 | `tap` | le plus petit `pad` (ou `pad y`) qui atteint le seuil, calculé à partir de la taille et du padding mesurés ; l'axe déjà assez grand garde sa valeur |
-| `text >=` | la plus petite taille de l'échelle qui atteint le seuil ; aucune correction si la taille déclarée l'atteint déjà (la cause est alors un `raw` ou le CSS de la page) |
+| `text >=` | la plus petite taille de l'échelle qui atteint le seuil ; aucune correction si la taille déclarée l'atteint déjà (la cause est alors un `raw` ou le CSS de la page, et le message le dit) |
 | `only-theme-values` | le cran le plus proche en px, ou le rôle de texte le plus proche dans OKLCH (valeurs claires sur `base`) |
-| `known-classes` | la classe connue la plus proche (distance d'édition) |
-| règles de `policy` | la valeur autorisée la plus proche |
+| `known-classes` | la classe connue la plus proche (distance d'édition), remplacée dans le fichier HTML |
+| règles de `policy` | la valeur autorisée la plus proche (`result` : sa valeur en px pour `space`, `text` et `radius`) |
 | `reduced-motion` (`raw`) | ajouter en fin de bloc `@media (prefers-reduced-motion: reduce) { transition: none; animation: none; }` |
 | `focus-visible` (`raw`) | supprimer la déclaration qui retire l'anneau |
 | affaiblissement sans `relax` | insérer `relax <règle> "<reason>"` avant la déclaration (la raison est à écrire) |
+| `relax` sans raison | ajouter `"<reason>"` (la raison est à écrire) |
 | `relax` d'une règle de `policy` | supprimer le `relax` |
 | garantie plus stricte que le thème | passer le thème en `contrast AAA` |
 | `css-budget`, `raw max` | pas de correction automatique : la liste des composants les plus lourds |
+| syntaxe et schéma | caractère invalide (`VRN100`) : le supprimer ; `#` sans espace : en faire un commentaire ; chaîne non fermée (`VRN101`) : `"` en fin de ligne ; bloc ou `raw` non fermé (`VRN102`) : les `}` manquants en fin de fichier ; unité inconnue (`VRN104`) : conversion en px des unités absolues (`16pt` → `21.33px`) ou unité la plus proche (`16rme` → `16rem`) ; mot-clé ou valeur inconnus (`VRN200`, `VRN201`, `VRN300`) : le plus proche ; argument requis manquant (`VRN202`) : la valeur de l'exemple du schéma (`switch at 48rem`) ; définition dupliquée (`VRN203`) : renommer en `<nom>-2` ; nom réservé (`VRN204`) : renommer en `<nom>-block` ; cycle de `use` (`VRN206`) : supprimer le `use` qui ferme le cycle ; partie inconnue d'une variante (`VRN208`) : la partie la plus proche, sinon déclarer `part <nom> { }` dans le composant |
 
 ## 5. Diagnostics
 
@@ -283,8 +287,8 @@ Tous les messages, qu'ils viennent du parseur, de la résolution, du thème, des
       "edits": [
         {
           "file": "style/main.vrn",
-          "range": { "start": { "line": 17, "col": 24 }, "end": { "line": 17, "col": 30 } },
-          "newText": ""
+          "range": { "start": { "line": 17, "col": 25 }, "end": { "line": 17, "col": 30 } },
+          "newText": "fg"
         }
       ]
     }
@@ -293,7 +297,8 @@ Tous les messages, qu'ils viennent du parseur, de la résolution, du thème, des
 ```
 
 - `code`, `severity`, `rule`, `message` sont toujours présents. `source` l'est dès qu'une position existe (absent pour `audit` sans source et pour certaines erreurs de configuration). `where` et `occurrences` ne figurent que pour les garanties de rendu ; `measured` et `expected`, pour les garanties qui mesurent une valeur (rendu, et `css-budget`).
-- `fix` est une liste (éventuellement vide) de corrections. Chaque correction contient une ou plusieurs **modifications de texte** : une plage (`start` inclus, `end` exclu, lignes et colonnes à partir de 1) et le texte qui la remplace. Une plage vide est une insertion. Appliquer toutes les `edits` de la première correction, de la fin du fichier vers le début, doit suffire (test en boucle fermée de J6).
+- `fix` est une liste (éventuellement vide) de corrections, la plus sûre en premier. Chaque correction a un `label` (ce qu'elle fait, en une phrase), un `result` quand il se calcule (`contrast 7.1`, `m = 16px`, `about 44×44px`) et une ou plusieurs **modifications de texte** : un fichier (`.vrn`, ou la page HTML pour `known-classes`), une plage (`start` inclus, `end` exclu, lignes et colonnes à partir de 1) et le texte qui la remplace. Une plage vide est une insertion. Appliquer toutes les `edits` de la première correction, de la fin du fichier vers le début, doit suffire (test en boucle fermée de J6).
+- Les clés d'un diagnostic sortent dans l'ordre de l'exemple ci-dessus.
 
 ### Catalogue des codes
 
@@ -321,6 +326,9 @@ Les codes sont **stables** : un code publié ne change jamais de sens. Le catalo
     "errors": 1, "warnings": 2,
     "pages": 3, "viewports": [320, 375, 768, 1024, 1440, 1920], "schemes": ["light", "dark"],
     "raw": { "blocks": 1, "lines": 1 },
+    "relaxed": [
+      { "rule": "fits", "owner": "carousel", "reason": "intentional horizontal scroll", "source": { "file": "style/main.vrn", "line": 31, "col": 13 } }
+    ],
     "outsideScope": 4,
     "truncated": false
   },
@@ -333,15 +341,22 @@ Le format texte par défaut en est une version condensée, en anglais :
 ```text
 error VRN500 contrast  card.body (variant featured)  style/main.vrn:17:18
   measured 3.8, expected >= 4.5 — dark, 320px and 1440px
-  fix: replace `text m muted` with `text m` (contrast 7.1)
+  fix: Use role fg instead of muted (contrast 7.1)
+✗ 1 error, 0 warnings
 ```
+
+- `summary` compte **tous** les diagnostics (`errors`, `warnings`), même ceux que `--max-errors` ne liste pas. `build` y ajoute `out`, `bytes`, `raw` et `relaxed` ; `check` ajoute `pages`, `viewports`, `schemes` et `outsideScope`.
+- `summary.relaxed` liste chaque garantie relâchée par `relax` : règle, propriétaire (`defaults`, composant ou `target "<sélecteur>"`), **raison** et position ; `defaults` d'abord, puis composants et `target` dans l'ordre de la source (doc 03 §1, [D-047](decisions.md)).
+- Format texte, ligne par ligne : (1) gravité, code, règle, propriétaire, position (`fichier:ligne:col` ; pour `audit`, la page et le sélecteur) ; (2) pour une garantie de rendu, `measured …, expected … — <pages si plusieurs>, <modes>, <largeurs>` (`every width` quand toutes échouent), sinon le message ; (3) `fix: <label> (<result>)` pour la première correction ; sans correction, une garantie de rendu y affiche son message, qui dit où chercher. Viennent ensuite `wrote …`, `checked …`, une ligne `relaxed <règle> in <propriétaire>: "<raison>"  <position>` par garantie relâchée, et le décompte (`✓`/`✗`, et le nombre de diagnostics non affichés).
 
 Règles de rédaction :
 
-- Un diagnostic tient en **trois lignes** au format texte.
+- Un diagnostic tient en **trois lignes** au plus au format texte.
 - La première suggestion doit être **directement applicable**.
-- **Ordre déterministe** : erreurs puis avertissements, puis nombre d'occurrences décroissant, puis fichier, ligne, colonne et code.
-- Au maximum **20 diagnostics** par exécution (option `--max-errors`) ; `summary.truncated` indique s'il en reste.
+- **Ordre déterministe** : erreurs puis avertissements, puis nombre d'occurrences décroissant, puis fichier, ligne, colonne et code (chaînes comparées par points de code, indépendamment de la langue du système).
+- Au maximum **20 diagnostics** par exécution (option `--max-errors N`, entier ≥ 0 ; une autre valeur est une erreur d'usage, code 2) ; `summary.truncated` indique s'il en reste.
+- `--strict` : un avertissement fait aussi échouer (`ok: false`, code 1).
+- Le message nomme l'élément (`card.body`), la valeur fautive entre accents graves et, sans correction automatique, la cause probable.
 
 ## 6. Interface en ligne de commande
 

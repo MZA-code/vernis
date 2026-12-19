@@ -38,7 +38,16 @@ export interface ProbeItem {
 
 export interface ProbeResult {
   page: { scrollWidth: number; clientWidth: number };
-  overflow: (ProbeItem & { scrollWidth: number; clientWidth: number })[];
+  overflow: (ProbeItem & {
+    scrollWidth: number;
+    clientWidth: number;
+    /** Content box width: clientWidth minus the horizontal padding. */
+    contentWidth: number;
+    /** A child element wider than the content box on its own. */
+    child?: ProbeItem & { width: number };
+    /** The element holds text directly and no child explains the overflow. */
+    text: boolean;
+  })[];
   tap: (ProbeItem & { width: number; height: number; padding: [number, number, number, number] })[];
   text: (ProbeItem & { fontSize: number })[];
   unknown: { cls: string; selector: string }[];
@@ -119,11 +128,26 @@ export function probe(params: ProbeParams): ProbeResult {
     return !(style.textOverflow === 'ellipsis' || (style.webkitLineClamp !== 'none' && style.webkitLineClamp !== ''));
   });
   const deepest = overflowing.filter((element) => !overflowing.some((other) => other !== element && element.contains(other)));
-  const overflow = deepest.map((element) => ({
-    ...item(element),
-    scrollWidth: (element as HTMLElement).scrollWidth,
-    clientWidth: (element as HTMLElement).clientWidth,
-  }));
+  const overflow = deepest.map((element) => {
+    const html = element as HTMLElement;
+    const style = getComputedStyle(element);
+    const contentWidth = html.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    let child: (ProbeItem & { width: number }) | undefined;
+    for (const c of element.children) {
+      if (!visible(c)) continue;
+      const width = c.getBoundingClientRect().width;
+      if (width > contentWidth + 1 && (!child || width > child.width)) child = { ...item(c), width: Math.round(width * 100) / 100 };
+    }
+    const hasText = [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && (node.textContent ?? '').trim() !== '');
+    return {
+      ...item(element),
+      scrollWidth: html.scrollWidth,
+      clientWidth: html.clientWidth,
+      contentWidth: Math.round(contentWidth * 100) / 100,
+      ...(child ? { child } : {}),
+      text: hasText && !child,
+    };
+  });
 
   // tap: interactive elements, except inline, hidden and disabled ones (docs/03 §3.2).
   const tapSelector = 'a[href], button, input:not([type="hidden"]), select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])';

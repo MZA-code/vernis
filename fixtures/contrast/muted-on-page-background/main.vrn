@@ -1,0 +1,6 @@
+page { surface base; text m }
+
+hint {
+  pad s
+  text s muted
+}

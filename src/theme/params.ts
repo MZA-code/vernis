@@ -1,4 +1,5 @@
 import type { Declaration, ThemeNode } from '../parser/ast.js';
+import { matchDeclaration } from '../resolve/validate.js';
 
 /** Theme parameters of creation mode (docs/02 §9), with defaults applied. */
 export interface ThemeParams {
@@ -31,14 +32,14 @@ export const DEFAULT_THEME: ThemeParams = {
 };
 
 /**
- * Reads the parameters of a `theme { }` block. The block has already been validated against the
- * schema, so values are trusted here; anything missing takes its default (D-011).
+ * Reads the parameters of a `theme { }` block. A declaration that does not match the schema has
+ * already been reported (VRN300) and is ignored here; anything missing takes its default (D-011).
  */
 export function themeParams(node: ThemeNode | undefined): ThemeParams {
   const params: ThemeParams = { ...DEFAULT_THEME, fonts: { ...DEFAULT_THEME.fonts } };
   if (!node) return params;
   for (const item of node.body.items) {
-    if (item.type !== 'declaration') continue;
+    if (item.type !== 'declaration' || !matchDeclaration(item, 'theme')) continue;
     const first = firstText(item);
     switch (item.keyword) {
       case 'hue':

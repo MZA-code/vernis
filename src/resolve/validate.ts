@@ -48,6 +48,8 @@ interface Scope {
   component?: string;
   /** Parts declared directly in the component, for `variant` overrides. */
   parts?: ReadonlySet<string>;
+  /** The variant being validated, to declare a missing part before it (VRN208). */
+  variant?: Span;
 }
 
 /**
@@ -117,7 +119,7 @@ class Validator {
   /** Reports an invalid identifier, with the closest valid value as a fix when there is one. */
   invalidWord(word: string, span: Span, candidates: readonly string[], message: string, code: DiagnosticCode = 'VRN201'): void {
     const suggestion = closest(word, candidates);
-    const fix = suggestion ? [replaceFix(`Replace with ${suggestion}`, span, suggestion)] : [];
+    const fix = suggestion ? [replaceFix(`Replace ${word} with ${suggestion}`, span, suggestion)] : [];
     this.report(code, suggestion ? `${message} Did you mean \`${suggestion}\`?` : message, span, fix);
   }
 
@@ -151,14 +153,14 @@ class Validator {
     switch (item.type) {
       case 'part':
         if (context === 'variant' && !scope.parts?.has(item.name)) {
-          this.invalidWord(item.name, item.nameSpan, [...(scope.parts ?? [])], `Variant overrides part \`${item.name}\`, which is not declared in component \`${scope.component}\`. Declare \`part ${item.name} { … }\` in the component first.`, 'VRN208');
+          this.unknownPart(item.name, item.nameSpan, scope);
         }
         this.duplicate(item.type, item.name, item.nameSpan, seen);
         this.block(item.body, 'part', scope);
         break;
       case 'variant':
         this.duplicate(item.type, item.name, item.nameSpan, seen);
-        this.block(item.body, 'variant', scope);
+        this.block(item.body, 'variant', { ...scope, variant: item.span });
         break;
       case 'state':
         if (!(STATES as readonly string[]).includes(item.name)) {
@@ -176,11 +178,32 @@ class Validator {
     }
   }
 
+  /** VRN208: the closest declared part, or else declare the part in the component, before the variant. */
+  private unknownPart(name: string, span: Span, scope: Scope): void {
+    const parts = [...(scope.parts ?? [])];
+    const suggestion = closest(name, parts);
+    const message = `Variant overrides part \`${name}\`, which is not declared in component \`${scope.component}\`.`;
+    if (suggestion) {
+      this.report('VRN208', `${message} Did you mean \`${suggestion}\`?`, span, [replaceFix(`Replace ${name} with ${suggestion}`, span, suggestion)]);
+      return;
+    }
+    const fix: Diagnostic['fix'] = [];
+    if (scope.variant) {
+      const at = { line: scope.variant.start.line, col: 1 };
+      fix.push({ label: `Declare part ${name} in component ${scope.component}`, edits: [{ file: span.file, range: { start: at, end: at }, newText: `${' '.repeat(scope.variant.start.col - 1)}part ${name} { }\n` }] });
+    }
+    this.report('VRN208', `${message} Declare \`part ${name} { … }\` in the component first.`, span, fix);
+  }
+
   private duplicate(kind: string, name: string, span: Span, seen: Map<string, Span>): void {
     const key = `${kind}:${name}`;
     const first = seen.get(key);
     if (first) {
-      this.report('VRN203', `${kind} \`${name}\` is already defined at line ${first.start.line}.`, span);
+      const taken = new Set([...seen.keys()].filter((k) => k.startsWith(`${kind}:`)).map((k) => k.slice(kind.length + 1)));
+      const replacement = freeName(name, taken);
+      this.report('VRN203', `${kind === 'part' ? 'Part' : 'Variant'} \`${name}\` is already defined at line ${first.start.line}: merge the two blocks, or rename this one.`, span, [
+        replaceFix(`Rename to ${replacement}`, span, replacement),
+      ]);
     } else {
       seen.set(key, span);
     }
@@ -291,9 +314,10 @@ class ArgMatcher {
     this.v.report(themed, message, span, fix);
   }
 
-  private missing(form: Form, what: string): void {
+  private missing(form: Form, what: string, slot?: Slot): void {
     const code = this.spec.missingCode ?? 'VRN202';
-    this.fail(code, `\`${this.spec.name}\` is missing ${what}. Usage: ${form.usage}.`, this.decl.keywordSpan);
+    const fix = slot ? missingFix(this.decl, this.spec, slot) : undefined;
+    this.fail(code, `\`${this.spec.name}\` is missing ${what}. Usage: ${form.usage}.`, this.decl.keywordSpan, fix ? [fix] : []);
   }
 
   private free(form: Form): void {
@@ -337,7 +361,7 @@ class ArgMatcher {
     }
     for (const slot of form.slots) {
       if ((slot.kind === 'value' || slot.kind === 'key') && slot.required && !used.has(slot)) {
-        this.missing(form, slot.kind === 'key' ? `\`${slot.key}\`` : `a value (${describeType(slot.type)})`);
+        this.missing(form, slot.kind === 'key' ? `\`${slot.key}\`` : `a value (${describeType(slot.type)})`, slot);
         return;
       }
     }
@@ -356,7 +380,7 @@ class ArgMatcher {
         }
         i++;
       } else if (slot.kind === 'value') {
-        if (!arg) return this.missing(form, slot.type.t === 'string' ? 'a reason in quotes' : `a value (${describeType(slot.type)})`);
+        if (!arg) return this.missing(form, slot.type.t === 'string' ? 'a reason in quotes' : `a value (${describeType(slot.type)})`, slot);
         if (!this.accept(slot.name, slot.type, arg, form)) return;
         i++;
       } else if (slot.kind === 'rest') {
@@ -390,7 +414,7 @@ class ArgMatcher {
     const message = result.message ?? `Invalid value \`${argText(arg)}\`: expected ${describeType(type)}.`;
     const candidates = arg.kind === 'IDENT' ? identValues(type) : [];
     const suggestion = arg.kind === 'IDENT' ? closest(arg.text, candidates) : undefined;
-    const fix = suggestion ? [replaceFix(`Replace with ${suggestion}`, arg.span, suggestion)] : [];
+    const fix = suggestion ? [replaceFix(`Replace ${argText(arg)} with ${suggestion}`, arg.span, suggestion)] : [];
     this.fail('VRN201', `${message}${suggestion ? ` Did you mean \`${suggestion}\`?` : ''} Usage: ${form.usage}.`, arg.span, fix);
     return false;
   }
@@ -412,12 +436,41 @@ class ArgMatcher {
       if (slot.kind === 'value') candidates.push(...identValues(slot.type));
     }
     const suggestion = arg.kind === 'IDENT' ? closest(arg.text, candidates) : undefined;
-    const fix = suggestion ? [replaceFix(`Replace with ${suggestion}`, arg.span, suggestion)] : [];
+    const fix = suggestion ? [replaceFix(`Replace ${argText(arg)} with ${suggestion}`, arg.span, suggestion)] : [];
     const hint = suggestion ? ` Did you mean \`${suggestion}\`?` : '';
     const values = form.slots.filter((s): s is Extract<Slot, { kind: 'value' }> => s.kind === 'value' && !used.has(s)).map((s) => describeType(s.type));
     const expected = values.length > 0 ? ` Expected ${values.join(', or ')}.` : '';
     this.fail('VRN201', `Invalid argument \`${argText(arg)}\` for \`${this.spec.name}\`.${expected}${hint} Usage: ${form.usage}.`, arg.span, fix);
   }
+}
+
+/** `card` → `card-2` (or the next free number). */
+export function freeName(name: string, taken: ReadonlySet<string>): string {
+  for (let n = 2; ; n++) if (!taken.has(`${name}-${n}`)) return `${name}-${n}`;
+}
+
+/**
+ * Fix for a missing required argument: a reason placeholder for a string, or the value that the
+ * keyword's schema example gives (`switch at 48rem`), appended to the declaration.
+ */
+function missingFix(decl: Declaration, spec: KeywordSpec, slot: Slot): Diagnostic['fix'][number] | undefined {
+  let text: string | undefined;
+  if (slot.kind === 'value' && slot.type.t === 'string') {
+    text = '"<reason>"';
+  } else {
+    const example = spec.example.split(/\s+/);
+    if (example[0] !== spec.name) return undefined;
+    if (slot.kind === 'key') {
+      const index = example.indexOf(slot.key, 1);
+      if (index > 0 && example[index + 1] !== undefined) text = `${slot.key} ${example[index + 1]}`;
+    } else if (slot.kind === 'value' && example.length === 2 && example[1] !== undefined) {
+      text = example[1];
+    }
+  }
+  if (!text) return undefined;
+  const at = decl.span.end;
+  const label = text === '"<reason>"' ? 'Add a reason in quotes (replace <reason> with why)' : `Add \`${text}\` (from the example \`${spec.example}\`; adjust the value)`;
+  return { label, edits: [{ file: decl.span.file, range: { start: at, end: at }, newText: ` ${text}` }] };
 }
 
 function argText(arg: Arg): string {

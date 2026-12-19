@@ -42,7 +42,7 @@ export function checkStatic(input: StaticInput): Diagnostic[] {
           continue;
         }
         const scale = scaleOf(arg);
-        if (scale) diagnostics.push(...policyValue(arg, scale, element, policy));
+        if (scale) diagnostics.push(...policyValue(arg, scale, element, policy, input.theme));
       }
     }
     for (const raw of rawBlocks(element.body)) {
@@ -275,7 +275,7 @@ function nearestUsable(scale: ScaleName, value: string, policy: Policy, componen
   return undefined;
 }
 
-function policyValue(arg: MatchedArg, scale: ScaleName, element: Element, policy: Policy): Diagnostic[] {
+function policyValue(arg: MatchedArg, scale: ScaleName, element: Element, policy: Policy, theme: Theme): Diagnostic[] {
   const value = arg.value as string;
   const component = element.owner.component?.name;
   const only = policy.only.get(scale);
@@ -292,8 +292,14 @@ function policyValue(arg: MatchedArg, scale: ScaleName, element: Element, policy
     return [];
   }
   const replacement = nearestUsable(scale, value, policy, component);
-  const fix = replacement ? [replaceFix(`Replace ${value} with ${replacement}`, arg.span, replacement)] : [];
-  return [diagnostic(code, `${message}${replacement ? ` Nearest allowed value: \`${replacement}\`.` : ''}`, { span: arg.span, fix, ...ownerFields(element) })];
+  const fix: Fix[] = [];
+  if (replacement) {
+    const tokens = SCALE_TOKENS[scale];
+    const px = tokens ? stepToPx(theme, tokens, replacement) : undefined;
+    fix.push({ ...replaceFix(`Replace ${value} with ${replacement}`, arg.span, replacement), ...(px !== undefined ? { result: `${replacement} = ${round(px)}px` } : {}) });
+  }
+  const hint = replacement ? ` Nearest allowed value: \`${replacement}\`.` : ' No other value of this scale is allowed here: change the policy, or remove the declaration.';
+  return [diagnostic(code, `${message}${hint}`, { span: arg.span, fix, ...ownerFields(element) })];
 }
 
 function rawMax(nodes: readonly TopNode[], policy: Policy): Diagnostic[] {

@@ -1,0 +1,112 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`vernis check > prints the report of a render failure in text and JSON (docs/04 §5) > json 1`] = `
+"{
+  "version": 1,
+  "ok": false,
+  "summary": {
+    "errors": 1,
+    "warnings": 0,
+    "out": "dist/vernis.css",
+    "bytes": 12494,
+    "raw": {
+      "blocks": 0,
+      "lines": 0
+    },
+    "relaxed": [],
+    "pages": 1,
+    "viewports": [
+      320,
+      1024
+    ],
+    "schemes": [
+      "light"
+    ],
+    "outsideScope": 0,
+    "truncated": false
+  },
+  "diagnostics": [
+    {
+      "code": "VRN500",
+      "severity": "error",
+      "rule": "contrast",
+      "message": "Text contrast 3.11 of hint is below 4.5 at every width.",
+      "component": "hint",
+      "source": {
+        "file": "main.vrn",
+        "line": 5,
+        "col": 3
+      },
+      "where": {
+        "pages": [
+          "index.html"
+        ],
+        "selector": "body > div > p.v-hint",
+        "viewports": [
+          320,
+          1024
+        ],
+        "schemes": [
+          "light"
+        ]
+      },
+      "occurrences": 2,
+      "measured": 3.11,
+      "expected": ">= 4.5 (AA, 3 for large text)",
+      "fix": [
+        {
+          "label": "Use role fg instead of muted",
+          "edits": [
+            {
+              "file": "main.vrn",
+              "range": {
+                "start": {
+                  "line": 5,
+                  "col": 10
+                },
+                "end": {
+                  "line": 5,
+                  "col": 15
+                }
+              },
+              "newText": "fg"
+            }
+          ],
+          "result": "contrast 11.76"
+        },
+        {
+          "label": "Add \`surface sunken\`",
+          "result": "contrast 5.02",
+          "edits": [
+            {
+              "file": "main.vrn",
+              "range": {
+                "start": {
+                  "line": 3,
+                  "col": 7
+                },
+                "end": {
+                  "line": 3,
+                  "col": 7
+                }
+              },
+              "newText": " surface sunken;"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+"
+`;
+
+exports[`vernis check > prints the report of a render failure in text and JSON (docs/04 §5) > text 1`] = `
+"error VRN500 contrast  hint  main.vrn:5:3
+  measured 3.11, expected >= 4.5 (AA, 3 for large text) — light, every width
+  fix: Use role fg instead of muted (contrast 11.76)
+wrote dist/vernis.css (12494 bytes)
+checked 1 page at 320, 1024px in light
+✗ 1 error, 0 warnings
+"
+`;

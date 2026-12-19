@@ -9,7 +9,8 @@ import { CONFIG_FILE, DEFAULT_CONFIG, outputDir, parseConfig, type Config } from
 import { builtinSet } from './guarantees/values.js';
 import { generateTheme } from './theme/generate.js';
 import { DEFAULT_THEME } from './theme/params.js';
-import { exitCode, formatJson, formatText, makeReport } from './report/report.js';
+import { exitCode, formatJson, formatText, makeReport, MAX_DIAGNOSTICS, type RelaxedEntry } from './report/report.js';
+import type { Relaxed } from './guarantees/resolve.js';
 import { diagnostic, type Diagnostic } from './schema/diagnostics.js';
 import { VERSION } from './version.js';
 
@@ -99,6 +100,10 @@ export async function runCli(args: readonly string[], io: CliIo): Promise<number
     io.err(`error: --format must be "text" or "json".\n`);
     return EXIT_USAGE;
   }
+  if (options.maxErrors !== undefined && !/^[0-9]+$/.test(String(options.maxErrors))) {
+    io.err(`error: --max-errors must be a whole number (0 or more), got "${String(options.maxErrors)}".\n`);
+    return EXIT_USAGE;
+  }
   switch (command) {
     case 'init':
       return init(options, io);
@@ -118,8 +123,8 @@ function pageArgs(options: Options, rest: readonly string[]): string[] | undefin
 }
 
 function report(diagnostics: Diagnostic[], options: Options, io: CliIo, extra: Record<string, unknown> = {}): number {
-  const maxErrors = options.maxErrors === undefined ? 20 : Number(options.maxErrors);
-  const result = makeReport(diagnostics, extra, Number.isFinite(maxErrors) && maxErrors >= 0 ? maxErrors : 20, options.strict ?? false);
+  const maxErrors = options.maxErrors === undefined ? MAX_DIAGNOSTICS : Number(options.maxErrors);
+  const result = makeReport(diagnostics, extra, maxErrors, options.strict ?? false);
   io.out(options.format === 'json' ? formatJson(result) : formatText(result));
   return exitCode(diagnostics, options.strict ?? false);
 }
@@ -143,7 +148,12 @@ function buildAndWrite(config: Config, dir: string, options: Options): { result:
   writeFileSync(out, result.css);
   writeFileSync(join(dir, outputDir(config), 'vernis.map.json'), `${JSON.stringify(result.map, null, 2)}\n`);
   const raw = { blocks: result.map.raw.length, lines: result.map.raw.reduce((sum, r) => sum + r.lines, 0) };
-  return { result, extra: { out: config.out, bytes: Buffer.byteLength(result.css), raw } };
+  return { result, extra: { out: config.out, bytes: Buffer.byteLength(result.css), raw, relaxed: relaxedEntries(result.guarantees?.relaxed ?? []) } };
+}
+
+/** Relaxed guarantees and their reasons, in source order (docs/03 §1). */
+export function relaxedEntries(relaxed: readonly Relaxed[]): RelaxedEntry[] {
+  return relaxed.map((r) => ({ rule: r.rule, owner: r.owner, reason: r.reason, source: { file: r.span.file, line: r.span.start.line, col: r.span.start.col } }));
 }
 
 function runBuild(options: Options, io: CliIo): number {

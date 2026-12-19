@@ -1,10 +1,20 @@
 /** Text and JSON reports (docs/04 §5). Messages are in English (D-001). */
 import { isUsageError, type Diagnostic } from '../schema/diagnostics.js';
 
+/** A guarantee relaxed with `relax <rule> "<reason>"`: the reason is part of the report (docs/03 §1). */
+export interface RelaxedEntry {
+  rule: string;
+  /** `defaults`, a component name, or `target "<selector>"`. */
+  owner: string;
+  reason: string;
+  source: { file: string; line: number; col: number };
+}
+
 export interface Summary {
   errors: number;
   warnings: number;
   truncated: boolean;
+  relaxed?: RelaxedEntry[];
   [key: string]: unknown;
 }
 
@@ -15,16 +25,22 @@ export interface Report {
   diagnostics: Diagnostic[];
 }
 
+/** Default of `--max-errors` (docs/04 §5). */
+export const MAX_DIAGNOSTICS = 20;
+
+/** Code-point order, independent of the locale (determinism). */
+const compareText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
 /** Deterministic order: errors first, then occurrences (desc), file, line, column, code. */
 export function sortDiagnostics(diagnostics: readonly Diagnostic[]): Diagnostic[] {
   return [...diagnostics].sort(
     (a, b) =>
       rank(a) - rank(b) ||
       (b.occurrences ?? 1) - (a.occurrences ?? 1) ||
-      (a.source?.file ?? '').localeCompare(b.source?.file ?? '') ||
+      compareText(a.source?.file ?? '', b.source?.file ?? '') ||
       (a.source?.line ?? 0) - (b.source?.line ?? 0) ||
       (a.source?.col ?? 0) - (b.source?.col ?? 0) ||
-      a.code.localeCompare(b.code),
+      compareText(a.code, b.code),
   );
 }
 
@@ -38,6 +54,10 @@ export function exitCode(diagnostics: readonly Diagnostic[], strict = false): 0 
   return 0;
 }
 
+/**
+ * The report object of `--format json`: every count is computed on all diagnostics, but at most
+ * `maxErrors` of them are listed (`summary.truncated` says whether some were left out).
+ */
 export function makeReport(diagnostics: readonly Diagnostic[], extra: Record<string, unknown> = {}, maxErrors = Infinity, strict = false): Report {
   const sorted = sortDiagnostics(diagnostics);
   const shown = sorted.slice(0, maxErrors);
@@ -50,34 +70,66 @@ export function makeReport(diagnostics: readonly Diagnostic[], extra: Record<str
       ...extra,
       truncated: shown.length < sorted.length,
     },
-    diagnostics: shown,
+    diagnostics: shown.map(ordered),
   };
+}
+
+/** Keys in the order of docs/04 §5, whatever the order in which the stages set them. */
+const KEY_ORDER = ['code', 'severity', 'rule', 'message', 'component', 'part', 'variant', 'source', 'where', 'occurrences', 'measured', 'expected', 'fix'] as const;
+
+function ordered(d: Diagnostic): Diagnostic {
+  const result: Record<string, unknown> = {};
+  for (const key of KEY_ORDER) if (d[key] !== undefined) result[key] = d[key];
+  return result as unknown as Diagnostic;
 }
 
 export function formatJson(report: Report): string {
   return `${JSON.stringify(report, null, 2)}\n`;
 }
 
-/** Three lines per diagnostic, then a summary line. */
+/** `a`, `a and b`, `a, b and c`. */
+function andList(items: readonly string[]): string {
+  return items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+}
+
+/**
+ * At most three lines per diagnostic (docs/04 §5), then the summary:
+ *
+ *     error VRN500 contrast  card.body (variant featured)  style/main.vrn:17:18
+ *       measured 3.8, expected >= 4.5 — dark, 320px and 1440px
+ *       fix: Use role fg instead of muted (contrast 7.1)
+ *
+ * Line 2 is the measurement for render guarantees, the message otherwise. Line 3 is the first fix;
+ * without a fix, a render diagnostic shows its message there (it says where to look).
+ */
 export function formatText(report: Report): string {
   const lines: string[] = [];
+  const { pages, viewports, schemes } = report.summary;
+  const allWidths = Array.isArray(viewports) ? viewports.length : 0;
   for (const d of report.diagnostics) {
     const owner = d.component ? `${d.component}${d.part ? `.${d.part}` : ''}${d.variant ? ` (variant ${d.variant})` : ''}` : '';
-    const where = d.source ? `${d.source.file}:${d.source.line}:${d.source.col}` : '';
-    lines.push([`${d.severity} ${d.code} ${d.rule}`, owner, where].filter(Boolean).join('  '));
-    const measure = d.measured !== undefined ? ` (measured ${d.measured}, expected ${d.expected ?? '?'})` : '';
-    lines.push(`  ${d.message}${measure}`);
-    if (d.fix[0]) lines.push(`  fix: ${d.fix[0].label}${d.fix[0].result ? ` (${d.fix[0].result})` : ''}`);
+    const at = d.source ? `${d.source.file}:${d.source.line}:${d.source.col}` : d.where ? `${d.where.pages.join(', ')} ${d.where.selector}` : '';
+    lines.push([`${d.severity} ${d.code} ${d.rule}`, owner, at].filter(Boolean).join('  '));
+    if (d.where) {
+      const widths = d.where.viewports.length === allWidths && allWidths > 1 ? 'every width' : andList(d.where.viewports.map((v) => `${v}px`));
+      const onPages = typeof pages === 'number' && pages > 1 ? `${d.where.pages.join(', ')}, ` : '';
+      lines.push(`  measured ${d.measured ?? '?'}, expected ${d.expected ?? '?'} — ${onPages}${andList(d.where.schemes)}, ${widths}`);
+    } else {
+      lines.push(`  ${d.message}`);
+    }
+    const fix = d.fix[0];
+    if (fix) lines.push(`  fix: ${fix.label}${fix.result ? ` (${fix.result})` : ''}`);
+    else if (d.where) lines.push(`  ${d.message}`);
   }
-  const { errors, warnings, truncated, out, bytes } = report.summary;
+  const { errors, warnings, truncated, out, bytes, outsideScope, relaxed } = report.summary;
   if (typeof out === 'string') lines.push(`wrote ${out} (${String(bytes)} bytes)`);
-  const { pages, viewports, schemes, outsideScope } = report.summary;
   if (typeof pages === 'number' && Array.isArray(viewports) && Array.isArray(schemes)) {
     const outside = typeof outsideScope === 'number' && outsideScope > 0 ? `; ${outsideScope} failure(s) outside Vernis scope (see vernis audit)` : '';
     lines.push(`checked ${pages} page${pages === 1 ? '' : 's'} at ${viewports.join(', ')}px in ${schemes.join(' and ')}${outside}`);
   }
+  for (const r of relaxed ?? []) lines.push(`relaxed ${r.rule} in ${r.owner}: "${r.reason}"  ${r.source.file}:${r.source.line}:${r.source.col}`);
   const counts = `${errors} error${errors === 1 ? '' : 's'}, ${warnings} warning${warnings === 1 ? '' : 's'}`;
-  const more = truncated ? ' (more not shown: raise --max-errors)' : '';
+  const more = truncated ? ` (${errors + warnings - report.diagnostics.length} not shown: raise --max-errors)` : '';
   lines.push(`${report.ok ? '✓' : '✗'} ${counts}${more}`);
   return `${lines.join('\n')}\n`;
 }

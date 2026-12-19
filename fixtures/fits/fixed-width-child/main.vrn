@@ -1,0 +1,12 @@
+page { surface base; text m }
+
+panel {
+  stack gap m
+  pad m
+}
+
+media {
+  width 30rem
+  ratio 16/9
+  surface sunken
+}

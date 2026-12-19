@@ -140,6 +140,17 @@ describe('vernis check', { timeout: 180_000 }, () => {
     expect(saved.ok).toBe(true);
   });
 
+  it('prints the report of a render failure in text and JSON (docs/04 §5)', async () => {
+    const dir = copyToTemp(fileURLToPath(new URL('../../fixtures/contrast/muted-on-page-background/', import.meta.url)));
+    temps.push(dir);
+    const text = capture(dir);
+    expect(await runCli(['check'], text)).toBe(1);
+    expect(text.stdout).toMatchSnapshot('text');
+    const json = capture(dir);
+    expect(await runCli(['check', '--format', 'json'], json)).toBe(1);
+    expect(json.stdout).toMatchSnapshot('json');
+  });
+
   it('stops before rendering on a syntax error (exit 2)', async () => {
     const dir = temp({ 'vernis.config.json': JSON.stringify({ entry: 'main.vrn', pages: ['index.html'] }), 'main.vrn': 'card {\n', 'index.html': page('') });
     const io = capture(dir);
