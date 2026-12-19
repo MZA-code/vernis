@@ -110,6 +110,10 @@ const atLeastOne = (what: string) => (m: ReadonlyMap<string, unknown>) => (m.siz
 /** Rule names that `relax` accepts: the guarantee keywords as written in `ensures`. */
 export const RELAXABLE_RULES = ['contrast', 'fits', 'tap', 'text', 'only-theme-values', 'reduced-motion'] as const;
 
+/** Token formats of `theme from` (docs/05 §2); the v1 formats produce `VRN105`. */
+export const TOKEN_FORMATS = ['dtcg', 'css-vars'] as const;
+export const TOKEN_FORMATS_V1 = ['tailwind', 'style-dictionary'] as const;
+
 /** Targets of `map` (docs/05 §2.1). */
 export const MAP_ROLES = ['bg', 'fg', 'muted', 'accent', 'success', 'warning', 'danger'];
 export const MAP_SCALES: Record<string, readonly string[]> = {
@@ -171,9 +175,9 @@ export const KEYWORDS: readonly KeywordSpec[] = [
     'Horizontal row.',
     'row gap s justify between wrap',
   ),
-  kw('grid', STYLE, [free('grid [min LENGTH] [gap SPACE]', [{ kind: 'key', key: 'min', type: LENGTH }, { kind: 'key', key: 'gap', type: SPACE }])], 'Fluid grid: as many columns as fit, each at least `min` (16rem by default).', 'grid min 16rem gap l'),
-  kw('switch', STYLE, [free('switch at LENGTH [gap SPACE]', [{ kind: 'key', key: 'at', type: LENGTH, required: true }, { kind: 'key', key: 'gap', type: SPACE }])], 'Row that becomes a column when the container is narrower than `at`, without media query.', 'switch at 48rem gap xl'),
-  kw('center', STYLE, [free('center [max LENGTH] [pad SPACE]', [{ kind: 'key', key: 'max', type: LENGTH }, { kind: 'key', key: 'pad', type: SPACE }])], 'Centered content with a maximum width.', 'center max 72rem pad m'),
+  kw('grid', STYLE, [free('grid [min LENGTH] [gap SPACE]', [{ kind: 'key', key: 'min', type: LENGTH }, { kind: 'key', key: 'gap', type: SPACE }])], 'Fluid grid: as many columns of at least `min` (default 16rem) as fit.', 'grid min 16rem gap l'),
+  kw('switch', STYLE, [free('switch at LENGTH [gap SPACE]', [{ kind: 'key', key: 'at', type: LENGTH, required: true }, { kind: 'key', key: 'gap', type: SPACE }])], 'Row that becomes a column when its container is narrower than `at`.', 'switch at 48rem gap xl'),
+  kw('center', STYLE, [free('center [max LENGTH] [pad SPACE]', [{ kind: 'key', key: 'max', type: LENGTH }, { kind: 'key', key: 'pad', type: SPACE }])], 'Centered content, maximum width.', 'center max 72rem pad m'),
 
   // Box
   kw(
@@ -186,12 +190,12 @@ export const KEYWORDS: readonly KeywordSpec[] = [
         return undefined;
       }),
     ],
-    'Inner spacing, on all sides or per axis.',
+    'Inner spacing.',
     'pad x l y s',
   ),
-  kw('surface', [...STYLE, 'page'], [free('surface base|raised|sunken|accent|inverse|none', [{ kind: 'value', name: 'surface', type: scale('SURFACE'), required: true }])], 'Background, shadow, text color and local color roles.', 'surface raised'),
+  kw('surface', [...STYLE, 'page'], [free('surface base|raised|sunken|accent|inverse|none', [{ kind: 'value', name: 'surface', type: scale('SURFACE'), required: true }])], 'Background, shadow, text color and local roles.', 'surface raised'),
   kw('radius', STYLE, [free('radius none|s|m|l|full', [{ kind: 'value', name: 'radius', type: scale('RADIUS'), required: true }])], 'Corner radius.', 'radius m'),
-  kw('border', STYLE, [free('border none|subtle|strong', [{ kind: 'value', name: 'border', type: oneOf('none', 'subtle', 'strong'), required: true }])], '1px border in the current surface border color.', 'border subtle'),
+  kw('border', STYLE, [free('border none|subtle|strong', [{ kind: 'value', name: 'border', type: oneOf('none', 'subtle', 'strong'), required: true }])], '1px border in the surface border color.', 'border subtle'),
   kw('width', STYLE, [free('width fill|fit|LENGTH', [{ kind: 'value', name: 'width', type: { t: 'union', of: [oneOf('fill', 'fit'), LENGTH] }, required: true }])], 'Inline size.', 'width 3rem'),
   kw('min', STYLE, [free('min LENGTH', [{ kind: 'value', name: 'min', type: LENGTH, required: true }])], 'Minimum inline size.', 'min 12rem'),
   kw('max', STYLE, [free('max LENGTH', [{ kind: 'value', name: 'max', type: LENGTH, required: true }])], 'Maximum inline size.', 'max 40rem'),
@@ -214,15 +218,15 @@ export const KEYWORDS: readonly KeywordSpec[] = [
         atLeastOne('text'),
       ),
     ],
-    'Text size, weight, color role, font and alignment.',
+    'Size, weight, color role, font, alignment.',
     'text xl strong',
   ),
-  kw('measure', STYLE, [free('measure [LENGTH]', [{ kind: 'value', name: 'measure', type: LENGTH }])], 'Maximum line length (65ch by default).', 'measure 40ch'),
-  kw('truncate', STYLE, [free('truncate [lines N]', [{ kind: 'key', key: 'lines', type: { t: 'number', min: 1, integer: true } }])], 'Cut text with an ellipsis (one line by default).', 'truncate lines 2'),
+  kw('measure', STYLE, [free('measure [LENGTH]', [{ kind: 'value', name: 'measure', type: LENGTH }])], 'Maximum line length (default 65ch).', 'measure 40ch'),
+  kw('truncate', STYLE, [free('truncate [lines N]', [{ kind: 'key', key: 'lines', type: { t: 'number', min: 1, integer: true } }])], 'Ellipsis after N lines (default 1).', 'truncate lines 2'),
 
   // Interaction
-  kw('interactive', STYLE, [free('interactive', [])], 'Pointer cursor, transition (reduced-motion safe) and visible focus ring.', 'interactive'),
-  kw('lift', STYLE, [free('lift', [])], 'Raise the shadow by one level (max 3).', 'state hover { lift }'),
+  kw('interactive', STYLE, [free('interactive', [])], 'Pointer cursor, transition, visible focus ring.', 'interactive'),
+  kw('lift', STYLE, [free('lift', [])], 'Shadow one level higher (max 3).', 'state hover { lift }'),
 
   // Theme (creation mode)
   kw('hue', ['theme'], [free('hue 0..360', [{ kind: 'value', name: 'hue', type: { t: 'number', min: 0, max: 360 }, required: true }])], 'Main hue.', 'hue 210'),

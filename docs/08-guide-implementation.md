@@ -61,7 +61,7 @@ interface Fix { label: string; result?: string; edits: { file: string; range: { 
 | `contexts` | les contextes où il est admis, avec une signature par contexte | résolution (`VRN200`, `VRN209`) |
 | `args` | arguments positionnels et clés, typés (`SPACE`, `SIZE`, `RADIUS`, `ROLE`, `SURFACE`, `LENGTH`, énumération…), facultatifs ou non, valeur par défaut | parseur, résolution (`VRN201`, `VRN202`), suggestions |
 | `emit` | fonction qui produit les déclarations CSS (pour les mots-clés de style) | compilation |
-| `summary` | une ligne en anglais | doc, skill |
+| `summary` | une ligne **courte** en anglais (elle entre dans le budget de la *skill*, [D-049](decisions.md)) | doc, skill |
 | `example` | un exemple court qui doit s'analyser (vérifié par un test) | doc, skill, tests |
 | `since` | `0` ou `1` (`1` → `VRN105`) | parseur |
 

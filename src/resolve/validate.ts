@@ -5,6 +5,8 @@ import {
   KEYWORDS,
   RESERVED_NAMES,
   STATES,
+  TOKEN_FORMATS,
+  TOKEN_FORMATS_V1,
   findKeyword,
   isKeyword,
   keywordsIn,
@@ -17,9 +19,8 @@ import {
 import { SCALES } from '../schema/scales.js';
 import { closest, orList } from '../util/text.js';
 
-/** Token formats of `theme from` (docs/05 §2). */
-const FORMATS_V0 = ['dtcg', 'css-vars'];
-const FORMATS_V1 = ['tailwind', 'style-dictionary'];
+const FORMATS_V0: readonly string[] = TOKEN_FORMATS;
+const FORMATS_V1: readonly string[] = TOKEN_FORMATS_V1;
 
 const CONTEXT_NAMES: Record<Context, string> = {
   theme: 'a theme block',

@@ -96,7 +96,7 @@ Chaque jalon se termine par des tests verts, une mise à jour de `docs/decisions
 | J5 | Vérificateur de rendu | pages HTML de `examples/landing` écrites ; les fixtures défectueuses (débordement à 320 px, texte peu contrasté en sombre, bouton de 30 px, texte de 9 px, classe `v-*` inconnue) sont toutes détectées ; les exemples propres passent ; `--screenshots` produit les captures |
 | J6 | Diagnostics et suggestions | sur chaque fixture concernée, **appliquer automatiquement la première suggestion corrige le diagnostic** (test en boucle fermée) ; sortie texte et JSON conformes au doc 04 §5 |
 | J7 | Mode intégration | `examples/ds-integration` créé (§7) : import DTCG, `policy`, `target` ; **aucune régression** : captures de la page avec et sans `vernis.css` identiques pixel à pixel, une fois masqués les éléments de la fonctionnalité et ceux visés par `target` (option `mask` des captures Playwright). Les éléments masqués reçoivent, dans les deux captures, la taille mesurée avec `vernis.css`, pour que la hauteur propre de la fonctionnalité ne décale pas le reste de la page ([D-048](decisions.md)) |
-| J8 | *Skill* agent | `SKILL.md` généré depuis le schéma, au format Agent Skills (en-tête YAML `name` et `description`), avec un exemple et la boucle « check puis corriger » ; budget vérifié par un test (§9) |
+| J8 | *Skill* agent | `SKILL.md` généré depuis le schéma, au format Agent Skills (en-tête YAML `name` et `description`), avec un exemple et la boucle « check puis corriger » ; budget vérifié par un test (§9) ; le fichier commité est à jour (régénération identique à l'octet près) et son exemple compile sans diagnostic ([D-049](decisions.md)) |
 | J9 | Expériences | `docs/experiences.md` rempli avec les résultats de E1, E2 et E3 |
 
 ## 6. Fixtures
@@ -147,6 +147,8 @@ Les briefs, les sources produites et les scripts de comptage vivent dans `experi
 ## 9. Budget de la *skill*
 
 Moins de 2 000 tokens. Le test de J8 mesure avec l'endpoint de comptage de l'API Anthropic si `ANTHROPIC_API_KEY` est défini ; sinon, il estime `caractères / 3.5` et exige une estimation ≤ 1 800, pour garder une marge.
+
+Le test (`tests/unit/skill.test.ts`) appelle l'endpoint avec le `fetch` de Node (modèle `claude-opus-5-5`, *skill* entière en un message utilisateur), sans dépendance supplémentaire. Pour tenir le budget, la *skill* donne les signatures et les résumés du schéma, pas les exemples de chaque mot-clé, et seulement les codes de diagnostic les plus fréquents ; ce qui en est exclu est listé au doc 07, question 28 ([D-049](decisions.md)).
 
 ## 10. Critères d'acceptation de la v0
 

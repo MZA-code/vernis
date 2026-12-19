@@ -1,3 +1,172 @@
-// Generates skill/vernis-authoring/SKILL.md from src/schema. Implemented in milestone J8 (docs/06 §5).
-process.stderr.write('error: skill generation is implemented in milestone J8.\n');
-process.exitCode = 1;
+/**
+ * Generates skill/vernis-authoring/SKILL.md (docs/06 J8): an Agent Skills file that teaches an agent
+ * to write Vernis. Keywords, signatures, summaries, scales, guarantees and diagnostic codes are derived
+ * from src/schema; only the prose (purpose, loop, advice) is written here, as short templates.
+ * Budget: under 2 000 tokens (docs/06 §9), hence the compact notation (D-049).
+ */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { EXIT_GUARANTEES, EXIT_OK, EXIT_USAGE } from '../cli.js';
+import { DEFAULT_CONFIG } from '../config.js';
+import { builtinSet } from '../guarantees/values.js';
+import { CATALOG, type DiagnosticCode } from '../schema/diagnostics.js';
+import { ITEM_KEYWORDS, KEYWORDS, RELAXABLE_RULES, STATES, TOKEN_FORMATS, TOP_KEYWORDS, type Context, type KeywordSpec } from '../schema/keywords.js';
+import { LENGTH_UNITS, POLICY_SCALES, SCALES, type ScaleName } from '../schema/scales.js';
+import { generateTheme } from '../theme/generate.js';
+import { DEFAULT_THEME } from '../theme/params.js';
+
+export const SKILL_NAME = 'vernis-authoring';
+
+/** Where `npm run skill` writes the skill (the same path from src/skill and from dist/skill). */
+export const SKILL_FILE = fileURLToPath(new URL(`../../skill/${SKILL_NAME}/SKILL.md`, import.meta.url));
+
+/** The example of the skill: it must build without any diagnostic (tested). */
+export const EXAMPLE = `theme { hue 210; mood vivid; scheme auto }
+page { surface base; text m }
+card {
+  stack gap s
+  pad l
+  surface raised
+  radius m
+  part title { text xl strong }
+  part body { text m muted; measure }
+  variant featured { surface accent }
+  state hover { lift }
+}
+button {
+  row gap xs align center
+  pad x l y s
+  radius full
+  text m medium
+  surface accent
+  interactive
+  variant ghost { surface none; border subtle; text accent }
+}
+gallery {
+  row gap m
+  ensures { relax fits "horizontal scroll is intended" }
+}`;
+
+/** The codes an agent meets most often (docs/04 §5), shown with their catalog title. */
+const FREQUENT: readonly DiagnosticCode[] = ['VRN200', 'VRN201', 'VRN210', 'VRN400', 'VRN500', 'VRN502', 'VRN503', 'VRN600'];
+
+const V0 = KEYWORDS.filter((spec) => spec.since === 0);
+
+/** v0 keywords valid in `context`, in schema order. */
+function specsIn(context: Context, filter: (spec: KeywordSpec) => boolean = () => true): KeywordSpec[] {
+  return V0.filter((spec) => spec.contexts.includes(context) && filter(spec));
+}
+
+/**
+ * Signatures of `specs` in schema order, without duplicates; forms that differ only by the keyword
+ * share one line (`body|display|mono system|"<font name>"`). Bare keywords are never merged.
+ */
+function signatures(specs: readonly KeywordSpec[]): string[] {
+  const groups = new Map<string, string[]>();
+  for (const spec of specs) {
+    for (const form of spec.forms) {
+      const tail = form.usage.slice(spec.name.length);
+      const key = tail === '' ? form.usage : tail;
+      const names = groups.get(key) ?? [];
+      if (!names.includes(spec.name)) names.push(spec.name);
+      groups.set(key, names);
+    }
+  }
+  return [...groups].map(([key, names]) => (names.length === 1 && key === names[0] ? key : `${names.join('|')}${key}`));
+}
+
+const code = (text: string) => `\`${text}\``;
+const codes = (texts: readonly string[]) => texts.map(code).join(' · ');
+const alt = (values: readonly string[]) => values.join('|');
+
+function frontMatter(): string {
+  return `---
+name: ${SKILL_NAME}
+description: Write and fix Vernis (.vrn) styles, which compile to CSS and are verified in a real browser (contrast, overflow, tap size, text size). Use when a project has vernis.config.json or .vrn files, or when asked to style pages with Vernis.
+---`;
+}
+
+function intro(): string {
+  return `# Vernis
+
+Describe intent (layout, surfaces, text roles), not CSS values: colors, spaces, sizes and radii come from the theme. \`vernis check\` compiles to CSS, renders the pages of \`vernis.config.json\` in Chromium (light/dark, several widths) and fails with diagnostics that carry a ready-to-apply fix. \`vernis init\` starts a project.`;
+}
+
+function structure(): string {
+  const p = DEFAULT_CONFIG.prefix;
+  const [theme, policy, defaults, page, target, use] = TOP_KEYWORDS;
+  const [part, variant, state, , ensures, raw] = ITEM_KEYWORDS;
+  const [map] = signatures(specsIn('theme-from'));
+  const rows: [string, string][] = [
+    [`${theme} { … }`, 'create mode: generated theme'],
+    [`${theme} from "tokens.json" format ${alt(TOKEN_FORMATS)} { ${map} }`, 'integrate mode'],
+    [`${policy} { … }`, 'design system rules'],
+    [`${defaults} { ${ensures} { … } }`, 'guarantees of every component'],
+    [`${page} { surface base; text m }`, 'body'],
+    ['<name> { … }', `component, class .${p}<name>`],
+    [`${target} "<selector>" { … }`, 'style an existing selector'],
+    [`${use} "other.vrn"`, ''],
+  ];
+  return `## File
+\`\`\`
+${rows.map(([left, note]) => (note ? `${left}  # ${note}` : left)).join('\n')}
+\`\`\`
+Inside a component: style lines, \`${part} <n> { }\` (.${p}<c>__<n>), \`${variant} <n> { }\` (.${p}<c>--<n>), \`${state} ${alt(STATES)} { }\`, \`${ensures} { }\`, \`${raw} { css }\`. Separate declarations with a newline or \`;\`. Comment: \`# text\`.`;
+}
+
+function vocabulary(): string {
+  const style = specsIn('component').flatMap((spec) => spec.forms.map((form) => `${form.usage}  # ${spec.summary}`));
+  const scales = (Object.keys(SCALES) as ScaleName[]).map((name) => `${name} ${SCALES[name].join(' ')}`);
+  return `## Style (component, part, variant, state, target)
+\`\`\`
+${style.join('\n')}
+\`\`\`
+Scales: ${codes(scales)}. LENGTH (${LENGTH_UNITS.join(' ')}) only where a signature says LENGTH; a literal \`16px\` or \`#333\` elsewhere fails \`only-theme-values\`.
+Theme: ${codes(signatures(specsIn('theme')))}; in fonts: ${codes(signatures(specsIn('fonts')))}.`;
+}
+
+function guarantees(): string {
+  const builtin = Object.values(builtinSet(generateTheme(DEFAULT_THEME).theme)).map((setting) => setting.label);
+  const inEnsures = signatures(specsIn('ensures'));
+  const project = signatures(specsIn('policy', (spec) => spec.contexts.includes('defaults') && !spec.contexts.includes('ensures')));
+  const policyRules = signatures(specsIn('policy', (spec) => !spec.contexts.includes('defaults') || spec.name in POLICY_SCALES)).filter(
+    (usage) => !inEnsures.includes(usage),
+  );
+  return `## Guarantees
+Built in for every component: ${code(builtin.join('; '))}. Other forms: ${codes(inEnsures.filter((usage) => !builtin.includes(usage)))}. Project rules (policy, defaults): ${codes(project)}.
+\`defaults\` replaces them rule by rule. A component may strengthen a rule freely; to weaken or drop one (<rule>: ${alt(RELAXABLE_RULES)}), write \`relax <rule> "<real reason>"\`, only when the behaviour is intended. \`policy\` accepts the guarantees plus ${codes(policyRules)}; it is a floor that \`relax\` cannot lower.`;
+}
+
+function example(): string {
+  const p = DEFAULT_CONFIG.prefix;
+  return `## Example
+\`\`\`vrn
+${EXAMPLE}
+\`\`\`
+HTML: \`<article class="${p}card ${p}card--featured"><h3 class="${p}card__title">\`.`;
+}
+
+function loop(): string {
+  const frequent = FREQUENT.map((c) => `${c.slice('VRN'.length)} ${CATALOG[c].title}`).join(' · ');
+  return `## Loop
+1. Run \`vernis check --format json\` (\`vernis build\`: static checks only, no browser).
+2. Exit ${EXIT_OK}: done. Else apply every edit of \`diagnostics[0].fix[0]\` (\`file\`, \`range\` 1-based with end excluded, \`newText\`), rerun, repeat.
+3. No fix: the \`message\` names the element, the value and the likely cause; edit by hand.
+Never leave \`"<reason>"\` in a \`relax\`: write the real reason, or fix the cause. \`raw { css }\` is the last resort: plain CSS declarations (\`--v-*\` variables allowed), counted in the report, limited by policy, still verified on the rendering.
+Exit codes: ${EXIT_OK} ok · ${EXIT_GUARANTEES} guarantee failed · ${EXIT_USAGE} syntax, schema or config error. Frequent codes (VRN…): ${frequent}.
+Config \`"mode"\`: \`create\` (generated theme, standalone CSS) or \`integrate\` (existing site: \`theme from\`, \`policy\`, \`target\`; CSS in \`@layer\`, no reset).`;
+}
+
+/** The complete SKILL.md, with LF line endings. */
+export function generateSkill(): string {
+  return `${[frontMatter(), intro(), structure(), vocabulary(), guarantees(), example(), loop()].join('\n\n')}\n`;
+}
+
+const invokedDirectly = process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (invokedDirectly) {
+  const text = generateSkill();
+  mkdirSync(dirname(SKILL_FILE), { recursive: true });
+  writeFileSync(SKILL_FILE, text);
+  process.stdout.write(`wrote skill/${SKILL_NAME}/SKILL.md (${text.length} characters, about ${Math.ceil(text.length / 3.5)} tokens)\n`);
+}
