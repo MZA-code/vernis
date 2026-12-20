@@ -123,6 +123,7 @@ Dans un même bloc, la couleur donnée par un rôle de `text` l'emporte sur cell
   :where(input, button, textarea, select) { font: inherit; }
   :where(a) { color: var(--v-accent); text-underline-offset: 0.15em; }
   :where(a[class^="v-"], a[class*=" v-"]) { color: inherit; text-decoration: none; }  /* préfixe de la configuration */
+  :where(button[class^="v-"], button[class*=" v-"]) { background: none; border: 0; padding: 0; color: inherit; text-align: inherit; }
   /* bloc page */
   body {
     background: var(--v-surface-base-bg); color: var(--v-surface-base-fg);
@@ -174,7 +175,7 @@ Dans un même bloc, la couleur donnée par un rôle de `text` l'emporte sur cell
 
 Avec `scheme light`, le bloc sombre n'est pas émis et `color-scheme` vaut `light` ; avec `scheme dark`, les valeurs sombres sont émises directement sur `:root` et `color-scheme` vaut `dark`. Avec `scheme auto`, l'attribut `data-scheme` force un mode, `color-scheme` compris.
 
-Un lien du texte courant prend le rôle `accent` de sa surface et reste souligné (WCAG 1.4.1) ; un lien qui porte une classe du programme hérite de la couleur de son composant, sans soulignement ([D-060](decisions.md)). Le bloc `page` est émis sur `body`, précédé de `font-family: var(--v-font-body)` ; sans bloc `page`, le reset seul est émis. Les blocs `raw` d'un composant vont dans `vernis.raw`, dans l'ordre de la source, sous le sélecteur de l'élément qui les contient.
+Un lien du texte courant prend le rôle `accent` de sa surface et reste souligné (WCAG 1.4.1) ; un lien qui porte une classe du programme hérite de la couleur de son composant, sans soulignement ([D-060](decisions.md)). De même, un `<button>` qui porte une classe du programme perd l'aspect gris du navigateur : son composant lui donne sa surface ([D-063](decisions.md)). Le bloc `page` est émis sur `body`, précédé de `font-family: var(--v-font-body)` ; sans bloc `page`, le reset seul est émis. Les blocs `raw` d'un composant vont dans `vernis.raw`, dans l'ordre de la source, sous le sélecteur de l'élément qui les contient.
 
 ### 3.2 Mode intégration
 

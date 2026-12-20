@@ -20,7 +20,7 @@
     <main id="top">
       <section class="v-hero">
         <h1 class="v-hero__title">Notes that think with you</h1>
-        <div>
+        <div class="v-hero__body">
           <p class="v-hero__lead">Lumen links your notes as you write, surfaces what matters this week and keeps everything readable on any screen.</p>
           <div class="v-hero__actions">
             <a class="v-button" href="#pricing">Start for free</a>
@@ -76,7 +76,7 @@
               <li class="v-plan__feature">Weekly digest</li>
               <li class="v-plan__feature">Shared spaces</li>
             </ul>
-            <a class="v-button" href="#signup">Choose Pro</a>
+            <a class="v-button v-button--on-accent" href="#signup">Choose Pro</a>
           </article>
           <article class="v-plan">
             <h3 class="v-plan__name">Team</h3>
@@ -95,23 +95,25 @@
       <section class="v-section" id="faq">
         <h2 class="v-section__title">Questions</h2>
         <div class="v-faq">
-          <div class="v-faq-item" aria-expanded="true">
-            <button class="v-faq-item__question" type="button" aria-expanded="true">Can I import my existing notes?</button>
+          <details class="v-faq-item" open>
+            <summary class="v-faq-item__question">Can I import my existing notes?</summary>
             <p class="v-faq-item__answer">Yes: Markdown folders, plain text and most note apps can be imported in one step.</p>
-          </div>
-          <div class="v-faq-item">
-            <button class="v-faq-item__question" type="button" aria-expanded="false">Where are my notes stored?</button>
-          </div>
-          <div class="v-faq-item">
-            <button class="v-faq-item__question" type="button" aria-expanded="false">Can I cancel at any time?</button>
-          </div>
+          </details>
+          <details class="v-faq-item">
+            <summary class="v-faq-item__question">Where are my notes stored?</summary>
+            <p class="v-faq-item__answer">On your device first, then encrypted in our European data centers when sync is on.</p>
+          </details>
+          <details class="v-faq-item">
+            <summary class="v-faq-item__question">Can I cancel at any time?</summary>
+            <p class="v-faq-item__answer">Yes. Your notes stay yours: export them as Markdown whenever you want.</p>
+          </details>
         </div>
       </section>
     </main>
   </div>
 
   <footer class="v-site-footer">
-    <div class="v-shell">
+    <div class="v-shell v-site-footer__inner">
       <p class="v-site-footer__brand">Lumen</p>
       <nav class="v-site-footer__links" aria-label="Footer">
         <a class="v-site-footer__link" href="#privacy">Privacy</a>

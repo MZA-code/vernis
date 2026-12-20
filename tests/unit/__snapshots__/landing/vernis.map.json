@@ -48,202 +48,223 @@
       "component": "hero",
       "part": "title"
     },
-    "v-hero__lead": {
+    "v-hero__body": {
       "file": "style/main.vrn",
       "line": 38,
+      "col": 3,
+      "component": "hero",
+      "part": "body"
+    },
+    "v-hero__lead": {
+      "file": "style/main.vrn",
+      "line": 39,
       "col": 3,
       "component": "hero",
       "part": "lead"
     },
     "v-hero__actions": {
       "file": "style/main.vrn",
-      "line": 39,
+      "line": 40,
       "col": 3,
       "component": "hero",
       "part": "actions"
     },
     "v-section": {
       "file": "style/main.vrn",
-      "line": 44,
+      "line": 45,
       "col": 1,
       "component": "section"
     },
     "v-section__title": {
       "file": "style/main.vrn",
-      "line": 47,
+      "line": 48,
       "col": 3,
       "component": "section",
       "part": "title"
     },
     "v-section__intro": {
       "file": "style/main.vrn",
-      "line": 48,
+      "line": 49,
       "col": 3,
       "component": "section",
       "part": "intro"
     },
     "v-features": {
       "file": "style/main.vrn",
-      "line": 51,
+      "line": 52,
       "col": 1,
       "component": "features"
     },
     "v-feature": {
       "file": "style/main.vrn",
-      "line": 53,
+      "line": 54,
       "col": 1,
       "component": "feature"
     },
     "v-feature__icon": {
       "file": "style/main.vrn",
-      "line": 58,
+      "line": 59,
       "col": 3,
       "component": "feature",
       "part": "icon"
     },
     "v-feature__title": {
       "file": "style/main.vrn",
-      "line": 59,
+      "line": 60,
       "col": 3,
       "component": "feature",
       "part": "title"
     },
     "v-feature__body": {
       "file": "style/main.vrn",
-      "line": 60,
+      "line": 61,
       "col": 3,
       "component": "feature",
       "part": "body"
     },
     "v-plans": {
       "file": "style/main.vrn",
-      "line": 65,
+      "line": 66,
       "col": 1,
       "component": "plans"
     },
     "v-plan": {
       "file": "style/main.vrn",
-      "line": 67,
+      "line": 68,
       "col": 1,
       "component": "plan"
     },
     "v-plan__name": {
       "file": "style/main.vrn",
-      "line": 73,
+      "line": 74,
       "col": 3,
       "component": "plan",
       "part": "name"
     },
     "v-plan__price": {
       "file": "style/main.vrn",
-      "line": 74,
+      "line": 75,
       "col": 3,
       "component": "plan",
       "part": "price"
     },
     "v-plan__period": {
       "file": "style/main.vrn",
-      "line": 75,
+      "line": 76,
       "col": 3,
       "component": "plan",
       "part": "period"
     },
     "v-plan__features": {
       "file": "style/main.vrn",
-      "line": 76,
+      "line": 77,
       "col": 3,
       "component": "plan",
       "part": "features"
     },
     "v-plan__feature": {
       "file": "style/main.vrn",
-      "line": 77,
+      "line": 78,
       "col": 3,
       "component": "plan",
       "part": "feature"
     },
     "v-plan--featured": {
       "file": "style/main.vrn",
-      "line": 78,
+      "line": 79,
       "col": 3,
       "component": "plan",
       "variant": "featured"
     },
     "v-badge": {
       "file": "style/main.vrn",
-      "line": 86,
+      "line": 87,
       "col": 1,
       "component": "badge"
     },
     "v-button": {
       "file": "style/main.vrn",
-      "line": 94,
+      "line": 95,
       "col": 1,
       "component": "button"
     },
     "v-button--ghost": {
       "file": "style/main.vrn",
-      "line": 102,
+      "line": 103,
       "col": 3,
       "component": "button",
       "variant": "ghost"
     },
+    "v-button--on-accent": {
+      "file": "style/main.vrn",
+      "line": 105,
+      "col": 3,
+      "component": "button",
+      "variant": "on-accent"
+    },
     "v-faq": {
       "file": "style/main.vrn",
-      "line": 107,
+      "line": 110,
       "col": 1,
       "component": "faq"
     },
     "v-faq-item": {
       "file": "style/main.vrn",
-      "line": 109,
+      "line": 112,
       "col": 1,
       "component": "faq-item"
     },
     "v-faq-item__question": {
       "file": "style/main.vrn",
-      "line": 114,
+      "line": 117,
       "col": 3,
       "component": "faq-item",
       "part": "question"
     },
     "v-faq-item__answer": {
       "file": "style/main.vrn",
-      "line": 115,
+      "line": 118,
       "col": 3,
       "component": "faq-item",
       "part": "answer"
     },
     "v-site-footer": {
       "file": "style/main.vrn",
-      "line": 121,
+      "line": 124,
       "col": 1,
       "component": "site-footer"
     },
+    "v-site-footer__inner": {
+      "file": "style/main.vrn",
+      "line": 127,
+      "col": 3,
+      "component": "site-footer",
+      "part": "inner"
+    },
     "v-site-footer__brand": {
       "file": "style/main.vrn",
-      "line": 125,
+      "line": 128,
       "col": 3,
       "component": "site-footer",
       "part": "brand"
     },
     "v-site-footer__links": {
       "file": "style/main.vrn",
-      "line": 126,
+      "line": 129,
       "col": 3,
       "component": "site-footer",
       "part": "links"
     },
     "v-site-footer__link": {
       "file": "style/main.vrn",
-      "line": 127,
+      "line": 130,
       "col": 3,
       "component": "site-footer",
       "part": "link"
     },
     "v-site-footer__legal": {
       "file": "style/main.vrn",
-      "line": 128,
+      "line": 131,
       "col": 3,
       "component": "site-footer",
       "part": "legal"

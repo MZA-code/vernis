@@ -1,6 +1,7 @@
 /**
- * D-060 and D-061, from the first agent test of the local walkthrough: links take the theme instead
- * of the browser's blue, and `state expanded` also follows `<details open>`.
+ * D-060, D-061 and D-063, from the first agent test of the local walkthrough: links take the theme
+ * instead of the browser's blue, `state expanded` also follows `<details open>`, and a button of the
+ * program loses the browser's grey look.
  */
 import { chromium, type Browser } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -12,6 +13,7 @@ page { surface base; text m }
 nav-link { pad s; text m muted }
 faq { pad m; state expanded { surface raised } }
 banner { pad m; surface accent }
+question { pad y xs; text m strong; interactive }
 `;
 
 const HTML = (css: string) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>T</title><style>${css}</style></head><body>
@@ -21,6 +23,8 @@ const HTML = (css: string) => `<!doctype html><html lang="en"><head><meta charse
 <div class="v-banner"><a id="on-accent" href="#">Offer</a></div>
 <details id="open" class="v-faq" open><summary>Q</summary>A</details>
 <details id="closed" class="v-faq"><summary>Q</summary>A</details>
+<button id="bare-button" type="button">Native</button>
+<button id="classed-button" class="v-question" type="button">Question?</button>
 </body></html>`;
 
 let browser: Browser;
@@ -63,6 +67,15 @@ async function styles(colorScheme: 'light' | 'dark') {
       open: get('open').backgroundColor,
       closed: get('closed').backgroundColor,
       raised: probe(root.getPropertyValue('--v-surface-raised-bg')),
+      fg: probe(root.getPropertyValue('--v-fg')),
+      bareButton: { background: get('bare-button').backgroundColor, border: get('bare-button').borderTopWidth },
+      classedButton: {
+        background: get('classed-button').backgroundColor,
+        border: get('classed-button').borderTopWidth,
+        color: get('classed-button').color,
+        paddingLeft: get('classed-button').paddingLeft,
+        align: get('classed-button').textAlign,
+      },
     };
   });
   await context.close();
@@ -89,5 +102,12 @@ describe.each(['light', 'dark'] as const)('links and details in %s mode', (schem
     const s = await styles(scheme);
     expect(s.open).toBe(s.raised);
     expect(s.closed).not.toBe(s.raised);
+  });
+
+  it('strips the browser look from a button of the program, not from a bare button (D-063)', async () => {
+    const s = await styles(scheme);
+    expect(s.classedButton).toEqual({ background: 'rgba(0, 0, 0, 0)', border: '0px', color: s.fg, paddingLeft: '0px', align: 'start' });
+    expect(s.bareButton.background).not.toBe('rgba(0, 0, 0, 0)');
+    expect(s.bareButton.border).not.toBe('0px');
   });
 });

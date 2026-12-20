@@ -482,3 +482,19 @@ Les décisions D-001 à D-039 proviennent de la revue du 19 décembre 2026 ([`re
   La *skill* passe de 5 739 à 6 022 caractères (environ 1 720 tokens estimés).
 - **Raison** : premier essai avec un agent. `check` était vert alors que la page avait des défauts visibles, trouvés seulement sur les captures ; l'agent l'a fait de lui-même, la *skill* doit en faire la règle. Les trois autres consignes répondent aux trous qu'il a rencontrés, sans nouveau vocabulaire. Le texte reste sous le budget estimé, mais la marge est faible au pire cas de la revue (3 caractères par token : 2 007) : la mesure par l'endpoint devient nécessaire (doc 07, question 29).
 - **Docs touchés** : `skill/vernis-authoring/SKILL.md` (régénérée) ; 06 §10 ; 07 (questions 29, 40 à 43) ; `README.md`.
+
+## D-063 — Un bouton du programme perd l'aspect du navigateur
+- **Date** : 2026-12-20
+- **Décision** : le reset du mode création ajoute `:where(button[class^="<préfixe>"], button[class*=" <préfixe>"]) { background: none; border: 0; padding: 0; color: inherit; text-align: inherit }`. Un `<button>` sans classe du programme garde l'aspect du navigateur.
+- **Raison** : même cause et même règle que pour les liens ([D-060](#d-060--les-liens-prennent-le-thème-pas-le-bleu-du-navigateur)). Dans `examples/landing`, les questions de la FAQ, des `<button>` stylés par une partie sans `surface`, s'affichaient en boutons gris natifs, centrés, bordés, en clair comme en sombre. `check` était vert, car le contraste suffisait. Un élément de composant doit partir nu, comme les autres : son composant lui donne une surface (`surface …`) s'il en veut une. Le `padding: 0` laisse les garanties `tap` mesurer la taille que le composant déclare, pas celle du navigateur.
+- **Docs touchés** : 04 §3.1 ; test `tests/render/links.test.ts` ; instantanés.
+
+## D-064 — `examples/landing` corrigé de ses défauts visibles
+- **Date** : 2026-12-20
+- **Décision** : l'exemple de démonstration est corrigé des défauts visibles sur ses propres captures, à 1440 px en sombre comme à 320 px en clair, alors que `check` était vert :
+  - **hero** : le texte et les boutons sont regroupés dans une partie `body { stack gap l }`, au lieu d'un `<div>` sans mise en page où ils se touchaient ;
+  - **tarifs** : `plan` devient `stack gap m align start`, donc le badge « Most popular » et les boutons gardent leur largeur naturelle ; « Choose Pro » utilise une nouvelle variante `button--on-accent` (`surface base; text m accent`), visible sur la carte d'accent (doc 07, question 31) ;
+  - **FAQ** : `<details>` et `<summary>` remplacent les `<div aria-expanded>` et `<button>` sans comportement, ce qui donne une FAQ qui s'ouvre sans JavaScript ; `state expanded` suit `[open]` ([D-061](#d-061--state-expanded-suit-aussi-details-open)) ;
+  - **pied de page** : la mise en page s'applique au contenu (partie `inner { row wrap gap l align center justify between }` sur le `v-shell`), et non au pied de page, dont le seul enfant était ce conteneur : la marque, les liens et les mentions étaient empilés à toutes les largeurs. Les liens passent en `row wrap gap m`, et `check` a demandé `pad x xs y s` pour que « Terms » fasse 44 px de large (`VRN503`, correction appliquée telle quelle).
+- **Raison** : premier essai avec un agent (doc 07, « premier essai ») : l'agent a trouvé ces défauts sur sa propre page ; notre exemple les avait aussi. C'est la vitrine du projet. Les résultats de E1 restent ceux de la version précédente (voir `experiences.md`).
+- **Docs touchés** : `experiences.md` (E1) ; instantanés de `examples/landing`.

@@ -43,6 +43,14 @@
     text-decoration: none;
   }
 
+  :where(button[class^="v-"], button[class*=" v-"]) {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    text-align: inherit;
+  }
+
   body {
     font-family: var(--v-font-body);
     background: var(--v-surface-base-bg);

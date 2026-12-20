@@ -60,12 +60,18 @@ export function themeLayer(theme: Theme, mode: 'create' | 'integrate' = 'create'
 /**
  * Reset of creation mode (docs/04 §3.1). A link in running text takes the `accent` role of its
  * surface and stays underlined (WCAG 1.4.1); a link that carries a class of the program is styled
- * by its component: it inherits the color around it and loses the underline (D-060).
+ * by its component: it inherits the color around it and loses the underline (D-060). A button of
+ * the program loses the browser's grey look in the same way (D-063).
  */
 export const reset = (prefix: string): Rule[] => [
   ...RESET,
   { selector: ':where(a)', props: [['color', 'var(--v-accent)'], ['text-underline-offset', '0.15em']] },
   { selector: `:where(a[class^="${prefix}"], a[class*=" ${prefix}"])`, props: [['color', 'inherit'], ['text-decoration', 'none']] },
+  // A button of the program starts bare, like any element: its component gives it a surface (D-063).
+  {
+    selector: `:where(button[class^="${prefix}"], button[class*=" ${prefix}"])`,
+    props: [['background', 'none'], ['border', '0'], ['padding', '0'], ['color', 'inherit'], ['text-align', 'inherit']],
+  },
 ];
 
 const RESET: Rule[] = [

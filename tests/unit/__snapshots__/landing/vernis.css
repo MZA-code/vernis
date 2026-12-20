@@ -43,6 +43,14 @@
     text-decoration: none;
   }
 
+  :where(button[class^="v-"], button[class*=" v-"]) {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    text-align: inherit;
+  }
+
   body {
     font-family: var(--v-font-body);
     background: var(--v-surface-base-bg);
@@ -374,6 +382,12 @@
     font-family: var(--v-font-display);
   }
 
+  .v-hero__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--v-space-l);
+  }
+
   .v-hero__lead {
     font-size: var(--v-text-l);
     line-height: var(--v-leading-normal);
@@ -463,6 +477,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--v-space-m);
+    align-items: flex-start;
     padding: var(--v-space-xl);
     background: var(--v-surface-raised-bg);
     color: var(--v-surface-raised-fg);
@@ -614,6 +629,24 @@
     color: var(--v-accent);
   }
 
+  .v-button--on-accent {
+    background: var(--v-surface-base-bg);
+    box-shadow: none;
+    --v-bg: var(--v-surface-base-bg);
+    --v-fg: var(--v-surface-base-fg);
+    --v-muted: var(--v-surface-base-muted);
+    --v-accent: var(--v-surface-base-accent);
+    --v-success: var(--v-surface-base-success);
+    --v-warning: var(--v-surface-base-warning);
+    --v-danger: var(--v-surface-base-danger);
+    --v-border-subtle: var(--v-surface-base-border-subtle);
+    --v-border-strong: var(--v-surface-base-border-strong);
+    --v-ring-offset: -4px;
+    font-size: var(--v-text-m);
+    line-height: var(--v-leading-normal);
+    color: var(--v-accent);
+  }
+
   .v-button:hover {
     box-shadow: var(--v-shadow-1);
   }
@@ -683,9 +716,6 @@
   }
 
   .v-site-footer {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--v-space-l);
     padding-block: var(--v-space-2xl);
     background: var(--v-surface-inverse-bg);
     color: var(--v-surface-inverse-fg);
@@ -702,9 +732,13 @@
     --v-ring-offset: -4px;
   }
 
-  .v-site-footer > * {
-    flex-grow: 1;
-    flex-basis: calc((40rem - 100%) * 999);
+  .v-site-footer__inner {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--v-space-l);
+    align-items: center;
+    justify-content: space-between;
   }
 
   .v-site-footer__brand {
@@ -716,11 +750,13 @@
 
   .v-site-footer__links {
     display: flex;
-    flex-direction: column;
-    gap: var(--v-space-xs);
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--v-space-m);
   }
 
   .v-site-footer__link {
+    padding-inline: var(--v-space-xs);
     padding-block: var(--v-space-s);
     font-size: var(--v-text-s);
     line-height: var(--v-leading-normal);

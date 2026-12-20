@@ -35,6 +35,7 @@ hero {
   switch at 48rem gap xl
   pad y 3xl
   part title { text 4xl strong font display }
+  part body  { stack gap l }
   part lead  { text l muted; measure 40ch }
   part actions { row wrap gap s }
 }
@@ -65,7 +66,7 @@ feature {
 plans { grid min 18rem gap l }
 
 plan {
-  stack gap m
+  stack gap m align start
   pad xl
   surface raised
   radius l
@@ -100,6 +101,8 @@ button {
   interactive
   state hover { lift }
   variant ghost { surface none; border subtle; text m accent }
+  # On an accent surface (featured plan), an accent button would not stand out (doc 07, question 31).
+  variant on-accent { surface base; text m accent }
 }
 
 # FAQ
@@ -119,11 +122,11 @@ faq-item {
 # Footer
 
 site-footer {
-  switch at 40rem gap l
   pad y 2xl
   surface inverse
+  part inner { row wrap gap l align center justify between }
   part brand { text l strong font display }
-  part links { stack gap xs }
-  part link  { pad y s; text s muted; interactive }
+  part links { row wrap gap m }
+  part link  { pad x xs y s; text s muted; interactive }
   part legal { text xs muted }
 }
