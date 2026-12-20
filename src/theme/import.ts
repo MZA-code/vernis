@@ -14,7 +14,7 @@ import { MAP_ROLES, MAP_SCALES } from '../schema/keywords.js';
 import { SCALES } from '../schema/scales.js';
 import { LEVEL_RATIO } from '../guarantees/values.js';
 import { declarations, elements, ownerName } from '../guarantees/walk.js';
-import { closest } from '../util/text.js';
+import { closest, isAbsolutePath, leavesProject } from '../util/text.js';
 import { contrast, type Color } from './color.js';
 import { SURFACES, SURFACE_ROLES, TEXT_ROLES, shadows, tokens as generatedTokens, type ImportedTheme, type SchemeColors, type SurfaceName, type SurfaceRole, type TextRole, type Theme } from './generate.js';
 import { DEFAULT_THEME } from './params.js';
@@ -48,7 +48,14 @@ interface Mapped {
 
 export function importTheme(node: ThemeFromNode, nodes: readonly TopNode[], host: SourceHost): ImportResult {
   const diagnostics: Diagnostic[] = [];
+  if (isAbsolutePath(node.file)) {
+    diagnostics.push(diagnostic('VRN302', `\`theme from\` needs a path relative to the .vrn file that declares it, got the absolute path \`${node.file}\`.`, { span: node.fileSpan }));
+    return { diagnostics };
+  }
   const path = posix.normalize(posix.join(posix.dirname(node.span.file), node.file));
+  if (leavesProject(path)) {
+    diagnostics.push(diagnostic('VRN213', `\`theme from "${node.file}"\` leaves the folder of vernis.config.json (${path}): the map and the report will name a path outside the project.`, { span: node.fileSpan }));
+  }
   const text = host.readFile(path);
   if (text === undefined) {
     diagnostics.push(

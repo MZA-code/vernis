@@ -2,6 +2,7 @@ import { posix } from 'node:path';
 import type { TopNode, UseNode } from '../parser/ast.js';
 import { parse } from '../parser/parser.js';
 import { diagnostic, replaceFix, type Diagnostic } from '../schema/diagnostics.js';
+import { isAbsolutePath, leavesProject } from '../util/text.js';
 import { freeName, validateFile } from './validate.js';
 
 /** Reads source files; paths are relative to the config directory, with `/` separators. */
@@ -61,7 +62,15 @@ export function loadProgram(entry: string, host: SourceHost): LoadedProgram {
         result.diagnostics.push(diagnostic('VRN201', `\`use\` needs a path ending in \`.vrn\`, got \`${node.path}\`.`, { span: node.pathSpan }));
         continue;
       }
-      visit(posix.normalize(posix.join(posix.dirname(path), node.path)), node);
+      if (isAbsolutePath(node.path)) {
+        result.diagnostics.push(diagnostic('VRN201', `\`use\` needs a path relative to the file that contains it, got the absolute path \`${node.path}\`.`, { span: node.pathSpan }));
+        continue;
+      }
+      const target = posix.normalize(posix.join(posix.dirname(path), node.path));
+      if (leavesProject(target)) {
+        result.diagnostics.push(diagnostic('VRN213', `\`use "${node.path}"\` leaves the folder of vernis.config.json (${target}): the map and the report will name a path outside the project.`, { span: node.pathSpan }));
+      }
+      visit(target, node);
     }
     stack.pop();
     done.add(path);

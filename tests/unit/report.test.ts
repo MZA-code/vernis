@@ -57,11 +57,20 @@ describe('text format', () => {
     for (const [i, start] of headers.entries()) expect(ends[i]! - start).toBeLessThanOrEqual(3);
   });
 
-  it('shows the message of a render diagnostic that has no fix', () => {
+  it('shows the whole message of a render diagnostic without fix when it is one sentence', () => {
     const d = contrastExample();
     d.fix = [];
+    d.message = 'Contrast of card could not be measured (gradient, image or overlapping element) at 320px: check the screenshot.';
     const lines = formatText(makeReport([d], CHECK_SUMMARY)).split('\n');
     expect(lines[2]).toBe(`  ${d.message}`);
+  });
+
+  it('shows only the advice of a render diagnostic without fix, not the measurement again (R-027)', () => {
+    const d = contrastExample();
+    d.fix = [];
+    d.message = 'Text contrast 3.8 of card.body is below 4.5 at 320px. Its background comes from the page CSS or an ancestor: give it a surface.';
+    const lines = formatText(makeReport([d], CHECK_SUMMARY)).split('\n');
+    expect(lines[2]).toBe('  Its background comes from the page CSS or an ancestor: give it a surface.');
   });
 
   it('names the pages when several were checked, and "every width" when all failed', () => {

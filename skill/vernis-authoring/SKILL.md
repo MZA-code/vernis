@@ -46,7 +46,7 @@ Theme: `hue 0..360` · `mood neutral|warm|cool|vivid|muted` · `contrast AA|AAA`
 `stack` stretches children; `stack align start` keeps badges narrow. Bare `<a>`: accent, underlined; `<a class="v-…">`: its component's style.
 
 ## Guarantees
-Built in for every component: `contrast AA; fits 320..1920; tap >= 44px; text >= xs; only-theme-values; reduced-motion`. Other forms: `contrast >= N` · `contrast AA|AAA` · `fits MIN..MAX` · `tap >= LENGTH` · `text >= SIZE|LENGTH` · `relax <rule> "<reason>"`. Project rules (policy, defaults): `css-budget BYTES` · `known-classes` · `focus-visible`.
+Built in for every component: `contrast AA; fits 320..1920; tap >= 44px; text >= xs; only-theme-values; reduced-motion`. Other forms: `contrast >= N` · `contrast AAA` · `fits MIN..MAX` · `tap >= LENGTH` · `text >= SIZE|LENGTH` · `relax <rule> "<reason>"`. Project rules (policy, defaults): `css-budget BYTES` · `known-classes` · `focus-visible`.
 `defaults` replaces them rule by rule. A component may strengthen a rule freely; to weaken or drop one (<rule>: contrast|fits|tap|text|only-theme-values|reduced-motion), write `relax <rule> "<real reason>"`, only when the behaviour is intended. `policy` accepts the guarantees plus `text|space|radius|surface|color only <values…>` · `text|space|radius|surface|color <value> only in <components…>` · `raw max N`; it is a floor that `relax` cannot lower.
 
 ## Example
@@ -86,4 +86,4 @@ HTML: `<article class="v-card v-card--featured"><h3 class="v-card__title">`.
 4. Exit 0 is a floor: look at `--screenshots shots` (320, 1440 px) before calling it done.
 Never leave `"<reason>"` in a `relax`: write the real reason, or fix the cause. `raw { css }` is the last resort: plain CSS declarations (`--v-*` variables allowed), counted in the report, limited by policy, still verified on the rendering.
 Exit codes: 0 ok · 1 guarantee failed · 2 syntax, schema or config error. Frequent codes (VRN…): 200 unknown keyword in this context · 201 invalid argument · 210 relax without reason, or weakening without relax · 400 literal value instead of a theme value · 500 insufficient contrast · 502 content overflows · 503 tap target too small · 600 value not allowed by policy.
-Config `"mode"`: `create` (generated theme, standalone CSS) or `integrate` (existing site: `theme from`, `policy`, `target`; CSS in `@layer`, no reset).
+Config `"mode"`: `create` (generated theme, standalone CSS) or `integrate` (existing site: `theme from`, `policy`, `target`; CSS in `@layer`, no reset). `"pages"`: the HTML checked; each must link `"out"` (`dist/vernis.css`).

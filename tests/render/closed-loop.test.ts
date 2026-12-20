@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Diagnostic } from '../../src/schema/diagnostics.js';
+import { isUsageError, type Diagnostic } from '../../src/schema/diagnostics.js';
 import { applyFix, buildFixture, identity, listFixtures, position, type Fixture } from '../fixtures.js';
 import { checkFixture } from './helpers.js';
 
@@ -7,13 +7,22 @@ import { checkFixture } from './helpers.js';
  * Closed loop of J6 (docs/06 §5 and §6.1): for every fixture marked `closedLoop`, apply every edit
  * of the first fix of the first diagnostic, run the pipeline again (build for syntax and static
  * fixtures, check for render fixtures), and verify that this diagnostic is gone and that no new
- * error appeared.
+ * diagnostic appeared, warnings included: a fix that trades an error for a warning is no fix (R-010).
+ * After a usage error (exit 2), the pipeline had stopped: only new errors count, the warnings of the
+ * later stages were not computed before.
  */
 const all = listFixtures();
 const cases = all.filter((f) => f.expected.closedLoop);
 
 const run = (fixture: Fixture, files: Record<string, string> = {}): Promise<Diagnostic[]> | Diagnostic[] =>
   fixture.kind === 'render' ? checkFixture(fixture.dir, files) : buildFixture(fixture.dir, files);
+
+/** Diagnostics of `after` not in `before`; warnings only if `before` went through the whole pipeline. */
+function added(before: readonly Diagnostic[], after: readonly Diagnostic[]): Diagnostic[] {
+  const known = new Set(before.map(identity));
+  const stopped = before.some((d) => d.severity === 'error' && isUsageError(d.code));
+  return after.filter((d) => !known.has(identity(d)) && (d.severity === 'error' || !stopped));
+}
 
 describe('closed loop', { timeout: 180_000 }, () => {
   it('marks every fixture whose first diagnostic has a fix', async () => {
@@ -41,9 +50,8 @@ describe('closed loop', { timeout: 180_000 }, () => {
     const context = JSON.stringify({ fix: fix!.label, files, after: after.map(position) });
     // The diagnostic is gone…
     expect(after.filter((d) => identity(d) === identity(first)).map(position), context).toEqual([]);
-    // …and no new error appeared.
-    const known = new Set(before.map(identity));
-    expect(after.filter((d) => d.severity === 'error' && !known.has(identity(d))).map(position), context).toEqual([]);
+    // …and no new diagnostic appeared: error, or warning when the pipeline had not stopped.
+    expect(added(before, after).map(position), context).toEqual([]);
   });
 
   // The other suggestions of docs/04 §4 apply too: `switch at …` for a row, another surface for contrast.
@@ -57,6 +65,6 @@ describe('closed loop', { timeout: 180_000 }, () => {
     expect(fix.label).toMatch(label);
     const after = await run(fixture, applyFix(fixture.dir, fix));
     expect(after.filter((d) => identity(d) === identity(before[0]!)).map(position)).toEqual([]);
-    expect(after.filter((d) => d.severity === 'error').map(position)).toEqual([]);
+    expect(added(before, after).map(position)).toEqual([]);
   });
 });

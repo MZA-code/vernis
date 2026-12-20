@@ -22,7 +22,8 @@ export type ValueType =
   /** A scale step; a literal LENGTH (or HEX for ROLE) is accepted too and flagged by `only-theme-values`. */
   | { t: 'scale'; scale: ScaleName }
   | { t: 'enum'; values: readonly string[] }
-  | { t: 'length'; units?: readonly string[] }
+  /** `px` bounds apply to px and rem (16px per rem), R-008. */
+  | { t: 'length'; units?: readonly string[]; minPx?: number; maxPx?: number }
   | { t: 'number'; min?: number; max?: number; integer?: boolean }
   | { t: 'ratio' }
   | { t: 'range' }
@@ -233,7 +234,7 @@ export const KEYWORDS: readonly KeywordSpec[] = [
   kw('mood', ['theme'], [free('mood neutral|warm|cool|vivid|muted', [{ kind: 'value', name: 'mood', type: oneOf('neutral', 'warm', 'cool', 'vivid', 'muted'), required: true }])], 'Accent saturation and gray tint.', 'mood vivid'),
   kw('contrast', ['theme'], [free('contrast AA|AAA', [{ kind: 'value', name: 'level', type: oneOf('AA', 'AAA'), required: true }])], 'Contrast level guaranteed by construction.', 'contrast AA'),
   kw('scale', ['theme'], [free('scale 1.1..1.5', [{ kind: 'value', name: 'scale', type: { t: 'number', min: 1.1, max: 1.5 }, required: true }])], 'Type scale ratio.', 'scale 1.25'),
-  kw('base', ['theme'], [free('base LENGTH (px or rem)', [{ kind: 'value', name: 'base', type: { t: 'length', units: ['px', 'rem'] }, required: true }])], 'Size of text `m`.', 'base 16px'),
+  kw('base', ['theme'], [free('base LENGTH (px or rem)', [{ kind: 'value', name: 'base', type: { t: 'length', units: ['px', 'rem'], minPx: 10, maxPx: 32 }, required: true }])], 'Size of text `m` (10 to 32px).', 'base 16px'),
   kw('density', ['theme'], [free('density compact|comfy|airy', [{ kind: 'value', name: 'density', type: oneOf('compact', 'comfy', 'airy'), required: true }])], 'Spacing scale.', 'density comfy'),
   kw('radius', ['theme'], [free('radius sharp|soft|round', [{ kind: 'value', name: 'radius', type: oneOf('sharp', 'soft', 'round'), required: true }])], 'Radius scale.', 'radius soft'),
   kw('fonts', ['theme'], [free('fonts { body …; display …; mono … }', [{ kind: 'value', name: 'fonts', type: { t: 'block', context: 'fonts' }, required: true }])], 'Font families.', 'fonts { body system; display "Fraunces" }'),

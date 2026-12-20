@@ -22,6 +22,11 @@ const generated = generateSkill();
 const TOKEN_LIMIT = 2600;
 const CHARS_PER_TOKEN = 2.35;
 const ESTIMATE_LIMIT = TOKEN_LIMIT;
+/**
+ * Measuring sends SKILL.md to the API: only on request (`npm run skill:tokens`, which sets
+ * VERNIS_COUNT_TOKENS=1), never because a key happens to be in the environment (R-022).
+ */
+const COUNT = process.env['VERNIS_COUNT_TOKENS'] === '1';
 const API_KEY = process.env['ANTHROPIC_API_KEY'];
 
 const words = (text: string) => new Set(text.match(/[A-Za-z0-9][A-Za-z0-9-]*/g) ?? []);
@@ -57,7 +62,8 @@ describe('agent skill', () => {
     expect(description).toMatch(/\bUse when\b/);
   });
 
-  it.runIf(API_KEY)(`stays under ${TOKEN_LIMIT} tokens (Anthropic token counting endpoint)`, async () => {
+  it.runIf(COUNT)(`stays under ${TOKEN_LIMIT} tokens (Anthropic token counting endpoint)`, async () => {
+    expect(API_KEY, 'VERNIS_COUNT_TOKENS=1 needs ANTHROPIC_API_KEY (in .env)').toBeDefined();
     const response = await fetch('https://api.anthropic.com/v1/messages/count_tokens', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': API_KEY!, 'anthropic-version': '2026-10-21' },
@@ -68,7 +74,7 @@ describe('agent skill', () => {
     expect(tokens).toBeLessThan(TOKEN_LIMIT);
   });
 
-  it.skipIf(API_KEY)(`stays under the estimated budget without an API key (characters / ${CHARS_PER_TOKEN} <= ${ESTIMATE_LIMIT})`, () => {
+  it.skipIf(COUNT)(`stays under the estimated budget without measuring (characters / ${CHARS_PER_TOKEN} <= ${ESTIMATE_LIMIT})`, () => {
     expect(generated.length / CHARS_PER_TOKEN).toBeLessThanOrEqual(ESTIMATE_LIMIT);
   });
 

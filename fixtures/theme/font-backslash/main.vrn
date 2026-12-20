@@ -1,0 +1,3 @@
+# R-006: a font name ending with a backslash stays one closed CSS string (was VRN903).
+theme { fonts { body "Evil\\" } }
+card { pad m }

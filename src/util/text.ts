@@ -37,3 +37,12 @@ export function orList(items: readonly string[]): string {
   if (quoted.length <= 1) return quoted.join('');
   return `${quoted.slice(0, -1).join(', ')} or ${quoted[quoted.length - 1]}`;
 }
+
+/** Code-point order, independent of the system locale (principle 11, D-047 point 5). */
+export const compareText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
+/** True for an absolute path, POSIX or Windows (`/x`, `\\x`, `C:/x`): `use` and `theme from` take relative paths (R-023). */
+export const isAbsolutePath = (path: string): boolean => /^([\\/]|[A-Za-z]:)/.test(path);
+
+/** True for a normalized POSIX path that leaves the configuration folder (`../x`). */
+export const leavesProject = (path: string): boolean => path === '..' || path.startsWith('../');

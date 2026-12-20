@@ -144,6 +144,20 @@ describe('program loading', () => {
     ]);
   });
 
+  it('refuses absolute use paths and warns when a path leaves the project (R-023)', () => {
+    const program = loadProgram('style/main.vrn', host({
+      'style/main.vrn': 'use "/etc/x.vrn"\nuse "C:/x.vrn"\nuse "../../shared.vrn"\nmain { stack }',
+      '../shared.vrn': 'shared { stack }',
+    }));
+    expect(program.diagnostics.map((d) => [d.code, d.severity, d.source?.line])).toEqual([
+      ['VRN201', 'error', 1],
+      ['VRN201', 'error', 2],
+      ['VRN213', 'warning', 3],
+    ]);
+    expect(program.diagnostics[2]!.message).toContain('(../shared.vrn)');
+    expect(program.files).toEqual(['style/main.vrn', '../shared.vrn']);
+  });
+
   it('reports a missing entry file without a position', () => {
     const [d] = loadProgram('nope.vrn', host({})).diagnostics;
     expect(d).toMatchObject({ code: 'VRN205' });

@@ -61,6 +61,8 @@ interface Fix { label: string; result?: string; edits: { file: string; range: { 
 | `contexts` | les contextes où il est admis, avec une signature par contexte | résolution (`VRN200`, `VRN209`) |
 | `args` | arguments positionnels et clés, typés (`SPACE`, `SIZE`, `RADIUS`, `ROLE`, `SURFACE`, `LENGTH`, énumération…), facultatifs ou non, valeur par défaut | parseur, résolution (`VRN201`, `VRN202`), suggestions |
 | `emit` | fonction qui produit les déclarations CSS (pour les mots-clés de style) | compilation |
+
+Écart consigné ([D-067](decisions.md)) : `emit` n'est pas un champ du schéma. L'émission vit dans `src/compile/emit.ts`, aiguillée par le nom du mot-clé : elle dépend du thème et des préfixes, que le schéma ignore, et le schéma reste ainsi importable sans le compilateur (parseur, *skill*). Un test vérifie que chaque mot-clé de style a une émission.
 | `summary` | une ligne **courte** en anglais (elle entre dans le budget de la *skill*, [D-049](decisions.md)) | doc, skill |
 | `example` | un exemple court qui doit s'analyser (vérifié par un test) | doc, skill, tests |
 | `since` | `0` ou `1` (`1` → `VRN105`) | parseur |

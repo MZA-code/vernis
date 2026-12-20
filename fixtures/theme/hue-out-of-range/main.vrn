@@ -1,0 +1,3 @@
+# R-007: an invalid theme parameter is VRN300, a usage error (exit 2, nothing written), with the nearest valid value as fix.
+theme { hue 360.5 }
+card { pad m }

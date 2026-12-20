@@ -56,6 +56,8 @@ Le CSS produit ne dépend d'aucune bibliothèque. Toute dépendance supplémenta
 
 ## 4. Organisation du dépôt
 
+Organisation réelle, qui remplace le découpage prévu (`src/checks/static`, `src/checks/render`, `src/verify/`, `tests/snapshots/`) : les garanties statiques vivent avec la résolution des garanties, et la vérification de rendu forme un seul module ([D-067](decisions.md)).
+
 ```text
 vernis/
 ├── CLAUDE.md
@@ -66,12 +68,15 @@ vernis/
 │   ├── parser/              # lexer, parseur, AST, erreurs de syntaxe
 │   ├── resolve/             # use, theme from, policy, defaults, valeurs effectives des garanties
 │   ├── theme/               # générateur et import de thèmes
-│   ├── compile/             # programme résolu → CSS, vernis.map.json
-│   ├── checks/
-│   │   ├── static/          # only-theme-values, reduced-motion, budget, focus-visible, politiques
-│   │   └── render/          # contrast, fits, tap, text-min, known-classes (scripts injectés)
-│   ├── verify/              # serveur de pages, orchestration Playwright, regroupement, suggestions
+│   ├── compile/             # programme résolu → CSS (émission par mot-clé dans emit.ts), vernis.map.json
+│   ├── guarantees/          # valeurs effectives, garanties statiques (only-theme-values, reduced-motion, budget, focus-visible, politiques)
+│   ├── check/               # serveur de pages, Playwright, sonde injectée, axe-core, regroupement, corrections de rendu, audit, régression
+│   ├── fix/                 # application des corrections (modifications de texte)
 │   ├── report/              # formats texte et JSON
+│   ├── skill/               # génération de la skill depuis le schéma
+│   ├── util/                # texte, PNG
+│   ├── build.ts             # pipeline statique (build)
+│   ├── config.ts
 │   └── cli.ts
 ├── skill/vernis-authoring/SKILL.md   # généré depuis src/schema
 ├── examples/
@@ -79,7 +84,10 @@ vernis/
 │   └── ds-integration/      # mode intégration (tokens DTCG + CSS existant)
 ├── fixtures/                # cas pilotés par les données (§6)
 ├── experiments/             # briefs, sources et scripts des expériences (§8)
+├── scripts/                 # déterminisme entre OS, mesure de la skill
 └── tests/
+    ├── unit/                # sans navigateur ; instantanés dans unit/__snapshots__/
+    └── render/              # avec Chromium
 ```
 
 ## 5. Jalons
@@ -146,7 +154,7 @@ Les briefs, les sources produites et les scripts de comptage vivent dans `experi
 
 ## 9. Budget de la *skill*
 
-Moins de 2 600 tokens, mesurés avec le tokenizer de `claude-opus-5-5` ([D-065](decisions.md) ; la cible initiale de 2 000 reposait sur l'estimation `caractères / 3.5`, fausse de près de 50 % pour ce texte). Le test de J8 mesure avec l'endpoint de comptage de l'API Anthropic (gratuit) si `ANTHROPIC_API_KEY` est défini : `node --env-file=.env node_modules/vitest/vitest.mjs run tests/unit/skill.test.ts`, la clé restant dans `.env`, ignoré par git. Sinon, il estime `caractères / 2.35`, le rapport mesuré sur la *skill* elle-même (2,37) arrondi à la baisse, et exige la même limite.
+Moins de 2 600 tokens, mesurés avec le tokenizer de `claude-opus-5-5` ([D-065](decisions.md) ; la cible initiale de 2 000 reposait sur l'estimation `caractères / 3.5`, fausse de près de 50 % pour ce texte). Le test de J8 mesure avec l'endpoint de comptage de l'API Anthropic (gratuit, mais il envoie `SKILL.md` à l'API) seulement sur demande : `npm run skill:tokens` le lance avec `VERNIS_COUNT_TOKENS=1` et la clé de `.env`, ignoré par git. Une clé présente dans l'environnement ne suffit pas : `npm test` n'appelle jamais l'API ([D-067](decisions.md)). Sinon, il estime `caractères / 2.35`, le rapport mesuré sur la *skill* elle-même (2,37) arrondi à la baisse, et exige la même limite.
 
 Le test (`tests/unit/skill.test.ts`) appelle l'endpoint avec le `fetch` de Node (modèle `claude-opus-5-5`, *skill* entière en un message utilisateur), sans dépendance supplémentaire. Pour tenir le budget, la *skill* donne les signatures et les résumés du schéma, pas les exemples de chaque mot-clé, et seulement les codes de diagnostic les plus fréquents ; ce qui en est exclu est listé au doc 07, question 28 ([D-049](decisions.md)).
 
@@ -159,5 +167,5 @@ Le test (`tests/unit/skill.test.ts`) appelle l'endpoint avec le `fetch` de Node 
 - [x] Le test en boucle fermée de J6 passe.
 - [x] Le CSS produit est déterministe (à l'octet près, y compris entre Windows, macOS et Linux) et sans dépendance. *Vérifié par la CI de [D-056](decisions.md) : mêmes empreintes sous Ubuntu, macOS et Windows, sortie normale et minifiée (premier passage vert le 20 décembre 2026, commit `aca49f6`).*
 - [x] Le mode intégration ne modifie pas le rendu de la page existante hors de la fonctionnalité et des `target`.
-- [x] La *skill* fait moins de 2 600 tokens ([D-065](decisions.md)). *Mesurée le 20 décembre 2026 par l'endpoint de comptage : 2 543 tokens (6 022 caractères). La cible initiale, 2 000 tokens, n'avait jamais été tenue : la version de J8 mesure 2 427 tokens, pour 1 640 estimés.*
+- [x] La *skill* fait moins de 2 600 tokens ([D-065](decisions.md)). *Mesurée le 20 décembre 2026 par l'endpoint de comptage : 2 543 tokens (6 022 caractères), puis 2 574 après [D-067](decisions.md). La cible initiale, 2 000 tokens, n'avait jamais été tenue : la version de J8 mesure 2 427 tokens, pour 1 640 estimés.*
 - [x] Les résultats de E1, E2 et E3 sont documentés ([`experiences.md`](experiences.md)).

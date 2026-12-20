@@ -440,4 +440,29 @@ Puis, à la demande de l'humain :
 | R-003 | corrigé | Sélecteur de `target` validé : liste de sélecteurs complète, sans `{`, `}` ni `;` hors chaînes, analysable par Lightning CSS ; sinon `VRN201` à la position de la chaîne, avec la correction qui ne garde que le sélecteur ([D-054](decisions.md)). Fixtures `schema/target-selector-injection` et `schema/target-selector-invalid`. |
 | R-004 | corrigé | Une restriction `only` de la `policy` refuse aussi les valeurs littérales, même relâchées (`VRN600`, cran permis le plus proche en correction) ; la correction de `VRN400` ne propose plus de valeur refusée par la `policy` ([D-055](decisions.md)). Fixture `policy/relaxed-literal`. |
 
-Restent ouverts : les constats mineurs R-006 à R-020 et les suggestions R-022 à R-027.
+Restaient ouverts les constats mineurs R-006 à R-020 et les suggestions R-022 à R-027, traités le 20 décembre 2026 à la demande de l'humain ([D-067](decisions.md)) :
+
+| Constat | État | Correction |
+|---|---|---|
+| R-006 | corrigé | `\` puis `"` échappés dans le nom de police. Fixture `theme/font-backslash`. |
+| R-007 | corrigé | `VRN300` est une erreur d'usage (code 2, pipeline arrêté) ; la borne la plus proche en correction. Fixture `theme/hue-out-of-range`. |
+| R-008 | corrigé | `base` de 10 à 32 px ; `ratio` à terme nul refusé. Fixtures `theme/base-out-of-range`, `schema/ratio-zero`. |
+| R-009 | corrigé | Marge de 0.05 au doc 04 §2.2, organisation réelle au doc 06 §4, absence de `emit` au doc 08 §3 (avec un test d'émission par mot-clé), `@types/culori` consigné. |
+| R-010 | corrigé | `raw` d'un ancêtre désigné, sans surface proposée ; jamais `raised` ; la boucle fermée échoue sur un avertissement nouveau. Fixture `contrast/raw-color-on-ancestor`. |
+| R-011 | corrigé | Toute la déclaration est supprimée. Fixture `focus-visible/outline-shorthand`. |
+| R-012 | corrigé | Seconde passe réduite au rattachement des sélecteurs ; 6 pages à la fois : 12,0 s au lieu de 15,0 s sur 10 pages × 6 largeurs × 2 modes (axe-core domine le temps). |
+| R-013 | corrigé | Commentaires ignorés, vraie règle `@media` exigée. Fixture `reduced-motion/comment-only`. |
+| R-014 | corrigé | `--` et `__` interdits dans les noms (`VRN201`). Fixture `schema/class-name-collision`. |
+| R-015 | corrigé | Chemin relatif au dossier courant, avec des `/`. |
+| R-016 | corrigé | `compareText` partagé. |
+| R-017 | corrigé | `--v-fg` lu sur l'élément par la sonde. Test `tests/unit/render-fixes.test.ts`. |
+| R-018 | corrigé | `result` calculé depuis les crans ; mesure combinée dans le message ; largeur fixe portée au seuil. Fixture `tap/fixed-width`. |
+| R-019 | corrigé | Test du catalogue du doc 04 ; test de `VRN902` (option interne `executablePath`). |
+| R-020 | corrigé | Le seuil du grand texte entre dans « plus strict » (doc 03 §1). |
+| R-021 | déjà corrigé | D-051. |
+| R-022 | corrigé | `npm run skill:tokens` seulement (`VERNIS_COUNT_TOKENS=1`). |
+| R-023 | corrigé | Chemin absolu refusé ; `VRN213` hors du projet. |
+| R-024 | déjà corrigé | D-058. |
+| R-025 | corrigé | Doublon retiré, ligne `pages` ajoutée ; 2 574 tokens mesurés (budget 2 600, D-065). |
+| R-026 | corrigé | Contexte de la forme indiqué, correction `ensures { … }`. Fixture `schema/guarantee-outside-ensures`. |
+| R-027 | corrigé | Troisième ligne réduite à l'indication. |

@@ -98,7 +98,7 @@ node dist/cli.js check --config examples/ds-integration/vernis.config.json     #
 
 ### Pour les agents
 
-La *skill* [`skill/vernis-authoring/SKILL.md`](skill/vernis-authoring/SKILL.md) (2 543 tokens mesurés avec le tokenizer de Claude Opus 5.5) donne à un agent le vocabulaire, les signatures et la boucle de travail. Elle est générée depuis `src/schema/` (`npm run skill`), source unique des mots-clés et des codes de diagnostic.
+La *skill* [`skill/vernis-authoring/SKILL.md`](skill/vernis-authoring/SKILL.md) (2 574 tokens mesurés avec le tokenizer de Claude Opus 5.5) donne à un agent le vocabulaire, les signatures et la boucle de travail. Elle est générée depuis `src/schema/` (`npm run skill`), source unique des mots-clés et des codes de diagnostic.
 
 ## Garanties vérifiées en v0
 
@@ -167,6 +167,7 @@ npm run test:render    # avec Chromium
 npm test               # tout
 npm run build          # compile le CLI dans dist/
 npm run skill          # régénère skill/vernis-authoring/SKILL.md
+npm run skill:tokens   # mesure la skill avec l'endpoint de comptage (clé dans .env ; npm test ne le fait jamais)
 node scripts/determinism.mjs   # après build : sortie des exemples identique aux instantanés
 ```
 

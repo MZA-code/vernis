@@ -14,6 +14,7 @@ import { TEXT_ROLES, type Theme } from '../theme/generate.js';
 import type { Guarantees } from './resolve.js';
 import type { GuaranteeSet } from './values.js';
 import { lengthToPx, stepToPx } from './values.js';
+import { compareText } from '../util/text.js';
 import { declarations, elements, ownerFields, ownerName, rawBlocks, type Element } from './walk.js';
 
 export interface StaticInput {
@@ -134,10 +135,18 @@ function rawUsage(raw: RawBlock, element: Element): Diagnostic {
 }
 
 const MOTION = /(^|[\s;{])((?:transition|animation)(?:-[a-z-]+)?)\s*:\s*([^;}]*)/g;
+const REDUCED_MOTION_RULE = /@media[^{]*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)/;
+
+/** The raw CSS with every comment replaced by spaces (line breaks kept), so that offsets still map to the source (R-013). */
+function withoutComments(css: string): string {
+  return css.replace(/\/\*[\s\S]*?(?:\*\/|$)/g, (comment) => comment.replace(/[^\r\n]/g, ' '));
+}
 
 function motion(raw: RawBlock, element: Element): Diagnostic[] {
-  if (raw.css.includes('prefers-reduced-motion')) return [];
-  for (const match of raw.css.matchAll(MOTION)) {
+  const css = withoutComments(raw.css);
+  // Only a real `@media (prefers-reduced-motion: reduce)` rule counts, not the words in a comment (R-013).
+  if (REDUCED_MOTION_RULE.test(css)) return [];
+  for (const match of css.matchAll(MOTION)) {
     const value = match[3]!.trim();
     if (value === 'none' || value === '0s' || value === '0ms') continue;
     const offset = match.index + match[1]!.length;
@@ -168,17 +177,24 @@ function reducedMotionFix(raw: RawBlock): Fix {
   return { label: 'Neutralize motion under prefers-reduced-motion', edits: [{ file: raw.span.file, range: { start: at, end: at }, newText: `${indent}${rule}\n` }] };
 }
 
-const OUTLINE_REMOVED = /(^|[\s;{])(outline(?:-style|-width)?\s*:\s*(?:none|0(?:px)?)\s*(?:!important\s*)?;?)/g;
+/** An `outline`, `outline-style` or `outline-width` declaration, up to and including its `;`. */
+const OUTLINE = /(^|[\s;{])(outline(?:-style|-width)?)\s*:\s*([^;}]*)(;?)/g;
 
 function focusRemoved(raw: RawBlock, element: Element): Diagnostic[] {
   const result: Diagnostic[] = [];
-  for (const match of raw.css.matchAll(OUTLINE_REMOVED)) {
+  for (const match of withoutComments(raw.css).matchAll(OUTLINE)) {
+    const value = match[3]!.replace(/!important/i, '').trim();
+    const words = value.split(/\s+/);
+    const removes = match[2] === 'outline-style' ? value === 'none' : match[2] === 'outline-width' ? /^0(px)?$/.test(value) : words.some((w) => w === 'none' || /^0(px)?$/.test(w));
+    if (!removes) continue;
+    // The fix removes the whole declaration, `outline: 0 solid red;` included (R-011).
     const offset = match.index + match[1]!.length;
-    const span = rawSpan(raw, offset, offset + match[2]!.length);
+    const span = rawSpan(raw, offset, match.index + match[0].length);
+    const text = `${match[2]}: ${value}`;
     result.push(
-      diagnostic('VRN405', `\`${match[2]!.replace(/;$/, '')}\` in raw CSS removes the focus ring that \`interactive\` gives ${ownerName(element)}.`, {
+      diagnostic('VRN405', `\`${text}\` in raw CSS removes the focus ring that \`interactive\` gives ${ownerName(element)}.`, {
         span,
-        fix: [replaceFix(`Remove ${match[2]!.replace(/;$/, '')}`, span, '')],
+        fix: [replaceFix(`Remove ${text}`, span, '')],
         ...ownerFields(element),
       }),
     );
@@ -359,7 +375,7 @@ function cssBudget(input: StaticInput): Diagnostic | undefined {
   const size = gzipSync(Buffer.from(input.minified), { level: 9 }).length;
   if (size <= budget.bytes) return undefined;
   const heaviest = Object.entries(input.componentBytes ?? {})
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .sort((a, b) => b[1] - a[1] || compareText(a[0], b[0]))
     .slice(0, 3)
     .map(([name, bytes]) => `${name} (${bytes} bytes)`);
   const list = heaviest.length > 0 ? ` Heaviest components (uncompressed): ${heaviest.join(', ')}.` : '';

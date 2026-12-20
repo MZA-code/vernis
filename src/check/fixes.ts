@@ -46,14 +46,29 @@ function rawSets(body: Block, properties: readonly string[]): boolean {
 
 // ------------------------------------------------------------ tap
 
-/** `tap`: the smallest `pad` that reaches the threshold, from the measured size and padding. */
+/**
+ * `tap`: the smallest `pad` that reaches the threshold, from the measured size and padding. A
+ * fixed `width` does not grow with the padding (border-box): it is the width that changes then.
+ * `result` is the size the chosen steps give, not the threshold (R-018).
+ */
 export function tapFixes(source: ElementSource, theme: Theme, measured: { width: number; height: number; padding: [number, number, number, number] }, min: number): RenderFix[] {
   const [top, right, bottom, left] = measured.padding;
+  const widthDecl = find(source.body, 'width');
+  const widthArg = widthDecl ? matchArgs(widthDecl, source.context)?.args.find((a) => a.slot === 'width') : undefined;
+  const fixedWidth = widthArg && typeof widthArg.value === 'string' && widthArg.value !== 'fill' && widthArg.value !== 'fit' ? widthArg : undefined;
   const needY = measured.height < min ? Math.max(top, bottom) + (min - measured.height) / 2 : undefined;
-  const needX = measured.width < min ? Math.max(left, right) + (min - measured.width) / 2 : undefined;
+  const needX = measured.width < min && !fixedWidth ? Math.max(left, right) + (min - measured.width) / 2 : undefined;
   const y = needY === undefined ? undefined : spaceAtLeast(theme, needY);
   const x = needX === undefined ? undefined : spaceAtLeast(theme, needX);
   if ((needY !== undefined && !y) || (needX !== undefined && !x)) return [];
+  // The size each axis will have: the content box plus twice the chosen step.
+  const grown = (size: number, before: number, after: number, step: string | undefined): number => (step === undefined ? size : size - before - after + 2 * (stepToPx(theme, 'space', step) ?? 0));
+  const widthEdit = fixedWidth && measured.width < min ? replaceFix('', fixedWidth.span, `${Math.ceil(min)}px`).edits : [];
+  const newWidth = widthEdit.length > 0 ? Math.ceil(min) : grown(measured.width, left, right, x);
+  const result = `${Math.round(newWidth)}×${Math.round(grown(measured.height, top, bottom, y))}px`;
+  if (y === undefined && x === undefined) {
+    return widthEdit.length > 0 ? [{ fix: { label: `Replace \`width ${fixedWidth!.value as string}\` with \`width ${Math.ceil(min)}px\``, result, edits: widthEdit }, at: widthDecl!.span }] : [];
+  }
   const decl = find(source.body, 'pad');
   // Keep what the declaration already sets on the axis that is large enough.
   const values = decl ? matchArgs(decl, source.context)?.values : undefined;
@@ -65,9 +80,12 @@ export function tapFixes(source: ElementSource, theme: Theme, measured: { width:
   const newX = x ?? keep('x');
   const newY = y ?? keep('y');
   const text = newX !== undefined && newY !== undefined ? (newX === newY ? `pad ${newX}` : `pad x ${newX} y ${newY}`) : newY !== undefined ? `pad y ${newY}` : `pad x ${newX!}`;
-  const result = `about ${Math.round(Math.max(measured.width, min))}×${Math.round(Math.max(measured.height, min))}px`;
-  if (decl) return [{ fix: { ...replaceFix(`Replace \`${declText(decl)}\` with \`${text}\``, decl.span, text), result }, at: decl.span }];
-  return [{ fix: { label: `Add \`${text}\``, result, edits: [insertAfterBrace(source.body, text)] } }];
+  const also = widthEdit.length > 0 ? ` and \`width ${Math.ceil(min)}px\`` : '';
+  if (decl) {
+    const fix = replaceFix(`Replace \`${declText(decl)}\` with \`${text}\`${also}`, decl.span, text);
+    return [{ fix: { ...fix, result, edits: [...fix.edits, ...widthEdit] }, at: decl.span }];
+  }
+  return [{ fix: { label: `Add \`${text}\`${also}`, result, edits: [insertAfterBrace(source.body, text), ...widthEdit] } }];
 }
 
 // ------------------------------------------------------------ text >=
@@ -100,32 +118,39 @@ export function declaredSizeReaches(source: ElementSource, theme: Theme, min: nu
 export interface ContrastSample {
   scheme: 'light' | 'dark';
   background?: string;
+  /** Computed `--v-fg` on the element: what `text … fg` gives there, a parent surface included (R-017). */
+  fg?: string;
 }
 
 /**
  * `contrast`: (1) the role `fg` instead of a weaker role, with the contrast it gives on every
  * measured background; (2) a surface on the element, whose roles the theme guarantees, closest to
- * the measured background. A fix is kept only if its computed contrast reaches `min` everywhere.
+ * the measured background, among the flat ones (no shadow). A fix is kept only if its computed
+ * contrast reaches `min` everywhere. `options.surface: false` leaves out (2): the colors come
+ * from the raw block of an ancestor, which a surface here would only hide (R-010).
  */
-export function contrastFixes(source: ElementSource, theme: Theme, samples: readonly ContrastSample[], min: number): RenderFix[] {
+export function contrastFixes(source: ElementSource, theme: Theme, samples: readonly ContrastSample[], min: number, options: { surface?: boolean } = {}): RenderFix[] {
   const fixes: RenderFix[] = [];
   const decl = find(source.body, 'text');
   const roleArg = decl ? matchArgs(decl, source.context)?.args.find((a) => a.slot === 'role') : undefined;
   const role = roleArg && !isLiteral(roleArg.value) ? (String(roleArg.value) as TextRole) : undefined;
   const surface = surfaceOf(source);
-  const backgrounds = samples.flatMap((s) => (s.background && parse(s.background) ? [{ scheme: s.scheme, bg: parse(s.background)! }] : []));
+  const backgrounds = samples.flatMap((s) => (s.background && parse(s.background) ? [{ scheme: s.scheme, bg: parse(s.background)!, fg: s.fg ? parse(s.fg) : undefined }] : []));
 
   // 1. A more contrasted role, measured against the real backgrounds.
   if (decl && roleArg && role && role !== 'fg' && backgrounds.length === samples.length && backgrounds.length > 0) {
-    const ratio = Math.min(...backgrounds.map(({ scheme, bg }) => wcagContrast(css(theme[scheme].surfaces[surface ?? 'base'].fg), bg)));
+    // The fg the element really gets (its own surface, else the nearest parent's); the theme's when not measured.
+    const ratio = Math.min(...backgrounds.map(({ scheme, bg, fg }) => wcagContrast(fg ?? css(theme[scheme].surfaces[surface ?? 'base'].fg), bg)));
     if (ratio >= min) fixes.push({ fix: { ...replaceFix(`Use role fg instead of ${role}`, roleArg.span, 'fg'), result: `contrast ${round(ratio)}` }, at: decl.span });
   }
 
   // 2. Another surface: the theme guarantees its roles, unless raw CSS overrides the colors.
-  if (!find(source.body, 'surface') && !rawSets(source.body, ['background', 'background-color', 'color']) && backgrounds.length > 0) {
+  if (options.surface !== false && !find(source.body, 'surface') && !rawSets(source.body, ['background', 'background-color', 'color']) && backgrounds.length > 0) {
     const worst = backgrounds[0]!;
     const distance = differenceEuclidean('oklch');
-    const candidates = SURFACES.filter((s) => s !== 'accent' || role === undefined || role === 'fg');
+    // `raised` adds a shadow, a visible change beyond the colors (and a new VRN501 over its neighbors):
+    // the flat surfaces guarantee the same roles (R-010).
+    const candidates = SURFACES.filter((s) => s !== 'raised' && (s !== 'accent' || role === undefined || role === 'fg'));
     let best: { surface: SurfaceName; d: number } | undefined;
     for (const candidate of candidates) {
       const d = distance(parse(css(theme[worst.scheme].surfaces[candidate].bg)) as CuloriColor, worst.bg);

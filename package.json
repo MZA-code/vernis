@@ -17,7 +17,8 @@
     "test": "vitest run --passWithNoTests",
     "test:unit": "vitest run tests/unit/ --passWithNoTests",
     "test:render": "vitest run tests/render/ --passWithNoTests",
-    "skill": "npm run build && node dist/skill/generate.js"
+    "skill": "npm run build && node dist/skill/generate.js",
+    "skill:tokens": "node scripts/skill-tokens.mjs"
   },
   "devDependencies": {
     "@types/culori": "4.0.1",

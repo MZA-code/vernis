@@ -4,6 +4,7 @@
  * given a fix when one is known.
  */
 import { mkdirSync, readFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { join, relative, resolve, sep } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { chromium, type Browser, type BrowserContext } from 'playwright';
@@ -35,6 +36,8 @@ export interface CheckInput {
   compiled?: { css: string; map: SourceMap; nodes: readonly TopNode[]; theme: Theme; guarantees: Guarantees };
   /** Guarantees used by `vernis audit` for every element. */
   auditSet?: GuaranteeSet;
+  /** Internal, not a CLI option: the Chromium executable, to test `VRN902` (doc 07, question 20; R-019). */
+  executablePath?: string;
 }
 
 export interface CheckSummary {
@@ -60,7 +63,10 @@ interface Failure {
   score: number;
   measured: string | number;
   expected: string;
-  message: (where: string) => string;
+  /** `group`: every failure of the group, for a measure merged over it (`tap`). */
+  message: (where: string, group: Failure[]) => string;
+  /** The measure merged over the group, when the fix is computed from it (`tap`, R-018). */
+  measuredOf?: (group: Failure[]) => string;
   /** Fixes computed from every failure of the group (same rule, same source element), best first. */
   fix?: (group: Failure[]) => RenderFix[];
   /** Appended to the message when no fix is found: where the cause probably is. */
@@ -71,13 +77,23 @@ interface Failure {
   overflow?: ProbeResult['overflow'][number];
   /** Background read by axe-core, for the contrast fix. */
   background?: string;
+  /** Computed `--v-fg` on the element, for the contrast fix. */
+  fg?: string;
   /** Unknown class (known-classes), grouped by class rather than by owner. */
   cls?: string;
 }
 
+/** Smallest width × smallest height of a group of `tap` failures. */
+const tapSize = (group: readonly Failure[]): string =>
+  `${round(Math.min(...group.map((f) => f.tap!.width)))}×${round(Math.min(...group.map((f) => f.tap!.height)))}px`;
+
 const NO_OWN_CLASS = ' The element has no class of its own: give it a part (or a component class) so that a fix can target it.';
 
-const CONCURRENCY = 4;
+/**
+ * Pages open at once: 6, fewer on a machine with fewer cores. The output does not depend on it
+ * (observations are sorted back into their order). 10 pages × 6 widths × 2 modes: 15 s with 4, 12 s with 6 (R-012).
+ */
+const CONCURRENCY = Math.max(2, Math.min(6, availableParallelism()));
 
 export async function runChecks(input: CheckInput): Promise<CheckResult> {
   const { config, compiled } = input;
@@ -104,7 +120,7 @@ export async function runChecks(input: CheckInput): Promise<CheckResult> {
   try {
     if (needsServer) server = await startServer(rootDir, overrides);
     try {
-      browser = await chromium.launch();
+      browser = await chromium.launch(input.executablePath ? { executablePath: input.executablePath } : {});
     } catch (error) {
       diagnostics.push(diagnostic('VRN902', `Chromium could not start (${firstLine(error)}). Install it with "npx playwright install chromium".`));
       return { diagnostics, summary };
@@ -164,6 +180,7 @@ interface ContrastNode {
   failsAA: boolean;
   failsAAA: boolean;
   background?: string;
+  fg?: string;
 }
 
 /** Everything that depends on the compiled program: owners, guarantees, sources, fixes. */
@@ -269,14 +286,15 @@ class Context {
         }
       }
       const selectors = [...nodes.keys(), ...incomplete];
-      const owners = (await tab.evaluate(probe, { ...this.params, selectors })).owners;
+      const { owners, fgs } = await tab.evaluate(probe, { ...this.params, selectors });
       observation.contrast = [];
       observation.incomplete = [];
       selectors.forEach((selector, i) => {
         const item = owners[i];
         if (!item) return;
         const node = nodes.get(selector);
-        if (node) observation.contrast!.push({ item, ...node });
+        const fg = fgs[i];
+        if (node) observation.contrast!.push({ item, ...node, ...(fg ? { fg } : {}) });
         else observation.incomplete!.push(item);
       });
 
@@ -303,6 +321,8 @@ class Context {
     fields: { component?: string; part?: string; variant?: string };
     source?: { file: string; line: number; col: number };
     element?: ElementSource;
+    /** For a part: its component, then the variant on it, whose raw blocks its colors may come from (R-010). */
+    ancestors?: { name: string; element: ElementSource }[];
     name: string;
   } {
     const compiled = this.input.compiled;
@@ -314,7 +334,15 @@ class Context {
       const fields = { component: entry.component, ...(entry.part ? { part: entry.part } : {}), ...(variant ? { variant } : {}) };
       const element = this.sources.get(owner.cls);
       const name = entry.part ? `${entry.component}.${entry.part}` : entry.component;
-      return { set, key: `class:${owner.cls}`, fields, source: { file: entry.file, line: entry.line, col: entry.col }, ...(element ? { element } : {}), name };
+      const ancestors: { name: string; element: ElementSource }[] = [];
+      if (entry.part) {
+        for (const [cls, other] of Object.entries(compiled.map.classes)) {
+          if (other.component !== entry.component || other.part || (other.variant && other.variant !== variant)) continue;
+          const source = this.sources.get(cls);
+          if (source) ancestors.push({ name: other.variant ? `${entry.component} (variant ${other.variant})` : entry.component, element: source });
+        }
+      }
+      return { set, key: `class:${owner.cls}`, fields, source: { file: entry.file, line: entry.line, col: entry.col }, ...(element ? { element } : {}), ...(ancestors.length > 0 ? { ancestors } : {}), name };
     }
     if (owner?.target !== undefined) {
       const target = compiled.map.targets[owner.target]!;
@@ -376,7 +404,9 @@ class Context {
           score: Math.min(t.width, t.height),
           measured: `${round(t.width)}×${round(t.height)}px`,
           expected: `>= ${min}px`,
-          message: (where) => `Tap target of ${owner.name} is ${round(t.width)}×${round(t.height)}px, below ${min}px${where}.`,
+          // Width and height are each the smallest of the group: the fix is computed from them (R-018).
+          message: (where, group) => `Tap target of ${owner.name} is ${tapSize(group)}, below ${min}px${where}.`,
+          measuredOf: tapSize,
           tap: t,
           hint: t.owner?.direct ? ' Its size comes from a raw block or the page CSS.' : NO_OWN_CLASS,
           fix: (group) => {
@@ -418,6 +448,7 @@ class Context {
         if (!contrast) continue;
         const fails = contrast.level === 'AAA' ? node.failsAAA : contrast.level === 'AA' ? node.failsAA : node.ratio < contrast.ratio;
         if (!fails) continue;
+        const rawAncestor = owner.element && !rawSetsColors(owner.element) && !surfaceOf(owner.element) ? owner.ancestors?.find((a) => rawSetsColors(a.element)) : undefined;
         failures.push({
           ...base,
           code: 'VRN500',
@@ -427,15 +458,19 @@ class Context {
           expected: `>= ${contrast.level === undefined ? contrast.ratio : `${contrast.ratio} (${contrast.level}, 3 for large text${contrast.level === 'AAA' ? ': 4.5' : ''})`}`,
           message: (where) => `Text contrast ${round(node.ratio)} of ${owner.name} is below ${contrast.ratio}${where}.`,
           ...(node.background ? { background: node.background } : {}),
+          ...(node.fg ? { fg: node.fg } : {}),
           fix: (group) => {
             if (!owner.element || !theme) return [];
             // Worst sample first: the surface fix is chosen for it.
-            const samples = [...group].sort((a, b) => a.score - b.score).map((f) => ({ scheme: f.scheme, ...(f.background ? { background: f.background } : {}) }));
-            return contrastFixes(owner.element, theme, samples, contrast.ratio);
+            const samples = [...group].sort((a, b) => a.score - b.score).map((f) => ({ scheme: f.scheme, ...(f.background ? { background: f.background } : {}), ...(f.fg ? { fg: f.fg } : {}) }));
+            // Colors set by the raw block of an ancestor: a surface here would only hide the cause (R-010).
+            return contrastFixes(owner.element, theme, samples, contrast.ratio, { surface: !rawAncestor });
           },
           hint: owner.element && rawSetsColors(owner.element)
             ? ' Its colors come from a raw block: use a surface and a text role instead.'
-            : owner.element && surfaceOf(owner.element)
+            : rawAncestor
+              ? ` Its colors come from the raw block of ${rawAncestor.name}: use a surface and a text role there instead.`
+              : owner.element && surfaceOf(owner.element)
               ? ` It declares \`surface ${surfaceOf(owner.element)}\`, whose text roles the theme guarantees: the measured colors are not the compiled ones. Look for page CSS that overrides its color or background, and check that the page loads the compiled CSS (a link to ${this.input.config.out}, or "inject": true).`
               : ' Its background comes from the page CSS or an ancestor: give it a surface, or a more contrasted text role.',
         });
@@ -513,14 +548,14 @@ class Context {
         : undefined;
       const span = htmlSource ?? fixes[0]?.at ?? elementSpan;
       const hint = fixes.length === 0 && this.input.compiled ? (worst.hint ?? '') : '';
-      const d = diagnostic(worst.code, `${worst.message(where)}${hint}`, {
+      const d = diagnostic(worst.code, `${worst.message(where, list)}${hint}`, {
         ...(span ? { span } : {}),
         fix: fixes.map((f) => f.fix),
         ...(cls ? {} : owner.fields),
       });
       d.where = { pages, selector: worst.item.selector, viewports, schemes };
       d.occurrences = list.length;
-      d.measured = worst.measured;
+      d.measured = worst.measuredOf?.(list) ?? worst.measured;
       d.expected = worst.expected;
       diagnostics.push(d);
     }

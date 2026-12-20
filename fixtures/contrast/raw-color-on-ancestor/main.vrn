@@ -1,0 +1,9 @@
+# R-010: the part is unreadable because of the raw block of its component; the message names it, no surface is proposed.
+page { surface base; text m }
+
+card {
+  pad m
+  stack gap s
+  raw { color: #9ab; }
+  part title { text l strong }
+}

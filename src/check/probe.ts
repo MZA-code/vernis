@@ -17,7 +17,10 @@ export interface ProbeParams {
   wholePage: boolean;
   /** Only text smaller than this is reported (px). */
   textMax: number;
-  /** Selectors returned by axe-core, to attribute to their owner. */
+  /**
+   * Selectors returned by axe-core: the probe then only attributes them to their owner and measures
+   * nothing else (the second pass of a visit, R-012).
+   */
   selectors?: string[];
 }
 
@@ -55,6 +58,8 @@ export interface ProbeResult {
   seen: string[];
   /** Owners of `params.selectors`, in the same order. */
   owners: (ProbeItem | null)[];
+  /** Computed `--v-fg` of each of `params.selectors` (the text role `fg` there), for the contrast fix (R-017). */
+  fgs: (string | null)[];
 }
 
 export function probe(params: ProbeParams): ProbeResult {
@@ -110,6 +115,27 @@ export function probe(params: ProbeParams): ProbeResult {
     const owner = ownerOf(element);
     return { ...(owner ? { owner } : {}), inScope: params.wholePage || owner !== undefined, selector: selectorOf(element) };
   };
+
+  if (params.selectors) {
+    const owners = params.selectors.map((selector) => {
+      let element: Element | null = null;
+      try {
+        element = document.querySelector(selector);
+      } catch {
+        element = null;
+      }
+      return element ? item(element) : null;
+    });
+    const fgs = params.selectors.map((selector) => {
+      try {
+        const element = document.querySelector(selector);
+        return element ? getComputedStyle(element).getPropertyValue('--v-fg').trim() || null : null;
+      } catch {
+        return null;
+      }
+    });
+    return { page: { scrollWidth: 0, clientWidth: 0 }, overflow: [], tap: [], text: [], unknown: [], seen: [], owners, fgs };
+  }
 
   /** A length of a computed `clip-path: inset(…)`, in px against `size` (percentages included). */
   const insetLength = (token: string, size: number): number =>
@@ -229,16 +255,6 @@ export function probe(params: ProbeParams): ProbeResult {
     }
   }
 
-  const owners = (params.selectors ?? []).map((selector) => {
-    let element: Element | null = null;
-    try {
-      element = document.querySelector(selector);
-    } catch {
-      element = null;
-    }
-    return element ? item(element) : null;
-  });
-
   return {
     page: { scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth },
     overflow,
@@ -246,6 +262,7 @@ export function probe(params: ProbeParams): ProbeResult {
     text,
     unknown,
     seen: [...seen].sort(),
-    owners,
+    owners: [],
+    fgs: [],
   };
 }

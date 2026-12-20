@@ -127,6 +127,15 @@ describe('integrate mode build', () => {
     expect(invalid.diagnostics[0]!.message).toContain('not valid JSON');
   });
 
+  it('refuses an absolute token path (VRN302) and warns when it leaves the project (VRN213, R-023)', () => {
+    const absolute = run({ 'main.vrn': HEAD.replace('../tokens.json', '/etc/tokens.json') });
+    expect(absolute.diagnostics.map((d) => [d.code, d.source?.line, d.source?.col])).toEqual([['VRN302', 1, 12]]);
+    expect(absolute.diagnostics[0]!.message).toContain('absolute path `/etc/tokens.json`');
+    const outside = run({ 'main.vrn': HEAD, '../tokens.json': DTCG });
+    expect(outside.diagnostics.map((d) => [d.code, d.severity])).toEqual([['VRN213', 'warning']]);
+    expect(outside.css).toBeDefined();
+  });
+
   it('checks the kind of a mapped token and the format of the source (VRN302)', () => {
     const files = { 'main.vrn': `${HEAD.replace('../', '').replace('}', '  map spacing.m -> danger\n  map "--brand" -> success\n}')}`, 'tokens.json': DTCG };
     const messages = run(files).diagnostics.map((d) => `${d.code} ${d.message}`);

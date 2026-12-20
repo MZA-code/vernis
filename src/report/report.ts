@@ -1,5 +1,6 @@
 /** Text and JSON reports (docs/04 §5). Messages are in English (D-001). */
 import { isUsageError, type Diagnostic } from '../schema/diagnostics.js';
+import { compareText } from '../util/text.js';
 
 /** A guarantee relaxed with `relax <rule> "<reason>"`: the reason is part of the report (docs/03 §1). */
 export interface RelaxedEntry {
@@ -29,7 +30,6 @@ export interface Report {
 export const MAX_DIAGNOSTICS = 20;
 
 /** Code-point order, independent of the locale (determinism). */
-const compareText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 /** Deterministic order: errors first, then occurrences (desc), file, line, column, code. */
 export function sortDiagnostics(diagnostics: readonly Diagnostic[]): Diagnostic[] {
@@ -100,8 +100,15 @@ function andList(items: readonly string[]): string {
  *       fix: Use role fg instead of muted (contrast 7.1)
  *
  * Line 2 is the measurement for render guarantees, the message otherwise. Line 3 is the first fix;
- * without a fix, a render diagnostic shows its message there (it says where to look).
+ * without a fix, a render diagnostic shows there what its message adds to the measurement (the
+ * advice after its first sentence), or the whole message when it is a single sentence (R-027).
  */
+/** What a render message says after its first sentence (the measurement, already on line 2); the whole message if nothing. */
+function advice(message: string): string {
+  const end = /[.?!]\s+(?=\S)/.exec(message);
+  return end ? message.slice(end.index + end[0].length) : message;
+}
+
 export function formatText(report: Report): string {
   const lines: string[] = [];
   const { pages, viewports, schemes } = report.summary;
@@ -119,7 +126,7 @@ export function formatText(report: Report): string {
     }
     const fix = d.fix[0];
     if (fix) lines.push(`  fix: ${fix.label}${fix.result ? ` (${fix.result})` : ''}`);
-    else if (d.where) lines.push(`  ${d.message}`);
+    else if (d.where) lines.push(`  ${advice(d.message)}`);
   }
   const { errors, warnings, truncated, out, bytes, outsideScope, relaxed } = report.summary;
   if (typeof out === 'string') lines.push(`wrote ${out} (${String(bytes)} bytes)`);

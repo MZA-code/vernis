@@ -1,0 +1,7 @@
+# R-013: the words prefers-reduced-motion in a comment do not neutralize the transition.
+card {
+  pad m
+  raw {
+    /* prefers-reduced-motion handled elsewhere */ transition: opacity 200ms ease;
+  }
+}

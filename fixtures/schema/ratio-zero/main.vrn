@@ -1,0 +1,2 @@
+# R-008: a ratio with a zero term is refused.
+media { ratio 0/0 }

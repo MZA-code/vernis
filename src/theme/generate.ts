@@ -235,7 +235,8 @@ export function tokens(params: ThemeParams): ThemeTokens {
 }
 
 function fontStack(choice: FontChoice, fallback: string): string {
-  return 'system' in choice ? fallback : `"${choice.name.replace(/"/g, '\\"')}", ${fallback}`;
+  // Backslash first, then quote: `"Evil\\"` must stay one closed CSS string (R-006).
+  return 'system' in choice ? fallback : `"${choice.name.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}", ${fallback}`;
 }
 
 /** Number text without trailing zeros: 1.5625, 0.8, 1. */

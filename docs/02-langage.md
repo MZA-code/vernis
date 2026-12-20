@@ -62,7 +62,7 @@ Le **programme** est l'ensemble des fichiers atteints depuis `entry` (configurat
 
 ### `use`
 
-- Le chemin est relatif au fichier qui contient le `use`, avec l'extension `.vrn` obligatoire et `/` comme séparateur.
+- Le chemin est relatif au fichier qui contient le `use`, avec l'extension `.vrn` obligatoire et `/` comme séparateur. Un chemin absolu (`/x.vrn`, `C:/x.vrn`) produit `VRN201` ; un chemin qui sort du dossier de la configuration, l'avertissement `VRN213` : la map et le rapport citeraient un chemin hors du projet ([D-067](decisions.md)). Même règle pour `theme from` (`VRN302` pour un chemin absolu).
 - Les fichiers sont développés en **profondeur d'abord**, à l'endroit du `use`. Un fichier déjà inclus n'est pas inclus deux fois.
 - Un cycle (`a` inclut `b` qui inclut `a`) est une erreur (`VRN206`), comme un fichier introuvable (`VRN205`).
 - Un composant défini deux fois dans le programme est une erreur (`VRN203`), même dans deux fichiers différents.
@@ -127,6 +127,8 @@ Un élément placé ailleurs produit `VRN209` ; une `part` surchargée par un `v
 
 Un composant ne peut pas porter le nom d'un bloc ou d'un mot-clé du langage (`theme`, `policy`, `defaults`, `page`, `target`, `use`, `part`, `variant`, `state`, `ensures`, `raw`, `when`, `explore`, ni aucun mot-clé du schéma comme `stack`, `text`, `grid`, `center`…). Sinon : `VRN204`, avec un nom de remplacement suggéré (`text` → `text-block`).
 
+Un nom de composant, de partie ou de variante ne contient ni `--` ni `__`, qui séparent variantes et parties dans les classes : le composant `a--b` produirait la classe de la variante `b` de `a`. Sinon : `VRN201`, avec le nom où chaque suite de `-` ou de `_` devient un seul `-` ([D-067](decisions.md)).
+
 ## 5. Échelles du thème
 
 | Échelle | Valeurs |
@@ -168,7 +170,7 @@ Les déclarations des tableaux ci-dessous sont autorisées dans les contextes `c
 | `border none\|subtle\|strong` | bordure de 1px dans la couleur de bordure de la surface courante |
 | `width fill\|fit\|LENGTH` | largeur (`inline-size`) : `100%`, `fit-content` ou une longueur |
 | `min LENGTH` · `max LENGTH` | largeur minimale et maximale (`min-inline-size`, `max-inline-size`) |
-| `ratio N/N` | proportions fixes |
+| `ratio N/N` | proportions fixes (deux termes non nuls) |
 
 ### Texte
 
@@ -237,7 +239,7 @@ Tous les paramètres sont facultatifs. Sans bloc `theme` (et sans `theme from`),
 | `mood` | `neutral` `warm` `cool` `vivid` `muted` | `neutral` | saturation de l'accent et teinte des gris (doc 04 §2.2) |
 | `contrast` | `AA` `AAA` | `AA` | niveau de contraste garanti par construction |
 | `scale` | nombre entre 1.1 et 1.5, ex. `1.2`, `1.25`, `1.333` | `1.25` | ratio de l'échelle typographique |
-| `base` | `LENGTH` en `px` ou `rem` | `16px` | taille du texte `m` |
+| `base` | `LENGTH` en `px` ou `rem`, de 10 à 32 px (1rem = 16px) | `16px` | taille du texte `m` |
 | `density` | `compact` `comfy` `airy` | `comfy` | échelle des espacements |
 | `radius` | `sharp` `soft` `round` | `soft` | échelle des arrondis |
 | `fonts { body …; display …; mono … }` | `system` ou un nom de police entre guillemets | `system` partout | familles de polices |

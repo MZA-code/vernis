@@ -1,0 +1,8 @@
+# R-011: the fix removes the whole declaration, not `outline: 0 ` alone (which left `solid red;` and broke the CSS).
+button {
+  pad x l y s
+  interactive
+  raw {
+    outline: 0 solid red;
+  }
+}

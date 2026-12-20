@@ -87,6 +87,7 @@ export function validateFile(ast: FileAst): Diagnostic[] {
         }
         break;
       case 'component': {
+        v.className('component', node.name, node.nameSpan);
         if (RESERVED_NAMES.has(node.name)) {
           const replacement = `${node.name}-block`;
           v.report('VRN204', `\`${node.name}\` is a reserved word and cannot name a component. Rename it, for example \`${replacement}\`.`, node.nameSpan, [
@@ -162,6 +163,7 @@ class Validator {
     }
     switch (item.type) {
       case 'part':
+        this.className('part', item.name, item.nameSpan);
         if (context === 'variant' && !scope.parts?.has(item.name)) {
           this.unknownPart(item.name, item.nameSpan, scope);
         }
@@ -169,6 +171,7 @@ class Validator {
         this.block(item.body, 'part', scope);
         break;
       case 'variant':
+        this.className('variant', item.name, item.nameSpan);
         this.duplicate(item.type, item.name, item.nameSpan, seen);
         this.block(item.body, 'variant', { ...scope, variant: item.span });
         break;
@@ -203,6 +206,18 @@ class Validator {
       fix.push({ label: `Declare part ${name} in component ${scope.component}`, edits: [{ file: span.file, range: { start: at, end: at }, newText: `${' '.repeat(scope.variant.start.col - 1)}part ${name} { }\n` }] });
     }
     this.report('VRN208', `${message} Declare \`part ${name} { … }\` in the component first.`, span, fix);
+  }
+
+  /**
+   * `--` and `__` separate the parts and variants of a class (`v-card__title`, `v-card--featured`):
+   * a name that contains them could produce the class of another element (R-014).
+   */
+  className(kind: 'component' | 'part' | 'variant', name: string, span: Span): void {
+    if (!/--|__/.test(name)) return;
+    const replacement = name.replace(/-{2,}|_{2,}/g, '-');
+    this.report('VRN201', `\`${name}\` cannot name a ${kind}: \`--\` and \`__\` separate variants and parts in class names, so it could produce the class of another element.`, span, [
+      replaceFix(`Rename to ${replacement}`, span, replacement),
+    ]);
   }
 
   private duplicate(kind: string, name: string, span: Span, seen: Map<string, Span>): void {
@@ -256,7 +271,8 @@ class Validator {
   }
 }
 
-type Accept = { ok: true; value: unknown } | { ok: false; message?: string };
+/** A failure may carry the nearest valid value, used as the fix (a number or length out of its range: R-007, R-008). */
+type Accept = { ok: true; value: unknown } | { ok: false; message?: string; replacement?: string };
 
 /** A value matched to a slot: a scale step, an enum value, a number, a flag (`true`), a list… */
 export type ArgValue = unknown;
@@ -331,7 +347,30 @@ class ArgMatcher {
   private fail(code: DiagnosticCode, message: string, span: Span, fix: Diagnostic['fix'] = []): void {
     this.failed = true;
     const themed = (this.context === 'theme' || this.context === 'fonts') && code === 'VRN201' ? 'VRN300' : code;
-    this.v.report(themed, message, span, fix);
+    const elsewhere = this.elsewhere();
+    this.v.report(themed, `${message}${elsewhere.hint}`, span, fix.length > 0 ? fix : elsewhere.fix);
+  }
+
+  /**
+   * When the arguments pick a form of the same keyword in another context (`text >= 14px` is a
+   * guarantee of `ensures`), says where it belongs, as VRN209 does for a misplaced keyword (R-026).
+   */
+  private elsewhere(): { hint: string; fix: Diagnostic['fix'] } {
+    const texts = this.decl.args.map((arg) => (arg.kind === 'BLOCK' ? '{' : arg.text));
+    // A form is picked by its `match`, or else by its leading literal (`>=`).
+    const picks = (form: Form): boolean => (form.match ? form.match(texts) : form.slots[0]?.kind === 'literal' && form.slots[0].text === texts[0]);
+    const others = KEYWORDS.filter((spec) => spec.name === this.spec.name && spec !== this.spec && spec.forms.some(picks));
+    if (others.length === 0) return { hint: '', fix: [] };
+    const form = others[0]!.forms.find(picks)!;
+    const names = [...new Set(others.flatMap((spec) => spec.contexts))].map((c) => CONTEXT_NAMES[c]);
+    const where = names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}` : names[0];
+    const hint = ` \`${form.usage}\` belongs in ${where}.`;
+    // In a component or a target, the guarantee can stay where it is, inside an `ensures` block.
+    const contexts = others.flatMap((spec) => spec.contexts);
+    if (!contexts.includes('ensures') || !ALLOWED_ITEMS[this.context]?.has('ensures')) return { hint, fix: [] };
+    const text = [this.decl.keyword, ...this.decl.args.map((arg) => (arg.kind === 'BLOCK' ? '{ … }' : arg.text))].join(' ');
+    if (this.decl.args.some((arg) => arg.kind === 'BLOCK')) return { hint, fix: [] };
+    return { hint, fix: [replaceFix('Move into an `ensures { … }` block', this.decl.span, `ensures { ${text} }`)] };
   }
 
   private missing(form: Form, what: string, slot?: Slot): void {
@@ -434,7 +473,8 @@ class ArgMatcher {
     const message = result.message ?? `Invalid value \`${argText(arg)}\`: expected ${describeType(type)}.`;
     const candidates = arg.kind === 'IDENT' ? identValues(type) : [];
     const suggestion = arg.kind === 'IDENT' ? closest(arg.text, candidates) : undefined;
-    const fix = suggestion ? [replaceFix(`Replace ${argText(arg)} with ${suggestion}`, arg.span, suggestion)] : [];
+    const replacement = suggestion ?? (result.ok ? undefined : result.replacement);
+    const fix = replacement ? [replaceFix(`Replace ${argText(arg)} with ${replacement}`, arg.span, replacement)] : [];
     this.fail('VRN201', `${message}${suggestion ? ` Did you mean \`${suggestion}\`?` : ''} Usage: ${form.usage}.`, arg.span, fix);
     return false;
   }
@@ -517,19 +557,30 @@ function check(type: ValueType, arg: Arg): Accept {
       if (token.kind !== 'LENGTH') return { ok: false };
       const unit = token.text.replace(/^[0-9.]+/, '');
       if (type.units && !type.units.includes(unit)) return { ok: false, message: `\`${token.text}\`: unit must be ${orList(type.units)}.` };
+      if (type.minPx !== undefined || type.maxPx !== undefined) {
+        const px = Number.parseFloat(token.text) * (unit === 'rem' ? 16 : 1);
+        if ((type.minPx !== undefined && px < type.minPx) || (type.maxPx !== undefined && px > type.maxPx)) {
+          const bound = type.minPx !== undefined && px < type.minPx ? type.minPx : type.maxPx!;
+          return { ok: false, message: `\`${token.text}\` is out of range (${type.minPx ?? 0}px to ${type.maxPx ?? '∞'}px).`, replacement: `${bound}px` };
+        }
+      }
       return { ok: true, value: token.text };
     }
     case 'number': {
       if (token.kind !== 'NUMBER') return { ok: false };
       const value = Number(token.text);
-      if (type.integer && !Number.isInteger(value)) return { ok: false, message: `\`${token.text}\` must be a whole number.` };
+      if (type.integer && !Number.isInteger(value)) return { ok: false, message: `\`${token.text}\` must be a whole number.`, replacement: String(Math.round(value)) };
       if ((type.min !== undefined && value < type.min) || (type.max !== undefined && value > type.max)) {
-        return { ok: false, message: `\`${token.text}\` is out of range (${type.min ?? '-∞'} to ${type.max ?? '∞'}).` };
+        const bound = type.min !== undefined && value < type.min ? type.min : type.max!;
+        return { ok: false, message: `\`${token.text}\` is out of range (${type.min ?? '-∞'} to ${type.max ?? '∞'}).`, replacement: String(bound) };
       }
       return { ok: true, value };
     }
-    case 'ratio':
-      return token.kind === 'RATIO' ? { ok: true, value: token.text } : { ok: false };
+    case 'ratio': {
+      if (token.kind !== 'RATIO') return { ok: false };
+      if (token.text.split('/').some((term) => Number(term) === 0)) return { ok: false, message: `\`${token.text}\`: both terms of a ratio must be above 0.` };
+      return { ok: true, value: token.text };
+    }
     case 'range': {
       if (token.kind !== 'RANGE') return { ok: false };
       const [min, max] = token.text.split('..').map(Number);

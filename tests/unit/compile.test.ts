@@ -333,3 +333,22 @@ describe('config', () => {
     expect(diagnostics[0]?.message).toContain(message);
   });
 });
+
+describe('emission of style keywords (docs/08 §3, D-067)', async () => {
+  const { KEYWORDS } = await import('../../src/schema/keywords.js');
+  const { emit } = await import('../../src/compile/emit.js');
+  const { checkSource } = await import('../../src/resolve/load.js');
+  const { declarations, elements } = await import('../../src/guarantees/walk.js');
+  // `emit` is not a schema field: every keyword allowed in a component must have its case in emit.ts.
+  const style = KEYWORDS.filter((spec) => spec.contexts.includes('component') && spec.since === 0);
+
+  it.each(style.map((spec) => [spec.name, spec.example] as const))('%s emits CSS (%s)', (name, example) => {
+    const program = checkSource(`card { ${example} }`);
+    expect(program.diagnostics).toEqual([]);
+    // The example may sit in a nested block (`state hover { lift }`).
+    const found = [...elements(program.nodes)].flatMap((e) => declarations(e.body).map((decl) => ({ decl, context: e.context }))).find((d) => d.decl.keyword === name)!;
+    const emitted = emit(found.decl, found.context, 0);
+    expect(emitted).toBeDefined();
+    expect(emitted!.props.length + emitted!.children.length).toBeGreaterThan(0);
+  });
+});

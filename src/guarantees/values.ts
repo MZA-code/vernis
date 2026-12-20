@@ -33,6 +33,11 @@ export interface Setting<R extends RuleName = RuleName> {
 export type GuaranteeSet = { [R in RuleName]?: Setting<R> };
 
 export const LEVEL_RATIO = { AA: 4.5, AAA: 7 } as const;
+/** What a level asks of large text (WCAG); a numeric ratio asks the same of every text. */
+export const LEVEL_LARGE_RATIO = { AA: 3, AAA: 4.5 } as const;
+
+/** Ratio a contrast value asks of large text. */
+export const largeRatio = (value: ContrastValue): number => (value.level ? LEVEL_LARGE_RATIO[value.level] : value.ratio);
 
 /** Root font size assumed for rem and em (the reset does not change it). */
 export const ROOT_PX = 16;
@@ -52,11 +57,17 @@ export function stepToPx(theme: Theme, scale: 'space' | 'text' | 'radius', step:
   return token === '0' ? 0 : lengthToPx(token);
 }
 
-/** Is `a` strictly weaker than `b`? */
+/**
+ * Is `a` weaker than `b` anywhere? For `contrast`, on normal text or on large text: `contrast AA`
+ * asks 3 of large text, so it is weaker than `contrast >= 4.5` (R-020, D-067).
+ */
 export function weaker<R extends RuleName>(rule: R, a: RuleValues[R], b: RuleValues[R]): boolean {
   switch (rule) {
-    case 'contrast':
-      return (a as ContrastValue).ratio < (b as ContrastValue).ratio;
+    case 'contrast': {
+      const x = a as ContrastValue;
+      const y = b as ContrastValue;
+      return x.ratio < y.ratio || largeRatio(x) < largeRatio(y);
+    }
     case 'fits': {
       const x = a as RuleValues['fits'];
       const y = b as RuleValues['fits'];
@@ -80,6 +91,12 @@ export function stricter<R extends RuleName>(rule: R, a: Setting<R>, b: Setting<
     const min = Math.min(x.min, y.min);
     const max = Math.max(x.max, y.max);
     return { value: { min, max } as RuleValues[R], label: `fits ${min}..${max}`, ...(b.span ? { span: b.span } : {}) };
+  }
+  if (rule === 'contrast' && weaker(rule, a.value, b.value) && weaker(rule, b.value, a.value)) {
+    // Each one stricter somewhere (`contrast AAA`: 7 and 4.5 for large text; `contrast >= 5`): the
+    // higher ratio for every text holds both.
+    const ratio = Math.max((a.value as ContrastValue).ratio, (b.value as ContrastValue).ratio);
+    return { value: { ratio } as RuleValues[R], label: `contrast >= ${ratio}`, ...(b.span ? { span: b.span } : {}) };
   }
   return weaker(rule, a.value, b.value) ? b : a;
 }

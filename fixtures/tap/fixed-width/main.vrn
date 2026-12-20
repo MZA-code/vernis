@@ -1,0 +1,9 @@
+# R-018: a fixed width does not grow with the padding (border-box): the fix changes the width too.
+page { surface base; text m }
+
+button {
+  pad x xs y 2xs
+  width 30px
+  text s
+  interactive
+}

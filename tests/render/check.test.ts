@@ -120,6 +120,26 @@ describe('vernis check', { timeout: 180_000 }, () => {
     }
   });
 
+  it('reports a browser that cannot start, with the install command (VRN902, R-019)', async () => {
+    const dir = temp({
+      'vernis.config.json': JSON.stringify({ entry: 'main.vrn', pages: ['index.html'], viewports: [320] }),
+      'main.vrn': 'card { pad m }\n',
+      'index.html': page('<div class="v-card">x</div>'),
+    });
+    const { runChecks } = await import('../../src/check/check.js');
+    const { build } = await import('../../src/build.js');
+    const config = { ...(await import('../../src/config.js')).DEFAULT_CONFIG, entry: 'main.vrn', pages: ['index.html'], viewports: [320] };
+    const built = build(config, { readFile: (p) => readFileSync(join(dir, p), 'utf8') });
+    const result = await runChecks({
+      config,
+      configDir: dir,
+      compiled: { css: built.css!, map: built.map!, nodes: built.nodes!, theme: built.theme!, guarantees: built.guarantees! },
+      executablePath: join(dir, 'no-chromium-here'),
+    });
+    expect(result.diagnostics.map((d) => d.code)).toEqual(['VRN902']);
+    expect(result.diagnostics[0]!.message).toMatch(/^Chromium could not start \(.+\)\. Install it with "npx playwright install chromium"\.$/);
+  });
+
   it('writes vernis-report.json next to out with the full report, through the CLI', async () => {
     const dir = copyToTemp(LANDING);
     temps.push(dir);

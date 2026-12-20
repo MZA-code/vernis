@@ -1,0 +1,5 @@
+# R-026: `text >= 14px` is a guarantee; outside `ensures` the message says where it belongs.
+card {
+  pad m
+  text >= 14px
+}

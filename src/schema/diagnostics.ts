@@ -75,6 +75,7 @@ export const CATALOG = {
   VRN210: { rule: 'relax', severity: 'error', title: 'relax without reason, or weakening without relax' },
   VRN211: { rule: 'relax', severity: 'error', title: 'cannot relax a policy rule' },
   VRN212: { rule: 'schema', severity: 'warning', title: 'page block ignored in integrate mode' },
+  VRN213: { rule: 'schema', severity: 'warning', title: 'path outside the project' },
   // 3xx — theme and import
   VRN300: { rule: 'theme', severity: 'error', title: 'invalid theme parameter' },
   VRN301: { rule: 'theme', severity: 'error', title: 'contrast target unreachable' },
@@ -140,7 +141,10 @@ export function replaceFix(label: string, span: Span, newText: string): Fix {
   return { label, edits: [{ file: span.file, range: { start: span.start, end: span.end }, newText }] };
 }
 
-/** True when the code makes the CLI exit with code 2 (docs/04 §6). */
+/**
+ * True when the code makes the CLI exit with code 2 and stops the pipeline (docs/04 §6).
+ * `VRN300` is the schema error of a theme parameter: the same fault as `VRN201` in a component (R-007, D-067).
+ */
 export function isUsageError(code: DiagnosticCode): boolean {
-  return code.startsWith('VRN1') || code.startsWith('VRN2') || code.startsWith('VRN9');
+  return code.startsWith('VRN1') || code.startsWith('VRN2') || code === 'VRN300' || code.startsWith('VRN9');
 }

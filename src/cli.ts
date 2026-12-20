@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { cac } from 'cac';
 import { build, prepare, type BuildResult } from './build.js';
@@ -134,10 +134,12 @@ function report(diagnostics: Diagnostic[], options: Options, io: CliIo, extra: R
 function loadConfig(options: Options, io: CliIo): { config?: Config; dir: string; diagnostics: Diagnostic[] } {
   const path = resolve(io.cwd, options.config ?? CONFIG_FILE);
   const dir = dirname(path);
+  // The report never depends on the machine: the path is relative to the current directory, with '/' (R-015).
+  const shown = (relative(io.cwd, path) || CONFIG_FILE).split(sep).join('/');
   if (!existsSync(path)) {
-    return { dir, diagnostics: [diagnostic('VRN900', `Configuration file not found: ${path}. Run "vernis init" or pass --config <file>.`)] };
+    return { dir, diagnostics: [diagnostic('VRN900', `Configuration file not found: ${shown}. Run "vernis init" or pass --config <file>.`)] };
   }
-  const { config, diagnostics } = parseConfig(readFileSync(path, 'utf8'), path);
+  const { config, diagnostics } = parseConfig(readFileSync(path, 'utf8'), shown);
   return config ? { config, dir, diagnostics } : { dir, diagnostics };
 }
 

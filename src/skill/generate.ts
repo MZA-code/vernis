@@ -55,6 +55,20 @@ const FREQUENT: readonly DiagnosticCode[] = ['VRN200', 'VRN201', 'VRN210', 'VRN4
 const V0 = KEYWORDS.filter((spec) => spec.since === 0);
 
 /** v0 keywords valid in `context`, in schema order. */
+/**
+ * Forms of `ensures` not already shown by the built-in set: `contrast AA|AAA` becomes `contrast AAA`
+ * next to the built-in `contrast AA` (R-025).
+ */
+function otherForms(usages: readonly string[], builtin: readonly string[]): string[] {
+  return usages.flatMap((usage) => {
+    if (builtin.includes(usage)) return [];
+    const match = /^(\S+) ([A-Za-z0-9]+(?:\|[A-Za-z0-9]+)+)$/.exec(usage);
+    if (!match) return [usage];
+    const left = match[2]!.split('|').filter((alt) => !builtin.includes(`${match[1]} ${alt}`));
+    return left.length === 0 ? [] : [`${match[1]} ${left.join('|')}`];
+  });
+}
+
 function specsIn(context: Context, filter: (spec: KeywordSpec) => boolean = () => true): KeywordSpec[] {
   return V0.filter((spec) => spec.contexts.includes(context) && filter(spec));
 }
@@ -136,7 +150,7 @@ function guarantees(): string {
     (usage) => !inEnsures.includes(usage),
   );
   return `## Guarantees
-Built in for every component: ${code(builtin.join('; '))}. Other forms: ${codes(inEnsures.filter((usage) => !builtin.includes(usage)))}. Project rules (policy, defaults): ${codes(project)}.
+Built in for every component: ${code(builtin.join('; '))}. Other forms: ${codes(otherForms(inEnsures, builtin))}. Project rules (policy, defaults): ${codes(project)}.
 \`defaults\` replaces them rule by rule. A component may strengthen a rule freely; to weaken or drop one (<rule>: ${alt(RELAXABLE_RULES)}), write \`relax <rule> "<real reason>"\`, only when the behaviour is intended. \`policy\` accepts the guarantees plus ${codes(policyRules)}; it is a floor that \`relax\` cannot lower.`;
 }
 
@@ -158,7 +172,7 @@ function loop(): string {
 4. Exit 0 is a floor: look at \`--screenshots shots\` (320, 1440 px) before calling it done.
 Never leave \`"<reason>"\` in a \`relax\`: write the real reason, or fix the cause. \`raw { css }\` is the last resort: plain CSS declarations (\`--v-*\` variables allowed), counted in the report, limited by policy, still verified on the rendering.
 Exit codes: ${EXIT_OK} ok · ${EXIT_GUARANTEES} guarantee failed · ${EXIT_USAGE} syntax, schema or config error. Frequent codes (VRN…): ${frequent}.
-Config \`"mode"\`: \`create\` (generated theme, standalone CSS) or \`integrate\` (existing site: \`theme from\`, \`policy\`, \`target\`; CSS in \`@layer\`, no reset).`;
+Config \`"mode"\`: \`create\` (generated theme, standalone CSS) or \`integrate\` (existing site: \`theme from\`, \`policy\`, \`target\`; CSS in \`@layer\`, no reset). \`"pages"\`: the HTML checked; each must link \`"out"\` (\`dist/vernis.css\`).`;
 }
 
 /** The complete SKILL.md, with LF line endings. */

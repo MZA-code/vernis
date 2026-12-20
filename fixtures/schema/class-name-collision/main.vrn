@@ -1,0 +1,3 @@
+# R-014: component `a--b` would produce the class of variant `b` of component `a`.
+a { pad m; variant b { pad l } }
+a--b { pad s }

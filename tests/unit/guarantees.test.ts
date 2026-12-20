@@ -59,6 +59,16 @@ describe('guarantee precedence (docs/03 §1)', () => {
     expect(set.fits?.value).toEqual({ min: 320, max: 2560 });
   });
 
+  it('compares contrast floors on large text too (R-020)', () => {
+    // `contrast AA` asks 3 of large text: the policy's 4.5 for every text replaces it.
+    expect(component('policy { contrast >= 4.5 }\ncard { pad m }', 'card').contrast?.value).toEqual({ ratio: 4.5 });
+    // `contrast AAA` (7, 4.5 for large text) and `contrast >= 5`: each stricter somewhere, 7 for every text holds both.
+    const both = component('theme { contrast AAA }\npolicy { contrast >= 5 }\ndefaults { ensures { contrast AAA } }\ncard { pad m }', 'card').contrast!;
+    expect([both.value, both.label]).toEqual([{ ratio: 7 }, 'contrast >= 7']);
+    // A numeric ratio is not weaker than the level with the same ratio.
+    expect(component('policy { contrast AA }\ncard { ensures { contrast >= 4.5 }; pad m }', 'card').contrast?.value).toEqual({ ratio: 4.5 });
+  });
+
   it('rejects relax of a policy rule in defaults too', () => {
     expect(run('policy { tap >= 44px }\ndefaults { ensures { relax tap "x" } }').codes).toEqual(['VRN211']);
   });
