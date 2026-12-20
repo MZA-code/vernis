@@ -42,7 +42,8 @@ interactive  # Pointer cursor, transition, visible focus ring.
 lift  # Shadow one level higher (max 3).
 ```
 Scales: `SPACE 0 3xs 2xs xs s m l xl 2xl 3xl` · `SIZE xs s m l xl 2xl 3xl 4xl` · `RADIUS none s m l full` · `ROLE fg muted accent success warning danger` · `SURFACE base raised sunken accent inverse none`. LENGTH (px rem em ch vw vh svh dvh %) only where a signature says LENGTH; a literal `16px` or `#333` elsewhere fails `only-theme-values`.
-Theme: `hue 0..360` · `mood neutral|warm|cool|vivid|muted` · `contrast AA|AAA` · `scale 1.1..1.5` · `base LENGTH (px or rem)` · `density compact|comfy|airy` · `radius sharp|soft|round` · `fonts { body …; display …; mono … }` · `scheme light|dark|auto`; in fonts: `body|display|mono system|"<font name>"`.
+Theme: `hue 0..360` · `mood neutral|warm|cool|vivid|muted` · `contrast AA|AAA` · `scale 1.1..1.5` · `base LENGTH (px or rem)` · `density compact|comfy|airy` · `radius sharp|soft|round` · `fonts { body …; display …; mono … }` · `scheme light|dark|auto`; in fonts: `body|display|mono system|"<font name>"`. `fonts` only names a font: the page loads it.
+`stack` stretches children; `stack align start` keeps badges narrow. Bare `<a>`: accent, underlined; `<a class="v-…">`: its component's style.
 
 ## Guarantees
 Built in for every component: `contrast AA; fits 320..1920; tap >= 44px; text >= xs; only-theme-values; reduced-motion`. Other forms: `contrast >= N` · `contrast AA|AAA` · `fits MIN..MAX` · `tap >= LENGTH` · `text >= SIZE|LENGTH` · `relax <rule> "<reason>"`. Project rules (policy, defaults): `css-budget BYTES` · `known-classes` · `focus-visible`.
@@ -80,8 +81,9 @@ HTML: `<article class="v-card v-card--featured"><h3 class="v-card__title">`.
 
 ## Loop
 1. Run `vernis check --format json` (`vernis build`: static checks only, no browser).
-2. Exit 0: done. Else apply every edit of `diagnostics[0].fix[0]` (`file`, `range` 1-based with end excluded, `newText`), rerun, repeat.
+2. Exit 0: go to 4. Else apply every edit of `diagnostics[0].fix[0]` (`file`, `range` 1-based with end excluded, `newText`), rerun, repeat.
 3. No fix: the `message` names the element, the value and the likely cause; edit by hand.
+4. Exit 0 is a floor: look at `--screenshots shots` (320, 1440 px) before calling it done.
 Never leave `"<reason>"` in a `relax`: write the real reason, or fix the cause. `raw { css }` is the last resort: plain CSS declarations (`--v-*` variables allowed), counted in the report, limited by policy, still verified on the rendering.
 Exit codes: 0 ok · 1 guarantee failed · 2 syntax, schema or config error. Frequent codes (VRN…): 200 unknown keyword in this context · 201 invalid argument · 210 relax without reason, or weakening without relax · 400 literal value instead of a theme value · 500 insufficient contrast · 502 content overflows · 503 tap target too small · 600 value not allowed by policy.
 Config `"mode"`: `create` (generated theme, standalone CSS) or `integrate` (existing site: `theme from`, `policy`, `target`; CSS in `@layer`, no reset).

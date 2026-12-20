@@ -458,3 +458,27 @@ Les décisions D-001 à D-039 proviennent de la revue du 19 décembre 2026 ([`re
 - **Décision** : `color`, mot-clé de `policy`, écrit dans un bloc de style (composant, partie, variante, état, `target`) produit toujours `VRN209`, mais le message explique qu'une couleur de texte est un rôle de `text` et qu'un fond vient de `surface`, et la correction remplace la déclaration : `color danger` → `text danger` ; `color #ff0000` → `text <rôle du thème le plus proche>`, calculé comme pour `VRN400` (distance OKLCH au rôle sur `base`). La table des mots-clés concernés, `STYLE_INSTEAD`, est dans `src/schema/keywords.ts`. Le rôle le plus proche d'une couleur littérale est calculé dans `src/build.ts` quand la validation s'arrête, car le validateur ne connaît pas le thème.
 - **Raison** : recette locale. `part item { text l; color #ff0000 }`, une habitude de CSS, donnait seulement « `color` is not allowed in a part. It is allowed in: a policy block. », sans correction : un agent ne pouvait pas en sortir seul (principe 6, doc 04 §5). Proposer `text #ff0000` aurait fait apparaître ensuite `VRN400` : il fallait une correction en une seule étape, conforme à la boucle fermée de J6. Deux `text` dans un même bloc sont permis et se complètent, donc la correction ne touche que la déclaration fautive.
 - **Docs touchés** : 04 §5 (corrections) ; fixtures `schema/color-in-part` et `schema/color-literal-in-part`.
+
+## D-060 — Les liens prennent le thème, pas le bleu du navigateur
+- **Date** : 2026-12-20
+- **Décision** : le reset du mode création ajoute deux règles. `:where(a) { color: var(--v-accent); text-underline-offset: 0.15em }` : un lien du texte courant prend le rôle `accent` de la surface où il se trouve, et reste souligné. `:where(a[class^="<préfixe>"], a[class*=" <préfixe>"]) { color: inherit; text-decoration: none }` : un lien qui porte une classe du programme (un bouton, un lien de navigation) est stylé par son composant, sans soulignement. Le mode intégration n'a pas de reset et n'est pas touché.
+- **Raison** : premier essai avec un agent (doc 07, §« premier essai »). Les liens gardaient le bleu `#0000EE` du navigateur. Son contraste suffit sur fond blanc (9,4), donc `check` passait, mais la couleur sortait du thème, et aucun mot du vocabulaire ne permettait de retirer le soulignement d'un lien de navigation. Le rôle `accent` est garanti contre chaque surface par le générateur (principe 3), et le soulignement garde le lien reconnaissable sans la couleur seule (WCAG 1.4.1). Distinguer les liens par la présence d'une classe du programme évite un nouveau mot-clé. Le sélecteur `:where()` laisse la priorité à tout style de composant.
+- **Docs touchés** : 04 §3.1 ; *skill* ([D-062](#d-062--la-skill-dit-que-le-vert-est-un-plancher)) ; test `tests/render/links.test.ts` ; instantanés des exemples.
+
+## D-061 — `state expanded` suit aussi `<details open>`
+- **Date** : 2026-12-20
+- **Décision** : `state expanded` produit `[aria-expanded="true"], [open]`.
+- **Raison** : premier essai avec un agent. Une FAQ écrite avec `<details>`, l'élément natif, sans JavaScript, ne recevait pas le style de l'état ouvert, qui ne suivait que `aria-expanded`. `open` n'existe que sur `<details>` et `<dialog>`, deux éléments dont c'est bien l'état « déplié ».
+- **Docs touchés** : 02 §6 (états) ; 04 §3.3 ; test `tests/render/links.test.ts`.
+
+## D-062 — La *skill* dit que le vert est un plancher
+- **Date** : 2026-12-20
+- **Décision** : la *skill* ajoute quatre consignes :
+  1. la boucle a une 4e étape : un code de sortie 0 est un plancher, il faut regarder les captures `--screenshots` (320 et 1440 px) avant de déclarer la page finie ;
+  2. `fonts` ne fait que nommer une police : la page la charge ;
+  3. `stack` étire ses enfants : `stack align start` garde les badges étroits ;
+  4. un `<a>` nu prend l'accent et reste souligné ; un `<a>` avec une classe du programme prend le style de son composant.
+
+  La *skill* passe de 5 739 à 6 022 caractères (environ 1 720 tokens estimés).
+- **Raison** : premier essai avec un agent. `check` était vert alors que la page avait des défauts visibles, trouvés seulement sur les captures ; l'agent l'a fait de lui-même, la *skill* doit en faire la règle. Les trois autres consignes répondent aux trous qu'il a rencontrés, sans nouveau vocabulaire. Le texte reste sous le budget estimé, mais la marge est faible au pire cas de la revue (3 caractères par token : 2 007) : la mesure par l'endpoint devient nécessaire (doc 07, question 29).
+- **Docs touchés** : `skill/vernis-authoring/SKILL.md` (régénérée) ; 06 §10 ; 07 (questions 29, 40 à 43) ; `README.md`.

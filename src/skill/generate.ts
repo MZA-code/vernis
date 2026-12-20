@@ -123,7 +123,8 @@ function vocabulary(): string {
 ${style.join('\n')}
 \`\`\`
 Scales: ${codes(scales)}. LENGTH (${LENGTH_UNITS.join(' ')}) only where a signature says LENGTH; a literal \`16px\` or \`#333\` elsewhere fails \`only-theme-values\`.
-Theme: ${codes(signatures(specsIn('theme')))}; in fonts: ${codes(signatures(specsIn('fonts')))}.`;
+Theme: ${codes(signatures(specsIn('theme')))}; in fonts: ${codes(signatures(specsIn('fonts')))}. \`fonts\` only names a font: the page loads it.
+\`stack\` stretches children; \`stack align start\` keeps badges narrow. Bare \`<a>\`: accent, underlined; \`<a class="${DEFAULT_CONFIG.prefix}…">\`: its component's style.`;
 }
 
 function guarantees(): string {
@@ -151,8 +152,9 @@ function loop(): string {
   const frequent = FREQUENT.map((c) => `${c.slice('VRN'.length)} ${CATALOG[c].title}`).join(' · ');
   return `## Loop
 1. Run \`vernis check --format json\` (\`vernis build\`: static checks only, no browser).
-2. Exit ${EXIT_OK}: done. Else apply every edit of \`diagnostics[0].fix[0]\` (\`file\`, \`range\` 1-based with end excluded, \`newText\`), rerun, repeat.
+2. Exit ${EXIT_OK}: go to 4. Else apply every edit of \`diagnostics[0].fix[0]\` (\`file\`, \`range\` 1-based with end excluded, \`newText\`), rerun, repeat.
 3. No fix: the \`message\` names the element, the value and the likely cause; edit by hand.
+4. Exit 0 is a floor: look at \`--screenshots shots\` (320, 1440 px) before calling it done.
 Never leave \`"<reason>"\` in a \`relax\`: write the real reason, or fix the cause. \`raw { css }\` is the last resort: plain CSS declarations (\`--v-*\` variables allowed), counted in the report, limited by policy, still verified on the rendering.
 Exit codes: ${EXIT_OK} ok · ${EXIT_GUARANTEES} guarantee failed · ${EXIT_USAGE} syntax, schema or config error. Frequent codes (VRN…): ${frequent}.
 Config \`"mode"\`: \`create\` (generated theme, standalone CSS) or \`integrate\` (existing site: \`theme from\`, \`policy\`, \`target\`; CSS in \`@layer\`, no reset).`;

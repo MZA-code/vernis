@@ -159,5 +159,5 @@ Le test (`tests/unit/skill.test.ts`) appelle l'endpoint avec le `fetch` de Node 
 - [x] Le test en boucle fermée de J6 passe.
 - [x] Le CSS produit est déterministe (à l'octet près, y compris entre Windows, macOS et Linux) et sans dépendance. *Vérifié par la CI de [D-056](decisions.md) : mêmes empreintes sous Ubuntu, macOS et Windows, sortie normale et minifiée (premier passage vert le 20 décembre 2026, commit `aca49f6`).*
 - [x] Le mode intégration ne modifie pas le rendu de la page existante hors de la fonctionnalité et des `target`.
-- [ ] La *skill* fait moins de 2 000 tokens. *Estimée à 1 640 tokens (`caractères / 3.5`) ; pas encore mesurée par l'endpoint de comptage, faute de clé (doc 07, question 29).*
+- [ ] La *skill* fait moins de 2 000 tokens. *Estimée à 1 720 tokens (`caractères / 3.5`, 6 022 caractères, [D-062](decisions.md)) ; pas encore mesurée par l'endpoint de comptage, faute de clé (doc 07, question 29).*
 - [x] Les résultats de E1, E2 et E3 sont documentés ([`experiences.md`](experiences.md)).

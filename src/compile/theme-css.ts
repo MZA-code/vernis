@@ -57,7 +57,18 @@ export function themeLayer(theme: Theme, mode: 'create' | 'integrate' = 'create'
 }
 
 /** Minimal reset of creation mode (docs/04 §3.1). */
-export const RESET: Rule[] = [
+/**
+ * Reset of creation mode (docs/04 §3.1). A link in running text takes the `accent` role of its
+ * surface and stays underlined (WCAG 1.4.1); a link that carries a class of the program is styled
+ * by its component: it inherits the color around it and loses the underline (D-060).
+ */
+export const reset = (prefix: string): Rule[] => [
+  ...RESET,
+  { selector: ':where(a)', props: [['color', 'var(--v-accent)'], ['text-underline-offset', '0.15em']] },
+  { selector: `:where(a[class^="${prefix}"], a[class*=" ${prefix}"])`, props: [['color', 'inherit'], ['text-decoration', 'none']] },
+];
+
+const RESET: Rule[] = [
   { selector: '*, *::before, *::after', props: [['box-sizing', 'border-box']] },
   { selector: 'body', props: [['margin', '0']] },
   { selector: ':where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, blockquote)', props: [['margin', '0']] },

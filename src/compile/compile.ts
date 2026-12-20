@@ -10,7 +10,7 @@ import type { Context } from '../schema/keywords.js';
 import type { Theme } from '../theme/generate.js';
 import { emit, RING_OFFSET, RING_OUTSIDE, surfaceLevel } from './emit.js';
 import { countRawLines, print, withSuffix, type AtBlock, type Node, type Prop, type RawRule, type Rule } from './rules.js';
-import { RESET, themeLayer } from './theme-css.js';
+import { reset, themeLayer } from './theme-css.js';
 
 export interface SourceRef {
   file: string;
@@ -60,7 +60,7 @@ const STATE_SELECTORS: Record<string, string[]> = {
   active: [':active'],
   disabled: [':disabled', '[aria-disabled="true"]'],
   selected: ['[aria-selected="true"]'],
-  expanded: ['[aria-expanded="true"]'],
+  expanded: ['[aria-expanded="true"]', '[open]'],
 };
 
 const ref = (pos: { file: string; start: Pos }): SourceRef => ({ file: pos.file, line: pos.start.line, col: pos.start.col });
@@ -74,7 +74,7 @@ export function compile(nodes: readonly TopNode[], theme: Theme, config: Config,
     else if (node.type === 'page') c.page(node);
   }
   const layers: Node[] = [];
-  if (config.mode === 'create') layers.push({ prelude: '@layer vernis.reset', body: [...RESET, ...c.pageRules] });
+  if (config.mode === 'create') layers.push({ prelude: '@layer vernis.reset', body: [...reset(config.prefix), ...c.pageRules] });
   layers.push({ prelude: '@layer vernis.theme', body: themeLayer(theme, config.mode) });
   layers.push({ prelude: '@layer vernis.components', body: [...c.componentRules, ...reducedMotion(c.motionSelectors)] });
   layers.push({ prelude: '@layer vernis.raw', body: c.rawRules });
