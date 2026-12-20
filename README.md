@@ -120,11 +120,42 @@ Catalogue complet, méthodes de mesure et exemptions : [doc 03](docs/03-garantie
 
 Détails, protocoles et limites : [`docs/experiences.md`](docs/experiences.md).
 
-- **E1 (tokens, mesurés avec l'endpoint de comptage)** : à rendu égal, la source Vernis compte 24 à 28 % de tokens de moins que Tailwind et que le CSS classique, et la part style seule 43 à 46 % de moins. La *skill* (2 543 tokens, lue une fois par session) coûte plus que l'économie faite sur une seule page : elle est amortie à partir de la deuxième (face au CSS) ou de la troisième page (face à Tailwind).
-- **E2 (défauts)**, dix sessions de Claude Opus 5.5 sur une même page (cinq en Tailwind, cinq en Vernis) :
-  - les pages Vernis sont livrées sans défaut mesuré (une seule exception, déclarée) ; les pages Tailwind ont 8 violations chacune ;
-  - mais tout l'écart vient des cibles tactiles sous 44 px et de débordements invisibles : au seuil WCAG AA, aucune page Tailwind n'a de défaut visible ;
-  - une page Vernis a coûté 38 % de moins à produire.
+### Consommation de tokens
+
+**Une même landing page, au même rendu** (E1). Tokens mesurés avec l'endpoint de comptage de l'API Anthropic et le tokenizer de Claude Opus 5.5. Seul ce que l'agent écrit est compté (HTML, styles, configuration), jamais le CSS généré.
+
+| Ce que l'agent écrit | CSS classique | Tailwind | Vernis | Écart de Vernis |
+|---|---:|---:|---:|---|
+| Page complète (HTML + styles) | 4 534 | 4 298 | **3 259** | −28 % face au CSS, −24 % face à Tailwind |
+| dont la part style seule | 2 775 | 2 607 | **1 495** | −46 % et −43 % |
+| *Skill*, lue une fois par session | — | — | 2 543 | coût fixe |
+
+**Une session de plusieurs pages de cette taille**, *skill* comprise (lue une fois) :
+
+| Pages dans la session | CSS classique | Tailwind | Vernis | Écart face au CSS | Écart face à Tailwind |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 4 534 | 4 298 | 5 802 | +28 % | +35 % |
+| 2 | 9 068 | 8 596 | 9 061 | 0 % | +5 % |
+| 3 | 13 602 | 12 894 | 12 320 | **−9 %** | **−4 %** |
+| 5 | 22 670 | 21 490 | 18 838 | **−17 %** | **−12 %** |
+| 10 | 45 340 | 42 980 | 35 133 | **−22 %** | **−18 %** |
+
+**Coût réel d'un agent qui écrit une page et la corrige** (E2). Dix sessions de Claude Opus 5.5 sur une même page d'événement (cinq en Tailwind, cinq en Vernis), lecture de la *skill*, itérations et corrections comprises :
+
+| Moyenne par page | Tailwind | Vernis | Écart |
+|---|---:|---:|---|
+| Coût de la session | 0,85 $ | **0,53 $** | −38 % |
+| Tours de l'agent | 22,6 | **16,6** | −27 % |
+| Violations mesurées à la livraison | 8 | **1**, une exception déclarée avec sa raison (`relax`) | |
+
+À lire avec leurs limites :
+- **La *skill* se paie une fois par session.** Pour une seule page, Vernis consomme plus de tokens bruts que le CSS ou Tailwind. Il rejoint le CSS à la deuxième page, et fait mieux que les deux à partir de la troisième.
+- **En coût réel, l'écart est plus favorable qu'en tokens bruts.** Les tokens de la *skill* sont lus, et peuvent être mis en cache ; ceux des sources sont écrits, plus chers et plus lents. Et un agent qui reçoit des corrections précises tourne moins longtemps (E2).
+- **Échantillons réduits.** E1 porte sur un seul exemple, dont les versions CSS et Tailwind ont été écrites par l'agent qui développe Vernis. E2 porte sur cinq sessions par technologie. Les nombres de tokens dépendent du tokenizer ; les écarts relatifs sont ce qui compte.
+
+### Fiabilité et design system
+
+- **E2 (défauts)** : les pages Vernis sont livrées sans défaut mesuré, hors une exception déclarée ; les pages Tailwind ont 8 violations chacune. Mais tout l'écart vient des cibles tactiles sous 44 px et de débordements invisibles : au seuil WCAG AA, aucune page Tailwind n'a de défaut visible.
 - **E3 (design system)** : trois fonctionnalités sur trois livrées dans la `policy`, sans CSS brut, sans toucher au design system ni aux pages existantes.
 
 ## Développement
