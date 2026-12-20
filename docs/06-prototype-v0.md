@@ -157,7 +157,7 @@ Le test (`tests/unit/skill.test.ts`) appelle l'endpoint avec le `fetch` de Node 
 - [x] `vernis check` passe au vert sur les deux exemples.
 - [x] Toutes les fixtures défectueuses sont détectées, avec le bon code et la bonne position source.
 - [x] Le test en boucle fermée de J6 passe.
-- [ ] Le CSS produit est déterministe (à l'octet près, y compris entre Windows, macOS et Linux) et sans dépendance. *Vérifié sous Windows seulement (deux compilations identiques, LF, chemins en `/`) ; macOS et Linux restent à vérifier.*
+- [ ] Le CSS produit est déterministe (à l'octet près, y compris entre Windows, macOS et Linux) et sans dépendance. *Vérifié sous Windows (deux compilations identiques, LF, chemins en `/`). Pour macOS et Linux, la CI de [D-056](decisions.md) compare les empreintes des trois systèmes ; à cocher après son premier passage vert.*
 - [x] Le mode intégration ne modifie pas le rendu de la page existante hors de la fonctionnalité et des `target`.
 - [ ] La *skill* fait moins de 2 000 tokens. *Estimée à 1 640 tokens (`caractères / 3.5`) ; pas encore mesurée par l'endpoint de comptage, faute de clé (doc 07, question 29).*
 - [x] Les résultats de E1, E2 et E3 sont documentés ([`experiences.md`](experiences.md)).

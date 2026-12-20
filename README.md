@@ -136,7 +136,10 @@ npm run test:render    # avec Chromium
 npm test               # tout
 npm run build          # compile le CLI dans dist/
 npm run skill          # régénère skill/vernis-authoring/SKILL.md
+node scripts/determinism.mjs   # après build : sortie des exemples identique aux instantanés
 ```
+
+La CI (`.github/workflows/ci.yml`) lance `typecheck`, les tests sans navigateur et ce script sous Linux, macOS et Windows, puis vérifie que le CSS produit est identique à l'octet près sur les trois systèmes.
 
 TypeScript strict, ESM, sans framework applicatif. La sortie CSS est déterministe. Les étapes du pipeline sont des fonctions pures qui renvoient des diagnostics. Consignes de travail pour les agents : [`CLAUDE.md`](CLAUDE.md) et [doc 08](docs/08-guide-implementation.md).
 
@@ -147,6 +150,7 @@ TypeScript strict, ESM, sans framework applicatif. La sortie CSS est déterminis
 | `fixtures/` | un cas par garantie et par diagnostic, avec le résultat attendu |
 | `examples/` | `landing` (mode création) et `ds-integration` (mode intégration) |
 | `skill/` | *skill* générée pour les agents |
+| `scripts/` | vérification du déterminisme, utilisée par la CI |
 | `experiments/` | scripts, briefs et résultats de E1 à E3 |
 | `docs/` | spécification, plan, décisions, expériences |
 
