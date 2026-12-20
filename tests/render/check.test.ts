@@ -155,7 +155,8 @@ describe('vernis check', { timeout: 180_000 }, () => {
     for (let run = 0; run < 5; run++) {
       const result = await checkDir(dir, { viewports: [320, 1024] });
       expect(result.diagnostics).toEqual([]);
-      expect(result.summary).toMatchObject({ pages: 2, schemes: ['light', 'dark'] });
+      // The starter page written by `init` (index.html) is checked too.
+      expect(result.summary).toMatchObject({ pages: 3, schemes: ['light', 'dark'] });
     }
   });
 

@@ -65,11 +65,20 @@ describe('vernis init', () => {
     const io = capture();
     expect(await runCli(['init', '--hue', '28', '--mood', 'warm'], io)).toBe(EXIT_OK);
     expect(readFileSync(join(dir, 'style/main.vrn'), 'utf8')).toContain('hue 28\n  mood warm');
+    expect(readFileSync(join(dir, 'index.html'), 'utf8')).toContain('<a class="v-button"');
     const build = capture();
     expect(await runCli(['build', '--format', 'json'], build)).toBe(EXIT_OK);
     expect(JSON.parse(build.stdout)).toMatchObject({ ok: true, summary: { errors: 0, out: 'dist/vernis.css' } });
     expect(existsSync(join(dir, 'dist/vernis.css'))).toBe(true);
     expect(existsSync(join(dir, 'dist/vernis.map.json'))).toBe(true);
+  });
+
+  it('writes the starter page only in a folder without pages', async () => {
+    write('about.html', '<p>About</p>');
+    const io = capture();
+    expect(await runCli(['init'], io)).toBe(EXIT_OK);
+    expect(existsSync(join(dir, 'index.html'))).toBe(false);
+    expect(io.stdout).toContain('Created vernis.config.json and style/main.vrn.');
   });
 
   it('never overwrites files', async () => {

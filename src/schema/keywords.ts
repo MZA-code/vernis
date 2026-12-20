@@ -317,6 +317,14 @@ export const KEYWORDS: readonly KeywordSpec[] = [
   kw('raw', ['policy'], [sequence('raw max N', [{ kind: 'literal', text: 'max' }, { kind: 'value', name: 'max', type: { t: 'number', min: 0, integer: true }, required: true }])], 'Maximum raw CSS lines per component.', 'raw max 0'),
 ];
 
+/**
+ * Keywords of another context that authors write in a style block out of CSS habit, with the style
+ * keyword that does the job there (`VRN209` hint and fix, docs/04 §5).
+ */
+export const STYLE_INSTEAD: Readonly<Record<string, { keyword: string; hint: string }>> = {
+  color: { keyword: 'text', hint: 'A text color is a role of `text` (`text danger`); a background comes from `surface`.' },
+};
+
 /** Block-level item keywords (docs/02 §6, "Structure d'un composant"). */
 export const ITEM_KEYWORDS = ['part', 'variant', 'state', 'when', 'ensures', 'raw'] as const;
 

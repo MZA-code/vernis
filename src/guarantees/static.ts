@@ -103,7 +103,7 @@ function nearestStep(arg: MatchedArg, literal: string, theme: Theme, allowed: Al
 }
 
 /** The text role whose light value (on `base`) is closest to the literal color, in OKLCH. */
-function nearestRole(literal: string, theme: Theme, allowed: (role: string) => boolean = () => true): { step: string; result: string } | undefined {
+export function nearestRole(literal: string, theme: Theme, allowed: (role: string) => boolean = () => true): { step: string; result: string } | undefined {
   const target = parse(literal);
   if (!target) return undefined;
   const distance = differenceEuclidean('oklch');

@@ -1,11 +1,12 @@
 /** `vernis build`: steps 1 to 6 of docs/04 §1. */
 import { compile, type SourceMap } from './compile/compile.js';
 import { resolveGuarantees, type Guarantees } from './guarantees/resolve.js';
-import { checkStatic } from './guarantees/static.js';
+import { checkStatic, nearestRole } from './guarantees/static.js';
 import type { Config } from './config.js';
-import type { ThemeFromNode, ThemeNode, TopNode } from './parser/ast.js';
+import type { Block, Declaration, ThemeFromNode, ThemeNode, TopNode } from './parser/ast.js';
 import { loadProgram, type SourceHost } from './resolve/load.js';
-import { diagnostic, isUsageError, type Diagnostic } from './schema/diagnostics.js';
+import { diagnostic, isUsageError, replaceFix, type Diagnostic } from './schema/diagnostics.js';
+import { STYLE_INSTEAD, findKeyword, type Context } from './schema/keywords.js';
 import { generateTheme, type Theme } from './theme/generate.js';
 import { importTheme } from './theme/import.js';
 import { themeParams } from './theme/params.js';
@@ -39,7 +40,7 @@ export interface Prepared {
 export function prepare(config: Config, host: SourceHost): Prepared {
   const program = loadProgram(config.entry, host);
   const diagnostics = [...program.diagnostics];
-  if (hasUsageError(diagnostics)) return { stopped: true, diagnostics };
+  if (hasUsageError(diagnostics)) return { stopped: true, diagnostics: insteadFixes(diagnostics, program.nodes, config, host) };
 
   const themeFrom = program.nodes.find((node): node is ThemeFromNode => node.type === 'theme-from');
   if (config.mode === 'create' && themeFrom) {
@@ -51,19 +52,10 @@ export function prepare(config: Config, host: SourceHost): Prepared {
     return { stopped: true, diagnostics };
   }
 
-  // Integrate mode imports the theme (docs/05 §2); without `theme from`, the generated theme is used (D-048).
-  let theme: Theme;
-  if (themeFrom) {
-    const imported = importTheme(themeFrom, program.nodes, host);
-    diagnostics.push(...imported.diagnostics);
-    if (!imported.theme) return { stopped: true, diagnostics };
-    theme = imported.theme;
-  } else {
-    const themeNode = program.nodes.find((node): node is ThemeNode => node.type === 'theme');
-    const generated = generateTheme(themeParams(themeNode));
-    diagnostics.push(...generated.diagnostics);
-    theme = generated.theme;
-  }
+  const resolvedTheme = resolveTheme(program.nodes, host);
+  diagnostics.push(...resolvedTheme.diagnostics);
+  if (!resolvedTheme.theme) return { stopped: true, diagnostics };
+  const theme = resolvedTheme.theme;
 
   const resolved = resolveGuarantees(program.nodes, theme);
   diagnostics.push(...resolved.diagnostics);
@@ -91,6 +83,56 @@ export function build(config: Config, host: SourceHost, options: BuildOptions = 
     }),
   );
   return { css: compiled.css, map: compiled.map, guarantees, nodes, theme, diagnostics };
+}
+
+/** Integrate mode imports the theme (docs/05 §2); without `theme from`, the generated theme is used (D-048). */
+function resolveTheme(nodes: readonly TopNode[], host: SourceHost): { theme?: Theme; diagnostics: Diagnostic[] } {
+  const themeFrom = nodes.find((node): node is ThemeFromNode => node.type === 'theme-from');
+  if (themeFrom) return importTheme(themeFrom, nodes, host);
+  const themeNode = nodes.find((node): node is ThemeNode => node.type === 'theme');
+  return generateTheme(themeParams(themeNode));
+}
+
+/**
+ * Completes the `VRN209` diagnostics of a misplaced `color <literal>` (`STYLE_INSTEAD`) with a fix
+ * to the theme's nearest text role, so that one fix is enough (`text danger`, not `text #f00`
+ * then `VRN400`). Other diagnostics are returned unchanged.
+ */
+function insteadFixes(diagnostics: Diagnostic[], nodes: readonly TopNode[], config: Config, host: SourceHost): Diagnostic[] {
+  const pending = new Map<string, Declaration>();
+  const key = (file: string, line: number, col: number) => `${file}:${line}:${col}`;
+  const open = new Set(diagnostics.filter((d) => d.code === 'VRN209' && d.fix.length === 0 && d.source).map((d) => key(d.source!.file, d.source!.line, d.source!.col)));
+  if (open.size === 0) return diagnostics;
+  const visit = (block: Block, context: Context): void => {
+    for (const item of block.items) {
+      if (item.type === 'declaration') {
+        const start = item.keywordSpan.start;
+        const id = key(item.keywordSpan.file, start.line, start.col);
+        const instead = STYLE_INSTEAD[item.keyword];
+        if (instead && findKeyword(instead.keyword, context) && item.args.length === 1 && item.args[0]!.kind !== 'BLOCK' && open.has(id)) pending.set(id, item);
+      } else if (item.type === 'ensures') {
+        visit(item.body, 'ensures');
+      } else if (item.type !== 'raw' && item.type !== 'when') {
+        visit(item.body, item.type);
+      }
+    }
+  };
+  for (const node of nodes) if (node.type !== 'use') visit(node.body, node.type);
+  if (pending.size === 0) return diagnostics;
+
+  const themeFrom = nodes.some((node) => node.type === 'theme-from');
+  if (themeFrom && config.mode !== 'integrate') return diagnostics;
+  const { theme } = resolveTheme(nodes, host);
+  if (!theme) return diagnostics;
+  return diagnostics.map((d) => {
+    const decl = d.code === 'VRN209' && d.fix.length === 0 && d.source ? pending.get(key(d.source.file, d.source.line, d.source.col)) : undefined;
+    const arg = decl?.args[0];
+    if (!decl || !arg || arg.kind === 'BLOCK') return d;
+    const role = nearestRole(arg.text, theme);
+    if (!role) return d;
+    const text = `${STYLE_INSTEAD[decl.keyword]!.keyword} ${role.step}`;
+    return { ...d, fix: [{ ...replaceFix(`Replace with \`${text}\``, decl.span, text), result: role.result }] };
+  });
 }
 
 function hasUsageError(diagnostics: readonly Diagnostic[]): boolean {

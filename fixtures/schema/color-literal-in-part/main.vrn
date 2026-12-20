@@ -1,0 +1,5 @@
+# Recette 2026-12-20: a literal color gets the theme's nearest role in one fix (not `text #ff0000`, then VRN400).
+price-row {
+  row wrap gap l
+  part item { pad m; text l; color #ff0000 }
+}

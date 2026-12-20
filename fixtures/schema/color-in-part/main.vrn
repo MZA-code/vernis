@@ -1,0 +1,5 @@
+# Recette 2026-12-20: `color` is a policy keyword; in a style block a text color is a role of `text`.
+price-row {
+  row wrap gap l
+  part item { pad m; text l; color danger }
+}

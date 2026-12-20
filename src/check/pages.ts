@@ -1,5 +1,6 @@
 /** Pages to check (docs/04 §7): globs relative to the config directory, or URLs. */
-import { posix, relative, resolve, sep } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, parse, posix, relative, resolve, sep } from 'node:path';
 import fg from 'fast-glob';
 import { diagnostic, type Diagnostic } from '../schema/diagnostics.js';
 
@@ -47,6 +48,48 @@ export function resolvePages(entries: readonly string[], configDir: string, root
     }
   }
   return { pages, diagnostics };
+}
+
+/**
+ * Server root for the pages given to `vernis audit` (docs/04 §6, D-057): when a page lies outside
+ * `root`, the deepest directory that holds every page and every existing file it references by a
+ * relative `href` or `src` (a `../css/site.css` stylesheet). Undefined when `root` already holds
+ * the pages, or when they share no directory (two drives).
+ */
+export function auditRoot(entries: readonly string[], cwd: string, root = '.'): string | undefined {
+  const files = entries
+    .filter((entry) => !isUrl(entry))
+    .flatMap((entry) => fg.sync(entry.replace(/\\/g, '/'), { cwd, onlyFiles: true, dot: false, ignore: ['**/node_modules/**'] }))
+    .map((match) => resolve(cwd, match));
+  const base = resolve(cwd, root);
+  if (files.every((file) => file.startsWith(base.endsWith(sep) ? base : base + sep))) return undefined;
+  const needed = [...files, ...files.flatMap(relativeRefs)];
+  let common = dirname(files[0]!);
+  for (const file of needed) {
+    while (file !== common && !file.startsWith(common.endsWith(sep) ? common : common + sep)) {
+      if (common === parse(common).root) return undefined;
+      common = dirname(common);
+    }
+  }
+  return common;
+}
+
+/** Existing files that an HTML page references by a relative `href` or `src`. */
+function relativeRefs(page: string): string[] {
+  const html = readFileSync(page, 'utf8');
+  const refs: string[] = [];
+  for (const m of html.matchAll(/\b(?:href|src)\s*=\s*["']([^"'#?]+)/gi)) {
+    const url = m[1]!.trim();
+    if (url === '' || url.startsWith('/') || /^[a-z][a-z0-9+.-]*:/i.test(url)) continue;
+    let path: string;
+    try {
+      path = resolve(dirname(page), decodeURIComponent(url));
+    } catch {
+      continue;
+    }
+    if (existsSync(path)) refs.push(path);
+  }
+  return refs;
 }
 
 /** `blog/post.html` → `blog_post` (screenshot names, docs/04 §6). */

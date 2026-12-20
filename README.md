@@ -81,7 +81,7 @@ npm run build
 ## Utilisation
 
 ```bash
-node dist/cli.js init --hue 210 --mood vivid    # crée vernis.config.json et style/main.vrn
+node dist/cli.js init --hue 210 --mood vivid    # crée vernis.config.json, style/main.vrn et index.html
 node dist/cli.js build                          # compile le .vrn en CSS (dist/vernis.css + vernis.map.json)
 node dist/cli.js check                          # compile, affiche dans Chromium et vérifie les garanties
 node dist/cli.js audit --pages "site/*.html"    # mesure des pages existantes, sans source .vrn

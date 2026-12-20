@@ -5,6 +5,7 @@ import {
   KEYWORDS,
   RESERVED_NAMES,
   STATES,
+  STYLE_INSTEAD,
   TOKEN_FORMATS,
   TOKEN_FORMATS_V1,
   findKeyword,
@@ -237,6 +238,16 @@ class Validator {
     if (known) {
       const contexts = [...new Set(KEYWORDS.filter((k) => k.name === decl.keyword).flatMap((k) => k.contexts))];
       const where = contexts.length > 0 ? ` It is allowed in: ${contexts.map((c) => CONTEXT_NAMES[c]).join(', ')}.` : '';
+      const instead = STYLE_INSTEAD[decl.keyword];
+      if (instead && findKeyword(instead.keyword, context)) {
+        // A role argument maps directly (`color danger` → `text danger`); a literal color gets the
+        // theme's nearest role later, once the theme is known (`insteadFixes` in src/build.ts).
+        const arg = decl.args.length === 1 && decl.args[0]!.kind !== 'BLOCK' ? (decl.args[0] as TokenArg) : undefined;
+        const role = arg && (SCALES.ROLE as readonly string[]).includes(arg.text) ? arg.text : undefined;
+        const fix = role ? [replaceFix(`Replace with \`${instead.keyword} ${role}\``, decl.span, `${instead.keyword} ${role}`)] : [];
+        this.report('VRN209', `\`${decl.keyword}\` is not allowed in ${CONTEXT_NAMES[context]}. ${instead.hint}`, decl.keywordSpan, fix);
+        return;
+      }
       this.report('VRN209', `\`${decl.keyword}\` is not allowed in ${CONTEXT_NAMES[context]}.${where}`, decl.keywordSpan);
       return;
     }

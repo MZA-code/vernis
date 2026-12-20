@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { cac } from 'cac';
 import { build, prepare, type BuildResult } from './build.js';
 import { runChecks } from './check/check.js';
+import { auditRoot } from './check/pages.js';
 import { CONFIG_FILE, DEFAULT_CONFIG, outputDir, parseConfig, type Config } from './config.js';
 import { builtinSet } from './guarantees/values.js';
 import { generateTheme } from './theme/generate.js';
@@ -32,7 +33,7 @@ const USAGE = `vernis ${VERSION}
 Usage: vernis <command> [options]
 
 Commands:
-  init     create vernis.config.json and style/main.vrn   [--hue N] [--mood M]
+  init     start a project: config, main.vrn, index.html   [--hue N] [--mood M]
   build    compile .vrn to CSS                             [--minify]
   check    compile, render and verify guarantees           [--minify] [--pages …] [--screenshots <dir>]
   audit    verify existing pages without .vrn source       --pages <url|glob>… [--screenshots <dir>]
@@ -200,6 +201,12 @@ async function runAudit(options: Options, pages: string[] | undefined, io: CliIo
   if (!pages && config.pages.length === 0) {
     return report([diagnostic('VRN900', 'vernis audit needs pages: pass --pages <url|glob>… or set "pages" in the configuration.')], options, io);
   }
+  if (pages || !explicit) {
+    // The configuration's "root" serves its own pages; pages given to audit outside it (an existing
+    // site next to the project) are served from their common directory (D-057).
+    const root = auditRoot(pages ?? config.pages, dir, config.root);
+    if (root) config = { ...config, root };
+  }
   const rules = auditRules(explicit ? config : undefined, dir);
   if ('stopped' in rules) return report(rules.stopped, options, io);
   const checked = await runChecks({
@@ -248,9 +255,32 @@ function init(options: Options, io: CliIo): number {
   writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`);
   mkdirSync(dirname(entryPath), { recursive: true });
   writeFileSync(entryPath, starter(hue, mood));
-  io.out(`Created ${CONFIG_FILE} and style/main.vrn. Next: write your components, then run "vernis build".\n`);
+  // A starter page, so that the first `check` renders something; only in a folder without pages,
+  // where the `*.html` of the configuration would find nothing (VRN901).
+  const hasPage = readdirSync(io.cwd).some((name) => name.toLowerCase().endsWith('.html'));
+  if (!hasPage) writeFileSync(join(io.cwd, 'index.html'), STARTER_PAGE);
+  const created = hasPage ? `${CONFIG_FILE} and style/main.vrn` : `${CONFIG_FILE}, style/main.vrn and index.html`;
+  io.out(`Created ${created}. Next: run "vernis check", then write your components and pages.\n`);
   return EXIT_OK;
 }
+
+const STARTER_PAGE = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vernis</title>
+  <link rel="stylesheet" href="dist/vernis.css">
+</head>
+<body>
+  <main class="v-shell">
+    <h1>Hello</h1>
+    <p>Classes come from style/main.vrn: component <code>shell</code> is <code>v-shell</code>, its part <code>title</code> would be <code>v-shell__title</code>.</p>
+    <a class="v-button" href="#">Get started</a>
+  </main>
+</body>
+</html>
+`;
 
 function starter(hue: number, mood: string): string {
   return `theme {
