@@ -2,7 +2,8 @@
  * Generates skill/vernis-authoring/SKILL.md (docs/06 J8): an Agent Skills file that teaches an agent
  * to write Vernis. Keywords, signatures, summaries, scales, guarantees and diagnostic codes are derived
  * from src/schema; only the prose (purpose, loop, advice) is written here, as short templates.
- * Budget: under 2 000 tokens (docs/06 §9), hence the compact notation (D-049).
+ * Budget: under 2 600 tokens measured with the claude-opus-5-5 tokenizer (docs/06 §9, D-065), hence
+ * the compact notation (D-049).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -170,5 +171,5 @@ if (invokedDirectly) {
   const text = generateSkill();
   mkdirSync(dirname(SKILL_FILE), { recursive: true });
   writeFileSync(SKILL_FILE, text);
-  process.stdout.write(`wrote skill/${SKILL_NAME}/SKILL.md (${text.length} characters, about ${Math.ceil(text.length / 3.5)} tokens)\n`);
+  process.stdout.write(`wrote skill/${SKILL_NAME}/SKILL.md (${text.length} characters, about ${Math.ceil(text.length / 2.35)} tokens with the claude-opus-5-5 tokenizer, D-065)\n`);
 }

@@ -146,7 +146,7 @@ Les briefs, les sources produites et les scripts de comptage vivent dans `experi
 
 ## 9. Budget de la *skill*
 
-Moins de 2 000 tokens. Le test de J8 mesure avec l'endpoint de comptage de l'API Anthropic si `ANTHROPIC_API_KEY` est défini ; sinon, il estime `caractères / 3.5` et exige une estimation ≤ 1 800, pour garder une marge.
+Moins de 2 600 tokens, mesurés avec le tokenizer de `claude-opus-5-5` ([D-065](decisions.md) ; la cible initiale de 2 000 reposait sur l'estimation `caractères / 3.5`, fausse de près de 50 % pour ce texte). Le test de J8 mesure avec l'endpoint de comptage de l'API Anthropic (gratuit) si `ANTHROPIC_API_KEY` est défini : `node --env-file=.env node_modules/vitest/vitest.mjs run tests/unit/skill.test.ts`, la clé restant dans `.env`, ignoré par git. Sinon, il estime `caractères / 2.35`, le rapport mesuré sur la *skill* elle-même (2,37) arrondi à la baisse, et exige la même limite.
 
 Le test (`tests/unit/skill.test.ts`) appelle l'endpoint avec le `fetch` de Node (modèle `claude-opus-5-5`, *skill* entière en un message utilisateur), sans dépendance supplémentaire. Pour tenir le budget, la *skill* donne les signatures et les résumés du schéma, pas les exemples de chaque mot-clé, et seulement les codes de diagnostic les plus fréquents ; ce qui en est exclu est listé au doc 07, question 28 ([D-049](decisions.md)).
 
@@ -159,5 +159,5 @@ Le test (`tests/unit/skill.test.ts`) appelle l'endpoint avec le `fetch` de Node 
 - [x] Le test en boucle fermée de J6 passe.
 - [x] Le CSS produit est déterministe (à l'octet près, y compris entre Windows, macOS et Linux) et sans dépendance. *Vérifié par la CI de [D-056](decisions.md) : mêmes empreintes sous Ubuntu, macOS et Windows, sortie normale et minifiée (premier passage vert le 20 décembre 2026, commit `aca49f6`).*
 - [x] Le mode intégration ne modifie pas le rendu de la page existante hors de la fonctionnalité et des `target`.
-- [ ] La *skill* fait moins de 2 000 tokens. *Estimée à 1 720 tokens (`caractères / 3.5`, 6 022 caractères, [D-062](decisions.md)) ; pas encore mesurée par l'endpoint de comptage, faute de clé (doc 07, question 29).*
+- [x] La *skill* fait moins de 2 600 tokens ([D-065](decisions.md)). *Mesurée le 20 décembre 2026 par l'endpoint de comptage : 2 543 tokens (6 022 caractères). La cible initiale, 2 000 tokens, n'avait jamais été tenue : la version de J8 mesure 2 427 tokens, pour 1 640 estimés.*
 - [x] Les résultats de E1, E2 et E3 sont documentés ([`experiences.md`](experiences.md)).

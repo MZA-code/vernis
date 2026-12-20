@@ -13,19 +13,20 @@ npm install --prefix experiments  # Tailwind CLI 4.3.5, pour l'expérience seule
 
 `experiments/package.json` est un paquet à part : Tailwind n'est **pas** une dépendance de Vernis.
 
-## E1 — Tokens (faite, sans API)
+## E1 — Tokens (faite ; comptage par l'endpoint, gratuit)
 
 ```bash
-node dist/cli.js build --config examples/landing/vernis.config.json
+node dist/cli.js build --config experiments/e1-tokens/vernis/vernis.config.json
 npm run e1:tailwind --prefix experiments     # e1-tokens/tailwind/dist/tailwind.css
-npm run e1:count --prefix experiments        # tableau, et e1-tokens/results.json
+npm run e1:count --prefix experiments        # tableau, et e1-tokens/results.json ; clé dans .env (D-066)
 npm run e1:screenshots --prefix experiments  # e1-tokens/screenshots/*.png
 npm run e1:audit --prefix experiments        # vernis audit des versions CSS et Tailwind, clair et sombre
 ```
 
 - `e1-tokens/css/` : la landing page en CSS classique (`index.html` sans préfixe de classe, `style.css` écrit à la main).
 - `e1-tokens/tailwind/` : la même en Tailwind v4 (`index.html`, `input.css`).
-- La version Vernis est `examples/landing` (`index.html`, `style/main.vrn`, `vernis.config.json`).
+- `e1-tokens/vernis/` : la version Vernis, c'est-à-dire `examples/landing` tel que E1 l'a mesuré (commit `8016b5c`), figé là parce que l'exemple a été corrigé ensuite ([D-064](../docs/decisions.md)). Compilé avec le Vernis actuel, son rendu suit les corrections du reset (liens, boutons).
+- `e1:count` compte les tokens avec l'endpoint de comptage de l'API Anthropic (gratuit, sans appel de modèle) : il lit la clé dans le fichier `.env` de la racine (`ANTHROPIC_API_KEY=…`, ignoré par git) et s'arrête sans elle.
 
 ## E2 — Défauts (préparée, **payante**)
 

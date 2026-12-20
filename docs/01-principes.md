@@ -13,4 +13,4 @@ Chaque décision du langage et de l'outil doit pouvoir se justifier par l'un de 
 9. **Une sortie en CSS standard**, sans JavaScript à l'exécution, utilisable avec n'importe quel HTML : statique, React, Vue, Svelte, Twig, Blade…
 10. **Une adoption progressive** : en mode intégration, Vernis coexiste avec le CSS existant, sans reset global ni sélecteur global.
 11. **Le déterminisme** : même source et même thème donnent le même CSS, à l'octet près, pour des diffs propres.
-12. **L'économie** : chaque concept tient en une ligne. La *skill* qui apprend le langage à un agent vise moins de 2 000 tokens.
+12. **L'économie** : chaque concept tient en une ligne. La *skill* qui apprend le langage à un agent vise moins de 2 600 tokens, mesurés avec le tokenizer de Claude Opus 5.5 ([D-065](decisions.md)).

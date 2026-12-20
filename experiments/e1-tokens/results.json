@@ -1,10 +1,10 @@
 {
-  "method": "characters / 3.5, CRLF normalized to LF; sensitivity check: lexical pieces",
+  "method": "Anthropic token counting endpoint, model claude-opus-5-5, message overhead subtracted, CRLF normalized to LF; \"estimated\": characters / 3.5 (first E1 method)",
   "skill": {
     "file": "skill/vernis-authoring/SKILL.md",
-    "chars": 5739,
-    "tokens": 1640,
-    "pieces": 1606
+    "chars": 6022,
+    "tokens": 2543,
+    "estimated": 1721
   },
   "versions": {
     "css": {
@@ -12,50 +12,50 @@
         "experiments/e1-tokens/css/index.html",
         "experiments/e1-tokens/css/style.css"
       ],
-      "sourceChars": 10834,
-      "sourceTokens": 3095,
-      "sourcePieces": 3635,
-      "styleFileChars": 5052,
-      "classAttributeChars": 1044,
-      "styleTokens": 1742,
-      "stylePieces": 2140,
+      "sourceChars": 10835,
+      "sourceTokens": 4534,
+      "styleTokens": 2775,
       "documentationTokens": 0,
-      "sessionTokens": 3095
+      "estimated": {
+        "sourceTokens": 3096,
+        "styleTokens": 1742
+      },
+      "sessionTokens": 4534
     },
     "tailwind": {
       "files": [
         "experiments/e1-tokens/tailwind/index.html",
         "experiments/e1-tokens/tailwind/input.css"
       ],
-      "sourceChars": 9908,
-      "sourceTokens": 2831,
-      "sourcePieces": 3216,
-      "styleFileChars": 88,
-      "classAttributeChars": 5151,
-      "styleTokens": 1497,
-      "stylePieces": 1754,
+      "sourceChars": 9909,
+      "sourceTokens": 4298,
+      "styleTokens": 2607,
       "documentationTokens": 0,
-      "sessionTokens": 2831
+      "estimated": {
+        "sourceTokens": 2831,
+        "styleTokens": 1497
+      },
+      "sessionTokens": 4298
     },
     "vernis": {
       "files": [
-        "examples/landing/index.html",
-        "examples/landing/style/main.vrn",
-        "examples/landing/vernis.config.json"
+        "experiments/e1-tokens/vernis/index.html",
+        "experiments/e1-tokens/vernis/style/main.vrn",
+        "experiments/e1-tokens/vernis/vernis.config.json"
       ],
-      "sourceChars": 8366,
-      "sourceTokens": 2390,
-      "sourcePieces": 2505,
-      "styleFileChars": 2412,
-      "classAttributeChars": 1210,
-      "styleTokens": 1035,
-      "stylePieces": 1008,
-      "documentationTokens": 1640,
-      "sessionTokens": 4030
+      "sourceChars": 8367,
+      "sourceTokens": 3259,
+      "styleTokens": 1495,
+      "documentationTokens": 2543,
+      "estimated": {
+        "sourceTokens": 2391,
+        "styleTokens": 1035
+      },
+      "sessionTokens": 5802
     }
   },
   "breakEvenPages": {
-    "css": 3,
-    "tailwind": 4
+    "css": 2,
+    "tailwind": 3
   }
 }

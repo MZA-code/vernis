@@ -2,37 +2,36 @@
 
 Résultats des expériences du doc 06 §8, remplis au jalon J9. Noter honnêtement, y compris si une hypothèse est invalidée. Les sources et scripts sont dans `experiments/`, et la marche à suivre dans [`experiments/README.md`](../experiments/README.md).
 
-**État au 19 décembre 2026** : E1, E2 et E3 faites. E2 et E3 lancent des agents, donc consomment de l'API : elles ont été lancées avec l'accord de l'humain (CLAUDE.md, [D-036](decisions.md)).
+**État au 20 décembre 2026** : E1, E2 et E3 faites ; E1 remesurée le 20 décembre avec l'endpoint de comptage de tokens ([D-066](decisions.md)). E2 et E3 lancent des agents, donc consomment de l'API : elles ont été lancées avec l'accord de l'humain (CLAUDE.md, [D-036](decisions.md)).
 
 ## E1 — Tokens (H1 : économie)
 
-- **Protocole** : la landing page de `examples/landing` (en-tête, hero, fonctionnalités, tarifs, FAQ, pied de page, mode sombre automatique) écrite en (a) CSS classique (`experiments/e1-tokens/css/`), (b) Tailwind v4.3.5 (`experiments/e1-tokens/tailwind/`), (c) Vernis (`examples/landing`, repris tel quel, dans sa version du commit `16ad3fc` : l'exemple a été corrigé ensuite, [D-064](decisions.md), et `count.mjs` relancé aujourd'hui ne comparerait plus des pages identiques). Le HTML est le même aux classes près. Les trois versions ont le même comportement : clair et sombre, survol, focus visible, mouvement réduit.
+- **Protocole** : la landing page de `examples/landing` (en-tête, hero, fonctionnalités, tarifs, FAQ, pied de page, mode sombre automatique) écrite en (a) CSS classique (`experiments/e1-tokens/css/`), (b) Tailwind v4.3.5 (`experiments/e1-tokens/tailwind/`), (c) Vernis (`examples/landing` tel qu'au commit `8016b5c`, inchangé jusqu'à `16ad3fc`, figé depuis dans `experiments/e1-tokens/vernis/` : l'exemple a été corrigé ensuite, [D-064](decisions.md), et ne serait plus la même page). Le HTML est le même aux classes près. Les trois versions ont le même comportement : clair et sombre, survol, focus visible, mouvement réduit.
 - **Rendu comparable** : captures pleine page dans `experiments/e1-tokens/screenshots/` (1 440 px en clair, 375 px en sombre). Hauteurs : 2 510, 2 540 et 2 436 px à 1 440 px ; 4 352, 4 424 et 4 278 px à 375 px (CSS, Tailwind, Vernis). Mêmes sections, même grille, mêmes surfaces ; écarts visibles : Tailwind retire le soulignement des liens et l'aspect natif des boutons (son *preflight*), et ses couleurs viennent de sa palette par défaut (`cyan`, `slate`), proches mais pas identiques au thème Vernis ; la version CSS reprend les valeurs du thème Vernis.
-- **Méthode de comptage** : pas de clé d'API, donc `caractères / 3.5` (règle du doc 06 §9), après conversion CRLF → LF, arrondi à l'unité. Contrôle de sensibilité : nombre de « morceaux lexicaux » (suites de lettres et chiffres, et chaque autre caractère non blanc), qui surestime plutôt les textes chargés de ponctuation comme les classes utilitaires. Seules les sources que l'agent écrit sont comptées (HTML, feuille de style ou `.vrn`, `input.css`, `vernis.config.json`), jamais le CSS généré. La « part style » est la feuille de style (ou le `.vrn` et la configuration) plus le contenu des attributs `class`. Script : `experiments/e1-tokens/count.mjs` ; résultats bruts : `experiments/e1-tokens/results.json`.
+- **Méthode de comptage** ([D-066](decisions.md)) : tokens **mesurés** par l'endpoint de comptage de l'API Anthropic (gratuit, sans appel de modèle), avec le tokenizer de Claude Opus 5.5 (`claude-opus-5-5`), après conversion CRLF → LF ; chaque compte retire celui d'un message d'un caractère (le surcoût du message, à 1 token près). La première version de E1 n'avait pas de clé et estimait `caractères / 3.5` : ses chiffres sont gardés en comparaison. Seules les sources que l'agent écrit sont comptées (HTML, feuille de style ou `.vrn`, `input.css`, `vernis.config.json`), jamais le CSS généré. La « part style » est la feuille de style (ou le `.vrn` et la configuration) plus le contenu des attributs `class`. La *skill* comptée est l'actuelle (6 022 caractères, 2 543 tokens) : c'est ce que paie une session aujourd'hui ; celle de la première version de E1 (5 739 caractères) mesure 2 427 tokens. Script : `node --env-file=.env experiments/e1-tokens/count.mjs` ; résultats bruts : `experiments/e1-tokens/results.json`.
 
-| Version | Tokens (source) | dont part style | Tokens (skill ou doc nécessaire) | Total sur une session (une page) |
+| Version | Tokens (source) | dont part style | Tokens (*skill* ou doc nécessaire) | Total sur une session (une page) |
 |---|---|---|---|---|
-| CSS | 3 095 | 1 742 | 0 | 3 095 |
-| Tailwind | 2 831 | 1 497 | 0 | 2 831 |
-| Vernis | 2 390 | 1 035 | 1 640 (`SKILL.md`, 5 739 caractères, lue une fois par session) | 4 030 |
+| CSS | 4 534 | 2 775 | 0 | 4 534 |
+| Tailwind | 4 298 | 2 607 | 0 | 4 298 |
+| Vernis | 3 259 | 1 495 | 2 543 (`SKILL.md`, lue une fois par session) | 5 802 |
 
-| Écart de Vernis | face au CSS | face à Tailwind |
-|---|---|---|
-| Sources, `caractères / 3.5` | −23 % | −16 % |
-| Sources, morceaux lexicaux (2 505 contre 3 635 et 3 216) | −31 % | −22 % |
-| Part style, `caractères / 3.5` | −41 % | −31 % |
-| Part style, morceaux lexicaux (1 008 contre 2 140 et 1 754) | −53 % | −43 % |
-| Session d'une page, *skill* comprise | +30 % | +42 % |
-| Pages de cette taille pour amortir la *skill* (en tokens bruts) | 3 | 4 |
+| Écart de Vernis | face au CSS | face à Tailwind | première estimation (`caractères / 3.5`) |
+|---|---|---|---|
+| Sources | −28 % | −24 % | −23 % et −16 % |
+| Part style | −46 % | −43 % | −41 % et −31 % |
+| Session d'une page, *skill* comprise | +28 % | +35 % | +30 % et +42 % |
+| Pages de cette taille pour amortir la *skill* (en tokens bruts) | 2 | 3 | 3 et 4 |
 
+- **Ce que change la mesure** : l'estimation `caractères / 3.5` sous-estimait tout, de 36 à 74 % selon le texte, et inégalement. Les sources de la version CSS (2,39 caractères par token mesurés, HTML compris), celles de la version Tailwind (2,31, à cause des classes utilitaires) et les signatures de la *skill* (2,37) se découpent en petits morceaux ; les sources Vernis un peu moins (2,57). L'écart en faveur de Vernis est donc **plus grand** que prévu sur les sources, mais la *skill* coûte aussi plus cher (2 543 tokens au lieu de 1 640 estimés), et le point d'équilibre passe de 3–4 pages à 2–3.
 - **Limites** :
-  - `caractères / 3.5` n'est qu'une estimation : le découpage réel dépend du tokenizer, et les classes utilitaires (`dark:hover:text-slate-50`, `grid-cols-[repeat(…)]`) ou les signatures de la *skill* se découpent sans doute en plus de tokens que de la prose. Les deux estimations vont dans le même sens ; la mesure par l'endpoint de comptage reste à faire (doc 07, question 29).
-  - Les versions CSS et Tailwind ont été écrites par l'agent qui développe Vernis, en connaissant le rendu visé : un agent réel écrirait peut-être plus (ou moins). Le `.vrn` contient 7 lignes de commentaires (environ 35 tokens), comptées.
-  - Le HTML hors attributs `class` (environ 4 800 caractères, 1 360 tokens, le même dans les trois versions) pèse 44 à 57 % de chaque version : Vernis ne peut agir que sur la part style.
+  - Les versions CSS et Tailwind ont été écrites par l'agent qui développe Vernis, en connaissant le rendu visé : un agent réel écrirait peut-être plus (ou moins). Le `.vrn` contient 7 lignes de commentaires, comptées.
+  - Le HTML hors attributs `class` (environ 4 800 caractères, le même dans les trois versions) pèse près de la moitié de chaque version : Vernis ne peut agir que sur la part style.
   - Les tokens de la *skill* sont **lus** (entrée), ceux des sources **écrits** (sortie), en général facturés plus cher et plus lents à produire ; la *skill* peut aussi être mise en cache. En coût, le point d'équilibre arrive donc plus tôt qu'en tokens bruts, mais ce calcul dépend des tarifs et n'est pas fait ici.
+  - Les tokens dépendent du tokenizer : un autre modèle donnerait d'autres nombres. Les écarts relatifs sont ce qui compte.
   - Les itérations ne sont pas comptées (lecture des diagnostics, corrections) : c'est l'objet de E2.
 - **Observation annexe** (`npm run e1:audit --prefix experiments`, jeu intégré, clair et sombre) : la version CSS écrite à la main livre 4 défauts de contraste (48 occurrences) : le badge de la carte mise en avant (4.0) et, en sombre, le texte `muted` de base reposé sur les cartes surélevées (4.48 au lieu de 4.5), que Vernis évite en recalculant les rôles par surface. La version Tailwind n'en a aucun, la version Vernis non plus (`vernis check` vert). Un seul exemple, écrit par l'agent de Vernis : ce n'est pas une mesure de H2.
-- **Verdict H1** : **partiellement confirmée**. À rendu égal, l'agent écrit 16 à 23 % de tokens de moins qu'en Tailwind et en CSS (22 à 31 % selon le second décompte), et 31 à 41 % de moins sur la seule part style. Mais la *skill* (environ 1 640 tokens) coûte plus que ce qu'on économise sur une seule page : sur une session d'une page, Vernis coûte 30 à 42 % de tokens **de plus** ; il faut trois (face au CSS) à quatre (face à Tailwind) pages de cette taille dans la session pour l'amortir. « Nettement moins de tokens » est vrai pour la part style, pas pour une page complète écrite dans une session courte. À reprendre avec l'endpoint de comptage (doc 07, questions 29 et 33).
+- **Verdict H1** : **partiellement confirmée**. À rendu égal, l'agent écrit 24 à 28 % de tokens de moins qu'en Tailwind et en CSS, et 43 à 46 % de moins sur la seule part style. Mais la *skill* (2 543 tokens) coûte plus que ce qu'on économise sur une seule page : sur une session d'une page, Vernis coûte 28 à 35 % de tokens **de plus** ; il faut deux (face au CSS) à trois (face à Tailwind) pages de cette taille dans la session pour l'amortir. « Nettement moins de tokens » est vrai pour la part style, et dès la deuxième ou troisième page d'une session, pas pour une page unique.
 
 ## E2 — Défauts (H2 : fiabilité)
 

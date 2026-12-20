@@ -1,0 +1,129 @@
+# Landing page (docs/02 §10), completed with pricing, FAQ and footer.
+
+theme {
+  hue 210
+  mood vivid
+  contrast AA
+  scale 1.25
+  density airy
+  radius round
+  fonts { body system; display "Fraunces" }
+  scheme auto
+}
+
+defaults {
+  ensures { contrast AA; fits 320..1920; tap >= 44px; only-theme-values }
+}
+
+page { surface base; text m }
+
+shell { center max 72rem pad m }
+
+# Header
+
+site-header {
+  row wrap gap m align center justify between
+  pad y m
+  part brand { pad y xs; text l strong font display }
+  part links { row wrap gap l }
+  part link  { pad xs; text m muted; interactive; state hover { text m fg } }
+}
+
+# Hero
+
+hero {
+  switch at 48rem gap xl
+  pad y 3xl
+  part title { text 4xl strong font display }
+  part lead  { text l muted; measure 40ch }
+  part actions { row wrap gap s }
+}
+
+# Features
+
+section {
+  stack gap xl
+  pad y 2xl
+  part title { text 2xl strong font display }
+  part intro { text m muted; measure }
+}
+
+features { grid min 16rem gap l }
+
+feature {
+  stack gap s
+  pad l
+  surface raised
+  radius l
+  part icon  { width 3rem; ratio 1/1 }
+  part title { text l strong }
+  part body  { text m muted }
+}
+
+# Pricing
+
+plans { grid min 18rem gap l }
+
+plan {
+  stack gap m
+  pad xl
+  surface raised
+  radius l
+  border subtle
+  part name     { text l strong }
+  part price    { text 3xl strong font display }
+  part period   { text s muted }
+  part features { stack gap xs; text m }
+  part feature  { text m }
+  variant featured {
+    surface accent
+    border none
+    lift
+    part period { text s fg }
+  }
+}
+
+badge {
+  row align center
+  pad x s y 3xs
+  radius full
+  surface sunken
+  text xs medium accent
+}
+
+button {
+  row gap xs align center
+  pad x l y s
+  radius full
+  text m medium
+  surface accent
+  interactive
+  state hover { lift }
+  variant ghost { surface none; border subtle; text m accent }
+}
+
+# FAQ
+
+faq { stack gap s; measure 48rem }
+
+faq-item {
+  stack gap xs
+  pad m
+  surface sunken
+  radius m
+  part question { pad y xs; text m strong; interactive }
+  part answer   { text m muted }
+  state expanded { surface raised }
+}
+
+# Footer
+
+site-footer {
+  switch at 40rem gap l
+  pad y 2xl
+  surface inverse
+  part brand { text l strong font display }
+  part links { stack gap xs }
+  part link  { pad y s; text s muted; interactive }
+  part legal { text xs muted }
+}

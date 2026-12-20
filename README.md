@@ -98,7 +98,7 @@ node dist/cli.js check --config examples/ds-integration/vernis.config.json     #
 
 ### Pour les agents
 
-La *skill* [`skill/vernis-authoring/SKILL.md`](skill/vernis-authoring/SKILL.md) (environ 1 720 tokens) donne à un agent le vocabulaire, les signatures et la boucle de travail. Elle est générée depuis `src/schema/` (`npm run skill`), source unique des mots-clés et des codes de diagnostic.
+La *skill* [`skill/vernis-authoring/SKILL.md`](skill/vernis-authoring/SKILL.md) (2 543 tokens mesurés avec le tokenizer de Claude Opus 5.5) donne à un agent le vocabulaire, les signatures et la boucle de travail. Elle est générée depuis `src/schema/` (`npm run skill`), source unique des mots-clés et des codes de diagnostic.
 
 ## Garanties vérifiées en v0
 
@@ -120,7 +120,7 @@ Catalogue complet, méthodes de mesure et exemptions : [doc 03](docs/03-garantie
 
 Détails, protocoles et limites : [`docs/experiences.md`](docs/experiences.md).
 
-- **E1 (tokens)** : à rendu égal, la source Vernis est 16 à 23 % plus courte que Tailwind et que le CSS classique, et la part style seule 31 à 41 % plus courte. La *skill* coûte plus que l'économie faite sur une seule page.
+- **E1 (tokens, mesurés avec l'endpoint de comptage)** : à rendu égal, la source Vernis compte 24 à 28 % de tokens de moins que Tailwind et que le CSS classique, et la part style seule 43 à 46 % de moins. La *skill* (2 543 tokens, lue une fois par session) coûte plus que l'économie faite sur une seule page : elle est amortie à partir de la deuxième (face au CSS) ou de la troisième page (face à Tailwind).
 - **E2 (défauts)**, dix sessions de Claude Opus 5.5 sur une même page (cinq en Tailwind, cinq en Vernis) :
   - les pages Vernis sont livrées sans défaut mesuré (une seule exception, déclarée) ; les pages Tailwind ont 8 violations chacune ;
   - mais tout l'écart vient des cibles tactiles sous 44 px et de débordements invisibles : au seuil WCAG AA, aucune page Tailwind n'a de défaut visible ;

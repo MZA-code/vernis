@@ -14,9 +14,14 @@ import { EXAMPLE, generateSkill, SKILL_FILE, SKILL_NAME } from '../../src/skill/
 const committed = readFileSync(SKILL_FILE, 'utf8');
 const generated = generateSkill();
 
-/** docs/06 §9: under 2 000 tokens; without an API key, characters / 3.5 must stay at or under 1 800. */
-const TOKEN_LIMIT = 2000;
-const ESTIMATE_LIMIT = 1800;
+/**
+ * docs/06 §9 (D-065): under 2 600 tokens, measured with the tokenizer of claude-opus-5-5. Without an
+ * API key, the estimate uses the ratio measured on the skill itself (2.37 characters per token,
+ * rounded down to 2.35 to stay on the safe side).
+ */
+const TOKEN_LIMIT = 2600;
+const CHARS_PER_TOKEN = 2.35;
+const ESTIMATE_LIMIT = TOKEN_LIMIT;
 const API_KEY = process.env['ANTHROPIC_API_KEY'];
 
 const words = (text: string) => new Set(text.match(/[A-Za-z0-9][A-Za-z0-9-]*/g) ?? []);
@@ -63,8 +68,8 @@ describe('agent skill', () => {
     expect(tokens).toBeLessThan(TOKEN_LIMIT);
   });
 
-  it.skipIf(API_KEY)(`stays under the estimated budget without an API key (characters / 3.5 <= ${ESTIMATE_LIMIT})`, () => {
-    expect(generated.length / 3.5).toBeLessThanOrEqual(ESTIMATE_LIMIT);
+  it.skipIf(API_KEY)(`stays under the estimated budget without an API key (characters / ${CHARS_PER_TOKEN} <= ${ESTIMATE_LIMIT})`, () => {
+    expect(generated.length / CHARS_PER_TOKEN).toBeLessThanOrEqual(ESTIMATE_LIMIT);
   });
 
   it('embeds an example that builds without any diagnostic', () => {

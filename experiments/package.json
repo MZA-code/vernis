@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "e1:tailwind": "tailwindcss --cwd e1-tokens/tailwind --input input.css --output dist/tailwind.css",
-    "e1:count": "node e1-tokens/count.mjs",
+    "e1:count": "node --env-file-if-exists=../.env e1-tokens/count.mjs",
     "e1:screenshots": "node e1-tokens/screenshot.mjs",
     "e1:audit": "node ../dist/cli.js audit --config e1-tokens/audit.config.json",
     "e2:prepare": "node e2-defects/prepare.mjs",
