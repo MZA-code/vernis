@@ -1,0 +1,2 @@
+# D-068: in integrate mode, a target cannot style every h3 of the site.
+target "h3" { text l strong }

@@ -12,7 +12,7 @@ Vernis doit servir aussi bien un petit site généré de A à Z par une IA que l
 | Couche thème | variables, `color-scheme`, modes clair et sombre | **uniquement** des variables `--v-*` |
 | Bloc `page` | oui | ignoré (avertissement `VRN212`) |
 | Règles | `defaults` | `policy` (non négociable) + `defaults` |
-| Ciblage | classes générées | classes générées **et** sélecteurs existants (`target`, hors couche) |
+| Ciblage | classes générées | classes générées **et** sélecteurs existants (`target`, hors couche, ciblés par une classe, un id ou un attribut `data-*`) |
 | Pages vérifiées | fichiers HTML servis localement | URL du site en développement |
 | Modes testés par défaut | clair et sombre (`scheme auto`) | clair uniquement |
 
@@ -101,6 +101,7 @@ target ".checkout-summary"    { stack gap s; pad m; surface sunken; radius m }
 ```
 
 - Le sélecteur est repris tel quel, après validation : ce doit être une liste de sélecteurs complète, sans `{`, `}` ni `;` hors des chaînes, sans commentaire, et que Lightning CSS analyse. Sinon, `VRN201` à la position de la chaîne, avec, quand le sélecteur est suivi de déclarations, la correction qui ne garde que le sélecteur ([D-054](decisions.md)). Sans cette règle, des déclarations glissées dans le sélecteur échapperaient à `raw max`, `only-theme-values`, `reduced-motion` et `focus-visible`. Les règles `target` sont émises **hors couche**, en fin de `vernis.css` ([D-026](decisions.md)) : placées dans une couche, elles perdraient toujours contre le CSS existant (hors couche), c'est-à-dire précisément sur les éléments qu'elles visent.
+- En mode intégration, le sélecteur ne peut pas être global (principe 10, [D-068](decisions.md)). Chaque sélecteur de la liste doit contenir une classe, un id ou un attribut `data-*` du site, hors de `:not()` et `:has()` (un `:is()` ou un `:where()` compte si chacun de ses sélecteurs en contient un), et son sujet (le dernier composé) ne peut pas être `html`, `body` ni `:root`. `target "h3"`, `"*"`, `"a[href]"`, `"div:not(.legacy)"` ou `"body.home"` donnent `VRN214` à la position de la chaîne ; `".product-card h3"`, `"#app > main p"`, `"[data-product] .price"` ou `".card *"` sont acceptés. Quand la liste mêle des sélecteurs ciblés et globaux (`".price, body"`), la correction ne garde que les premiers ; sinon il n'y a pas de correction, puisque seul l'auteur connaît la classe qui délimite la zone. En mode création, Vernis possède la page (reset, bloc `page`) : un `target` global y reste permis.
 - Conséquence : **`vernis.css` doit être chargé après le CSS du site**. Elles s'appliquent alors à spécificité égale ; si le CSS existant utilise un sélecteur plus spécifique, il gagne encore, et le vérificateur le voit dans le rendu.
 - Les mêmes garanties s'appliquent aux éléments ciblés, qui entrent dans le périmètre de `check` (doc 03 §3.4).
 
@@ -109,7 +110,7 @@ target ".checkout-summary"    { stack gap s; pad m; surface sunken; radius m }
 - Les classes générées par Vernis ne touchent que les éléments qui les portent. Seuls les blocs `target` agissent sur des éléments existants, et ils sont vérifiés comme le reste.
 - Le reste du CSS Vernis est placé dans des `@layer`. En CSS, **les styles hors couche l'emportent sur les styles en couche** : en cas de conflit sur une même propriété, le CSS existant gagne, ce qui protège les pages existantes.
 - En contrepartie, un CSS global existant (`h3 { margin: … }`) peut écraser un composant Vernis. Le vérificateur le voit dans le rendu (débordement, contraste…). La garantie `no-cascade-conflict` (v1) le signalera explicitement.
-- Pas de reset, pas de sélecteur global, pas de `color-scheme`, des variables préfixées `--v-` et un préfixe de classe configurable, pour éviter les collisions.
+- Pas de reset, pas de sélecteur global (un `target` global est refusé, §4), pas de `color-scheme`, des variables préfixées `--v-` et un préfixe de classe configurable, pour éviter les collisions.
 - **Préfixe** : `v-` entre en collision avec des bibliothèques existantes (Vuetify génère `v-btn`, `v-card`…), ce qui ferait échouer `known-classes`. Sur un tel site, choisir un autre préfixe dans la configuration (`"prefix": "vn-"`).
 - Si le site utilise lui-même des `@layer`, l'ordre relatif des couches dépend de l'ordre de déclaration : c'est une question ouverte (doc 07).
 

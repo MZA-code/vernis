@@ -466,3 +466,9 @@ Restaient ouverts les constats mineurs R-006 à R-020 et les suggestions R-022 �
 | R-025 | corrigé | Doublon retiré, ligne `pages` ajoutée ; 2 574 tokens mesurés (budget 2 600, D-065). |
 | R-026 | corrigé | Contexte de la forme indiqué, correction `ensures { … }`. Fixture `schema/guarantee-outside-ensures`. |
 | R-027 | corrigé | Troisième ligne réduite à l'indication. |
+
+Puis, à la demande de l'humain (question 6 du §8) :
+
+| Constat | État | Correction |
+|---|---|---|
+| R-003, question 6 | corrigé | En mode intégration, un sélecteur de `target` doit contenir une classe, un id ou un attribut `data-*` du site, et ne peut pas viser `html`, `body` ni `:root` : sinon `VRN214`, avec une correction qui garde les sélecteurs ciblés de la liste ([D-068](decisions.md)). |

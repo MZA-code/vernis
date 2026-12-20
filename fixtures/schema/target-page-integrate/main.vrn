@@ -1,0 +1,2 @@
+# D-068: the page itself belongs to the site; the fix keeps the scoped selector.
+target ".price, body" { text l strong accent }

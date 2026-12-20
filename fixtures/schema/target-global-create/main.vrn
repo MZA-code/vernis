@@ -1,0 +1,2 @@
+# D-068: in create mode, Vernis owns the page: a target may be global.
+target "h3" { text l strong }

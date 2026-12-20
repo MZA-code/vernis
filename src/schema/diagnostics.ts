@@ -76,6 +76,7 @@ export const CATALOG = {
   VRN211: { rule: 'relax', severity: 'error', title: 'cannot relax a policy rule' },
   VRN212: { rule: 'schema', severity: 'warning', title: 'page block ignored in integrate mode' },
   VRN213: { rule: 'schema', severity: 'warning', title: 'path outside the project' },
+  VRN214: { rule: 'schema', severity: 'error', title: 'global target selector in integrate mode' },
   // 3xx — theme and import
   VRN300: { rule: 'theme', severity: 'error', title: 'invalid theme parameter' },
   VRN301: { rule: 'theme', severity: 'error', title: 'contrast target unreachable' },

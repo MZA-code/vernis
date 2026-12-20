@@ -55,7 +55,7 @@ Un fichier `.vrn` contient des **blocs de premier niveau** :
 | `defaults { }` | garanties appliquées par défaut à chaque composant | au plus 1 |
 | `page { }` | styles de base de la page : fond, texte (ignoré en mode intégration, avec un avertissement) | au plus 1 |
 | `<nom> { }` | un composant, qui produit la classe `.v-<nom>` | un par nom |
-| `target "<sélecteur>" { }` | styles appliqués à un sélecteur existant (voir doc 05 §4) | libre |
+| `target "<sélecteur>" { }` | styles appliqués à un sélecteur existant (voir doc 05 §4) ; en mode intégration, sélecteur ciblé par une classe, un id ou un attribut `data-*`, jamais `html`, `body` ni `:root` (`VRN214`) | libre |
 | `use "<fichier>.vrn"` | inclut un autre fichier | libre |
 
 Le **programme** est l'ensemble des fichiers atteints depuis `entry` (configuration) en suivant les `use`. Les limites « au plus 1 » valent pour le programme entier.
