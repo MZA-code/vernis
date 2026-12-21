@@ -1,5 +1,7 @@
 # Vernis — un langage de style pour agents IA
 
+<p align="center"><img src="vernis.png" alt="Vernis : un agent IA écrit un fichier .vrn, le compilateur produit du CSS, le rendu est vérifié dans le navigateur et les erreurs reviennent à l'agent" width="800"></p>
+
 > **Nom de code provisoire.** Extension de fichier : `.vrn` · Commande : `vernis` · Statut : spécification v0.2, **prototype v0** (jalons J0 à J9) et expériences E1 à E3 faites ([résultats](docs/experiences.md)). Prototype de recherche : ni publié sur npm, ni stable.
 
 Vernis est un langage de style front **écrit par des agents IA et vérifié par une machine**, plutôt que relu ligne à ligne par un humain.
