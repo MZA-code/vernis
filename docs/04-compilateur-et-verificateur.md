@@ -331,7 +331,7 @@ Tous les messages, qu'ils viennent du parseur, de la résolution, du thème, des
 
 ### Catalogue des codes
 
-Les codes sont **stables** : un code publié ne change jamais de sens. Le catalogue est défini dans `src/schema/diagnostics.ts`, dont dérivent la documentation et les tests.
+Les codes sont **stables** : un code publié ne change jamais de sens. `VRN406` est émis une fois par fichier, au premier bloc `raw`, avec le nombre de lignes et la position de chaque bloc ([D-086](decisions.md)). Le catalogue est défini dans `src/schema/diagnostics.ts`, dont dérivent la documentation et les tests.
 
 | Plage | Famille | Codes initiaux |
 |---|---|---|

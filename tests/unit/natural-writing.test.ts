@@ -67,7 +67,7 @@ describe('`raw` in a state', () => {
     const source = 'link { interactive; row align center; state hover { raw { transition: top 1s; } }; state focus { raw { outline: none; } } }';
     expect(run(source).map!.raw).toHaveLength(2);
     const codes = run(source).diagnostics.map((d) => d.code);
-    expect(codes.filter((c) => c === 'VRN406')).toHaveLength(2);
+    expect(run(source).diagnostics.find((d) => d.code === 'VRN406')!.message).toContain('2 blocks (2 lines)');
     expect(codes).toContain('VRN401');
     expect(codes).toContain('VRN405');
     expect(errors(`policy { raw max 0 }\nlink { state hover { raw { top: 1px; } } }`)).toEqual(['VRN602']);

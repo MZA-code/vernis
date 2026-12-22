@@ -103,6 +103,7 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - [D-083](#d-083--wrap-anywhere-min-0-et-raw-dans-un-state-sont-acceptés) `wrap anywhere`, `min 0` et `raw` dans un `state` sont acceptés
 - [D-084](#d-084--une-case-à-cocher-et-son-étiquette-forment-une-seule-cible) Une case à cocher et son étiquette forment une seule cible
 - [D-085](#d-085--un-th-du-programme-saligne-comme-un-td) Un `th` du programme s'aligne comme un `td`
+- [D-086](#d-086--vrn406-est-émis-une-fois-par-fichier) `VRN406` est émis une fois par fichier
 
 ---
 
@@ -776,3 +777,9 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - **Décision** : en mode création, un `<th>` qui porte une classe du programme reçoit `text-align: inherit`. Il garde son gras.
 - **Raison** : recette n° 3, A-032 ; suite de [D-079](decisions.md). Le navigateur centre les `th` : la première colonne d'un tableau livré était centrée sous un en-tête aligné à gauche. `inherit` plutôt que le `start` proposé : un `th` suit alors l'alignement donné à sa ligne ou à son tableau, comme un `td`. Le gras reste, comme celui des titres, que le reset garde aussi : il distingue l'en-tête, et `text regular` le retire.
 - **Docs touchés** : 04 §3.1 ; instantanés ; `tests/render/reset.test.ts`.
+
+## D-086 — `VRN406` est émis une fois par fichier
+- **Date** : 2026-12-22
+- **Décision** : un seul avertissement par fichier source, placé au premier bloc `raw`, avec le nombre de blocs et de lignes et la position de chacun. Avec un seul bloc, le message ne change pas. `raw max`, la map et `summary.raw` ne changent pas.
+- **Raison** : recette n° 3, A-034 ; question 53. Un écran dense donnait 20 avertissements identiques, relus par l'agent à chaque itération.
+- **Docs touchés** : 04 §5 ; 07 (question 53) ; `tests/unit/guarantees.test.ts`.

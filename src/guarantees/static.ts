@@ -32,6 +32,7 @@ export function checkStatic(input: StaticInput): Diagnostic[] {
   const diagnostics: Diagnostic[] = [];
   const policy = readPolicy(input.nodes);
   const interactive = interactiveComponents(input.nodes);
+  const raws: RawUse[] = [];
 
   for (const element of elements(input.nodes)) {
     const set = guaranteesOf(input.guarantees, element);
@@ -51,11 +52,12 @@ export function checkStatic(input: StaticInput): Diagnostic[] {
       }
     }
     for (const raw of rawBlocks(element.body)) {
-      diagnostics.push(rawUsage(raw, element));
+      raws.push({ raw, element });
       if (set['reduced-motion']) diagnostics.push(...motion(raw, element));
       if (element.owner.component && interactive.has(element.owner.component.name)) diagnostics.push(...focusRemoved(raw, element));
     }
   }
+  diagnostics.push(...rawUsage(raws));
   diagnostics.push(...rawMax(input.nodes, policy));
   const budget = cssBudget(input);
   if (budget) diagnostics.push(budget);
@@ -126,13 +128,29 @@ function round(value: number): number {
 
 // ------------------------------------------------------------ raw blocks (VRN406, VRN401, VRN405, VRN408)
 
-function rawUsage(raw: RawBlock, element: Element): Diagnostic {
-  const lines = countRawLines(raw.css);
-  return diagnostic(
-    'VRN406',
-    `Raw CSS in ${ownerName(element)} (${lines} line${lines === 1 ? '' : 's'}): theme values and policy scales are not checked inside it. Prefer the vocabulary when it covers the need.`,
-    { span: raw.span, ...ownerFields(element) },
-  );
+interface RawUse {
+  raw: RawBlock;
+  element: Element;
+}
+
+/** One warning per file, at its first raw block, with the position of each (D-086). */
+function rawUsage(uses: readonly RawUse[]): Diagnostic[] {
+  const files = new Map<string, RawUse[]>();
+  for (const use of uses) files.set(use.raw.span.file, [...(files.get(use.raw.span.file) ?? []), use]);
+  return [...files.values()].map((list) => {
+    const { raw, element } = list[0]!;
+    const lines = list.reduce((sum, use) => sum + countRawLines(use.raw.css), 0);
+    const size = `${lines} line${lines === 1 ? '' : 's'}`;
+    const where =
+      list.length === 1
+        ? `${ownerName(element)} (${size})`
+        : `${list.length} blocks (${size}): ${list.map((use) => `${ownerName(use.element)} ${use.raw.span.start.line}:${use.raw.span.start.col}`).join(', ')}`;
+    const effect = 'theme values and policy scales are not checked inside';
+    return diagnostic('VRN406', `Raw CSS in ${where}${list.length === 1 ? `: ${effect} it` : `; ${effect} them`}. Prefer the vocabulary when it covers the need.`, {
+      span: raw.span,
+      ...(list.length === 1 ? ownerFields(element) : {}),
+    });
+  });
 }
 
 /** Longest duration (ms) that counts as no motion: `0.01ms` is a common way to neutralize it. */

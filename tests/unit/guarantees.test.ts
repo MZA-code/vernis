@@ -155,6 +155,15 @@ page { text m #222222 }`);
     expect(run('policy { space only s m l; space only m l xl }\ncard { pad s }').codes).toEqual(['VRN600']);
   });
 
+  it('warns once per file about raw blocks, with the position of each (A-034)', () => {
+    const files: Record<string, string> = { 'main.vrn': 'use "b.vrn"\ncard {\n  raw { color: red; }\n  part a { raw { margin: 0; top: 0; } }\n}', 'b.vrn': 'box { raw { top: 0; } }' };
+    const { diagnostics } = build({ ...DEFAULT_CONFIG, entry: 'main.vrn' }, { readFile: (path) => files[path.split('/').at(-1)!] });
+    const raw = diagnostics.filter((d) => d.code === 'VRN406');
+    expect(raw).toHaveLength(2);
+    expect(raw.find((d) => d.source?.file === 'main.vrn')!.message).toContain('Raw CSS in 2 blocks (2 lines): card 3:3, card.a 4:12;');
+    expect(raw.find((d) => d.source?.file === 'b.vrn')!.message).toContain('Raw CSS in box (1 line):');
+  });
+
   it('counts raw lines of the whole component against raw max', () => {
     const source = 'policy { raw max 2 }\ncard {\n  raw {\n    color: red;\n  }\n  part a { raw {\n    color: blue;\n    margin: 0;\n  } }\n}';
     const { diagnostics } = run(source);
