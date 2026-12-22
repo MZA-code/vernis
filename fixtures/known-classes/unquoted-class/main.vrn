@@ -1,0 +1,6 @@
+page { surface base; text m }
+
+card {
+  pad m
+  surface raised
+}

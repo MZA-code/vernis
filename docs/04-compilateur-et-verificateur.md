@@ -259,7 +259,7 @@ Une correction est une liste de modifications de texte (§5) avec un `label` et,
 | `known-classes` | la classe connue la plus proche (distance d'édition), remplacée dans le fichier HTML |
 | règles de `policy` | la valeur autorisée la plus proche (`result` : sa valeur en px pour `space`, `text` et `radius`) |
 | `reduced-motion` (`raw`) | ajouter en fin de bloc `@media (prefers-reduced-motion: reduce) { transition: none; animation: none; }` |
-| `focus-visible` (`raw`) | supprimer toute la déclaration qui retire l'anneau, jusqu'au `;` (`outline: 0 solid red;`) |
+| `focus-visible` (`raw`) | supprimer toute la déclaration qui retire l'anneau, jusqu'au `;` (`outline: 0 solid red;`) ; rien pour `VRN408`, dont Vernis ne connaît pas la valeur |
 | affaiblissement sans `relax` | insérer `relax <règle> "<reason>"` avant la déclaration (la raison est à écrire) |
 | `relax` sans raison | ajouter `"<reason>"` (la raison est à écrire) |
 | `relax` d'une règle de `policy` | supprimer le `relax` |
@@ -322,7 +322,7 @@ Les codes sont **stables** : un code publié ne change jamais de sens. Le catalo
 | `VRN1xx` | syntaxe | 100 caractère ou mot invalide · 101 chaîne non fermée · 102 bloc ou `raw` non fermé · 103 lexème inattendu · 104 unité inconnue · 105 fonctionnalité v1 · 107 CSS invalide dans `raw` |
 | `VRN2xx` | résolution et schéma | 200 mot-clé inconnu dans ce contexte (avec le plus proche) · 201 argument invalide · 202 argument requis manquant · 203 définition dupliquée (composant, partie, variante) · 204 nom réservé · 205 fichier `use` introuvable · 206 cycle de `use` · 207 bloc unique en double · 208 partie inconnue surchargée · 209 élément interdit dans ce contexte · 210 `relax` sans raison, ou affaiblissement sans `relax` · 211 `relax` d'une règle de `policy` · 212 bloc `page` ignoré (intégration, avertissement) · 213 chemin de `use` ou de `theme from` hors du dossier de la configuration (avertissement) · 214 sélecteur de `target` global en mode intégration |
 | `VRN3xx` | thème et import | 300 paramètre de thème invalide · 301 cible de contraste inatteignable · 302 fichier de tokens introuvable ou invalide · 303 rôle ou cran non mappé (avec candidats) · 304 contraste insuffisant dans le design system importé (avertissement) · 305 garantie plus stricte que le thème (avertissement) |
-| `VRN4xx` | garanties statiques et de projet | 400 `only-theme-values` · 401 `reduced-motion` · 402 `css-budget` · 403 classe inconnue · 404 composant inutilisé (avertissement) · 405 `focus-visible` · 406 usage de `raw` (avertissement) · 407 page qui ne charge pas le CSS compilé (avertissement) |
+| `VRN4xx` | garanties statiques et de projet | 400 `only-theme-values` · 401 `reduced-motion` · 402 `css-budget` · 403 classe inconnue · 404 composant inutilisé (avertissement) · 405 `focus-visible` · 406 usage de `raw` (avertissement) · 407 page qui ne charge pas le CSS compilé (avertissement) · 408 anneau de focus qui dépend d'une variable (avertissement) |
 | `VRN5xx` | garanties de rendu | 500 `contrast` · 501 `contrast-unverified` (avertissement) · 502 `fits` · 503 `tap` · 504 `text >=` · 505 `distinct` |
 | `VRN6xx` | politiques | 600 restriction d'échelle · 601 réservation · 602 `raw max` |
 | `VRN9xx` | configuration, E/S, interne | 900 configuration invalide · 901 page inaccessible · 902 échec du navigateur · 903 erreur interne · 904 problème d'une page pendant la vérification (avertissement) |

@@ -93,6 +93,7 @@ export const CATALOG = {
   VRN405: { rule: 'focus-visible', severity: 'error', title: 'missing visible focus' },
   VRN406: { rule: 'raw', severity: 'warning', title: 'raw CSS used' },
   VRN407: { rule: 'page-css', severity: 'warning', title: 'page without the compiled CSS' },
+  VRN408: { rule: 'focus-visible', severity: 'warning', title: 'focus ring could not be verified' },
   // 5xx — render guarantees
   VRN500: { rule: 'contrast', severity: 'error', title: 'insufficient contrast' },
   VRN501: { rule: 'contrast', severity: 'warning', title: 'contrast could not be verified' },

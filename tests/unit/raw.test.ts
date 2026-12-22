@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { build } from '../../src/build.js';
 import { DEFAULT_CONFIG } from '../../src/config.js';
 
-/** Codes of the rules on `raw` (VRN401, VRN405) for the raw block of an interactive component (A-007). */
+/** Codes of the rules on `raw` (VRN401, VRN405, VRN408) for the raw block of an interactive component (A-007). */
 const codes = (raw: string): string[] =>
   build({ ...DEFAULT_CONFIG, entry: 'main.vrn' }, { readFile: () => `button {\n  interactive\n  raw { ${raw} }\n}\n` })
     .diagnostics.map((d) => d.code)
@@ -17,9 +17,14 @@ describe('rules on raw blocks', () => {
     'o\\75tline: none;',
     'all: unset;',
     '&:focus-visible { outline: unset; }',
+    'outline: red;',
+    'outline: 2px;',
+    'outline: 2px var(--v-accent);',
   ])('sees that `%s` removes the focus ring', (raw) => expect(codes(raw)).toEqual(['VRN405']));
 
-  it.each(['outline: 3px solid red;', 'outline-color: rgb(0 0 0 / 0.8);', 'all: revert-layer;', 'background: url("data:image/svg+xml;outline:none")', '/* outline: none; */ color: inherit;'])(
+  it.each(['outline: var(--x);', 'outline: 2px var(--style) red;', 'outline-style: var(--x);', 'outline-width: var(--x, 2px);'])('warns that `%s` may remove the focus ring (A-028)', (raw) => expect(codes(raw)).toEqual(['VRN408']));
+
+  it.each(['outline: 2px solid var(--brand);', 'outline-color: var(--brand);', 'outline: revert-layer;', 'outline: 3px solid red;', 'outline-color: rgb(0 0 0 / 0.8);', 'all: revert-layer;', 'background: url("data:image/svg+xml;outline:none")', '/* outline: none; */ color: inherit;'])(
     'accepts `%s`',
     (raw) => expect(codes(raw)).toEqual([]),
   );

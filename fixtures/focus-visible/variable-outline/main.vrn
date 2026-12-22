@@ -1,0 +1,7 @@
+# A-028: the variable may hold `none`; only a warning, and no fix: Vernis cannot know its value.
+button {
+  interactive
+  raw {
+    outline: var(--ring);
+  }
+}

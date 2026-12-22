@@ -283,11 +283,11 @@ export function classFix(html: string, file: string, cls: string, known: readonl
   return { label: `Replace ${cls} with ${suggestion}`, edits: [{ file, range: { start: at, end: { line: at.line, col: at.col + [...cls].length } }, newText: suggestion }] };
 }
 
-/** Position of the first `class` attribute token equal to `cls`. */
+/** Position of the first `class` attribute token equal to `cls`; the attribute may have no quotes (A-026). */
 export function classPosition(html: string, cls: string): Pos | undefined {
-  const attribute = /\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
+  const attribute = /(?<![\w-])class\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gi;
   for (const match of html.matchAll(attribute)) {
-    const value = match[1] ?? match[2] ?? '';
+    const value = match[1] ?? match[2] ?? match[3] ?? '';
     const valueStart = match.index + match[0].indexOf(value, match[0].indexOf('=') + 1);
     const token = new RegExp(`(^|\\s)(${cls.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})(?=\\s|$)`).exec(value);
     if (!token) continue;

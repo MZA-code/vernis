@@ -94,6 +94,7 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - [D-074](#d-074--e2--un-troisième-bras-trois-briefs-a-022) E2 : un troisième bras, trois briefs (A-022)
 - [D-075](#d-075--la-souris-sort-toujours-de-la-page-avant-la-mesure-a-024) La souris sort toujours de la page avant la mesure (A-024)
 - [D-076](#d-076--check---fix-ne-laisse-jamais-un-essai-non-validé-a-025) `check --fix` ne laisse jamais un essai non validé (A-025)
+- [D-077](#d-077--attribut-class-sans-guillemets-et-anneau-de-focus-en-variable-a-026-a-028) Attribut `class` sans guillemets et anneau de focus en variable (A-026, A-028)
 
 ---
 
@@ -698,3 +699,12 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - **Décision** : si la vérification d'un essai lève une exception, ou si `SIGINT` ou `SIGTERM` arrive pendant l'essai, les fichiers retrouvent leur texte d'avant. Les corrections déjà validées restent, et le rapport d'échec les liste dans `summary.fixes`. Le code de sortie est 130 ou 143 après un signal.
 - **Raison** : D-071 promet qu'une correction n'est gardée que si elle aide ; un essai interrompu n'a rien prouvé. Annuler aussi les corrections validées ferait perdre du travail vérifié.
 - **Docs touchés** : 04 §6.
+
+## D-077 — Attribut `class` sans guillemets et anneau de focus en variable (A-026, A-028)
+- **Date** : 2026-12-22
+- **Décision** :
+  1. `VRN403` trouve la position d'une classe dans un attribut sans guillemets (`class=v-crad`), et ne confond plus `data-class` avec `class`.
+  2. Nouvel avertissement `VRN408` : le style ou la largeur de l'`outline` d'un élément `interactive` vient d'une variable inconnue de Vernis. Une variable pour la seule couleur (`2px solid var(--brand)`) est acceptée. Pas de correction, faute de connaître la valeur.
+  3. Un `outline` sans style (`outline: red`) donne `VRN405` : le raccourci remet le style à `none`.
+- **Raison** : principe 6 pour la position ; pour la variable, une erreur serait fausse quand elle contient un vrai style, et le silence laisserait passer `none`.
+- **Docs touchés** : 03 §3 ; 04 §4 et §5 ; fixtures `known-classes/unquoted-class` et `focus-visible/variable-outline`.

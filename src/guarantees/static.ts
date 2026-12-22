@@ -124,7 +124,7 @@ function round(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-// ------------------------------------------------------------ raw blocks (VRN406, VRN401, VRN405)
+// ------------------------------------------------------------ raw blocks (VRN406, VRN401, VRN405, VRN408)
 
 function rawUsage(raw: RawBlock, element: Element): Diagnostic {
   const lines = countRawLines(raw.css);
@@ -208,6 +208,17 @@ function reducedMotionFix(raw: RawBlock, moving: readonly RawDeclaration[]): Fix
 /** True when a normalized color value is fully transparent. */
 const invisible = (value: string): boolean => value.split(/\s+(?![^(]*\))/).some((token) => parse(token)?.alpha === 0);
 
+const OUTLINE_STYLE = /(?<![\w-])(auto|solid|dashed|dotted|double|groove|ridge|inset|outset)(?![\w-])/;
+
+/** A `var()` whose value is not known here; the colors of the theme (`--v-…`) are. */
+const unknownVar = (value: string): boolean => /var\((?!--v-)/.test(value);
+
+/** The style or the width of the outline comes from a variable, which may hold `none` or `0` (A-028). */
+function mayRemoveOutline({ property, value }: RawDeclaration): boolean {
+  if (!unknownVar(value)) return false;
+  return property === 'outline' ? !OUTLINE_STYLE.test(value) : property === 'outline-style' || property === 'outline-width';
+}
+
 /** The declaration leaves the element without a visible outline. */
 function removesOutline({ property, value }: RawDeclaration): boolean {
   switch (property) {
@@ -215,7 +226,9 @@ function removesOutline({ property, value }: RawDeclaration): boolean {
       // `revert-layer` gives back the ring of `interactive`; the others leave no outline of the element's own.
       return value !== 'revert-layer' && value !== 'revert';
     case 'outline':
-      return value.split(/\s+/).some((w) => /^(none|0|unset|initial|inherit)$/.test(w)) || invisible(value);
+      if (value === 'revert' || value === 'revert-layer') return false;
+      // Without a style (`outline: red`), the shorthand sets it to `none`.
+      return value.split(/\s+/).some((w) => /^(none|0|unset|initial|inherit)$/.test(w)) || invisible(value) || (!OUTLINE_STYLE.test(value) && !unknownVar(value));
     case 'outline-style':
       return /^(none|unset|initial|inherit)$/.test(value);
     case 'outline-width':
@@ -229,11 +242,15 @@ function removesOutline({ property, value }: RawDeclaration): boolean {
 
 function focusRemoved(raw: RawBlock, element: Element): Diagnostic[] {
   return rawDeclarations(raw)
-    .filter(removesOutline)
+    .filter((d) => removesOutline(d) || mayRemoveOutline(d))
     .map((d) => {
       // The fix removes the whole declaration, `outline: 0 solid red;` included (R-011).
       const span = rawSpan(raw, d.start, d.end);
       const text = d.text.replace(/\s*!\s*important$/i, '').replace(/\s*:\s*/, ': ');
+      if (!removesOutline(d)) {
+        const message = `\`${text}\` in raw CSS may remove the focus ring that \`interactive\` gives ${ownerName(element)}: the variable may hold \`none\` or \`0\`. Write the style and the width, and keep the variable for the color: \`outline: 2px solid var(…)\`.`;
+        return diagnostic('VRN408', message, { span, ...ownerFields(element) });
+      }
       return diagnostic('VRN405', `\`${text}\` in raw CSS removes the focus ring that \`interactive\` gives ${ownerName(element)}.`, {
         span,
         fix: [replaceFix(`Remove ${text}`, span, '')],
