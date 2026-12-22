@@ -222,11 +222,24 @@ Selon la règle fixée d'avance, **Vernis coûte moins cher que Tailwind audité
 - **L'écart vient surtout de ce que l'agent écrit** : 31 % de tokens produits en moins. Le HTML sans les classes utilitaires est deux fois plus court, et la feuille `.vrn` ne reprend qu'une partie de la différence.
 - **Le vérificateur suffit pour les défauts mesurés** : les deux bras livrent zéro violation non justifiée. Les 16 de Vernis sont 12 conteneurs défilants et 4 cases ou boutons radio en `relax tap`, dans une étiquette qui sert de cible ; les 8 de Tailwind sont des tableaux défilants. Le langage n'apporte rien de plus sur ce point.
 - **La lecture écrite pour le second passage n'est remplie qu'à moitié** : autant de violations, mais **plus** de tours et d'itérations. Le gain est en coût et en durée, pas en nombre d'allers-retours.
-- **Les pages Vernis sont moins fournies**, à l'œil et au compte : 22 formes SVG par page contre 35, 7 % de texte en moins, peu de couleurs. Sur deux pages `event` sur trois, les photos des intervenants sont des disques vides, sans initiales : le brief demande seulement un emplacement rond, mais les trois pages Tailwind y mettent des initiales. Une partie de l'écart de coût vient donc de pages plus simples, dans une proportion non mesurée.
+- **Les pages Vernis sont moins fournies**, à l'œil et au compte : 22 formes SVG par page contre 35, 7 % de texte en moins, peu de couleurs. Sur deux pages `event` sur trois, les photos des intervenants sont des disques vides, sans initiales : le brief demande seulement un emplacement rond, mais les trois pages Tailwind y mettent des initiales. Une partie de l'écart de coût vient donc de pages plus simples : estimation ci-dessous.
 - **Limites** :
   - Vernis a été corrigé (D-079 à D-083) d'après les traces de ces **trois mêmes briefs**. L'avantage peut être moindre sur des pages qu'il n'a jamais vues : c'est la première chose à vérifier ensuite.
   - Un seul modèle, trois pages, trois sessions par case, une page par session. Rien ne dit ce que coûte la reprise d'une page existante.
 - **Isolement** : une session Vernis a cherché un fichier dans `.tools`, hors de son dossier ; l'accès a été refusé.
+- **Depuis** ([D-084](decisions.md)) : une case dans une étiquette assez grande n'échoue plus. Sans leur `relax tap`, trois des quatre pages concernées passent. La quatrième (`settings-vernis-2`) échoue à juste titre : l'étiquette mesure 38,7 px, alors que la raison écrite par l'agent annonçait « >= 44px ». Une violation déclarée de la série était donc un vrai défaut.
+
+**À contenu égal : analyse exploratoire, faite après les résultats.** Elle suggère, elle ne prouve rien. Même test, rapporté à ce que contient la page livrée (`node experiments/e2-defects/content.mjs experiments/e2-defects/results-series.json experiments/e2-defects/runs-series`) :
+
+| Moyenne par session | Vernis | `tailwind-audit` | Écart | p |
+|---|---:|---:|---:|---:|
+| Coût | 0,655 $ | 0,777 $ | −15,8 % | 0,008 |
+| Éléments HTML | 247 | 277 | −10,6 % | 0,0003 |
+| Caractères de texte | 1 910 | 2 064 | −7,5 % | 0,008 |
+| **Coût pour 100 éléments** | 0,266 $ | 0,286 $ | **−6,7 %** | **0,22** |
+| **Coût pour 1 000 caractères** | 0,344 $ | 0,386 $ | **−10,8 %** | **0,052** |
+
+Le gain à contenu égal serait donc plutôt de 7 à 11 % que de 16 %, et **il n'est pas démontré**. Le nombre d'éléments dépend aussi de la technologie : aucune des deux unités n'est neutre. La prochaine série doit fixer ce critère d'avance et imposer la liste des contenus dans chaque brief.
 
 ## E3 — Design system (H3 : intégration)
 

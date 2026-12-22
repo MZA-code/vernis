@@ -80,3 +80,9 @@ Un agent Claude Code a écrit une landing page avec la *skill* (prompt de la rec
 
 58. **Pages nouvelles.** Vernis a été corrigé d'après les traces des trois briefs de E2, qui servent aussi à le mesurer. L'avantage de coût tient-il sur des briefs écrits après le gel du langage, et avec un modèle moins fort ?
 59. **Pages trop sobres.** À brief égal, les agents Vernis dessinent moins d'icônes, emploient peu de couleurs et laissent des emplacements vides. Est-ce la *skill* (courte, sans conseil de composition), le thème par défaut (une seule teinte), ou l'habitude de Tailwind chez le modèle ?
+
+## Ajoutées par la recette n° 3 du 22 décembre 2026
+
+60. **Listes sans puces et VoiceOver.** Safari avec VoiceOver peut ne plus annoncer comme liste un `ul` en `list-style: none`, ce que le reset applique aux listes du programme ([D-079](decisions.md)). Non vérifié : il faut un Mac. Si c'est confirmé : `role="list"` dans la *skill*, ou une autre façon de retirer les puces.
+61. **Alignement entre voisins.** Les défauts visibles que `check` ne voit pas sont surtout des alignements : boutons d'une rangée de cartes à des hauteurs différentes, bouton aligné sur l'étiquette plutôt que sur le champ. Un moyen de pousser le dernier élément d'une carte en bas, et un exemple de `row align end` dans la *skill*, suffiraient-ils ?
+62. **Reprendre une page existante.** Toutes les mesures portent sur des pages écrites de zéro. Ce que coûte la modification d'une page déjà livrée, le cas courant d'un projet, n'est pas mesuré.
