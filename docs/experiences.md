@@ -239,7 +239,7 @@ Selon la règle fixée d'avance, **Vernis coûte moins cher que Tailwind audité
 | **Coût pour 100 éléments** | 0,266 $ | 0,286 $ | **−6,7 %** | **0,22** |
 | **Coût pour 1 000 caractères** | 0,344 $ | 0,386 $ | **−10,8 %** | **0,052** |
 
-Le gain à contenu égal serait donc plutôt de 7 à 11 % que de 16 %, et **il n'est pas démontré**. Le nombre d'éléments dépend aussi de la technologie : aucune des deux unités n'est neutre. La prochaine série doit fixer ce critère d'avance et imposer la liste des contenus dans chaque brief.
+Le gain à contenu égal serait donc plutôt de 7 à 11 % que de 16 %, et **il n'est pas démontré**. Le nombre d'éléments dépend aussi de la technologie : aucune des deux unités n'est neutre. La prochaine série doit fixer ce critère d'avance et imposer la liste des contenus dans chaque brief : [projet de protocole](protocole-e2-briefs-nouveaux.md).
 
 ## E3 — Design system (H3 : intégration)
 
