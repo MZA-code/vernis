@@ -8,6 +8,8 @@ Le prototype v0 est fait : jalons J0 à J9, expériences E1 à E3, revue v0 (`R-
 
 **Gel levé** (`D-088`) : la série E2 sur des briefs nouveaux est finie, `src/` et `skill/` peuvent changer. L'étiquette `v0.1.0` reste la version mesurée. Une nouvelle série demande une nouvelle étiquette, à indiquer dans `series.mjs`, et des briefs nouveaux.
 
+**Langage en pause** (`D-097`) : le travail porte sur `vernis audit`. Ne change ni le langage, ni le thème, ni le reset, ni la *skill* `vernis-authoring`, et ne prépare pas de série payante, sans l'accord de l'humain.
+
 ## Avant de coder
 
 1. Lis `docs/01-principes.md` et `docs/08-guide-implementation.md`.

@@ -114,6 +114,7 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - [D-094](#d-094--vernis-audit-est-présenté-en-premier) `vernis audit` est présenté en premier
 - [D-095](#d-095--audit-se-règle-sans-fichier-vrn) `audit` se règle sans fichier `.vrn`
 - [D-096](#d-096--audit-ne-signale-que-ce-qui-gêne) `audit` ne signale que ce qui gêne
+- [D-097](#d-097--le-langage-est-en-pause-le-temps-de-finir-audit) Le langage est en pause, le temps de finir `audit`
 
 ---
 
@@ -895,3 +896,11 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - **Écarté** : garder l'ancien `fits` en avertissement, qui noierait les vrais défauts ; changer `check`, qui connaît l'intention par la source.
 - **Limites** : un contenu entièrement masqué, ou un texte qui déborde d'une boîte sans fond ni bordure, passe inaperçu.
 - **Docs touchés** : 03 §3.1 à §3.3 ; `experiences.md` ; 07 (question 52) ; `tests/render/audit.test.ts`.
+
+## D-097 — Le langage est en pause, le temps de finir `audit`
+- **Date** : 2026-12-22
+- **Décision** : aucun changement du langage, du thème, du reset ni de la *skill* `vernis-authoring`, et aucune série payante, tant que l'humain ne lève pas la pause. Le travail porte sur `vernis audit`. Corriger un défaut de `check` partagé avec `audit` reste permis.
+- **Raison** : accord de l'humain, recette n° 5. Les défauts mesurés disparaissent grâce au vérificateur ; l'avantage du langage n'est pas établi ([D-093](#d-093--les-résultats-de-la-série-sur-des-briefs-nouveaux-sont-publiés)).
+- **En attente** : deux corrections de formulaires déjà acceptées, dans le reset : l'espace sous une `legend` (A-045) et la couleur des cases à cocher (A-046).
+- **Avant une publication sur npm** : juger `fits` sur plus de sites et regrouper les défauts répétés (doc 07, question 52).
+- **Docs touchés** : `CLAUDE.md`.
