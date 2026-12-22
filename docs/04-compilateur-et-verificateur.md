@@ -56,13 +56,14 @@ Les valeurs ci-dessous sont des **valeurs initiales** : elles peuvent être ajus
 | `sunken` | 0.955 | 0.15 |
 | `inverse` | 0.25 | 0.95 |
 | `accent` | voir ci-dessous | voir ci-dessous |
+| `success` `warning` `danger` | 0.94, chroma 0.035, teinte du ton | 0.27, chroma 0.05, teinte du ton |
 
 - **Fond `accent`** : teinte `hue`, chroma du `mood`, L de départ 0.60 en clair et 0.65 en sombre. Son texte (`fg`) est **blanc** (`oklch(1 0 0)`), et L du fond est abaissé par dichotomie (20 itérations) jusqu'à atteindre la cible + 0.05, marge qui absorbe l'arrondi des couleurs à 8 bits par axe-core ([D-046](decisions.md), point 8). Exception : pour les teintes jaunes (80 à 120), qu'un fond foncé rendrait moutarde ou olive, le texte est quasi noir (L 0.15) et L du fond est relevé si nécessaire ([D-043](decisions.md)).
 - **Couleur de marque** (`accent #0b6e4f`, [D-073](decisions.md)) : elle remplace la teinte et la chroma de l'accent. Le fond `accent` est la couleur **exacte**, dans les deux modes, avec un texte blanc s'il y est lisible (cible + 0.05), sinon quasi noir. Quand aucun des deux ne l'est (une bande étroite en `AA`, plus large en `AAA`), L est déplacé du plus petit écart qui en rend un lisible ; le résumé donne la couleur demandée et la couleur employée (`summary.accent`). Le rôle `accent`, un texte posé sur les autres surfaces, garde la couleur exacte quand elle y est lisible, sinon la luminosité lisible la plus proche. Sans `hue`, les gris prennent la teinte de la marque ; une couleur sans teinte laisse `hue` à sa valeur par défaut.
 
 ### 2.3 Rôles par surface et matrice de contraste
 
-Chaque surface `S` (`base`, `raised`, `sunken`, `accent`, `inverse`) reçoit, **dans chaque mode**, une valeur pour chacun des rôles. Cible T : `AA` = 4.5, `AAA` = 7.
+Chaque surface `S` (`base`, `raised`, `sunken`, `accent`, `inverse`, `success`, `warning`, `danger`) reçoit, **dans chaque mode**, une valeur pour chacun des rôles. Cible T : `AA` = 4.5, `AAA` = 7.
 
 | Rôle sur S | Règle de calcul |
 |---|---|
@@ -73,6 +74,8 @@ Chaque surface `S` (`base`, `raised`, `sunken`, `accent`, `inverse`) reçoit, **
 | `success` `warning` `danger` | même règle que `accent`, avec leur teinte et leur chroma |
 | `border-subtle` | gris de contraste ≈ 1.3 avec `bg` (décoratif) |
 | `border-strong` | gris de contraste ≥ 3 avec `bg` (WCAG 1.4.11) |
+
+Sur une surface de ton, les gris de `fg` et de `muted` ont la teinte du ton (chroma 0.02), et les deux bordures prennent sa couleur (chroma 0.14), avec les mêmes contrastes ([D-089](decisions.md)). La luminosité de ces fonds n'est celle d'aucune autre surface : `distinct` les sépare toujours.
 
 Les marges (+ 0.5, + 0.2) absorbent les arrondis. **Matrice garantie** (test exhaustif de J2) : pour chaque mode, chaque surface et chacun des rôles `fg muted accent success warning danger`, contraste avec `bg` ≥ T ; et `border-strong` ≥ 3. Un échec du générateur est un bogue ; s'il vient de paramètres extrêmes, il produit `VRN301`.
 
@@ -92,7 +95,7 @@ Ces noms sont **normatifs** : les blocs `raw` et le CSS des sites peuvent s'en s
 | `--v-duration`, `--v-ease` | mouvement |
 | `--v-measure` | longueur de ligne par défaut (`65ch`) |
 | `--v-gray-1` … `--v-gray-12` | rampe de gris (inversée en sombre) |
-| `--v-surface-<S>-<R>` | valeur du rôle R sur la surface S (S : `base raised sunken accent inverse` ; R : `bg fg muted accent success warning danger border-subtle border-strong`) |
+| `--v-surface-<S>-<R>` | valeur du rôle R sur la surface S (S : `base raised sunken accent inverse`, et `success warning danger` **seulement si** la source emploie cette surface ou l'une de ses variables dans un `raw` ; R : `bg fg muted accent success warning danger border-subtle border-strong`) |
 | `--v-bg`, `--v-fg`, `--v-muted`, `--v-accent`, `--v-success`, `--v-warning`, `--v-danger`, `--v-border-subtle`, `--v-border-strong` | **rôles courants** : ceux de la surface la plus proche ; à `:root`, ceux de `base` |
 
 ### 2.5 Ce que compile `surface`

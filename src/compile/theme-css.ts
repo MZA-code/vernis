@@ -1,6 +1,7 @@
 /** `@layer vernis.theme` in creation mode (docs/04 §2.4 and §3.1). */
 import { css } from '../theme/color.js';
-import { SURFACES, SURFACE_ROLES, type SchemeColors, type Theme } from '../theme/generate.js';
+import { isTone } from '../schema/scales.js';
+import { SURFACES, SURFACE_ROLES, type SchemeColors, type SurfaceName, type Theme } from '../theme/generate.js';
 import type { Node, Prop, Rule } from './rules.js';
 
 /** Scale tokens: identical in both schemes. */
@@ -17,11 +18,12 @@ function tokenProps(theme: Theme): Prop[] {
   return props;
 }
 
-/** Colors and shadows: they change with the scheme. */
-function colorProps(colors: SchemeColors): Prop[] {
+/** Colors and shadows: they change with the scheme. A tone surface is emitted only when used (D-089). */
+function colorProps(colors: SchemeColors, tones: ReadonlySet<SurfaceName>): Prop[] {
   const props: Prop[] = [];
   colors.gray.forEach((gray, i) => props.push([`--v-gray-${i + 1}`, css(gray)]));
   for (const surface of SURFACES) {
+    if (isTone(surface) && !tones.has(surface)) continue;
     for (const role of SURFACE_ROLES) props.push([`--v-surface-${surface}-${role}`, css(colors.surfaces[surface][role])]);
   }
   for (const level of [1, 2, 3] as const) props.push([`--v-shadow-${level}`, colors.shadows[level]]);
@@ -37,14 +39,14 @@ function rootRoles(): Prop[] {
  * Integrate mode (docs/04 §3.2): only `--v-*` variables on `:root`, no `color-scheme` and a single
  * set of values (light): those of the imported theme, or the light values of a generated one.
  */
-export function themeLayer(theme: Theme, mode: 'create' | 'integrate' = 'create'): Node[] {
+export function themeLayer(theme: Theme, mode: 'create' | 'integrate' = 'create', tones: ReadonlySet<SurfaceName> = new Set()): Node[] {
   if (theme.imported) return [{ selector: ':root', props: [...theme.imported.props] }];
-  if (mode === 'integrate') return [{ selector: ':root', props: [...tokenProps(theme), ...colorProps(theme.light), ...rootRoles()] }];
+  if (mode === 'integrate') return [{ selector: ':root', props: [...tokenProps(theme), ...colorProps(theme.light, tones), ...rootRoles()] }];
   const scheme = theme.params.scheme;
   const root: Rule = { selector: ':root', props: [] };
   if (scheme === 'auto') {
-    root.props.push(['color-scheme', 'light dark'], ...tokenProps(theme), ...colorProps(theme.light), ...rootRoles());
-    const dark = colorProps(theme.dark);
+    root.props.push(['color-scheme', 'light dark'], ...tokenProps(theme), ...colorProps(theme.light, tones), ...rootRoles());
+    const dark = colorProps(theme.dark, tones);
     return [
       root,
       { prelude: '@media (prefers-color-scheme: dark)', body: [{ selector: ':root:not([data-scheme="light"])', props: dark }] },
@@ -52,7 +54,7 @@ export function themeLayer(theme: Theme, mode: 'create' | 'integrate' = 'create'
       { selector: ':root[data-scheme="dark"]', props: [['color-scheme', 'dark'], ...dark] },
     ];
   }
-  root.props.push(['color-scheme', scheme], ...tokenProps(theme), ...colorProps(theme[scheme]), ...rootRoles());
+  root.props.push(['color-scheme', scheme], ...tokenProps(theme), ...colorProps(theme[scheme], tones), ...rootRoles());
   return [root];
 }
 

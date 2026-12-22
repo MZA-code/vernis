@@ -79,7 +79,7 @@ Un agent Claude Code a écrit une landing page avec la *skill* (prompt de la rec
 ## Ajoutées par la série répétée de E2 du 22 décembre 2026
 
 58. **Pages nouvelles.** Vernis a été corrigé d'après les traces des trois briefs de E2, qui servent aussi à le mesurer. L'avantage de coût tient-il sur des briefs écrits après le gel du langage, et avec un modèle moins fort ? Le langage est gelé pour y répondre ([D-087](decisions.md)) ; protocole : [`protocole-e2-briefs-nouveaux.md`](protocole-e2-briefs-nouveaux.md).
-59. **Pages trop sobres.** À brief égal, les agents Vernis dessinent moins d'icônes, emploient peu de couleurs et laissent des emplacements vides. Est-ce la *skill* (courte, sans conseil de composition), le thème par défaut (une seule teinte), ou l'habitude de Tailwind chez le modèle ?
+59. **Pages trop sobres.** À brief égal, les agents Vernis dessinent moins d'icônes, emploient peu de couleurs et laissent des emplacements vides. Est-ce la *skill* (courte, sans conseil de composition), le thème par défaut (une seule teinte), ou l'habitude de Tailwind chez le modèle ? Le manque d'erreurs visibles est traité par [D-089](decisions.md).
 
 ## Ajoutées par la recette n° 3 du 22 décembre 2026
 

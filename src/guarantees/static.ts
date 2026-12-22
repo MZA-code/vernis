@@ -8,7 +8,7 @@ import { countRawLines } from '../compile/rules.js';
 import type { Declaration, RawBlock, TopNode } from '../parser/ast.js';
 import { isLiteral, matchArgs, type MatchedArg } from '../resolve/validate.js';
 import { diagnostic, replaceFix, type Diagnostic, type Fix, type Pos, type Span } from '../schema/diagnostics.js';
-import { POLICY_SCALES, SCALES, type ScaleName } from '../schema/scales.js';
+import { isTone, POLICY_SCALES, SCALES, type ScaleName } from '../schema/scales.js';
 import { css as colorCss } from '../theme/color.js';
 import { TEXT_ROLES, type Theme } from '../theme/generate.js';
 import { rawDeclarations, type RawDeclaration } from './raw.js';
@@ -47,7 +47,7 @@ export function checkStatic(input: StaticInput): Diagnostic[] {
           else if (set['only-theme-values']) diagnostics.push(literalValue(arg, decl, element, input.theme, policy));
           continue;
         }
-        const scale = scaleOf(arg);
+        const scale = scaleOf(arg, decl);
         if (scale) diagnostics.push(...policyValue(arg, scale, element, policy, input.theme));
       }
     }
@@ -352,7 +352,9 @@ function readPolicy(nodes: readonly TopNode[]): Policy {
   return policy;
 }
 
-function scaleOf(arg: MatchedArg): ScaleName | undefined {
+function scaleOf(arg: MatchedArg, decl: Declaration): ScaleName | undefined {
+  // `border danger` paints the `danger` role: the `color` rules of the policy cover it (D-089).
+  if (decl.keyword === 'border' && isTone(arg.value)) return 'ROLE';
   return arg.type.t === 'scale' && typeof arg.value === 'string' ? arg.type.scale : undefined;
 }
 
@@ -369,7 +371,8 @@ function nearestUsable(scale: ScaleName, value: string, policy: Policy, componen
   const index = steps.indexOf(value);
   for (let d = 1; d < steps.length; d++) {
     for (const candidate of [steps[index - d], steps[index + d]]) {
-      if (candidate !== undefined && candidate !== NEUTRAL[scale] && usable(scale, candidate, policy, component)) return candidate;
+      // A tone surface carries a meaning: neither replaced by another value, nor suggested for one (D-089).
+      if (candidate !== undefined && !(scale === 'SURFACE' && (isTone(value) || isTone(candidate))) && candidate !== NEUTRAL[scale] && usable(scale, candidate, policy, component)) return candidate;
     }
   }
   return undefined;
@@ -391,7 +394,8 @@ function policyValue(arg: MatchedArg, scale: ScaleName, element: Element, policy
   } else {
     return [];
   }
-  const replacement = nearestUsable(scale, value, policy, component);
+  // The tone of a `border` is not on the ROLE scale itself: the gray border replaces it.
+  const replacement = arg.type.t === 'scale' ? nearestUsable(scale, value, policy, component) : 'strong';
   const fix: Fix[] = [];
   if (replacement) {
     const tokens = SCALE_TOKENS[scale];

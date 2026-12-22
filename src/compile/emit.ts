@@ -5,6 +5,7 @@
 import type { Declaration } from '../parser/ast.js';
 import { isLiteral, matchDeclaration, type ArgValue } from '../resolve/validate.js';
 import type { Context } from '../schema/keywords.js';
+import { isTone } from '../schema/scales.js';
 import { SURFACE_ROLES } from '../theme/generate.js';
 import { lengthToPx } from '../guarantees/values.js';
 import type { Prop } from './rules.js';
@@ -103,7 +104,7 @@ export function emit(decl: Declaration, context: Context, level: number): Emitte
     case 'border': {
       const border = String(m.get('border'));
       const side = m.get('side') as keyof typeof BORDER_SIDE | undefined;
-      add(side ? BORDER_SIDE[side] : 'border', border === 'none' ? 'none' : `1px solid var(--v-border-${border})`);
+      add(side ? BORDER_SIDE[side] : 'border', border === 'none' ? 'none' : `1px solid var(--v-${isTone(border) ? border : `border-${border}`})`);
       break;
     }
     case 'width': {

@@ -2,6 +2,7 @@
 import type { Block, ComponentNode, Declaration, NamedBlock, RawBlock, TargetNode, TopNode, SimpleTopNode } from '../parser/ast.js';
 import type { Span } from '../schema/diagnostics.js';
 import type { Context } from '../schema/keywords.js';
+import { TONE } from '../schema/scales.js';
 
 export interface Owner {
   component?: ComponentNode;
@@ -72,4 +73,12 @@ export function ownerFields(element: Pick<Element, 'owner' | 'part' | 'variant'>
     ...(element.part ? { part: element.part } : {}),
     ...(element.variant ? { variant: element.variant } : {}),
   };
+}
+
+/** Tone surfaces that the program uses, by `surface danger` or by their variables in raw CSS (D-089). */
+export function usedTones(nodes: readonly TopNode[]): Set<(typeof TONE)[number]> {
+  const all = [...elements(nodes)];
+  const values = new Set(all.flatMap(({ body }) => declarations(body).flatMap((d) => (d.keyword === 'surface' && d.args[0] && 'text' in d.args[0] ? [d.args[0].text] : []))));
+  const raw = all.flatMap(({ body }) => rawBlocks(body).map((block) => block.css)).join('\n');
+  return new Set(TONE.filter((tone) => values.has(tone) || raw.includes(`--v-surface-${tone}-`)));
 }

@@ -11,7 +11,7 @@ import { replaceFix, type Fix, type Pos, type Span } from '../schema/diagnostics
 import type { Context } from '../schema/keywords.js';
 import { SCALES } from '../schema/scales.js';
 import { css } from '../theme/color.js';
-import { SURFACES, type SurfaceName, type TextRole, type Theme } from '../theme/generate.js';
+import { PLAIN_SURFACES, type SurfaceName, type TextRole, type Theme } from '../theme/generate.js';
 import { ROOT_PX, stepToPx } from '../guarantees/values.js';
 import { rawDeclarations } from '../guarantees/raw.js';
 import { declarations, rawBlocks } from '../guarantees/walk.js';
@@ -178,7 +178,8 @@ export function contrastFixes(source: ElementSource, theme: Theme, samples: read
     const distance = differenceEuclidean('oklch');
     // `raised` adds a shadow, a visible change beyond the colors (and a new VRN501 over its neighbors):
     // the flat surfaces guarantee the same roles (R-010).
-    const candidates = SURFACES.filter((s) => s !== 'raised' && (s !== 'accent' || role === undefined || role === 'fg'));
+    // A tone has a meaning: it is never suggested for its contrast alone (D-089).
+    const candidates = PLAIN_SURFACES.filter((s) => s !== 'raised' && (s !== 'accent' || role === undefined || role === 'fg'));
     let best: { surface: SurfaceName; d: number } | undefined;
     for (const candidate of candidates) {
       const d = distance(parse(css(theme[worst.scheme].surfaces[candidate].bg)) as CuloriColor, worst.bg);

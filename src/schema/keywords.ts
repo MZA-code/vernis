@@ -2,7 +2,7 @@
  * Keyword schema, by context (docs/02 §4, docs/08 §3). Single source of truth for signatures:
  * the validator, the documentation and the agent skill derive from it.
  */
-import { POLICY_SCALES, SCALES, type ScaleName } from './scales.js';
+import { POLICY_SCALES, SCALES, TONE, type ScaleName } from './scales.js';
 
 export type Context =
   | 'theme'
@@ -178,8 +178,8 @@ export const KEYWORDS: readonly KeywordSpec[] = [
     'Horizontal row.',
     'row gap s justify between wrap',
   ),
-  kw('grid', STYLE, [free('grid [min LENGTH] [gap SPACE]', [{ kind: 'key', key: 'min', type: LENGTH }, { kind: 'key', key: 'gap', type: SPACE }])], 'Fluid grid: as many columns of at least `min` (default 16rem) as fit.', 'grid min 16rem gap l'),
-  kw('switch', STYLE, [free('switch at LENGTH [gap SPACE]', [{ kind: 'key', key: 'at', type: LENGTH, required: true }, { kind: 'key', key: 'gap', type: SPACE }])], 'Row that becomes a column when its container is narrower than `at`.', 'switch at 48rem gap xl'),
+  kw('grid', STYLE, [free('grid [min LENGTH] [gap SPACE]', [{ kind: 'key', key: 'min', type: LENGTH }, { kind: 'key', key: 'gap', type: SPACE }])], 'Fluid grid: columns of at least `min` (default 16rem).', 'grid min 16rem gap l'),
+  kw('switch', STYLE, [free('switch at LENGTH [gap SPACE]', [{ kind: 'key', key: 'at', type: LENGTH, required: true }, { kind: 'key', key: 'gap', type: SPACE }])], 'Row, or column when its container is narrower than `at`.', 'switch at 48rem gap xl'),
   kw('center', STYLE, [free('center [max LENGTH] [pad SPACE]', [{ kind: 'key', key: 'max', type: LENGTH }, { kind: 'key', key: 'pad', type: SPACE }])], 'Centered content, maximum width.', 'center max 72rem pad m'),
 
   // Box
@@ -196,25 +196,25 @@ export const KEYWORDS: readonly KeywordSpec[] = [
     'Inner spacing.',
     'pad x l y s',
   ),
-  kw('surface', [...STYLE, 'page'], [free('surface base|raised|sunken|accent|inverse|none', [{ kind: 'value', name: 'surface', type: scale('SURFACE'), required: true }])], 'Background, shadow, text color and local roles.', 'surface raised'),
+  kw('surface', [...STYLE, 'page'], [free('surface base|raised|sunken|accent|inverse|success|warning|danger|none', [{ kind: 'value', name: 'surface', type: scale('SURFACE'), required: true }])], 'Background, shadow, text color and local roles; a tone is a pale tint.', 'surface raised'),
   kw('radius', STYLE, [free('radius none|s|m|l|full', [{ kind: 'value', name: 'radius', type: scale('RADIUS'), required: true }])], 'Corner radius.', 'radius m'),
   kw(
     'border',
     STYLE,
     [
-      free('border none|subtle|strong [top|bottom|start|end]', [
-        { kind: 'value', name: 'border', type: oneOf('none', 'subtle', 'strong'), required: true },
+      free('border none|subtle|strong|success|warning|danger [top|bottom|start|end]', [
+        { kind: 'value', name: 'border', type: oneOf('none', 'subtle', 'strong', ...TONE), required: true },
         { kind: 'value', name: 'side', type: oneOf('top', 'bottom', 'start', 'end') },
       ]),
     ],
-    '1px border in the surface border color, on every side or one.',
+    '1px border, gray or in a tone, on every side or one.',
     'border subtle bottom',
   ),
   kw('width', STYLE, [free('width fill|fit|LENGTH', [{ kind: 'value', name: 'width', type: { t: 'union', of: [oneOf('fill', 'fit'), LENGTH] }, required: true }])], 'Inline size.', 'width 3rem'),
   kw('min', STYLE, [free('min LENGTH', [{ kind: 'value', name: 'min', type: LENGTH, required: true }])], 'Minimum inline size.', 'min 12rem'),
   kw('max', STYLE, [free('max LENGTH', [{ kind: 'value', name: 'max', type: LENGTH, required: true }])], 'Maximum inline size.', 'max 40rem'),
   kw('ratio', STYLE, [free('ratio N/N', [{ kind: 'value', name: 'ratio', type: { t: 'ratio' }, required: true }])], 'Fixed aspect ratio.', 'ratio 16/9'),
-  kw('scroll', STYLE, [free('scroll x', [{ kind: 'value', name: 'axis', type: oneOf('x'), required: true }])], 'Wide content (a table) scrolls inside the element, which `fits` accepts.', 'scroll x'),
+  kw('scroll', STYLE, [free('scroll x', [{ kind: 'value', name: 'axis', type: oneOf('x'), required: true }])], 'Wide content (a table) scrolls inside; `fits` accepts it.', 'scroll x'),
   kw('bullets', STYLE, [free('bullets none', [{ kind: 'value', name: 'bullets', type: oneOf('none'), required: true }])], 'List without markers nor indent.', 'bullets none'),
 
   // Text

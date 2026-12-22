@@ -3,11 +3,13 @@
  * always give the same values, rounded as they will be emitted.
  */
 import { diagnostic, type Diagnostic } from '../schema/diagnostics.js';
-import { SIZE, SPACE } from '../schema/scales.js';
+import { SIZE, SPACE, TONE } from '../schema/scales.js';
 import { color, contrast, searchLightness, WHITE, type Color } from './color.js';
 import type { FontChoice, Mood, ThemeParams } from './params.js';
 
-export const SURFACES = ['base', 'raised', 'sunken', 'accent', 'inverse'] as const;
+/** Surfaces without a meaning of their own: the only ones a fix may suggest. */
+export const PLAIN_SURFACES = ['base', 'raised', 'sunken', 'accent', 'inverse'] as const;
+export const SURFACES = [...PLAIN_SURFACES, ...TONE] as const;
 export type SurfaceName = (typeof SURFACES)[number];
 
 /** Text roles of the contrast matrix (docs/04 §2.3). */
@@ -76,12 +78,17 @@ const MOODS: Record<Mood, { accentChroma: number; grayChroma: number; grayHue?: 
 const SEMANTIC_HUES = { success: 145, warning: 75, danger: 25 } as const;
 const SEMANTIC_CHROMA = 0.14;
 
-const SURFACE_LIGHTNESS: Record<Exclude<SurfaceName, 'accent'>, Record<Scheme, number>> = {
+const SURFACE_LIGHTNESS: Record<Exclude<(typeof PLAIN_SURFACES)[number], 'accent'>, Record<Scheme, number>> = {
   base: { light: 0.985, dark: 0.18 },
   raised: { light: 1, dark: 0.23 },
   sunken: { light: 0.955, dark: 0.15 },
   inverse: { light: 0.25, dark: 0.95 },
 };
+
+/** Background of the tone surfaces (D-089): a pale tint, whose lightness no plain surface has. */
+const TONE_FILL: Record<Scheme, { l: number; c: number }> = { light: { l: 0.94, c: 0.035 }, dark: { l: 0.27, c: 0.05 } };
+/** Chroma of the text of a tone surface: gray, slightly in its hue. */
+const TONE_GRAY_CHROMA = 0.02;
 
 const ACCENT_FILL_LIGHTNESS: Record<Scheme, number> = { light: 0.6, dark: 0.65 };
 /** No generated text size goes below 12px, whatever `scale`: the vocabulary itself stays readable (A-008, D-070). */
@@ -145,10 +152,16 @@ function schemeColors(params: ThemeParams, scheme: Scheme, target: number): Sche
 
   const accentFill = accentFillColor(params, scheme, target);
   const surfaces = {} as SchemeColors['surfaces'];
-  for (const surface of SURFACES) {
+  for (const surface of PLAIN_SURFACES) {
     const bg = surface === 'accent' ? accentFill.bg : gray(SURFACE_LIGHTNESS[surface][scheme]);
     const fg = surface === 'accent' ? accentFill.fg : gray(bg.l >= LIGHT_BG ? NEAR_BLACK_L : LIGHT_FG_L);
     surfaces[surface] = surfaceRoles(params, bg, fg, gray, target);
+  }
+  for (const tone of TONE) {
+    const hue = SEMANTIC_HUES[tone];
+    const tinted = (l: number) => color(l, TONE_GRAY_CHROMA, hue);
+    const { l, c } = TONE_FILL[scheme];
+    surfaces[tone] = surfaceRoles(params, color(l, c, hue), tinted(l >= LIGHT_BG ? NEAR_BLACK_L : LIGHT_FG_L), tinted, target, (line) => color(line, SEMANTIC_CHROMA, hue));
   }
   return { gray: ramp, surfaces, shadows: shadows(scheme) };
 }
@@ -192,6 +205,8 @@ function surfaceRoles(
   fg: Color,
   gray: (l: number) => Color,
   target: number,
+  /** Color of the borders at a lightness: gray, or the hue of a tone surface. */
+  line: (l: number) => Color = gray,
 ): Record<SurfaceRole, Color> {
   const light = fg.l < bg.l;
   const away = light ? 0 : 1;
@@ -212,8 +227,8 @@ function surfaceRoles(
     success: colored(SEMANTIC_HUES.success, SEMANTIC_CHROMA),
     warning: colored(SEMANTIC_HUES.warning, SEMANTIC_CHROMA),
     danger: colored(SEMANTIC_HUES.danger, SEMANTIC_CHROMA),
-    'border-subtle': searchLightness(bg.l, away, gray, bg, BORDER_SUBTLE) ?? fg,
-    'border-strong': searchLightness(bg.l, away, gray, bg, BORDER_STRONG) ?? fg,
+    'border-subtle': searchLightness(bg.l, away, line, bg, BORDER_SUBTLE) ?? fg,
+    'border-strong': searchLightness(bg.l, away, line, bg, BORDER_STRONG) ?? fg,
   };
 }
 

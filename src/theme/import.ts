@@ -11,12 +11,12 @@ import { matchArgs, type MatchedArg } from '../resolve/validate.js';
 import type { SourceHost } from '../resolve/load.js';
 import { diagnostic, replaceFix, type Diagnostic, type Fix, type Span, type TextEdit } from '../schema/diagnostics.js';
 import { MAP_ROLES, MAP_SCALES } from '../schema/keywords.js';
-import { SCALES } from '../schema/scales.js';
+import { isTone, SCALES, TONE } from '../schema/scales.js';
 import { LEVEL_RATIO } from '../guarantees/values.js';
-import { declarations, elements, ownerName } from '../guarantees/walk.js';
+import { declarations, elements, ownerName, usedTones } from '../guarantees/walk.js';
 import { closest, isAbsolutePath, leavesProject } from '../util/text.js';
 import { contrast, type Color } from './color.js';
-import { SURFACES, SURFACE_ROLES, TEXT_ROLES, shadows, tokens as generatedTokens, type ImportedTheme, type SchemeColors, type SurfaceName, type SurfaceRole, type TextRole, type Theme } from './generate.js';
+import { SURFACES, SURFACE_ROLES, type PLAIN_SURFACES, TEXT_ROLES, shadows, tokens as generatedTokens, type ImportedTheme, type SchemeColors, type SurfaceName, type SurfaceRole, type TextRole, type Theme } from './generate.js';
 import { DEFAULT_THEME } from './params.js';
 import { parseTokenFile, type Token, type TokenFile, type TokenKind } from './tokens.js';
 
@@ -28,7 +28,6 @@ export interface ImportResult {
 
 /** Roles without which no theme can be built (docs/05 §2.1). */
 const REQUIRED_ROLES = ['bg', 'fg', 'accent'] as const;
-const SEMANTIC_ROLES = ['success', 'warning', 'danger'] as const;
 /** Scales that `map` can target, with the token kind each one needs. */
 const STEP_SCALES = ['space', 'text', 'radius'] as const;
 type StepScale = (typeof STEP_SCALES)[number];
@@ -38,6 +37,9 @@ const MUTED_MIX = 70;
 const BORDER_SUBTLE_MIX = 12;
 const BORDER_STRONG_MIX = 45;
 const SUNKEN_MIX = 94;
+/** Weights of the tone in the background and the subtle border of its surface, mixed in oklab (D-089). */
+const TONE_MIX = 12;
+const TONE_BORDER_MIX = 35;
 const BORDER_STRONG = 3;
 
 /** A resolved `map`: the token and the declaration that maps it. */
@@ -71,7 +73,7 @@ export function importTheme(node: ThemeFromNode, nodes: readonly TopNode[], host
   }
   const file = parsed.file;
   const target = contrastTarget(nodes);
-  const importer = new Importer(node, file, path, target, diagnostics);
+  const importer = new Importer(node, file, path, target, diagnostics, usedTones(nodes));
   importer.readMaps();
   importer.requiredRoles();
   importer.usedTargets(nodes);
@@ -106,6 +108,8 @@ class Importer {
     private readonly path: string,
     private readonly target: number,
     private readonly diagnostics: Diagnostic[],
+    /** Tone surfaces that the source uses: the others are not derived. */
+    private readonly tones: ReadonlySet<SurfaceName>,
   ) {}
 
   // ---------------------------------------------------------------- map
@@ -213,7 +217,7 @@ class Importer {
       if (element.context === 'page') continue; // ignored in integrate mode (VRN212)
       for (const decl of declarations(element.body)) {
         for (const arg of matchArgs(decl, element.context)?.args ?? []) {
-          const target = usedTarget(arg);
+          const target = usedTarget(arg, decl);
           if (target) use(target, arg.span, `\`${declText(decl)}\` in ${ownerName(element)}`);
         }
       }
@@ -321,10 +325,10 @@ class Importer {
     const accent = mappedColor('accent') ?? { ...fg, expr: '' };
 
     const roles = new Set<TextRole>(['fg', 'muted']);
-    for (const role of ['accent', ...SEMANTIC_ROLES] as const) if (mappedColor(role)) roles.add(role);
+    for (const role of ['accent', ...TONE] as const) if (mappedColor(role)) roles.add(role);
 
     const v = (surface: SurfaceName, role: SurfaceRole) => `var(--v-surface-${surface}-${role})`;
-    const entries = {} as Record<SurfaceName, Partial<Record<SurfaceRole, Entry>>>;
+    const entries = {} as Entries;
     const surface = (name: SurfaceName, bgEntry: Entry, fgEntry: Entry, own: (role: TextRole) => Entry | undefined): void => {
       const e: Partial<Record<SurfaceRole, Entry>> = { bg: bgEntry, fg: fgEntry };
       const derive = (role: SurfaceRole, entry: Entry, min: number | undefined): Entry =>
@@ -355,13 +359,27 @@ class Importer {
     const onAccent = contrast(bg.color, accent.color) >= contrast(fg.color, accent.color) ? baseRef('bg') : baseRef('fg');
     surface('accent', { ...baseRef('accent') }, { ...onAccent, own: true, accentText: true }, (role) => (role === 'muted' ? undefined : baseRef(role)));
 
+    // tones, when used and mapped: background = 12 % of the tone in bg, borders in the tone (D-089).
+    for (const tone of TONE) {
+      const mapped = mappedColor(tone);
+      if (!mapped || !this.tones.has(tone)) continue;
+      const mix = (p: number, a: SurfaceName, b: Entry): Entry => ({ expr: `color-mix(in oklab, ${v('base', tone)} ${p}%, ${v(a, 'bg')})`, color: mixOklab(mapped.color, b.color, p / 100), own: false });
+      const tint = mix(TONE_MIX, 'base', bg);
+      surface(tone, tint, { ...baseRef('fg'), own: true }, (role) => (role === 'muted' ? undefined : baseRef(role)));
+      const e = entries[tone]!;
+      e['border-subtle'] = mix(TONE_BORDER_MIX, tone, tint);
+      if (contrast(mapped.color, tint.color) >= BORDER_STRONG) e['border-strong'] = baseRef(tone);
+    }
+
     if (complete) this.contrasts(entries, roles);
 
     const surfaces = {} as SchemeColors['surfaces'];
     const props: (readonly [string, string])[] = [];
     for (const name of SURFACES) {
-      const e = entries[name];
+      // A tone that is not used, or not mapped (VRN303), is not emitted; its colors here are placeholders.
+      const e = entries[name] ?? entries.base;
       surfaces[name] = Object.fromEntries(SURFACE_ROLES.map((role) => [role, (e[role] ?? e.fg!).color])) as Record<SurfaceRole, Color>;
+      if (!entries[name]) continue;
       for (const role of SURFACE_ROLES) {
         const entry = e[role];
         if (entry && entry.expr !== '') props.push([`--v-surface-${name}-${role}`, entry.expr]);
@@ -372,10 +390,11 @@ class Importer {
   }
 
   /** VRN304: the design system's own values that miss the target, one warning per role. */
-  private contrasts(entries: Record<SurfaceName, Partial<Record<SurfaceRole, Entry>>>, roles: ReadonlySet<TextRole>): void {
+  private contrasts(entries: Entries, roles: ReadonlySet<TextRole>): void {
     const failures = new Map<string, { surfaces: SurfaceName[]; worst: number; required: number }>();
     for (const name of SURFACES) {
       const e = entries[name];
+      if (!e) continue;
       for (const role of [...TEXT_ROLES, 'border-strong'] as const) {
         const entry = e[role];
         if (!entry || entry.fallback || (role !== 'border-strong' && !roles.has(role))) continue;
@@ -411,6 +430,9 @@ class Importer {
   }
 }
 
+type SurfaceEntries = Partial<Record<SurfaceRole, Entry>>;
+type Entries = Record<(typeof PLAIN_SURFACES)[number], SurfaceEntries> & Partial<Record<(typeof TONE)[number], SurfaceEntries>>;
+
 /** One role on one surface: the emitted text, the resolved color, and where it comes from. */
 interface Entry {
   expr: string;
@@ -443,7 +465,8 @@ function guaranteeDeclarations(nodes: readonly TopNode[]): { decl: Declaration; 
 }
 
 /** The map target a style argument needs: `space.m`, `text.xl`, `radius.s`, or a semantic role. */
-function usedTarget(arg: MatchedArg): string | undefined {
+function usedTarget(arg: MatchedArg, decl: Declaration): string | undefined {
+  if ((decl.keyword === 'surface' || decl.keyword === 'border') && isTone(arg.value)) return arg.value;
   if (arg.type.t !== 'scale' || typeof arg.value !== 'string') return undefined;
   switch (arg.type.scale) {
     case 'SPACE':
@@ -453,7 +476,7 @@ function usedTarget(arg: MatchedArg): string | undefined {
     case 'RADIUS':
       return arg.value === 'none' || arg.value === 'full' ? undefined : `radius.${arg.value}`;
     case 'ROLE':
-      return (SEMANTIC_ROLES as readonly string[]).includes(arg.value) ? arg.value : undefined;
+      return isTone(arg.value) ? arg.value : undefined;
     default:
       return undefined;
   }
@@ -496,6 +519,16 @@ export function mixOklch(a: Color, b: Color, p: number): Color {
   if (delta < -180) delta += 360;
   const h = (((ha + delta * (1 - p)) % 360) + 360) % 360;
   return { l: round(a.l * p + b.l * (1 - p), 4), c: round(a.c * p + b.c * (1 - p), 4), h: round(h, 1) };
+}
+
+const toOklab = converter('oklab');
+
+/** `color-mix(in oklab, a p%, b)`: a tint keeps the hue of `a`, which a mix in oklch pulls toward that of a gray. */
+export function mixOklab(a: Color, b: Color, p: number): Color {
+  const x = toOklab({ mode: 'oklch', ...a });
+  const y = toOklab({ mode: 'oklch', ...b });
+  const mixed = toOklch({ mode: 'oklab', l: x.l * p + y.l * (1 - p), a: x.a * p + y.a * (1 - p), b: x.b * p + y.b * (1 - p) });
+  return { l: round(mixed.l, 4), c: round(mixed.c, 4), h: round(mixed.h ?? 0, 1) };
 }
 
 const PATH_RE = /^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+$/;

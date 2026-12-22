@@ -137,7 +137,7 @@ policy {
 | Réservation | `<échelle> <valeur> only in <composants…>` | réserve une valeur à certains composants | ✅ |
 | Limite de `raw` | `raw max N` | limite le nombre de lignes de `raw` par composant ou par `target` | ✅ |
 
-- Les échelles nommables sont `space`, `text`, `radius`, `surface` et `color` (les rôles).
+- Les échelles nommables sont `space`, `text`, `radius`, `surface` et `color` (les rôles, dans `text` et dans `border danger`). La correction d'un `border` de ton refusé est `border strong` ; une surface de ton n'est ni remplacée par une autre, ni proposée à la place d'une autre ([D-089](decisions.md)).
 - Les valeurs neutres (`0` pour `space`, `none` pour `radius` et `surface`) restent toujours permises par `only` : elles n'ajoutent rien au design ([D-045](decisions.md)).
 - Une réservation s'applique aussi aux `target`, qui ne figurent jamais dans la liste des composants.
 - La correction proposée est la valeur permise la plus proche dans l'ordre de l'échelle (la plus petite en cas d'égalité), jamais une valeur neutre.

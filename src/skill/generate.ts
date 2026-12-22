@@ -133,14 +133,15 @@ Inside a component: style lines, \`${part} <n> { }\` (.${p}<c>__<n>), \`${varian
 
 function vocabulary(): string {
   const style = specsIn('component').flatMap((spec) => spec.forms.map((form) => `${form.usage}  # ${spec.summary}`));
-  const scales = (Object.keys(SCALES) as ScaleName[]).map((name) => `${name} ${SCALES[name].join(' ')}`);
+  // RADIUS and SURFACE are already spelled out by the signatures of `radius` and `surface`.
+  const scales = (Object.keys(SCALES) as ScaleName[]).filter((name) => name !== 'RADIUS' && name !== 'SURFACE').map((name) => `${name} ${SCALES[name].join(' ')}`);
   return `## Style (component, part, variant, state, target)
 \`\`\`
 ${style.join('\n')}
 \`\`\`
 Scales: ${codes(scales)}. LENGTH (${LENGTH_UNITS.join(' ')}) only where a signature says LENGTH; a literal \`16px\` or \`#333\` elsewhere fails \`only-theme-values\`.
 Theme: ${codes(signatures(specsIn('theme')))}; in fonts: ${codes(signatures(specsIn('fonts')))}. \`fonts\` only names a font: the page loads it.
-\`stack\` stretches children; \`stack align start\` keeps badges narrow. With a \`${DEFAULT_CONFIG.prefix}…\` class, links, buttons, lists, fieldsets and tables start bare; without, they are running text (\`<a>\`: accent, underlined). \`selected\` follows \`aria-selected\` and \`aria-current\`.`;
+\`stack\` stretches children; \`stack align start\` keeps badges narrow. Error box: \`surface danger; border strong\`; field in error: \`border danger\`. With a \`${DEFAULT_CONFIG.prefix}…\` class, links, buttons, lists, fieldsets and tables start bare; without, they are running text (\`<a>\`: accent, underlined). \`selected\` follows \`aria-selected\` and \`aria-current\`.`;
 }
 
 function guarantees(): string {

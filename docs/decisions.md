@@ -106,6 +106,7 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - [D-086](#d-086--vrn406-est-émis-une-fois-par-fichier) `VRN406` est émis une fois par fichier
 - [D-087](#d-087--le-langage-est-gelé-en-version-010) Le langage est gelé en version `0.1.0` — *gel **levé** par D-088*
 - [D-088](#d-088--le-gel-de-la-version-010-est-levé) Le gel de la version `0.1.0` est levé
+- [D-089](#d-089--les-tons-sur-les-surfaces-et-les-bordures) Les tons sur les surfaces et les bordures
 
 ---
 
@@ -805,3 +806,17 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
   3. Les briefs `catalogue`, `inscription` et `menu` servent maintenant à corriger Vernis : ils ne peuvent plus servir à le mesurer.
 - **Raison** : accord de l'humain. La série pour laquelle le langage était gelé ([D-087](decisions.md)) est finie.
 - **Docs touchés** : `CLAUDE.md` ; `README.md`.
+
+## D-089 — Les tons sur les surfaces et les bordures
+- **Date** : 2026-12-22
+- **Décision** : `surface` et `border` acceptent `success`, `warning` et `danger`.
+  1. `surface danger` peint un fond pâle dans la teinte du ton. Ses rôles sont ceux d'une surface ordinaire, lisibles par construction ; ses bordures prennent la couleur du ton.
+  2. `border danger` emploie le rôle `danger` de la surface courante, sans changer le fond.
+  3. Les variables d'une surface de ton ne sont émises que si la source l'emploie : le CSS des programmes existants ne change pas d'un octet.
+  4. Un ton a un sens. Aucune correction ne le propose pour son seul contraste, et la `policy` ne remplace pas une surface de ton par une autre. `border danger` relève des règles `color`, `surface danger` des règles `surface`.
+  5. À l'import, le ton employé doit être mappé (`VRN303` sinon) ; son fond en est dérivé, en `oklab`.
+  6. La *skill* donne les deux écritures. Pour rester sous 2 600 tokens (2 574 mesurés), elle ne répète plus les valeurs de `RADIUS` et de `SURFACE`, déjà données par les signatures, et quatre résumés de mots-clés sont plus courts.
+- **Raison** : accord de l'humain. Les cinq pages `inscription` écrites par des agents Vernis ont un encadré d'erreur gris, blanc ou beige : le langage n'avait que `text danger`, et un agent a dû écrire la bordure rouge en `raw` (principes 4 et 7).
+- **Vérifié** : matrice de contraste sur les 240 thèmes ; les trois tons, tous rôles, dans Chromium, en `AA`, en `AAA` et avec un thème importé ; les cinq pages `inscription`, réécrites à la main avec ces valeurs, passent `check`. **Non mesuré** : que des agents emploient d'eux-mêmes ces valeurs, et que les pages plaisent davantage.
+- **Écarté** : une couleur de bordure `accent`, qui n'a pas été demandée ; un nouveau mot-clé (`tone danger`), plus long à apprendre que deux valeurs.
+- **Docs touchés** : 02 §5 et §6 ; 03 §5 ; 04 §2.2 à §2.4 ; 05 §2.1 ; 07 (question 59) ; la *skill* `vernis-authoring` ; `tests/unit/tones.test.ts`, `tests/render/tones.test.ts`.

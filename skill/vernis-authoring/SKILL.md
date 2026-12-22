@@ -23,18 +23,18 @@ Inside a component: style lines, `part <n> { }` (.v-<c>__<n>), `variant <n> { }`
 ```
 stack [gap SPACE] [align start|center|end|stretch]  # Vertical stack.
 row [gap SPACE] [align start|center|end|stretch] [justify start|center|end|between] [wrap]  # Horizontal row.
-grid [min LENGTH] [gap SPACE]  # Fluid grid: as many columns of at least `min` (default 16rem) as fit.
-switch at LENGTH [gap SPACE]  # Row that becomes a column when its container is narrower than `at`.
+grid [min LENGTH] [gap SPACE]  # Fluid grid: columns of at least `min` (default 16rem).
+switch at LENGTH [gap SPACE]  # Row, or column when its container is narrower than `at`.
 center [max LENGTH] [pad SPACE]  # Centered content, maximum width.
 pad SPACE | pad [x SPACE] [y SPACE]  # Inner spacing.
-surface base|raised|sunken|accent|inverse|none  # Background, shadow, text color and local roles.
+surface base|raised|sunken|accent|inverse|success|warning|danger|none  # Background, shadow, text color and local roles; a tone is a pale tint.
 radius none|s|m|l|full  # Corner radius.
-border none|subtle|strong [top|bottom|start|end]  # 1px border in the surface border color, on every side or one.
+border none|subtle|strong|success|warning|danger [top|bottom|start|end]  # 1px border, gray or in a tone, on every side or one.
 width fill|fit|LENGTH  # Inline size.
 min LENGTH  # Minimum inline size.
 max LENGTH  # Maximum inline size.
 ratio N/N  # Fixed aspect ratio.
-scroll x  # Wide content (a table) scrolls inside the element, which `fits` accepts.
+scroll x  # Wide content (a table) scrolls inside; `fits` accepts it.
 bullets none  # List without markers nor indent.
 text [SIZE] [strong|medium|regular] [ROLE] [font body|display|mono] [align start|center|end]  # Size, weight, color role, font, alignment.
 wrap anywhere  # Breaks long words and URLs.
@@ -43,9 +43,9 @@ truncate [lines N]  # Ellipsis after N lines (default 1).
 interactive  # Pointer, focus ring; `tap` size where centered.
 lift  # Shadow one level higher (max 3).
 ```
-Scales: `SPACE 0 3xs 2xs xs s m l xl 2xl 3xl` · `SIZE xs s m l xl 2xl 3xl 4xl` · `RADIUS none s m l full` · `ROLE fg muted accent success warning danger` · `SURFACE base raised sunken accent inverse none`. LENGTH (px rem em ch vw vh svh dvh %) only where a signature says LENGTH; a literal `16px` or `#333` elsewhere fails `only-theme-values`.
+Scales: `SPACE 0 3xs 2xs xs s m l xl 2xl 3xl` · `SIZE xs s m l xl 2xl 3xl 4xl` · `ROLE fg muted accent success warning danger`. LENGTH (px rem em ch vw vh svh dvh %) only where a signature says LENGTH; a literal `16px` or `#333` elsewhere fails `only-theme-values`.
 Theme: `hue 0..360` · `accent HEX` · `mood neutral|warm|cool|vivid|muted` · `contrast AA|AAA` · `scale 1.1..1.5` · `base LENGTH (px or rem)` · `density compact|comfy|airy` · `radius sharp|soft|round` · `fonts { body …; display …; mono … }` · `scheme light|dark|auto`; in fonts: `body|display|mono system|"<font name>"`. `fonts` only names a font: the page loads it.
-`stack` stretches children; `stack align start` keeps badges narrow. With a `v-…` class, links, buttons, lists, fieldsets and tables start bare; without, they are running text (`<a>`: accent, underlined). `selected` follows `aria-selected` and `aria-current`.
+`stack` stretches children; `stack align start` keeps badges narrow. Error box: `surface danger; border strong`; field in error: `border danger`. With a `v-…` class, links, buttons, lists, fieldsets and tables start bare; without, they are running text (`<a>`: accent, underlined). `selected` follows `aria-selected` and `aria-current`.
 
 ## Guarantees
 Built in for every component: `contrast AA; fits 320..1920; tap >= 44px; text >= xs; distinct; only-theme-values; reduced-motion`. Other forms: `contrast|distinct >= N` · `contrast AAA` · `fits MIN..MAX` · `tap >= LENGTH` · `text >= SIZE|LENGTH` · `relax <rule> "<reason>"`. Project rules (policy, defaults): `css-budget BYTES` · `known-classes` · `focus-visible`.

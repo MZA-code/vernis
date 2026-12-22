@@ -137,11 +137,13 @@ Un nom de composant, de partie ou de variante ne contient ni `--` ni `__`, qui s
 | `SIZE` (texte) | `xs` `s` `m` `l` `xl` `2xl` `3xl` `4xl` |
 | `RADIUS` | `none` `s` `m` `l` `full` |
 | `ROLE` (rôles de couleur) | `fg` `muted` `accent` `success` `warning` `danger` |
-| `SURFACE` | `base` `raised` `sunken` `accent` `inverse` `none` |
+| `SURFACE` | `base` `raised` `sunken` `accent` `inverse` `success` `warning` `danger` `none` |
 
 Les valeurs numériques de chaque cran sont définies au doc 04 §2.
 
 **Les surfaces redéfinissent les rôles localement.** Sur `surface accent`, `fg`, `muted` et les autres rôles deviennent des couleurs lisibles sur l'accent. Un texte `muted` dans une carte `accent` reste donc lisible par construction (doc 04 §2.3).
+
+**Les tons** `success`, `warning` et `danger` ont un sens : confirmation, avertissement, erreur. Ils existent comme rôle de texte, comme surface (un fond pâle teinté, avec des bordures du même ton) et comme bordure ([D-089](decisions.md)). Un encadré d'erreur s'écrit `surface danger; border strong` ; un champ en erreur, `border danger`.
 
 Une **longueur littérale** à la place d'une valeur d'échelle (`pad 16px`, `text 14px`) ou une couleur littérale (`#333`) est analysée, puis refusée par la garantie `only-theme-values` (`VRN400`), avec le cran le plus proche en suggestion (`pad m`, soit 1rem = 16px).
 
@@ -167,7 +169,7 @@ Les déclarations des tableaux ci-dessous sont autorisées dans les contextes `c
 | `pad [x SPACE] [y SPACE]` | marges intérieures horizontales et/ou verticales (au moins une des deux) |
 | `surface SURFACE` | fond, ombre, couleur du texte et rôles de couleur locaux |
 | `radius RADIUS` | arrondi |
-| `border none\|subtle\|strong [top\|bottom\|start\|end]` | bordure de 1px dans la couleur de bordure de la surface courante, sur les quatre côtés ou sur un seul ; `border none bottom` retire un côté |
+| `border none\|subtle\|strong\|success\|warning\|danger [top\|bottom\|start\|end]` | bordure de 1px dans la couleur de bordure de la surface courante, ou dans celle d'un ton, sur les quatre côtés ou sur un seul ; `border none bottom` retire un côté |
 | `width fill\|fit\|LENGTH` | largeur (`inline-size`) : `100%`, `fit-content` ou une longueur |
 | `min LENGTH` · `max LENGTH` | largeur minimale et maximale (`min-inline-size`, `max-inline-size`) |
 | `ratio N/N` | proportions fixes (deux termes non nuls) |
