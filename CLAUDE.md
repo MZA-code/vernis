@@ -6,7 +6,7 @@ Tu construis **Vernis**, un langage de style pour agents IA qui compile en CSS s
 
 Le prototype v0 est fait : jalons J0 à J9, expériences E1 à E3, revue v0 (`R-xxx`) et audit du 21 décembre 2026 (`A-xxx`) traités. Objectif courant : fiabilité et preuves, pas de nouveau périmètre sans l'accord de l'humain. Ce qui reste à trancher est dans `docs/07-questions-ouvertes.md`.
 
-**Langage gelé** (étiquette `v0.1.0`, `D-087`) : ne modifie ni `src/`, ni `skill/`, ni les dépendances avant la fin de la série E2 sur des briefs nouveaux, sauf accord de l'humain. Note les défauts trouvés dans `docs/07-questions-ouvertes.md`. Contrôle : `git diff --stat v0.1.0 -- src skill package.json package-lock.json` est vide.
+**Gel levé** (`D-088`) : la série E2 sur des briefs nouveaux est finie, `src/` et `skill/` peuvent changer. L'étiquette `v0.1.0` reste la version mesurée. Une nouvelle série demande une nouvelle étiquette, à indiquer dans `series.mjs`, et des briefs nouveaux.
 
 ## Avant de coder
 

@@ -104,7 +104,8 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - [D-084](#d-084--une-case-à-cocher-et-son-étiquette-forment-une-seule-cible) Une case à cocher et son étiquette forment une seule cible
 - [D-085](#d-085--un-th-du-programme-saligne-comme-un-td) Un `th` du programme s'aligne comme un `td`
 - [D-086](#d-086--vrn406-est-émis-une-fois-par-fichier) `VRN406` est émis une fois par fichier
-- [D-087](#d-087--le-langage-est-gelé-en-version-010) Le langage est gelé en version `0.1.0`
+- [D-087](#d-087--le-langage-est-gelé-en-version-010) Le langage est gelé en version `0.1.0` — *gel **levé** par D-088*
+- [D-088](#d-088--le-gel-de-la-version-010-est-levé) Le gel de la version `0.1.0` est levé
 
 ---
 
@@ -795,3 +796,12 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - **Raison** : accord de l'humain, recette n° 3. Vernis a été corrigé d'après les trois briefs qui servent à le mesurer (question 58). Un résultat sur des pages nouvelles n'a de sens que si le langage ne bouge plus entre l'écriture des briefs et la fin des sessions.
 - **Limite** : le gel n'est ni une publication sur npm, ni une promesse de compatibilité.
 - **Docs touchés** : `CLAUDE.md` ; `README.md` ; 07 (question 58) ; `experiments/README.md`.
+
+## D-088 — Le gel de la version `0.1.0` est levé
+- **Date** : 2026-12-22
+- **Décision** : `src/`, `skill/` et les dépendances peuvent de nouveau changer.
+  1. L'étiquette `v0.1.0` ne bouge pas : c'est la version mesurée par la série sur des briefs nouveaux.
+  2. `series.mjs` compare toujours à `v0.1.0` et refuse donc de démarrer dès que le code change. Une nouvelle série demande une nouvelle étiquette.
+  3. Les briefs `catalogue`, `inscription` et `menu` servent maintenant à corriger Vernis : ils ne peuvent plus servir à le mesurer.
+- **Raison** : accord de l'humain. La série pour laquelle le langage était gelé ([D-087](decisions.md)) est finie.
+- **Docs touchés** : `CLAUDE.md` ; `README.md`.
