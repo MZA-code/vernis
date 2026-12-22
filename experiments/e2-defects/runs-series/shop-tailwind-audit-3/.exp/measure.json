@@ -1,0 +1,44 @@
+{
+  "brief": "shop",
+  "tech": "tailwind-audit",
+  "run": 3,
+  "delivered": true,
+  "build": {
+    "exit": 0
+  },
+  "audit": {
+    "exit": 1,
+    "rules": "built-in",
+    "violations": 1,
+    "occurrences": 4,
+    "warnings": 10,
+    "byRule": {
+      "fits": 1
+    },
+    "diagnostics": [
+      {
+        "code": "VRN502",
+        "rule": "fits",
+        "selector": "#inhalt > section.mt-16 > div.mt-6.overflow-x-auto.rounded-lg",
+        "measured": "290px overflow",
+        "expected": "no overflow",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375
+        ]
+      }
+    ]
+  },
+  "iterations": 2,
+  "lastCheckExit": 1,
+  "agent": {
+    "turns": 19,
+    "costUsd": 0.6091686,
+    "durationMs": 153232,
+    "isError": false
+  }
+}

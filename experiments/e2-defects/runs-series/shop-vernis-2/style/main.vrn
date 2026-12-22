@@ -1,0 +1,200 @@
+# Nordlicht – product page styles
+theme { hue 160; mood cool; contrast AA; density comfy; radius soft; scheme auto }
+
+policy { focus-visible }
+
+page { surface base; text m }
+
+# ---------- layout ----------
+wrapper { center max 80rem pad m }
+
+skip {
+  pad x m y s
+  surface inverse
+  radius s
+  text s strong
+  interactive
+}
+
+header {
+  surface raised
+  border subtle bottom
+  part inner { row gap m align center justify between wrap; center max 80rem pad m; pad x m y s }
+  part brand { text xl strong font display; interactive }
+  part nav { row gap s wrap; bullets none }
+  part link { pad x s y xs; radius s; text m medium; interactive; state hover { surface sunken } }
+  part tools { row gap s align center }
+}
+
+search {
+  row gap xs align center
+  part field { pad x s y xs; radius s; border strong; surface base; text m; min 8rem; width fill; interactive }
+  part button { pad x m y xs; radius s; surface accent; text m medium; interactive }
+}
+
+cart {
+  row align center justify center
+  pad xs
+  radius full
+  interactive
+  state hover { surface sunken }
+  part badge { pad x 2xs; radius full; surface accent; text xs strong }
+}
+
+crumbs {
+  pad y s
+  part list { row gap xs wrap; bullets none; text s muted }
+  part link { text s accent; interactive }
+  part current { text s fg; wrap anywhere }
+}
+
+# ---------- product ----------
+product {
+  switch at 48rem gap xl
+  pad y m
+  part media { stack gap s; width fill }
+  part info { stack gap m; width fill }
+}
+
+photo {
+  ratio 4/5
+  radius m
+  surface sunken
+  border subtle
+  part thumbs { row gap xs wrap; bullets none }
+  variant thumb { stack; width 4.5rem; ratio 1/1; radius s; interactive; state selected { border strong } }
+  variant card { ratio 4/3; radius s }
+}
+
+title { text 3xl strong font display; wrap anywhere }
+
+price {
+  row gap s align center wrap
+  part now { text 2xl strong }
+  part old { text m muted }
+  part badge { pad x xs y 3xs; radius s; surface accent; text s strong }
+}
+
+rating { row gap xs align center wrap; text s muted; part stars { text m warning } }
+
+lead { text m; measure }
+
+options {
+  stack gap m
+  pad 0
+  border none
+  part legend { text s strong; pad y 2xs }
+  part row { row gap xs wrap }
+  part actions { row gap s wrap }
+}
+
+swatch {
+  row align center justify center
+  radius full
+  border strong
+  interactive
+  pad 2xs
+  part dot { radius full; width 2rem; ratio 1/1 }
+}
+
+size {
+  row align center justify center
+  min 3rem
+  pad x s y xs
+  radius s
+  border strong
+  text m medium
+  interactive
+  variant soldout { text muted; border subtle }
+}
+
+qty {
+  stack gap 2xs align start
+  part label { text s strong }
+  part field { pad x s y xs; radius s; border strong; surface base; text m; width 6rem; interactive }
+}
+
+button {
+  row gap xs align center justify center
+  pad x l y s
+  radius m
+  text m strong
+  surface accent
+  interactive
+  state hover { lift }
+  variant ghost { surface none; border strong; text accent }
+}
+
+notice {
+  pad m
+  radius m
+  surface accent
+  text m
+}
+
+# ---------- sections ----------
+section {
+  stack gap m
+  pad y l
+  border subtle top
+  part title { text 2xl strong font display }
+}
+
+specs {
+  grid min 18rem gap s
+  part item { stack gap 3xs; pad s; radius s; surface raised }
+  part term { text s strong muted }
+  part value { text m; wrap anywhere }
+}
+
+table {
+  scroll x
+  radius m
+  border subtle
+  part grid { width fill; text m }
+  part head { pad s; text s strong align start; surface sunken }
+  part cell { pad s; border subtle top; raw { white-space: nowrap; } }
+}
+
+reviews { grid min 18rem gap m; bullets none }
+
+review {
+  stack gap xs
+  pad m
+  radius m
+  surface raised
+  part head { row gap s justify between wrap }
+  part name { text m strong }
+  part date { text s muted }
+  part stars { text m warning }
+  part body { text m; measure; wrap anywhere }
+}
+
+cards { grid min 14rem gap m; bullets none }
+
+card {
+  stack gap xs
+  pad s
+  radius m
+  surface raised
+  part name { text m strong }
+  part price { text m muted }
+  part link { text m medium accent; interactive }
+}
+
+footer {
+  surface sunken
+  border subtle top
+  part inner { stack gap s; center max 80rem pad m }
+  part links { row gap m wrap; bullets none }
+  part link { text s accent; interactive }
+  part small { text s muted }
+}
+
+target "input:checked + .v-swatch" { surface accent }
+target "input:checked + .v-size" { surface accent }
+target "input:focus-visible + .v-swatch" { raw { outline: 3px solid var(--v-focus, Highlight); outline-offset: 2px; } }
+target "input:focus-visible + .v-size" { raw { outline: 3px solid var(--v-focus, Highlight); outline-offset: 2px; } }
+target ".v-skip:focus" { raw { position: fixed; top: 0.5rem; left: 0.5rem; width: auto; height: auto; clip: auto; z-index: 10; } }
+
+hidden { raw { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }

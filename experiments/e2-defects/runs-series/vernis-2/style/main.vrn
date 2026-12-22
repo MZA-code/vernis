@@ -1,0 +1,118 @@
+# Harbor Dev Days — event page
+theme { hue 200; mood cool; contrast AA; density comfy; radius soft; scheme auto; fonts { body system; display system; mono system } }
+
+page { surface base; text m }
+
+header {
+  surface raised
+  border subtle bottom
+  part inner { row gap m align center justify between wrap; center max 72rem pad m }
+  part brand { row align center gap xs; text l strong font display; interactive }
+  part nav { row gap 2xs wrap; bullets none }
+  part link { row align center; pad x s y xs; radius s; text s medium; interactive }
+}
+
+hero {
+  surface sunken
+  part inner { stack gap l align start; center max 72rem pad m; pad y 3xl }
+  part title { text 4xl strong font display; measure 18ch }
+  part subtitle { text l muted; measure }
+  part actions { row gap s wrap }
+}
+
+button {
+  row gap xs align center justify center
+  pad x l y s
+  radius full
+  text m medium
+  surface accent
+  border subtle
+  interactive
+  state hover { lift }
+  variant ghost { surface base; border strong; text accent }
+}
+
+section {
+  part inner { stack gap l; center max 72rem pad m; pad y 2xl }
+  part title { text 2xl strong font display }
+  part lead { text m muted; measure }
+}
+
+tablewrap { scroll x; border subtle; radius m; surface raised }
+
+schedule {
+  width fill
+  part head { text s strong muted align start; pad x m y s; border subtle bottom }
+  part cell { text m align start; pad x m y s; border subtle bottom }
+  part time { text m strong font mono align start; pad x m y s; border subtle bottom }
+}
+
+cards { grid min 15rem gap m; bullets none }
+
+speaker {
+  stack gap s align center
+  pad l
+  surface raised
+  radius m
+  border subtle
+  part photo { width 6rem; ratio 1/1; radius full; surface accent; row align center justify center; text xl strong }
+  part name { text l strong align center }
+  part role { text s muted align center }
+  part links { row gap xs justify center }
+  part icon { row align center justify center; width 2.75rem; ratio 1/1; radius full; border subtle; text fg; interactive; state hover { lift } }
+}
+
+tiers { grid min 16rem gap m; bullets none }
+
+tier {
+  stack gap m
+  pad l
+  surface raised
+  radius l
+  border subtle
+  part badge { pad x s y 3xs; radius full; surface inverse; text xs strong }
+  part head { stack gap xs align start }
+  part name { text xl strong font display }
+  part price { text 3xl strong font display }
+  part features { stack gap xs; bullets none }
+  part feature { text m }
+  variant featured { surface accent; lift }
+}
+
+venue {
+  stack gap s
+  pad l
+  surface raised
+  radius m
+  border subtle
+  part address { text l medium }
+  part gps { text s muted; wrap anywhere }
+}
+
+newsletter {
+  stack gap m
+  pad l
+  surface sunken
+  radius m
+  part title { text xl strong font display }
+  part form { switch at 32rem gap s }
+  part field { stack gap 2xs; width fill }
+  part label { text s strong }
+  part input { pad x m y s; radius m; border strong; surface base; text m; width fill; interactive }
+  part hint { text s muted }
+}
+
+sponsors {
+  row gap m justify center wrap
+  bullets none
+  part logo { pad x l y m; radius m; border subtle; text l strong muted font display }
+}
+
+footer {
+  surface raised
+  border subtle top
+  part inner { stack gap m; center max 72rem pad m; pad y xl }
+  part links { row gap xs wrap; bullets none }
+  part link { row align center; pad x s y xs; radius s; text s medium; interactive }
+  part small { text s; measure }
+}

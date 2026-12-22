@@ -1,0 +1,4 @@
+{"tool":"tailwind build + audit","exit":1,"errors":24,"warnings":15,"codes":["VRN503","VRN503","VRN503","VRN503","VRN503","VRN503","VRN503","VRN503","VRN503","VRN503","VRN503","VRN503","VRN503","VRN503","VRN503","VRN503","VRN503","VRN503","VRN503","VRN503"]}
+{"tool":"tailwind build + audit","exit":1,"errors":4,"warnings":15,"codes":["VRN502","VRN500","VRN502","VRN502","VRN501","VRN501","VRN501","VRN501","VRN501","VRN501","VRN501","VRN501","VRN501","VRN501","VRN501","VRN501","VRN501","VRN501","VRN501"]}
+{"tool":"tailwind build + audit","exit":1,"errors":1,"warnings":10,"codes":["VRN502","VRN501","VRN501","VRN501","VRN501","VRN501","VRN501","VRN501","VRN501","VRN501","VRN501"]}
+{"tool":"tailwind build + audit","exit":1,"errors":1,"warnings":9,"codes":["VRN502","VRN501","VRN501","VRN501","VRN501","VRN501","VRN501","VRN501","VRN501","VRN501"]}

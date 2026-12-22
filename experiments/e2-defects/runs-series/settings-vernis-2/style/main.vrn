@@ -1,0 +1,258 @@
+theme { hue 205; mood cool; scheme auto; density compact; radius soft; contrast AA }
+
+page { surface base; text m }
+
+# ---------- shell ----------
+topbar {
+  row gap s align center justify between
+  pad x m y xs
+  surface raised
+  border subtle bottom
+  part brand { row gap xs align center; text m strong }
+  part project { row gap 2xs align center; text s medium muted; min 0 }
+  part projectname { truncate; text s medium font mono }
+  part left { row gap m align center; min 0 }
+  part right { row gap xs align center }
+}
+
+shell {
+  switch at 52rem gap 0
+  part nav { pad m; border subtle end; surface sunken; raw { flex-grow: 0; flex-basis: max(15rem, calc((52rem - 100%) * 999)); } }
+  part main { pad m; min 0; width fill }
+}
+
+content {
+  stack gap xl
+  max 64rem
+}
+
+nav {
+  grid min 9rem gap 2xs
+  bullets none
+}
+
+navlink {
+  row gap xs align center
+  pad x s y xs
+  radius s
+  text s medium muted
+  interactive
+  state hover { surface raised }
+  state selected { surface accent }
+}
+
+iconbtn {
+  row align center justify center
+  radius full
+  text muted
+  interactive
+  raw { position: relative; }
+  state hover { surface sunken }
+}
+
+avatar {
+  row align center justify center
+  radius full
+  surface accent
+  text xs strong
+  width 2.25rem
+  ratio 1/1
+  variant b { surface inverse }
+  variant c { surface sunken; text fg }
+  variant d { surface raised; border strong; text fg }
+}
+
+dot {
+  surface accent
+  radius full
+  width 0.5rem
+  ratio 1/1
+  raw { position: absolute; top: 0.6rem; right: 0.6rem; }
+}
+
+pagehead {
+  stack gap 2xs
+  part title { text 2xl strong font display }
+  part lead { text s muted }
+}
+
+tabs {
+  row gap 2xs
+  border subtle bottom
+  scroll x
+}
+
+tab {
+  pad x m y xs
+  text s medium muted
+  border none
+  interactive
+  state hover { text fg }
+  state selected { text accent strong; border strong bottom }
+}
+
+# ---------- sections ----------
+section {
+  stack gap m
+  pad l
+  surface raised
+  radius m
+  border subtle
+  part head { stack gap 3xs }
+  part title { text l strong font display }
+  part desc { text s muted }
+  variant danger { border strong }
+}
+
+form {
+  stack gap m
+  max 40rem
+}
+
+field {
+  stack gap 2xs
+  part label { text s strong }
+  part hint { text xs muted }
+  part error { row gap 2xs align center; text xs medium danger }
+}
+
+input {
+  pad x s y xs
+  radius s
+  surface base
+  border strong
+  text m
+  width fill
+  interactive
+  variant error { text danger }
+}
+
+check {
+  row gap s align start
+  part box { width 1.25rem; ratio 1/1 }
+  ensures { relax tap "the checkbox sits inside its label, so the whole label row (check.hit, >= 44px) is the tap target" }
+  part hit { row gap s align start; interactive }
+  part body { stack gap 3xs }
+  part label { text s strong }
+  part hint { text xs muted }
+}
+
+actions {
+  row gap s align center wrap
+}
+
+button {
+  row gap xs align center justify center
+  pad x m y xs
+  radius s
+  text s medium
+  surface accent
+  interactive
+  state hover { lift }
+  variant ghost { surface none; border strong; text fg }
+  variant danger { surface none; text strong; raw { background: var(--v-danger); color: var(--v-bg); border: 1px solid var(--v-danger); } }
+  state disabled { surface sunken; text muted }
+}
+
+tiles {
+  grid min 13rem gap m
+}
+
+tile {
+  stack gap 2xs
+  pad m
+  surface sunken
+  radius m
+  part label { text s medium muted }
+  part value { text 2xl strong font display }
+  part unit { text m medium muted }
+  part trend { row gap 3xs align center; text xs medium muted }
+  variant up { }
+}
+
+trend {
+  row gap 3xs align center
+  text xs strong
+  variant good { text success }
+  variant bad { text danger }
+  variant neutral { text muted }
+}
+
+progress {
+  surface base
+  border subtle
+  radius full
+  pad 0
+  part fill { surface accent; radius full; width 40%; pad y 2xs }
+}
+
+tablewrap {
+  scroll x
+  border subtle
+  radius s
+}
+
+table {
+  width fill
+  text s
+  part th { pad x s y xs; text xs strong muted align start; border subtle bottom; surface sunken }
+  part td { pad x s y xs; border subtle bottom; raw { white-space: nowrap; } }
+  part name { text s strong }
+  part key { text xs font mono muted }
+  part cell { row gap 3xs align center }
+}
+
+badge {
+  row gap 3xs align center
+  pad x xs y 3xs
+  radius full
+  text xs strong
+  border subtle
+  variant success { text success }
+  variant warning { text warning }
+  variant muted { text muted; surface sunken }
+}
+
+members {
+  stack gap 0
+  bullets none
+}
+
+member {
+  row gap s align center justify between wrap
+  pad y s
+  border subtle bottom
+  part who { row gap s align center; min 0 }
+  part info { stack gap 0; min 0 }
+  part name { text s strong }
+  part email { text xs muted; wrap anywhere }
+  part side { row gap s align center }
+}
+
+dangerrow {
+  row gap m align center justify between wrap
+  pad m
+  border subtle bottom
+  part body { stack gap 3xs; max 40rem }
+  part title { text m strong }
+  part desc { text s muted }
+}
+
+dangerbox {
+  stack gap 0
+  border strong
+  radius s
+}
+
+srtext {
+  raw {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

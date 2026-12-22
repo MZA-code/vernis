@@ -1,0 +1,126 @@
+{
+  "duration_api_ms": 205883,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.8708168000000001,
+  "usage": {
+    "input_tokens": 30,
+    "cache_creation_input_tokens": 43913,
+    "cache_read_input_tokens": 445509,
+    "output_tokens": 28040,
+    "output_tokens_details": {
+      "thinking_tokens": 2992
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 410,
+      "ephemeral_5m_input_tokens": 43503
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 445,
+        "cache_read_input_tokens": 45789,
+        "cache_creation_input_tokens": 5327,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5327,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 30,
+      "outputTokens": 28040,
+      "cacheReadInputTokens": 445509,
+      "cacheCreationInputTokens": 43913,
+      "webSearchRequests": 0,
+      "costUSD": 0.8708168000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2992,
+      "cacheCreationEphemeral5mInputTokens": 43503,
+      "cacheCreationEphemeral1hInputTokens": 410,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_011ohcEvqXrpHaFAmEdTBstG",
+      "tool_input": {
+        "command": "cd \"<runs>/settings-tailwind-audit-3\" && ls -la && cat input.css && head -c 3000 check.mjs && ls node_modules | head -30"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01Q2z3eZUhWeTdJMV1jsaDPa",
+      "tool_input": {
+        "command": "node -e \"\nconst fs=require('fs');let s=fs.readFileSync('index.html','utf8');\nconst C='flex items-baseline gap-3 py-1 text-slate-700 xl:table-cell xl:whitespace-nowrap xl:px-4 xl:py-3 dark:text-slate-300';\nconst L=t=>'<span class=\\\"w-24 shrink-0 text-slate-600 xl:hidden dark:text-slate-400\\\">'+t+'</span>';\nlet i=0;\ns=s.replace(/<td class=\\\"whitespace-nowrap px-4 py-3 text-slate-700 dark:text-slate-300\\\">/g,()=>'<td class=\\\"'+C+'\\\">'+L(i++%2?'Last used':'Scopes'));\ns=s.replace(/<td class=\\\"px-4 py-3\\\"><span class=\\\"inline-flex/g,'<td class=\\\"flex items-center gap-3 py-1 xl:table-cell xl:px-4 xl:py-3\\\">'+L('Status')+'<span class=\\\"inline-flex');\ns=s.replace(/<td class=\\\"px-4 py-1.5 sm:pr-6\\\">\\s*<div class=\\\"flex justify-end gap-1\\\">/g,'<td class=\\\"block pt-2 xl:table-cell xl:px-4 xl:py-1.5 xl:pr-6\\\">\\n                      <div class=\\\"-ml-3 flex gap-1 xl:ml-0 xl:justify-end\\\">');\nfs.writeFileSync('index.html',s);console.log(i)\""
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 32,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "DONE",
+  "ttft_ms": 1594,
+  "type": "result",
+  "duration_ms": 218763,
+  "tool_calls": {
+    "refused": {
+      "read_only": 1,
+      "sent": 0,
+      "may_change": 1
+    },
+    "not_refused": {
+      "read_only": 6,
+      "sent": 0,
+      "may_change": 22
+    }
+  },
+  "ttft_stream_ms": 1122,
+  "time_to_request_ms": 252,
+  "first_content_frame_ms": 1122,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

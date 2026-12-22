@@ -1,0 +1,68 @@
+{
+  "brief": "shop",
+  "tech": "vernis",
+  "run": 3,
+  "delivered": true,
+  "build": {
+    "exit": 0,
+    "errors": 0,
+    "codes": []
+  },
+  "relax": 1,
+  "rawLines": 0,
+  "audit": {
+    "exit": 1,
+    "rules": "built-in",
+    "violations": 2,
+    "occurrences": 112,
+    "warnings": 8,
+    "byRule": {
+      "tap": 1,
+      "fits": 1
+    },
+    "diagnostics": [
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "fieldset.v-options > div.v-options__choices > label.v-chip > input.v-radio",
+        "measured": "20×13px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN502",
+        "rule": "fits",
+        "selector": "main > div.v-shell > section.v-section > div.v-tablewrap",
+        "measured": "144px overflow",
+        "expected": "no overflow",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375
+        ]
+      }
+    ]
+  },
+  "iterations": 4,
+  "lastCheckExit": 0,
+  "agent": {
+    "turns": 30,
+    "costUsd": 0.5503676,
+    "durationMs": 126898,
+    "isError": false
+  }
+}

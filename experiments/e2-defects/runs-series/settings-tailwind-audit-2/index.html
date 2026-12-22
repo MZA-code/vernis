@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>General settings · harbor-api-production-eu-west · Quayside Cloud</title>
+  <link rel="stylesheet" href="dist/tailwind.css">
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-slate-900 focus:outline-2 focus:outline-indigo-600">Skip to content</a>
+
+  <!-- Top bar -->
+  <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
+    <div class="flex h-16 items-center gap-2 px-4 sm:gap-4 lg:px-6">
+      <a href="#" class="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-md font-semibold text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-white dark:focus-visible:outline-indigo-400">
+        <svg class="size-7 text-indigo-600 dark:text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0"/><path d="M5 13V7l7-4 7 4v6"/><path d="M12 3v10"/></svg>
+        <span class="hidden sm:inline">Quayside Cloud</span>
+        <span class="sr-only sm:hidden">Quayside Cloud</span>
+      </a>
+      <span class="hidden text-slate-300 sm:inline dark:text-slate-600" aria-hidden="true">/</span>
+      <button type="button" class="flex min-h-11 min-w-0 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus-visible:outline-indigo-400" aria-haspopup="listbox">
+        <span class="sr-only">Current project:</span>
+        <span class="truncate" title="harbor-api-production-eu-west">harbor-api-production-eu-west</span>
+        <svg class="size-4 shrink-0 text-slate-500 dark:text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
+      </button>
+      <div class="ml-auto flex shrink-0 items-center gap-2">
+        <button type="button" class="relative inline-flex size-11 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:outline-indigo-400" aria-label="Notifications, 3 unread">
+          <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span class="absolute right-2 top-2 size-2.5 rounded-full bg-red-600 ring-2 ring-white dark:bg-red-500 dark:ring-slate-900" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="inline-flex size-11 items-center justify-center rounded-full bg-indigo-700 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:bg-indigo-400 dark:text-slate-950 dark:focus-visible:outline-indigo-400" aria-label="Account menu for Maya Laurent">ML</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mx-auto flex max-w-screen-2xl flex-col lg:flex-row">
+    <!-- Side navigation -->
+    <nav aria-label="Project" class="border-b border-slate-200 bg-white lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:w-60 lg:shrink-0 lg:border-b-0 lg:border-r lg:bg-transparent dark:border-slate-800 dark:bg-slate-900 lg:dark:bg-transparent">
+      <ul class="flex flex-wrap gap-1 px-2 py-2 sm:px-4 lg:flex-col lg:flex-nowrap lg:px-3 lg:py-6">
+        <li><a href="#" class="flex min-h-11 items-center gap-3 whitespace-nowrap rounded-md px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:outline-indigo-400">
+          <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Overview</a></li>
+        <li><a href="#" class="flex min-h-11 items-center gap-3 whitespace-nowrap rounded-md px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:outline-indigo-400">
+          <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>Deployments</a></li>
+        <li><a href="#" class="flex min-h-11 items-center gap-3 whitespace-nowrap rounded-md px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:outline-indigo-400">
+          <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20"/></svg>Domains</a></li>
+        <li><a href="#" class="flex min-h-11 items-center gap-3 whitespace-nowrap rounded-md px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:outline-indigo-400">
+          <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>Usage</a></li>
+        <li><a href="#" class="flex min-h-11 items-center gap-3 whitespace-nowrap rounded-md px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:outline-indigo-400">
+          <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8"/><path d="M22 21a7 7 0 0 0-4-6.3"/></svg>Members</a></li>
+        <li><a href="#" aria-current="page" class="flex min-h-11 items-center gap-3 whitespace-nowrap rounded-md bg-indigo-50 px-3 text-sm font-semibold text-indigo-800 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600 dark:bg-indigo-950 dark:text-indigo-200 dark:focus-visible:outline-indigo-400">
+          <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>Settings</a></li>
+        <li><a href="#" class="flex min-h-11 items-center gap-3 whitespace-nowrap rounded-md px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:outline-indigo-400">
+          <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Billing</a></li>
+      </ul>
+    </nav>
+
+    <main id="main" class="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+      <div class="mx-auto max-w-5xl">
+        <h1 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Settings</h1>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Manage how this project is built, who can access it and how it is billed.</p>
+
+        <!-- Tabs -->
+        <nav aria-label="Settings sections" class="mt-6 border-b border-slate-200 dark:border-slate-800">
+          <ul class="-mb-px flex flex-wrap gap-x-1">
+            <li><a href="#" aria-current="page" class="inline-flex min-h-11 items-center whitespace-nowrap border-b-2 border-indigo-600 px-3 text-sm font-semibold text-indigo-700 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600 dark:border-indigo-400 dark:text-indigo-300 dark:focus-visible:outline-indigo-400">General</a></li>
+            <li><a href="#" class="inline-flex min-h-11 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-medium text-slate-600 hover:border-slate-300 hover:text-slate-900 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-white dark:focus-visible:outline-indigo-400">Security</a></li>
+            <li><a href="#" class="inline-flex min-h-11 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-medium text-slate-600 hover:border-slate-300 hover:text-slate-900 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-white dark:focus-visible:outline-indigo-400">API keys</a></li>
+            <li><a href="#" class="inline-flex min-h-11 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-medium text-slate-600 hover:border-slate-300 hover:text-slate-900 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-white dark:focus-visible:outline-indigo-400">Notifications</a></li>
+          </ul>
+        </nav>
+
+        <div class="mt-6 space-y-6">
+          <!-- General form -->
+          <section aria-labelledby="general-title" class="rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div class="border-b border-slate-200 px-4 py-4 sm:px-6 dark:border-slate-800">
+              <h2 id="general-title" class="text-base font-semibold text-slate-900 dark:text-white">General</h2>
+              <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Basic information about this project.</p>
+            </div>
+            <form action="#" method="post">
+              <div class="grid gap-6 px-4 py-6 sm:px-6 md:grid-cols-2">
+                <div>
+                  <label for="project-name" class="block text-sm font-medium text-slate-900 dark:text-slate-100">Project name</label>
+                  <input id="project-name" name="project-name" type="text" value="harbor-api-production-eu-west" aria-describedby="project-name-hint" class="mt-1.5 block min-h-11 w-full rounded-md border border-slate-400 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-2 focus:outline-offset-0 focus:outline-indigo-600 dark:border-slate-500 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-indigo-400 dark:focus:outline-indigo-400">
+                  <p id="project-name-hint" class="mt-1.5 text-sm text-slate-600 dark:text-slate-400">Lowercase letters, digits and hyphens only.</p>
+                </div>
+                <div>
+                  <label for="region" class="block text-sm font-medium text-slate-900 dark:text-slate-100">Region</label>
+                  <select id="region" name="region" aria-invalid="true" aria-describedby="region-error region-hint" class="mt-1.5 block min-h-11 w-full rounded-md border border-red-600 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-2 focus:outline-offset-0 focus:outline-red-600 dark:border-red-400 dark:bg-slate-950 dark:text-slate-100 dark:focus:outline-red-400">
+                    <option value="eu-west-1" selected>Europe West (Dublin) · eu-west-1</option>
+                    <option value="eu-central-1">Europe Central (Frankfurt) · eu-central-1</option>
+                    <option value="us-east-1">US East (Virginia) · us-east-1</option>
+                    <option value="ap-southeast-1">Asia Pacific (Singapore) · ap-southeast-1</option>
+                  </select>
+                  <p id="region-error" class="mt-1.5 flex items-start gap-1.5 text-sm font-medium text-red-700 dark:text-red-400">
+                    <svg class="mt-0.5 size-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-8-5a.75.75 0 0 1 .75.75v4.5a.75.75 0 0 1-1.5 0v-4.5A.75.75 0 0 1 10 5Zm0 10a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" clip-rule="evenodd"/></svg>
+                    This region is at capacity. Choose another one.
+                  </p>
+                  <p id="region-hint" class="mt-1 text-sm text-slate-600 dark:text-slate-400">Where your deployments and data are hosted.</p>
+                </div>
+                <div class="md:col-span-2">
+                  <label for="description" class="block text-sm font-medium text-slate-900 dark:text-slate-100">Description</label>
+                  <textarea id="description" name="description" rows="3" aria-describedby="description-hint" class="mt-1.5 block w-full rounded-md border border-slate-400 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-2 focus:outline-offset-0 focus:outline-indigo-600 dark:border-slate-500 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-indigo-400 dark:focus:outline-indigo-400">Public REST API serving the Harbor mobile and web apps in the EU.</textarea>
+                  <p id="description-hint" class="mt-1.5 text-sm text-slate-600 dark:text-slate-400">Shown to members on the project overview. 280 characters max.</p>
+                </div>
+                <div class="md:col-span-2">
+                  <div class="flex items-start gap-2">
+                    <div class="-ml-3 -mt-2.5 flex size-11 shrink-0 items-center justify-center">
+                      <input id="pause-deploys" name="pause-deploys" type="checkbox" checked aria-describedby="pause-deploys-hint" class="size-11 cursor-pointer appearance-none rounded-md bg-transparent bg-[length:1.25rem] bg-center bg-no-repeat focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400 [background-image:url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2020%2020%22%3E%3Crect%20x=%221%22%20y=%221%22%20width=%2218%22%20height=%2218%22%20rx=%224%22%20fill=%22white%22%20stroke=%22%2364748b%22%20stroke-width=%222%22/%3E%3C/svg%3E')] checked:[background-image:url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2020%2020%22%3E%3Crect%20width=%2220%22%20height=%2220%22%20rx=%225%22%20fill=%22%234f46e5%22/%3E%3Cpath%20d=%22M5.5%2010.5l3%203%206-7%22%20fill=%22none%22%20stroke=%22white%22%20stroke-width=%222.2%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3C/svg%3E')]">
+                    </div>
+                    <div>
+                      <label for="pause-deploys" class="text-sm font-medium text-slate-900 dark:text-slate-100">Pause deployments on failed checks</label>
+                      <p id="pause-deploys-hint" class="mt-0.5 text-sm text-slate-600 dark:text-slate-400">New deployments wait until all required checks pass.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="flex flex-col-reverse gap-3 rounded-b-xl border-t border-slate-200 bg-slate-50 px-4 py-4 sm:flex-row sm:justify-end sm:px-6 dark:border-slate-800 dark:bg-slate-900/60">
+                <button type="reset" class="inline-flex min-h-11 items-center justify-center rounded-md border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 dark:focus-visible:outline-indigo-400">Cancel</button>
+                <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-md bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:bg-indigo-400 dark:text-slate-950 dark:hover:bg-indigo-300 dark:focus-visible:outline-indigo-400">Save changes</button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Usage -->
+          <section aria-labelledby="usage-title">
+            <h2 id="usage-title" class="text-base font-semibold text-slate-900 dark:text-white">Usage this month</h2>
+            <ul class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <li class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <p class="text-sm font-medium text-slate-600 dark:text-slate-400">Requests</p>
+                <p class="mt-2 text-3xl font-semibold tracking-tight text-slate-900 tabular-nums dark:text-white">12.4 M</p>
+                <p class="mt-2 inline-flex items-center gap-1 text-sm font-medium text-emerald-700 dark:text-emerald-400">
+                  <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 17a.75.75 0 0 1-.75-.75V5.6L5.3 9.7a.75.75 0 1 1-1.1-1.04l5.25-5.5a.75.75 0 0 1 1.1 0l5.25 5.5a.75.75 0 1 1-1.1 1.04l-3.95-4.1v10.65A.75.75 0 0 1 10 17Z" clip-rule="evenodd"/></svg>
+                  +8 %<span class="font-normal text-slate-600 dark:text-slate-400">vs last month</span>
+                </p>
+              </li>
+              <li class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <p class="text-sm font-medium text-slate-600 dark:text-slate-400">Bandwidth</p>
+                <p class="mt-2 text-3xl font-semibold tracking-tight text-slate-900 tabular-nums dark:text-white">812 GB</p>
+                <p class="mt-2 inline-flex items-center gap-1 text-sm font-medium text-slate-700 dark:text-slate-300">
+                  <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 3a.75.75 0 0 1 .75.75V14.4l3.95-4.1a.75.75 0 1 1 1.1 1.04l-5.25 5.5a.75.75 0 0 1-1.1 0l-5.25-5.5a.75.75 0 1 1 1.1-1.04l3.95 4.1V3.75A.75.75 0 0 1 10 3Z" clip-rule="evenodd"/></svg>
+                  −3 %<span class="font-normal text-slate-600 dark:text-slate-400">vs last month</span>
+                </p>
+              </li>
+              <li class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <p id="build-minutes-label" class="text-sm font-medium text-slate-600 dark:text-slate-400">Build minutes</p>
+                <p class="mt-2 text-3xl font-semibold tracking-tight text-slate-900 tabular-nums dark:text-white">1,204 <span class="text-base font-medium text-slate-600 dark:text-slate-400">of 3,000</span></p>
+                <div class="mt-3 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" role="progressbar" aria-labelledby="build-minutes-label" aria-valuemin="0" aria-valuemax="3000" aria-valuenow="1204" aria-valuetext="1,204 of 3,000 minutes (40 %)">
+                  <div class="h-full w-[40%] rounded-full bg-indigo-600 dark:bg-indigo-400"></div>
+                </div>
+                <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">40 % used</p>
+              </li>
+              <li class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <p class="text-sm font-medium text-slate-600 dark:text-slate-400">Errors</p>
+                <p class="mt-2 text-3xl font-semibold tracking-tight text-slate-900 tabular-nums dark:text-white">0.42 %</p>
+                <p class="mt-2 inline-flex items-center gap-1 text-sm font-medium text-red-700 dark:text-red-400">
+                  <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 17a.75.75 0 0 1-.75-.75V5.6L5.3 9.7a.75.75 0 1 1-1.1-1.04l5.25-5.5a.75.75 0 0 1 1.1 0l5.25 5.5a.75.75 0 1 1-1.1 1.04l-3.95-4.1v10.65A.75.75 0 0 1 10 17Z" clip-rule="evenodd"/></svg>
+                  +0.1<span class="font-normal text-slate-600 dark:text-slate-400">worse than last month</span>
+                </p>
+              </li>
+            </ul>
+          </section>
+
+          <!-- API keys -->
+          <section aria-labelledby="keys-title" class="rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div class="border-b border-slate-200 px-4 py-4 sm:px-6 dark:border-slate-800">
+              <h2 id="keys-title" class="text-base font-semibold text-slate-900 dark:text-white">API keys</h2>
+              <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Keys authenticate the CLI and CI pipelines against this project.</p>
+            </div>
+            <div class="overflow-x-auto" tabindex="0" role="region" aria-labelledby="keys-title">
+              <table class="w-full min-w-[56rem] text-left text-sm">
+                <thead class="bg-slate-50 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                  <tr>
+                    <th scope="col" class="px-4 py-3 font-semibold sm:px-6">Name</th>
+                    <th scope="col" class="px-4 py-3 font-semibold">Key</th>
+                    <th scope="col" class="px-4 py-3 font-semibold">Scopes</th>
+                    <th scope="col" class="px-4 py-3 font-semibold">Last used</th>
+                    <th scope="col" class="px-4 py-3 font-semibold">Status</th>
+                    <th scope="col" class="px-4 py-3 text-right font-semibold sm:px-6"><span class="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                  <tr>
+                    <th scope="row" class="whitespace-nowrap px-4 py-3 font-medium text-slate-900 sm:px-6 dark:text-white">ci-deploy</th>
+                    <td class="px-4 py-3"><code class="font-mono text-xs text-slate-700 dark:text-slate-300">qc_live_9f27c1d84be34a51b0c7e6d2f8a913bc</code></td>
+                    <td class="px-4 py-3 text-slate-700 dark:text-slate-300">deploy, read</td>
+                    <td class="whitespace-nowrap px-4 py-3 text-slate-700 dark:text-slate-300">2 minutes ago</td>
+                    <td class="px-4 py-3"><span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800 ring-1 ring-emerald-600/30 dark:bg-emerald-950 dark:text-emerald-300 dark:ring-emerald-400/30"><span class="size-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" aria-hidden="true"></span>Active</span></td>
+                    <td class="whitespace-nowrap px-4 py-2 text-right sm:px-6">
+                      <button type="button" aria-label="Copy key ci-deploy" class="inline-flex size-11 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:outline-indigo-400"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                      <button type="button" aria-label="Revoke key ci-deploy" class="inline-flex size-11 items-center justify-center rounded-md text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 dark:text-red-400 dark:hover:bg-red-950 dark:focus-visible:outline-red-400"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="whitespace-nowrap px-4 py-3 font-medium text-slate-900 sm:px-6 dark:text-white">analytics-export</th>
+                    <td class="px-4 py-3"><code class="font-mono text-xs text-slate-700 dark:text-slate-300">qc_live_41be0a7793d14c6fa2f5c8e09b67d352</code></td>
+                    <td class="px-4 py-3 text-slate-700 dark:text-slate-300">read</td>
+                    <td class="whitespace-nowrap px-4 py-3 text-slate-700 dark:text-slate-300">3 days ago</td>
+                    <td class="px-4 py-3"><span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-amber-600/30 dark:bg-amber-950 dark:text-amber-300 dark:ring-amber-400/30"><span class="size-1.5 rounded-full bg-amber-600 dark:bg-amber-400" aria-hidden="true"></span>Expiring</span></td>
+                    <td class="whitespace-nowrap px-4 py-2 text-right sm:px-6">
+                      <button type="button" aria-label="Copy key analytics-export" class="inline-flex size-11 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:outline-indigo-400"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                      <button type="button" aria-label="Revoke key analytics-export" class="inline-flex size-11 items-center justify-center rounded-md text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 dark:text-red-400 dark:hover:bg-red-950 dark:focus-visible:outline-red-400"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="whitespace-nowrap px-4 py-3 font-medium text-slate-900 sm:px-6 dark:text-white">old-laptop</th>
+                    <td class="px-4 py-3"><code class="font-mono text-xs text-slate-600 line-through dark:text-slate-400">qc_live_c05d2e6f8a1b47399e40b7d1f6a8c243</code></td>
+                    <td class="px-4 py-3 text-slate-700 dark:text-slate-300">deploy, read, admin</td>
+                    <td class="whitespace-nowrap px-4 py-3 text-slate-700 dark:text-slate-300">11 months ago</td>
+                    <td class="px-4 py-3"><span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 ring-1 ring-slate-500/30 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-400/30"><span class="size-1.5 rounded-full bg-slate-500 dark:bg-slate-400" aria-hidden="true"></span>Revoked</span></td>
+                    <td class="whitespace-nowrap px-4 py-2 text-right sm:px-6">
+                      <button type="button" aria-label="Copy key old-laptop" class="inline-flex size-11 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:outline-indigo-400"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                      <button type="button" aria-label="Revoke key old-laptop (already revoked)" disabled class="inline-flex size-11 cursor-not-allowed items-center justify-center rounded-md text-slate-500 dark:text-slate-500"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg></button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Members -->
+          <section aria-labelledby="members-title" class="rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div class="border-b border-slate-200 px-4 py-4 sm:px-6 dark:border-slate-800">
+              <h2 id="members-title" class="text-base font-semibold text-slate-900 dark:text-white">Members</h2>
+              <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">People who can access this project.</p>
+            </div>
+            <ul class="divide-y divide-slate-200 dark:divide-slate-800">
+              <li class="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 sm:px-6">
+                <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200" aria-hidden="true">ML</span>
+                <div class="min-w-0 flex-1 basis-40">
+                  <p class="truncate text-sm font-medium text-slate-900 dark:text-white">Maya Laurent</p>
+                  <p class="truncate text-sm text-slate-600 dark:text-slate-400">maya.laurent@quayside.dev</p>
+                </div>
+                <div class="ml-14 flex items-center gap-3 sm:ml-0">
+                  <span class="inline-flex w-24 justify-center rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200">Owner</span>
+                  <button type="button" disabled aria-label="Remove Maya Laurent (the owner cannot be removed)" class="inline-flex min-h-11 cursor-not-allowed items-center rounded-md border border-slate-200 px-3 text-sm font-medium text-slate-500 dark:border-slate-700 dark:text-slate-500">Remove</button>
+                </div>
+              </li>
+              <li class="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 sm:px-6">
+                <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-sm font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200" aria-hidden="true">TO</span>
+                <div class="min-w-0 flex-1 basis-40">
+                  <p class="truncate text-sm font-medium text-slate-900 dark:text-white">Tomás Okafor</p>
+                  <p class="truncate text-sm text-slate-600 dark:text-slate-400">tomas.okafor@quayside.dev</p>
+                </div>
+                <div class="ml-14 flex items-center gap-3 sm:ml-0">
+                  <span class="inline-flex w-24 justify-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">Admin</span>
+                  <button type="button" aria-label="Remove Tomás Okafor" class="inline-flex min-h-11 items-center rounded-md border border-slate-300 px-3 text-sm font-medium text-slate-800 hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-slate-600 dark:text-slate-200 dark:hover:border-red-800 dark:hover:bg-red-950 dark:hover:text-red-300 dark:focus-visible:outline-indigo-400">Remove</button>
+                </div>
+              </li>
+              <li class="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 sm:px-6">
+                <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-amber-100 text-sm font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-200" aria-hidden="true">PS</span>
+                <div class="min-w-0 flex-1 basis-40">
+                  <p class="truncate text-sm font-medium text-slate-900 dark:text-white">Priya Sundaram</p>
+                  <p class="truncate text-sm text-slate-600 dark:text-slate-400">priya.sundaram@quayside.dev</p>
+                </div>
+                <div class="ml-14 flex items-center gap-3 sm:ml-0">
+                  <span class="inline-flex w-24 justify-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">Developer</span>
+                  <button type="button" aria-label="Remove Priya Sundaram" class="inline-flex min-h-11 items-center rounded-md border border-slate-300 px-3 text-sm font-medium text-slate-800 hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-slate-600 dark:text-slate-200 dark:hover:border-red-800 dark:hover:bg-red-950 dark:hover:text-red-300 dark:focus-visible:outline-indigo-400">Remove</button>
+                </div>
+              </li>
+              <li class="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 sm:px-6">
+                <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-rose-100 text-sm font-semibold text-rose-800 dark:bg-rose-950 dark:text-rose-200" aria-hidden="true">JB</span>
+                <div class="min-w-0 flex-1 basis-40">
+                  <p class="truncate text-sm font-medium text-slate-900 dark:text-white">Jonas Berg</p>
+                  <p class="truncate text-sm text-slate-600 dark:text-slate-400">jonas.berg@quayside.dev</p>
+                </div>
+                <div class="ml-14 flex items-center gap-3 sm:ml-0">
+                  <span class="inline-flex w-24 justify-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">Viewer</span>
+                  <button type="button" aria-label="Remove Jonas Berg" class="inline-flex min-h-11 items-center rounded-md border border-slate-300 px-3 text-sm font-medium text-slate-800 hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-slate-600 dark:text-slate-200 dark:hover:border-red-800 dark:hover:bg-red-950 dark:hover:text-red-300 dark:focus-visible:outline-indigo-400">Remove</button>
+                </div>
+              </li>
+            </ul>
+          </section>
+
+          <!-- Danger zone -->
+          <section aria-labelledby="danger-title" class="rounded-xl border-2 border-red-300 bg-white shadow-sm dark:border-red-900 dark:bg-slate-900">
+            <div class="border-b border-red-200 px-4 py-4 sm:px-6 dark:border-red-900">
+              <h2 id="danger-title" class="flex items-center gap-2 text-base font-semibold text-red-700 dark:text-red-400">
+                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                Danger zone
+              </h2>
+              <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">These actions affect the whole project and cannot be easily undone.</p>
+            </div>
+            <div class="divide-y divide-red-100 dark:divide-red-950">
+              <div class="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6">
+                <div>
+                  <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Transfer project</h3>
+                  <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Move this project, its deployments and domains to another team you belong to.</p>
+                </div>
+                <button type="button" class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-md border border-red-600 bg-white px-4 text-sm font-semibold text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 dark:border-red-400 dark:bg-transparent dark:text-red-300 dark:hover:bg-red-950 dark:focus-visible:outline-red-400">Transfer project</button>
+              </div>
+              <div class="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6">
+                <div>
+                  <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Delete project</h3>
+                  <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Permanently delete this project, all deployments, domains and data; this cannot be undone.</p>
+                </div>
+                <button type="button" class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 dark:bg-red-600 dark:hover:bg-red-500 dark:focus-visible:outline-red-400">
+                  <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                  Delete project
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

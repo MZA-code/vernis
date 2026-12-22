@@ -1,0 +1,44 @@
+{
+  "brief": "event",
+  "tech": "tailwind-audit",
+  "run": 2,
+  "delivered": true,
+  "build": {
+    "exit": 0
+  },
+  "audit": {
+    "exit": 1,
+    "rules": "built-in",
+    "violations": 1,
+    "occurrences": 4,
+    "warnings": 5,
+    "byRule": {
+      "fits": 1
+    },
+    "diagnostics": [
+      {
+        "code": "VRN502",
+        "rule": "fits",
+        "selector": "#schedule > div.mx-auto.max-w-6xl.px-4 > div.mt-8.overflow-x-auto.rounded-xl",
+        "measured": "354px overflow",
+        "expected": "no overflow",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375
+        ]
+      }
+    ]
+  },
+  "iterations": 2,
+  "lastCheckExit": 1,
+  "agent": {
+    "turns": 16,
+    "costUsd": 0.6852986000000001,
+    "durationMs": 150390,
+    "isError": false
+  }
+}

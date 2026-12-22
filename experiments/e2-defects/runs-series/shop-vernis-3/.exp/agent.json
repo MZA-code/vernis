@@ -1,0 +1,129 @@
+{
+  "duration_api_ms": 116873,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.5503676,
+  "usage": {
+    "input_tokens": 36,
+    "cache_creation_input_tokens": 29560,
+    "cache_read_input_tokens": 404168,
+    "output_tokens": 13579,
+    "output_tokens_details": {
+      "thinking_tokens": 1227
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 16670,
+      "ephemeral_5m_input_tokens": 12890
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 242,
+        "cache_read_input_tokens": 35840,
+        "cache_creation_input_tokens": 923,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 923,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 36,
+      "outputTokens": 13579,
+      "cacheReadInputTokens": 404168,
+      "cacheCreationInputTokens": 29560,
+      "webSearchRequests": 0,
+      "costUSD": 0.5503676,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1227,
+      "cacheCreationEphemeral5mInputTokens": 12890,
+      "cacheCreationEphemeral1hInputTokens": 16670,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01GRqa5V1WH3SG1yUbT1kjSw",
+      "tool_input": {
+        "command": "cat check.mjs vernis.config.json; find .claude .exp -type f | head -50",
+        "description": "Show check script, config, and support files"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01L6qBXvAh7bvDw8mLvLqEKb",
+      "tool_input": {
+        "command": "sed -i 's/<input type=\"radio\"/<input class=\"v-chip__input\" type=\"radio\"/g' index.html && node check.mjs 2>&1 | grep -E '\"(code|message|ok|errors)\"'",
+        "timeout": 300000,
+        "description": "Add input class to radios and rerun check"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 30,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "DONE — no errors; the check still gives 2 warnings because it can't measure the contrast of the ★ rating stars, which look fine in the 375 px and 1440 px screenshots (light and dark).",
+  "ttft_ms": 1762,
+  "type": "result",
+  "duration_ms": 126898,
+  "tool_calls": {
+    "refused": {
+      "read_only": 1,
+      "sent": 0,
+      "may_change": 1
+    },
+    "not_refused": {
+      "read_only": 9,
+      "sent": 0,
+      "may_change": 15
+    }
+  },
+  "ttft_stream_ms": 1166,
+  "time_to_request_ms": 138,
+  "first_content_frame_ms": 1166,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

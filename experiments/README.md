@@ -49,6 +49,7 @@ Premier passage (19 décembre 2026) : le même brief, cinq fois en Tailwind et c
 5. `node experiments/launch.mjs <dossier> --approved [--model <id>]` : lance les agents l'un après l'autre (Claude Code non interactif, dans le dossier de chaque exécution) et enregistre leur résultat JSON dans `.exp/agent.json` (tours, coût, durée). Une exécution déjà faite est sautée.
 6. `node experiments/e2-defects/measure.mjs <dossier>` : recompile le CSS livré, puis `vernis audit` avec les **mêmes** règles pour les deux technos (jeu intégré, 6 largeurs, clair et sombre ; la configuration de l'agent n'est pas lue) ; écrit `.exp/measure.json`.
 7. `node experiments/e2-defects/aggregate.mjs <dossier> --out experiments/e2-defects/results-<modèle>.json --collect experiments/e2-defects/runs-<modèle>` (les noms du premier passage, `results.json` et `runs/`, sont à garder) : tableau à reporter dans `docs/experiences.md`, et copie des sources livrées dans le dépôt.
+8. Avec plusieurs sessions par case : `node experiments/e2-defects/compare.mjs <results.json> [--arms vernis,tailwind-audit]` compare le coût de deux bras (test de permutation exact, stratifié par brief). Écrire la règle de lecture **avant** de lancer les sessions.
 
 Mesures :
 

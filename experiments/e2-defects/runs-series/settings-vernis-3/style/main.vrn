@@ -1,0 +1,268 @@
+# Quayside Cloud — account settings
+theme { hue 205; mood cool; density compact; radius soft; scheme auto; contrast AA }
+
+policy { focus-visible }
+
+page { surface base; text m }
+
+topbar {
+  row gap s align center justify between
+  pad x m y s
+  surface raised
+  border subtle bottom
+  part start { row gap xs align center wrap; min 0 }
+  part end { row gap xs align center }
+  part brand { row gap xs align center; text l strong }
+  part logo { text accent }
+}
+
+project {
+  row gap xs align center
+  pad x s y xs
+  radius s
+  border subtle
+  text s medium font mono
+  interactive
+  max 100%
+  part name { truncate; min 0 }
+  state hover { surface sunken }
+}
+
+iconbtn {
+  row align center justify center
+  pad xs
+  radius full
+  text m muted
+  interactive
+  state hover { surface sunken; text fg }
+  part dot { text danger }
+  variant danger { text danger }
+}
+
+avatar {
+  row align center justify center
+  width 2.5rem
+  ratio 1/1
+  radius full
+  surface accent
+  text s strong
+  variant soft { surface sunken; text fg }
+}
+
+layout {
+  row gap l align start wrap
+  pad m
+  center max 90rem
+}
+
+sidenav {
+  stack gap 2xs
+  max 100%
+  # sidebar pattern: 14rem beside the content, full width once the content would drop under 65%
+  raw { flex: 1 1 14rem; }
+  part list { grid min 9rem gap 2xs; bullets none }
+  part link {
+    row gap xs align center
+    pad x s y xs
+    radius s
+    text s medium muted
+    interactive
+  }
+}
+
+navlink {
+  row gap xs align center
+  pad x s y xs
+  radius s
+  text s medium muted
+  interactive
+  state hover { surface sunken; text fg }
+  state selected { surface sunken; text strong accent }
+}
+
+content {
+  stack gap l
+  min 65%
+  raw { flex: 999 1 0; }
+  part heading { text 2xl strong font display }
+  part sub { text s muted }
+}
+
+tabs {
+  row gap 2xs
+  border subtle bottom
+  scroll x
+}
+
+tab {
+  row align center
+  pad x m y xs
+  text s medium muted
+  border none
+  interactive
+  state hover { text fg }
+  state selected { text strong accent; border strong bottom }
+}
+
+panel {
+  stack gap m
+  pad l
+  surface raised
+  radius m
+  border subtle
+  part head { stack gap 3xs }
+  part title { text l strong }
+  part desc { text s muted; measure }
+  variant danger { border strong }
+}
+
+form { stack gap m; max 40rem }
+
+field {
+  stack gap 2xs
+  part label { text s strong }
+  part hint { text s muted }
+  part error { row gap 2xs align center; text s medium danger }
+}
+
+input {
+  pad x s y xs
+  radius s
+  border strong
+  surface base
+  text m
+  width fill
+  interactive
+  variant invalid { text danger }
+}
+
+check {
+  row gap xs align start
+  part hit { row align center justify center; width 2.75rem; min 2.75rem; ratio 1/1; interactive }
+  part text { stack gap 3xs }
+  part label { text m medium }
+  part hint { text s muted }
+}
+
+checkbox {
+  width 1.25rem
+  ratio 1/1
+  ensures { relax tap "the checkbox sits centered in its 44px label (check.hit), which is the real tap target" }
+}
+
+actions { row gap s align center wrap }
+
+btn {
+  row gap xs align center justify center
+  pad x m y xs
+  radius s
+  text s medium
+  border subtle
+  surface raised
+  interactive
+  state hover { lift }
+  variant primary { surface accent; border none }
+  variant danger {
+    text strong; border none
+    raw { background: var(--v-surface-base-danger); color: var(--v-surface-base-bg); }
+  }
+  variant outline-danger { text danger medium; border strong }
+  state disabled { surface sunken; text muted }
+}
+
+tiles { grid min 12rem gap m }
+
+tile {
+  stack gap 2xs
+  pad m
+  surface sunken
+  radius m
+  part label { text s medium muted }
+  part value { text 2xl strong font display }
+  part unit { text m muted regular }
+  part trend { row gap 3xs align center; text s medium }
+  variant up { text success }
+  variant down { text muted }
+  variant bad { text danger }
+}
+
+trend {
+  row gap 3xs align center
+  text s medium
+  variant good { text success }
+  variant neutral { text muted }
+  variant bad { text danger }
+}
+
+meter {
+  surface base
+  border subtle
+  radius full
+  pad y 2xs
+  width fill
+  part fill { surface accent; radius full; pad y 2xs; width 40% }
+}
+
+tablewrap { scroll x; width fill }
+
+datatable {
+  width fill
+  text s
+  part th { pad x s y xs; text xs strong muted align start; border subtle bottom }
+  part td { pad x s y xs; border subtle bottom }
+  part name { text s strong }
+  part key { text xs font mono muted }
+  part acts { row gap 2xs justify end }
+}
+
+badge {
+  row gap 3xs align center
+  pad x xs y 3xs
+  radius full
+  text xs strong
+  surface sunken
+  variant success { text success }
+  variant warning { text warning }
+  variant muted { text muted }
+}
+
+scope {
+  pad x xs y 3xs
+  radius s
+  text xs font mono
+  surface sunken
+}
+
+scopes { row gap 3xs wrap }
+
+members {
+  stack gap 0
+  bullets none
+}
+
+member {
+  row gap s align center justify between wrap
+  pad y s
+  border subtle bottom
+  part who { row gap s align center; min 0 }
+  part info { stack gap 3xs; min 0 }
+  part name { text m strong }
+  part email { text s muted; wrap anywhere }
+  part side { row gap s align center }
+  part role { text s medium muted }
+}
+
+danger {
+  stack gap 0
+  radius m
+  border strong
+  raw { border-color: var(--v-danger); }
+  part item {
+    row gap m align center justify between wrap
+    pad m
+  }
+  part sep { border subtle bottom }
+  part info { stack gap 3xs; max 40rem }
+  part title { text m strong }
+  part desc { text s muted }
+}

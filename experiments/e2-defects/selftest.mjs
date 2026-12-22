@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { aggregate, markdown } from './aggregate.mjs';
+import { permutationTest, separated } from './compare.mjs';
 import { measureRun } from './measure.mjs';
 import { prepareRun, TECHS } from './prepare.mjs';
 
@@ -26,6 +27,13 @@ try {
       console.error(`${tech}: pipeline failure`, JSON.stringify(measured, null, 2));
       failed = true;
     }
+  }
+  // Fully separated 3 v 3: 2 of the 20 permutations are as extreme; identical arms: all of them.
+  const apart = permutationTest([[[1, 2, 3], [7, 8, 9]]]);
+  const same = permutationTest([[[1, 2, 3], [1, 2, 3]]]);
+  if (apart.p !== 0.1 || apart.observed !== -6 || same.p !== 1 || !separated([1, 2], [3, 4]) || separated([1, 3], [2, 4])) {
+    console.error('compare: wrong permutation test', apart, same);
+    failed = true;
   }
   const result = aggregate(runsDir);
   process.stdout.write(markdown(result));

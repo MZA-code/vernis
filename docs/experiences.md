@@ -94,7 +94,7 @@ Aucune violation de contraste ni de taille de texte dans les dix pages livrées.
 
 - **Verdict H2** : **confirmée au sens strict, mais l'écart réel est faible avec ce modèle.** Avec Vernis, les cinq pages sont livrées sans défaut mesurable (la seule violation est une exception déclarée et justifiée), contre 8 violations par page Tailwind. Mais avec Claude Opus 5.5, la page Tailwind n'a ni défaut de contraste, ni texte trop petit, ni contenu coupé : tout l'écart vient des cibles tactiles sous 44 px, un seuil que le brief ne fixait pas et que le minimum WCAG AA ne demande pas, et de débordements invisibles. Au seuil AA, aucune page Tailwind n'a de défaut visible. Ce que Vernis apporte ici : le seuil choisi est **tenu sans qu'on le demande**, vérifié et non deviné, et la page coûte moins cher à produire. Ce que l'expérience a aussi apporté : un faux positif de la mesure, corrigé ([D-052](decisions.md)). À refaire avec un modèle moins fort et un brief plus chargé, où l'écart de qualité spontanée devrait être plus grand.
 
-### E2, second passage : pilote fait, série complète pas lancée
+### E2, second passage : pilote et série répétée
 
 E2 compare un agent qui reçoit des mesures à un agent qui ne reçoit que des captures. Elle ne dit donc pas si le gain vient **du langage** ou **du vérificateur**. Le second passage ([D-074](decisions.md)) ajoute un bras :
 
@@ -197,6 +197,36 @@ Avec l'accord de l'humain : mêmes briefs, mêmes consignes, même modèle, 2,47
   - sinon : pas de différence démontrée, quel que soit le sens des moyennes.
 - **Mesures secondaires**, descriptives : violations ni acceptées ni déclarées, itérations, tokens produits, erreurs à la première vérification, et une sélection de captures.
 - **Aucune session n'est écartée ni relancée** à cause de son résultat ; une session interrompue par une panne est signalée.
+
+**Résultat** : les 15 sessions ont abouti, pour 10,57 $. Données : `experiments/e2-defects/results-series.json` ; sources livrées : `experiments/e2-defects/runs-series/` ; test : `node experiments/e2-defects/compare.mjs experiments/e2-defects/results-series.json`.
+
+| Brief | Vernis, coût des 3 sessions | Moyenne | `tailwind-audit`, coût des 3 sessions | Moyenne | Lecture prévue |
+|---|---:|---:|---:|---:|---|
+| `event` | 0,55 · 0,56 · 0,48 $ | 0,53 $ | 0,73 · 0,69 · 0,73 $ | 0,71 $ | séparés : Vernis moins cher |
+| `shop` | 0,67 · 0,61 · 0,55 $ | 0,61 $ | 0,77 · 0,87 · 0,61 $ | 0,75 $ | se recouvrent |
+| `settings` | 0,93 · 0,78 · 0,76 $ | 0,82 $ | 0,81 · 0,92 · 0,87 $ | 0,87 $ | se recouvrent |
+| **Moyenne par session** | | **0,65 $** | | **0,78 $** | **−16 %, p = 0,008** |
+
+Selon la règle fixée d'avance, **Vernis coûte moins cher que Tailwind audité sur ces trois pages, au total**. Par page, l'écart n'est établi que sur `event`. Sans les trois sessions reprises du pilote, dont les coûts étaient connus en écrivant le protocole, l'écart reste le même (−0,13 $ par session, p = 0,014).
+
+| Mesures secondaires (9 sessions par bras) | Vernis | `tailwind-audit` |
+|---|---:|---:|
+| Violations livrées, dont ni acceptées ni déclarées | 16, dont 0 | 8, dont 0 |
+| Erreurs à la première vérification (total) | 12 | 57 |
+| Première version qui compile | 7 sur 9 | 9 sur 9 |
+| Itérations par session | 3,6 | 2,8 |
+| Tours d'agent par session | 31 | 22 |
+| Tokens produits par session | 15 223 | 21 962 |
+| Durée par session | 2,3 min | 2,9 min |
+
+- **L'écart vient surtout de ce que l'agent écrit** : 31 % de tokens produits en moins. Le HTML sans les classes utilitaires est deux fois plus court, et la feuille `.vrn` ne reprend qu'une partie de la différence.
+- **Le vérificateur suffit pour les défauts mesurés** : les deux bras livrent zéro violation non justifiée. Les 16 de Vernis sont 12 conteneurs défilants et 4 cases ou boutons radio en `relax tap`, dans une étiquette qui sert de cible ; les 8 de Tailwind sont des tableaux défilants. Le langage n'apporte rien de plus sur ce point.
+- **La lecture écrite pour le second passage n'est remplie qu'à moitié** : autant de violations, mais **plus** de tours et d'itérations. Le gain est en coût et en durée, pas en nombre d'allers-retours.
+- **Les pages Vernis sont moins fournies**, à l'œil et au compte : 22 formes SVG par page contre 35, 7 % de texte en moins, peu de couleurs. Sur deux pages `event` sur trois, les photos des intervenants sont des disques vides, sans initiales : le brief demande seulement un emplacement rond, mais les trois pages Tailwind y mettent des initiales. Une partie de l'écart de coût vient donc de pages plus simples, dans une proportion non mesurée.
+- **Limites** :
+  - Vernis a été corrigé (D-079 à D-083) d'après les traces de ces **trois mêmes briefs**. L'avantage peut être moindre sur des pages qu'il n'a jamais vues : c'est la première chose à vérifier ensuite.
+  - Un seul modèle, trois pages, trois sessions par case, une page par session. Rien ne dit ce que coûte la reprise d'une page existante.
+- **Isolement** : une session Vernis a cherché un fichier dans `.tools`, hors de son dossier ; l'accès a été refusé.
 
 ## E3 — Design system (H3 : intégration)
 

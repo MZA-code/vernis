@@ -1,0 +1,4 @@
+{"tool":"vernis check","exit":2,"errors":1,"warnings":0,"codes":["VRN201"]}
+{"tool":"vernis check","exit":0,"errors":0,"warnings":0,"codes":[]}
+{"tool":"vernis check","exit":0,"errors":0,"warnings":3,"codes":["VRN406","VRN406","VRN406"]}
+{"tool":"vernis check","exit":0,"errors":0,"warnings":2,"codes":["VRN406","VRN406"]}

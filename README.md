@@ -2,7 +2,7 @@
 
 <p align="center"><img src="vernis.webp" alt="Vernis : un agent IA écrit un fichier .vrn, le compilateur produit du CSS, le rendu est vérifié dans le navigateur et les erreurs reviennent à l'agent" width="800"></p>
 
-> **Nom de code provisoire.** Extension de fichier : `.vrn` · Commande : `vernis` · Statut : spécification v0.2, **prototype v0** (jalons J0 à J9), expériences E1 à E3 et pilote de comparaison avec un vérificateur seul ([résultats](docs/experiences.md)). Prototype de recherche : ni publié sur npm, ni stable.
+> **Nom de code provisoire.** Extension de fichier : `.vrn` · Commande : `vernis` · Statut : spécification v0.2, **prototype v0** (jalons J0 à J9), expériences E1 à E3 et comparaison avec un vérificateur seul ([résultats](docs/experiences.md)). Prototype de recherche : ni publié sur npm, ni stable.
 
 Vernis est un langage de style front **écrit par des agents IA et vérifié par une machine**, plutôt que relu ligne à ligne par un humain.
 
@@ -182,7 +182,18 @@ La *skill* est comptée dans sa version du jour de la mesure (20 décembre 2026)
   | Erreurs au premier rendu | — | — | 17 | 20 | **7** |
   | Coût des sessions | 2,52 $ | **2,31 $** | 2,71 $ | 2,84 $ | 2,47 $ |
 
-  Le vérificateur suffit à supprimer les défauts mesurés. Vernis a été corrigé entre les passages : reset et consignes avant le 2e ; avant le 3e, `interactive`, qui donne la taille tactile minimale ([D-082](docs/decisions.md)). Ses pages sont plus soignées et partent avec moins d'erreurs, mais il reste **7 % plus cher** que Tailwind + `vernis audit` : moins cher sur la page simple (0,63 $ contre 0,73 $), plus cher sur les deux pages denses (0,99 $ contre 0,77 $, et 0,85 $ contre 0,81 $). Avec une session par case, ces écarts de coût restent dans le bruit. Depuis, le langage accepte les écritures que les agents essayaient d'abord ([D-083](docs/decisions.md)) : sept de leurs neuf premières versions compilent du premier coup, contre aucune ; l'effet sur le coût n'est pas encore mesuré.
+  Le vérificateur suffit à supprimer les défauts mesurés. Vernis a été corrigé entre les passages : reset et consignes avant le 2e ; avant le 3e, `interactive`, qui donne la taille tactile minimale ([D-082](docs/decisions.md)). Ses pages sont plus soignées et partent avec moins d'erreurs, mais il était encore, au 3e passage, 7 % plus cher que Tailwind + `vernis audit` : moins cher sur la page simple (0,63 $ contre 0,73 $), plus cher sur les deux pages denses (0,99 $ contre 0,77 $, et 0,85 $ contre 0,81 $). Avec une session par case, ces écarts de coût restent dans le bruit. Depuis, le langage accepte les écritures que les agents essayaient d'abord ([D-083](docs/decisions.md)) : sept de leurs neuf premières versions compilent du premier coup, contre aucune.
+- **Série répétée** (22 décembre 2026) : Vernis figé contre Tailwind + `vernis audit`, trois sessions par page et par bras, règle de lecture écrite avant le lancement.
+
+  | Moyenne par session | Tailwind + `vernis audit` | Vernis |
+  |---|---:|---:|
+  | Violations ni acceptées ni déclarées | 0 | 0 |
+  | Coût | 0,78 $ | **0,65 $** (−16 %, p = 0,008) |
+  | Tokens produits | 21 962 | **15 223** |
+  | Durée | 2,9 min | **2,3 min** |
+  | Tours d'agent | **22** | 31 |
+
+  À défauts mesurés égaux, Vernis coûte moins cher sur ces trois pages. Mais il a été mis au point sur elles, et ses pages sont moins fournies (22 formes SVG contre 35) : le résultat reste à confirmer sur des pages nouvelles ([détail](docs/experiences.md)).
 - **E3 (design system)** : trois fonctionnalités sur trois livrées dans la `policy`, sans CSS brut, sans toucher au design system ni aux pages existantes.
 
 ## Développement
@@ -237,8 +248,8 @@ La documentation est en français ; le code, les messages et la *skill* sont en 
 ## Limites connues
 
 - **Le vocabulaire est court pour un écran dense** : selon l'agent, une même page dense demande de 0 à 37 lignes de CSS brut (`raw`). L'alignement vertical des cellules d'un tableau en demande aussi ([question 38](docs/07-questions-ouvertes.md)).
-- **Le gain vient peut-être surtout du vérificateur.** Le pilote ci-dessus va dans ce sens, mais avec une seule session par case : c'est une indication, pas une preuve ([`docs/experiences.md`](docs/experiences.md)).
-- **Les pages Vernis du pilote sont plus sobres que celles en Tailwind**, à l'œil, et `check` ne mesure pas cela.
+- **Les défauts en moins viennent du vérificateur, pas du langage** : Tailwind + `vernis audit` en livre aussi peu. Le langage réduit le coût, mesuré avec un seul modèle, sur trois pages qui ont servi à le mettre au point ([`docs/experiences.md`](docs/experiences.md)).
+- **Les pages Vernis sont plus sobres que celles en Tailwind**, parfois trop : des photos d'intervenants sont restées des disques vides. `check` ne mesure pas cela.
 - L'anneau de focus n'a pas été testé dans Firefox ([question 48](docs/07-questions-ouvertes.md)).
 - Les constats de la [revue du prototype](docs/retour-revue-v0.md) sont tous traités.
 

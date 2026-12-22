@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Settings · harbor-api-production-eu-west · Quayside Cloud</title>
+<link rel="stylesheet" href="dist/vernis.css">
+</head>
+<body>
+<header class="v-topbar">
+  <div class="v-topbar__left">
+    <a class="v-topbar__brand v-navlink" href="#">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17c2 2 4 2 6 0s4-2 6 0 4 2 6 0"/><path d="M5 13V7l7-4 7 4v6"/></svg>
+      <span>Quayside Cloud</span>
+    </a>
+    <a class="v-topbar__project v-navlink" href="#" aria-label="Current project: harbor-api-production-eu-west. Switch project">
+      <span class="v-topbar__projectname">harbor-api-production-eu-west</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </a>
+  </div>
+  <div class="v-topbar__right">
+    <button class="v-iconbtn" type="button" aria-label="Notifications, 3 unread">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <span class="v-dot" aria-hidden="true"></span>
+    </button>
+    <a class="v-iconbtn" href="#" aria-label="Account: ML">
+      <span class="v-avatar" aria-hidden="true">ML</span>
+    </a>
+  </div>
+</header>
+
+<div class="v-shell">
+  <nav class="v-shell__nav" aria-label="Project">
+    <ul class="v-nav">
+      <li><a class="v-navlink" href="#">Overview</a></li>
+      <li><a class="v-navlink" href="#">Deployments</a></li>
+      <li><a class="v-navlink" href="#">Domains</a></li>
+      <li><a class="v-navlink" href="#">Usage</a></li>
+      <li><a class="v-navlink" href="#">Members</a></li>
+      <li><a class="v-navlink" href="#" aria-current="page">Settings</a></li>
+      <li><a class="v-navlink" href="#">Billing</a></li>
+    </ul>
+  </nav>
+
+  <main class="v-shell__main">
+    <div class="v-content">
+      <div class="v-pagehead">
+        <h1 class="v-pagehead__title">Settings</h1>
+        <p class="v-pagehead__lead">Manage how harbor-api-production-eu-west is built, accessed and billed.</p>
+      </div>
+
+      <div class="v-tabs" role="tablist" aria-label="Settings sections">
+        <a class="v-tab" role="tab" href="#general" aria-selected="true">General</a>
+        <a class="v-tab" role="tab" href="#security" aria-selected="false">Security</a>
+        <a class="v-tab" role="tab" href="#api-keys" aria-selected="false">API keys</a>
+        <a class="v-tab" role="tab" href="#notifications" aria-selected="false">Notifications</a>
+      </div>
+
+      <section class="v-section" id="general" aria-labelledby="general-title">
+        <div class="v-section__head">
+          <h2 class="v-section__title" id="general-title">General</h2>
+          <p class="v-section__desc">Basic information about this project.</p>
+        </div>
+        <form class="v-form" action="#" method="post">
+          <div class="v-field">
+            <label class="v-field__label" for="name">Project name</label>
+            <input class="v-input" id="name" name="name" type="text" value="harbor-api-production-eu-west" aria-describedby="name-hint">
+            <p class="v-field__hint" id="name-hint">Lowercase letters, digits and dashes; used in URLs.</p>
+          </div>
+          <div class="v-field">
+            <label class="v-field__label" for="desc">Description</label>
+            <textarea class="v-input" id="desc" name="description" rows="3" aria-describedby="desc-hint">Public REST API for the Harbor mobile apps, EU traffic.</textarea>
+            <p class="v-field__hint" id="desc-hint">Shown to members on the project overview.</p>
+          </div>
+          <div class="v-field">
+            <label class="v-field__label" for="region">Region</label>
+            <select class="v-input v-input--error" id="region" name="region" aria-invalid="true" aria-describedby="region-error region-hint">
+              <option selected>eu-west-1 (Dublin)</option>
+              <option>eu-central-1 (Frankfurt)</option>
+              <option>eu-north-1 (Stockholm)</option>
+              <option>us-east-1 (Virginia)</option>
+            </select>
+            <p class="v-field__error" id="region-error">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+              This region is at capacity. Choose another one.
+            </p>
+            <p class="v-field__hint" id="region-hint">Where your deployments run; changing it redeploys the project.</p>
+          </div>
+          <div class="v-check">
+            <label class="v-check__hit">
+              <input class="v-check__box" type="checkbox" id="pause" name="pause" checked aria-describedby="pause-hint">
+              <span class="v-check__body">
+                <span class="v-check__label">Pause deployments on failed checks</span>
+                <span class="v-check__hint" id="pause-hint">New deployments wait until every required check passes.</span>
+              </span>
+            </label>
+          </div>
+          <div class="v-actions">
+            <button class="v-button" type="submit">Save changes</button>
+            <button class="v-button v-button--ghost" type="reset">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="v-section" aria-labelledby="usage-title">
+        <div class="v-section__head">
+          <h2 class="v-section__title" id="usage-title">Usage this month</h2>
+          <p class="v-section__desc">December 1 – 22, compared with the same period last month.</p>
+        </div>
+        <div class="v-tiles">
+          <div class="v-tile">
+            <p class="v-tile__label">Requests</p>
+            <p class="v-tile__value">12.4 M</p>
+            <p class="v-trend v-trend--good">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7M12 5v14"/></svg>
+              +8 % <span class="v-srtext">compared with last month</span>
+            </p>
+          </div>
+          <div class="v-tile">
+            <p class="v-tile__label">Bandwidth</p>
+            <p class="v-tile__value">812 GB</p>
+            <p class="v-trend v-trend--neutral">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 12-7 7-7-7M12 19V5"/></svg>
+              −3 % <span class="v-srtext">compared with last month</span>
+            </p>
+          </div>
+          <div class="v-tile">
+            <p class="v-tile__label">Build minutes</p>
+            <p class="v-tile__value">1,204 <span class="v-tile__unit">of 3,000</span></p>
+            <div class="v-progress" role="progressbar" aria-label="Build minutes used" aria-valuemin="0" aria-valuemax="3000" aria-valuenow="1204" aria-valuetext="1,204 of 3,000 minutes (40 %)">
+              <div class="v-progress__fill"></div>
+            </div>
+            <p class="v-tile__trend">40 % of the monthly quota</p>
+          </div>
+          <div class="v-tile">
+            <p class="v-tile__label">Errors</p>
+            <p class="v-tile__value">0.42 %</p>
+            <p class="v-trend v-trend--bad">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7M12 5v14"/></svg>
+              +0.1 <span class="v-srtext">percentage points, worse than last month</span>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="v-section" id="api-keys" aria-labelledby="keys-title">
+        <div class="v-section__head">
+          <h2 class="v-section__title" id="keys-title">API keys</h2>
+          <p class="v-section__desc">Keys authenticate the CLI and your CI against this project.</p>
+        </div>
+        <div class="v-tablewrap" role="region" aria-labelledby="keys-title" tabindex="0">
+          <table class="v-table">
+            <thead>
+              <tr>
+                <th class="v-table__th" scope="col">Name</th>
+                <th class="v-table__th" scope="col">Key</th>
+                <th class="v-table__th" scope="col">Scopes</th>
+                <th class="v-table__th" scope="col">Last used</th>
+                <th class="v-table__th" scope="col">Status</th>
+                <th class="v-table__th" scope="col"><span class="v-srtext">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="v-table__td v-table__name">ci-deploy</td>
+                <td class="v-table__td"><code class="v-table__key">qc_live_9f27c1d84be34a51b0c7e6d2f8a913bc</code></td>
+                <td class="v-table__td">deploy, read</td>
+                <td class="v-table__td">2 minutes ago</td>
+                <td class="v-table__td"><span class="v-badge v-badge--success">Active</span></td>
+                <td class="v-table__td"><div class="v-table__cell">
+                  <button class="v-iconbtn" type="button" aria-label="Copy key ci-deploy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                  <button class="v-iconbtn" type="button" aria-label="Revoke key ci-deploy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg></button>
+                </div></td>
+              </tr>
+              <tr>
+                <td class="v-table__td v-table__name">analytics-export</td>
+                <td class="v-table__td"><code class="v-table__key">qc_live_41be0a7793d14c6fa2f5c8e09b67d352</code></td>
+                <td class="v-table__td">read</td>
+                <td class="v-table__td">3 days ago</td>
+                <td class="v-table__td"><span class="v-badge v-badge--warning">Expiring</span></td>
+                <td class="v-table__td"><div class="v-table__cell">
+                  <button class="v-iconbtn" type="button" aria-label="Copy key analytics-export"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                  <button class="v-iconbtn" type="button" aria-label="Revoke key analytics-export"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg></button>
+                </div></td>
+              </tr>
+              <tr>
+                <td class="v-table__td v-table__name">old-laptop</td>
+                <td class="v-table__td"><code class="v-table__key">qc_live_c05d2e6f8a1b47399e40b7d1f6a8c243</code></td>
+                <td class="v-table__td">deploy, read, admin</td>
+                <td class="v-table__td">11 months ago</td>
+                <td class="v-table__td"><span class="v-badge v-badge--muted">Revoked</span></td>
+                <td class="v-table__td"><div class="v-table__cell">
+                  <button class="v-iconbtn" type="button" aria-label="Copy key old-laptop"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                  <button class="v-iconbtn" type="button" aria-label="Revoke key old-laptop (already revoked)" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg></button>
+                </div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="v-section" aria-labelledby="members-title">
+        <div class="v-section__head">
+          <h2 class="v-section__title" id="members-title">Members</h2>
+          <p class="v-section__desc">People who can access this project.</p>
+        </div>
+        <ul class="v-members">
+          <li class="v-member">
+            <div class="v-member__who">
+              <span class="v-avatar" aria-hidden="true">ML</span>
+              <div class="v-member__info">
+                <span class="v-member__name">Morgan Laurent</span>
+                <span class="v-member__email">morgan.laurent@quayside.example</span>
+              </div>
+            </div>
+            <div class="v-member__side">
+              <span class="v-badge">Owner</span>
+              <button class="v-button v-button--ghost" type="button" disabled aria-label="Remove Morgan Laurent (the owner cannot be removed)">Remove</button>
+            </div>
+          </li>
+          <li class="v-member">
+            <div class="v-member__who">
+              <span class="v-avatar v-avatar--b" aria-hidden="true">SO</span>
+              <div class="v-member__info">
+                <span class="v-member__name">Sana Okafor</span>
+                <span class="v-member__email">sana.okafor@quayside.example</span>
+              </div>
+            </div>
+            <div class="v-member__side">
+              <span class="v-badge">Admin</span>
+              <button class="v-button v-button--ghost" type="button" aria-label="Remove Sana Okafor">Remove</button>
+            </div>
+          </li>
+          <li class="v-member">
+            <div class="v-member__who">
+              <span class="v-avatar v-avatar--c" aria-hidden="true">JR</span>
+              <div class="v-member__info">
+                <span class="v-member__name">Jonas Reyes</span>
+                <span class="v-member__email">jonas.reyes@quayside.example</span>
+              </div>
+            </div>
+            <div class="v-member__side">
+              <span class="v-badge">Developer</span>
+              <button class="v-button v-button--ghost" type="button" aria-label="Remove Jonas Reyes">Remove</button>
+            </div>
+          </li>
+          <li class="v-member">
+            <div class="v-member__who">
+              <span class="v-avatar v-avatar--d" aria-hidden="true">AT</span>
+              <div class="v-member__info">
+                <span class="v-member__name">Aiko Tanaka</span>
+                <span class="v-member__email">aiko.tanaka@quayside.example</span>
+              </div>
+            </div>
+            <div class="v-member__side">
+              <span class="v-badge">Viewer</span>
+              <button class="v-button v-button--ghost" type="button" aria-label="Remove Aiko Tanaka">Remove</button>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="v-section v-section--danger" aria-labelledby="danger-title">
+        <div class="v-section__head">
+          <h2 class="v-section__title" id="danger-title">Danger zone</h2>
+          <p class="v-section__desc">These actions affect the whole project and cannot be easily undone.</p>
+        </div>
+        <div class="v-dangerbox">
+          <div class="v-dangerrow">
+            <div class="v-dangerrow__body">
+              <h3 class="v-dangerrow__title">Transfer project</h3>
+              <p class="v-dangerrow__desc">Move this project, its deployments and domains to another team you belong to.</p>
+            </div>
+            <button class="v-button v-button--ghost" type="button">Transfer project</button>
+          </div>
+          <div class="v-dangerrow">
+            <div class="v-dangerrow__body">
+              <h3 class="v-dangerrow__title">Delete project</h3>
+              <p class="v-dangerrow__desc">Permanently delete this project, all deployments, domains and API keys; this cannot be undone.</p>
+            </div>
+            <button class="v-button v-button--danger" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+              Delete project
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

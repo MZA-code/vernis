@@ -1,0 +1,153 @@
+# Nordlicht – Produktseite
+theme { hue 160; mood cool; contrast AA; scale 1.25; density comfy; radius soft; scheme auto; fonts { body system; display system; mono system } }
+
+policy { focus-visible }
+
+page { surface base; text m }
+
+shell { center max 75rem pad m }
+
+header {
+  surface raised
+  border subtle bottom
+  pad y s
+}
+headbar {
+  row gap m align center justify between wrap
+  part brand { text xl strong font display accent; interactive }
+  part nav { row gap s wrap; bullets none }
+  part link { text m medium; pad x xs; interactive; state hover { text accent } }
+}
+search {
+  row gap xs align center
+  part input { pad x s y xs; border strong; radius s; surface base; text m; width fill; min 8rem; interactive }
+  part button { pad x m y xs; radius s; surface accent; text m medium; interactive }
+}
+cart {
+  row gap 2xs align center
+  pad xs
+  radius full
+  interactive
+  part badge { surface accent; radius full; pad x xs; text s strong }
+}
+
+crumbs {
+  pad y s
+  part list { row gap xs wrap; bullets none; text s muted }
+  part link { text s accent; interactive }
+  part current { text s fg; wrap anywhere }
+}
+
+product {
+  switch at 48rem gap xl
+  pad y m
+}
+gallery {
+  stack gap s
+  width fill
+  part main { surface sunken; radius m; ratio 4/5 }
+  part thumbs { row gap xs; bullets none }
+  part thumb { surface sunken; radius s; width fill; ratio 1/1; border subtle; interactive; state selected { border strong } }
+}
+info {
+  stack gap m
+  width fill
+  part title { text 3xl strong font display; wrap anywhere }
+  part prices { row gap s align center wrap }
+  part price { text 2xl strong }
+  part old { text l muted }
+  part rating { text m muted }
+  part lead { text m; measure }
+}
+badge { surface accent; radius full; pad x s y 3xs; text s strong }
+
+options {
+  stack gap m
+  pad 0
+  border none
+  part legend { text m strong; pad y xs }
+  part choices { row gap xs wrap }
+}
+chip {
+  row gap xs align center
+  pad x s y xs
+  border subtle
+  radius m
+  text m
+  interactive
+  variant soldout { text muted }
+}
+radio {
+  width 1.25rem
+  ensures { relax tap "the radio sits inside its label chip, which is the 44px click target" }
+}
+qty {
+  stack gap 2xs align start
+  part label { text m strong }
+  part input { pad x s y xs; border strong; radius s; surface base; text m; width 6rem; interactive }
+}
+actions { row gap s wrap }
+btn {
+  row gap xs align center justify center
+  pad x l y s
+  radius m
+  text m strong
+  surface accent
+  interactive
+  state hover { lift }
+  variant ghost { surface none; border strong; text accent }
+}
+
+notice { surface sunken; border strong start; radius m; pad m; text m }
+
+section {
+  stack gap m
+  pad y l
+  border subtle top
+  part title { text 2xl strong font display }
+}
+specs {
+  grid min 18rem gap s
+  part item { stack gap 3xs; pad s; surface raised; radius s }
+  part term { text s muted medium }
+  part value { text m strong; wrap anywhere }
+}
+tablewrap { scroll x; border subtle; radius m }
+sizes {
+  width fill
+  text m
+  part head { text s strong muted align start; surface sunken; pad x s y xs }
+  part cell { pad x s y xs; border subtle bottom; text align start }
+}
+
+reviews { grid min 18rem gap m; bullets none }
+review {
+  stack gap xs
+  pad m
+  surface raised
+  radius m
+  part name { text m strong }
+  part meta { text s muted }
+  part stars { text m accent }
+  part body { text m; measure; wrap anywhere }
+}
+
+cards { grid min 9rem gap s; bullets none }
+card {
+  stack gap xs
+  pad s
+  surface raised
+  radius m
+  part photo { surface sunken; radius s; ratio 1/1 }
+  part name { text m strong }
+  part price { text m muted }
+  part link { text m medium accent; pad y xs; interactive }
+}
+
+footer {
+  surface inverse
+  pad y xl
+  part links { row gap m wrap; bullets none }
+  part link { text m; interactive }
+  part small { text s; pad y s }
+}

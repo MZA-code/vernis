@@ -1,0 +1,128 @@
+{
+  "duration_api_ms": 143682,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.6091686,
+  "usage": {
+    "input_tokens": 20,
+    "cache_creation_input_tokens": 36261,
+    "cache_read_input_tokens": 209568,
+    "output_tokens": 19232,
+    "output_tokens_details": {
+      "thinking_tokens": 886
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 410,
+      "ephemeral_5m_input_tokens": 35851
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 155,
+        "cache_read_input_tokens": 38220,
+        "cache_creation_input_tokens": 5244,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5244,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 19232,
+      "cacheReadInputTokens": 209568,
+      "cacheCreationInputTokens": 36261,
+      "webSearchRequests": 0,
+      "costUSD": 0.6091686,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 886,
+      "cacheCreationEphemeral5mInputTokens": 35851,
+      "cacheCreationEphemeral1hInputTokens": 410,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01GNbRBdLdyfVsP77zPf9n49",
+      "tool_input": {
+        "command": "cd \"<runs>/shop-tailwind-audit-3\" && sed -i 's/class=\"mt-4 inline-flex min-h-11/class=\"mt-auto inline-flex min-h-11/; s/<p class=\"mt-1 text-stone-700 dark:text-stone-300\">/<p class=\"mt-1 mb-4 text-stone-700 dark:text-stone-300\">/' index.html && node check.mjs",
+        "timeout": 300000
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01UkKyrKBwvny7MdPoJbHkNY",
+      "tool_input": {
+        "command": "node check.mjs > .exp/last.json 2>&1; node -e \"const t=require('fs').readFileSync('.exp/last.json','utf8');const j=JSON.parse(t.slice(t.indexOf('{')));console.log(j.summary.errors,j.summary.warnings);for(const d of j.diagnostics)console.log(d.severity,d.rule,d.message,d.where.selector)\"",
+        "timeout": 300000
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 19,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "DONE",
+  "ttft_ms": 1824,
+  "type": "result",
+  "duration_ms": 153232,
+  "tool_calls": {
+    "refused": {
+      "read_only": 0,
+      "sent": 0,
+      "may_change": 2
+    },
+    "not_refused": {
+      "read_only": 5,
+      "sent": 0,
+      "may_change": 9
+    }
+  },
+  "ttft_stream_ms": 1249,
+  "time_to_request_ms": 126,
+  "first_content_frame_ms": 1249,
+  "queued_turn_count": 0,
+  "result_index": 0
+}
