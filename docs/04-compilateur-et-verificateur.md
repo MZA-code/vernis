@@ -26,13 +26,14 @@ Les valeurs ci-dessous sont des **valeurs initiales** : elles peuvent être ajus
 | Échelle | Règle |
 |---|---|
 | Espacements | `unité × multiplicateur`. Unité selon `density` : `compact` 0.75rem · `comfy` 1rem · `airy` 1.25rem. Multiplicateurs : `3xs` 0.125 · `2xs` 0.25 · `xs` 0.5 · `s` 0.75 · `m` 1 · `l` 1.5 · `xl` 2 · `2xl` 3 · `3xl` 4. `0` est émis comme `0`. **`xl`, `2xl` et `3xl` grandissent avec la fenêtre** : ces valeurs jusqu'à 375 px de large, puis une ligne droite jusqu'à 2.5, 4.5 et 6.5 à partir de 1280 px, émise en `clamp(min, a rem + b vw, max)`. Une correction ou une suggestion compte un tel cran pour sa plus petite valeur, la seule qu'il a toujours ([D-091](decisions.md)). |
-| Texte | `base × scale^n`, en `rem` (arrondi à 4 décimales), avec n : `xs` −2 · `s` −1 · `m` 0 · `l` 1 · `xl` 2 · `2xl` 3 · `3xl` 4 · `4xl` 5. Plancher de **0.75rem** (12 px) pour tous les crans : avec les valeurs par défaut, `xs` vaut 0.75rem au lieu de 0.64rem ([D-070](decisions.md)). |
+| Texte | `base × scale^n`, en `rem` (arrondi à 4 décimales), avec n : `xs` −2 · `s` −1 · `m` 0 · `l` 1 · `xl` 2 · et trois crans qui **grandissent avec la fenêtre**, comme les espaces : `2xl` de 2.6 à 3.4 · `3xl` de 3.2 à 4.4 · `4xl` de 3.9 à 5.9 ([D-092](decisions.md)). Plancher de **0.75rem** (12 px) pour tous les crans : avec les valeurs par défaut, `xs` vaut 0.75rem au lieu de 0.64rem ([D-070](decisions.md)). |
 | Hauteur de ligne | 1.5 pour `xs` à `l`, 1.2 pour `xl` à `4xl`. |
+| Espacement des lettres | `-0.02em` pour `xl` à `4xl`. Il s'hérite en longueur : `text` avec une autre taille émet donc `letter-spacing: normal`, sauf dans `page`. Rien de tout cela avec un thème importé ([D-092](decisions.md)). |
 | Graisses | `regular` 400 · `medium` 500 · `strong` 700. |
 | Arrondis | `sharp` : s 0 · m 2px · l 4px ; `soft` : 4px · 8px · 12px ; `round` : 8px · 16px · 24px. `none` = 0, `full` = 9999px. |
 | Ombres | niveaux 0 (aucune) à 3. Clair : 1 = `0 1px 2px oklch(0 0 0 / 0.06), 0 1px 3px oklch(0 0 0 / 0.10)` ; 2 = `0 2px 4px oklch(0 0 0 / 0.06), 0 4px 8px oklch(0 0 0 / 0.10)` ; 3 = `0 4px 8px oklch(0 0 0 / 0.08), 0 12px 24px oklch(0 0 0 / 0.12)`. Sombre : mêmes géométries, opacités doublées. |
 | Mouvement | une durée `150ms` et une courbe `cubic-bezier(0.2, 0, 0, 1)`. |
-| Polices | `system` = `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif` ; `mono` par défaut = `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` ; une police nommée est suivie de la pile système. `display` vaut `body` s'il n'est pas défini. |
+| Polices | `system` = `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif` ; `mono` par défaut = `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` ; `serif` = `ui-serif, Georgia, Cambria, "Times New Roman", serif` ([D-092](decisions.md)) ; une police nommée est suivie de la pile système. `display` vaut `body` s'il n'est pas défini. |
 | Focus | anneau `2px solid` dans la couleur du rôle `accent` de la surface courante. Il est dessiné **hors** de l'élément (décalé de `2px`) quand l'élément ne peint pas de surface, et **dans** l'élément (décalé de `-4px`) quand il en peint une : l'anneau est donc toujours posé sur la surface dont il prend le rôle, qui contraste avec elle par construction (WCAG 1.4.11, [D-053](decisions.md)). |
 
 ### 2.2 Teintes et `mood`
@@ -90,6 +91,7 @@ Ces noms sont **normatifs** : les blocs `raw` et le CSS des sites peuvent s'en s
 | `--v-space-3xs` … `--v-space-3xl` | espacements |
 | `--v-text-xs` … `--v-text-4xl` | tailles de texte |
 | `--v-leading-normal`, `--v-leading-tight` | hauteurs de ligne (1.5 et 1.2) |
+| `--v-tracking-tight` | espacement des lettres des grands titres (absent avec un thème importé) |
 | `--v-weight-regular`, `--v-weight-medium`, `--v-weight-strong` | graisses |
 | `--v-font-body`, `--v-font-display`, `--v-font-mono` | familles de polices |
 | `--v-radius-s`, `--v-radius-m`, `--v-radius-l`, `--v-radius-full` | arrondis (`none` est émis comme `0`) |
@@ -173,8 +175,8 @@ Dans un même bloc, la couleur donnée par un rôle de `text` l'emporte sur cell
     --v-bg: var(--v-surface-raised-bg); --v-fg: var(--v-surface-raised-fg);
     --v-muted: var(--v-surface-raised-muted); /* … autres rôles */
   }
-  .v-card__title { font-size: var(--v-text-xl); line-height: var(--v-leading-tight); font-weight: var(--v-weight-strong); }
-  .v-card__body  { font-size: var(--v-text-m); line-height: var(--v-leading-normal); color: var(--v-muted); max-inline-size: var(--v-measure); }
+  .v-card__title { font-size: var(--v-text-xl); line-height: var(--v-leading-tight); letter-spacing: var(--v-tracking-tight); font-weight: var(--v-weight-strong); }
+  .v-card__body  { font-size: var(--v-text-m); line-height: var(--v-leading-normal); letter-spacing: normal; color: var(--v-muted); max-inline-size: var(--v-measure); }
   .v-card--featured {
     background: var(--v-surface-accent-bg); color: var(--v-surface-accent-fg); box-shadow: none;
     --v-bg: var(--v-surface-accent-bg); --v-fg: var(--v-surface-accent-fg);

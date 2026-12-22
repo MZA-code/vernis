@@ -10,6 +10,7 @@ function tokenProps(theme: Theme): Prop[] {
   for (const [step, value] of Object.entries(t.space)) if (step !== '0') props.push([`--v-space-${step}`, value]);
   for (const [step, value] of Object.entries(t.text)) props.push([`--v-text-${step}`, value]);
   props.push(['--v-leading-normal', t.leading.normal], ['--v-leading-tight', t.leading.tight]);
+  if (t.tracking) props.push(['--v-tracking-tight', t.tracking.tight]);
   for (const [name, value] of Object.entries(t.weight)) props.push([`--v-weight-${name}`, value]);
   for (const [name, value] of Object.entries(t.font)) props.push([`--v-font-${name}`, value]);
   for (const [name, value] of Object.entries(t.radius)) props.push([`--v-radius-${name}`, value]);

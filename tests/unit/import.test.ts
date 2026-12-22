@@ -199,6 +199,16 @@ describe('integrate mode build', () => {
     expect(result.diagnostics.map((d) => d.code)).toEqual(['VRN900']);
   });
 
+  it('leaves letter spacing to the design system (D-092)', () => {
+    const result = run({
+      'main.vrn': 'theme from "ds.css" format css-vars {\n  map "--white" -> bg\n  map "--ink" -> fg\n  map "--brand" -> accent\n  map "--size-*" -> text\n}\ncard { text xl }\nnote { text s }\n',
+      'ds.css': ':root { --white: #fff; --ink: #1b1f24; --brand: #0b5cad; --size-xl: 2rem; --size-s: 0.875rem }',
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(result.css).toContain('font-size: var(--v-text-xl);');
+    expect(result.css).not.toMatch(/letter-spacing|tracking|clamp/);
+  });
+
   it('reads css-vars and keeps references in the theme layer', () => {
     const files = {
       'main.vrn': 'theme from "ds.css" format css-vars {\n  map "--white" -> bg\n  map "--ink" -> fg\n  map "--brand" -> accent\n  map "--space-*" -> space\n}\ncard { pad m; text accent }\n',

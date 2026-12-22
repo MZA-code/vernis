@@ -71,7 +71,7 @@ const ref = (pos: { file: string; start: Pos }): SourceRef => ({ file: pos.file,
 
 /** Compiles a validated program in creation mode. */
 export function compile(nodes: readonly TopNode[], theme: Theme, config: Config, options: CompileOptions = {}): CompileResult {
-  const c = new Compiler(config, options.tap ?? (() => undefined));
+  const c = new Compiler(config, options.tap ?? (() => undefined), theme.tokens.tracking !== undefined);
   for (const node of nodes) {
     if (node.type === 'component') c.component(node);
     else if (node.type === 'target') c.target(node);
@@ -144,6 +144,7 @@ class Compiler {
   constructor(
     private readonly config: Config,
     private readonly tap: (component: string) => number | undefined,
+    private readonly tracking: boolean,
   ) {
     this.map = { version: 1, prefix: config.prefix, classes: {}, targets: [], raw: [] };
   }
@@ -214,7 +215,7 @@ class Compiler {
     }
     const rule: Rule = { selector: 'body', props: [['font-family', 'var(--v-font-body)']] };
     for (const decl of declarations(node.body)) {
-      const emitted = emit(decl, 'page', 0);
+      const emitted = emit(decl, 'page', 0, this.tracking);
       if (emitted) rule.props.push(...emitted.props);
     }
     this.pageRules.push(rule);
@@ -272,7 +273,7 @@ class Compiler {
     // In the same way, `pad` wins over the indent that `bullets none` removes.
     const padded = declarations(body).some((d) => d.keyword === 'pad' && emit(d, context, level)?.props.some(([p]) => p !== 'padding-block'));
     for (const decl of declarations(body)) {
-      const emitted = emit(decl, context, current);
+      const emitted = emit(decl, context, current, this.tracking);
       if (!emitted) continue;
       const overridden = decl.keyword === 'surface' && textColor ? 'color' : decl.keyword === 'bullets' && padded ? 'padding-inline-start' : undefined;
       props.push(...emitted.props.filter(([p]) => p !== overridden));

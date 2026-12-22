@@ -44,7 +44,7 @@ interactive  # Pointer, focus ring; `tap` size where centered.
 lift  # Shadow one level higher (max 3).
 ```
 Scales: `SPACE 0 3xs 2xs xs s m l xl 2xl 3xl` · `SIZE xs s m l xl 2xl 3xl 4xl` · `ROLE fg muted accent success warning danger`. LENGTH (px rem em ch vw vh svh dvh %) only where a signature says LENGTH; a literal `16px` or `#333` elsewhere fails `only-theme-values`.
-Theme: `hue 0..360` · `accent HEX` · `mood neutral|warm|cool|vivid|muted` · `contrast AA|AAA` · `scale 1.1..1.5` · `base LENGTH (px or rem)` · `density compact|comfy|airy` · `radius sharp|soft|round` · `fonts { body …; display …; mono … }` · `scheme light|dark|auto`; in fonts: `body|display|mono system|"<font name>"`. `fonts` only names a font: the page loads it.
+Theme: `hue 0..360` · `accent HEX` · `mood neutral|warm|cool|vivid|muted` · `contrast AA|AAA` · `scale 1.1..1.5` · `base LENGTH (px or rem)` · `density compact|comfy|airy` · `radius sharp|soft|round` · `scheme light|dark|auto` · `fonts { body|display system|serif|"<name>"; mono system|"<name>" }`. The page loads named fonts. `display serif` suits food, culture, news.
 `stack` stretches children; `stack align start` keeps badges narrow. Error box: `surface danger; border strong`; field in error: `border danger`. With a `v-…` class, links, buttons, lists, fieldsets and tables start bare; without, they are running text (`<a>`: accent, underlined). `selected` follows `aria-selected` and `aria-current`.
 
 ## Guarantees

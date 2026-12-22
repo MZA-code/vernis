@@ -14,13 +14,13 @@ exports[`reports of fixtures (snapshots) > css-budget/over-budget > json 1`] = `
       "code": "VRN402",
       "severity": "error",
       "rule": "css-budget",
-      "message": "CSS is 1926 bytes gzipped, over the budget of 1000 bytes (\`css-budget 1kb\`). Heaviest components (uncompressed): card (709 bytes).",
+      "message": "CSS is 1987 bytes gzipped, over the budget of 1000 bytes (\`css-budget 1kb\`). Heaviest components (uncompressed): card (709 bytes).",
       "source": {
         "file": "main.vrn",
         "line": 1,
         "col": 10
       },
-      "measured": 1926,
+      "measured": 1987,
       "expected": "<= 1000",
       "fix": []
     }
@@ -31,7 +31,7 @@ exports[`reports of fixtures (snapshots) > css-budget/over-budget > json 1`] = `
 
 exports[`reports of fixtures (snapshots) > css-budget/over-budget > text 1`] = `
 "error VRN402 css-budget  main.vrn:1:10
-  CSS is 1926 bytes gzipped, over the budget of 1000 bytes (\`css-budget 1kb\`). Heaviest components (uncompressed): card (709 bytes).
+  CSS is 1987 bytes gzipped, over the budget of 1000 bytes (\`css-budget 1kb\`). Heaviest components (uncompressed): card (709 bytes).
 ✗ 1 error, 0 warnings
 "
 `;

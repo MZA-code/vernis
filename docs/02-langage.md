@@ -251,7 +251,7 @@ Tous les paramètres sont facultatifs. Sans bloc `theme` (et sans `theme from`),
 | `base` | `LENGTH` en `px` ou `rem`, de 12 à 32 px (1rem = 16px) | `16px` | taille du texte `m` |
 | `density` | `compact` `comfy` `airy` | `comfy` | échelle des espacements |
 | `radius` | `sharp` `soft` `round` | `soft` | échelle des arrondis |
-| `fonts { body …; display …; mono … }` | `system` ou un nom de police entre guillemets | `system` partout | familles de polices |
+| `fonts { body …; display …; mono … }` | `system`, `serif` (sauf `mono`) ou un nom de police entre guillemets | `system` partout | familles de polices ; `serif` : la police à empattements de l'appareil ([D-092](decisions.md)) |
 | `scheme` | `light` `dark` `auto` | `auto` | modes clair et sombre |
 
 `fonts` ne fait que déclarer des familles (`font-family`), complétées par une pile de polices système. **Charger** une police web (`@font-face`, `<link>`) reste à la charge du HTML ; le vérificateur attend `document.fonts.ready`.

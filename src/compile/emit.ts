@@ -46,9 +46,9 @@ const ratio = (v: ArgValue): string => String(v).replace('/', ' / ');
 /**
  * Emits one declaration. `level` is the shadow level of the element before this declaration,
  * used by `lift`. Returns undefined for a declaration that does not match its schema (already
- * reported by the validator).
+ * reported by the validator). `tracking`: the theme tightens the letters of the title sizes (D-092).
  */
-export function emit(decl: Declaration, context: Context, level: number): Emitted | undefined {
+export function emit(decl: Declaration, context: Context, level: number, tracking = false): Emitted | undefined {
   const m = matchDeclaration(decl, context);
   if (!m) return undefined;
   const props: Prop[] = [];
@@ -125,7 +125,10 @@ export function emit(decl: Declaration, context: Context, level: number): Emitte
       if (m.has('size')) {
         const value = m.get('size');
         add('font-size', size(value));
-        add('line-height', !isLiteral(value) && TIGHT_SIZES.has(String(value)) ? 'var(--v-leading-tight)' : 'var(--v-leading-normal)');
+        const tight = !isLiteral(value) && TIGHT_SIZES.has(String(value));
+        add('line-height', tight ? 'var(--v-leading-tight)' : 'var(--v-leading-normal)');
+        // Letter spacing is inherited as a length: a small text inside a title has to reset it.
+        if (tracking && (tight || context !== 'page')) add('letter-spacing', tight ? 'var(--v-tracking-tight)' : 'normal');
       }
       if (m.has('weight')) add('font-weight', `var(--v-weight-${String(m.get('weight'))})`);
       if (m.has('role')) add('color', role(m.get('role')));

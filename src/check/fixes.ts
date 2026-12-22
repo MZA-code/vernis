@@ -12,7 +12,7 @@ import type { Context } from '../schema/keywords.js';
 import { SCALES } from '../schema/scales.js';
 import { css } from '../theme/color.js';
 import { PLAIN_SURFACES, type SurfaceName, type TextRole, type Theme } from '../theme/generate.js';
-import { ROOT_PX, stepToPx } from '../guarantees/values.js';
+import { ROOT_PX, stepText, stepToPx } from '../guarantees/values.js';
 import { rawDeclarations } from '../guarantees/raw.js';
 import { declarations, rawBlocks } from '../guarantees/walk.js';
 
@@ -121,7 +121,7 @@ const rawSetsBorder = (source: ElementSource): boolean => rawBlocks(source.body)
 export function textFixes(source: ElementSource, theme: Theme, min: number): RenderFix[] {
   const step = SCALES.SIZE.find((s) => (stepToPx(theme, 'text', s) ?? 0) >= min - 0.01);
   if (!step) return [];
-  const result = `${step} = ${round(stepToPx(theme, 'text', step)!)}px`;
+  const result = stepText(theme, 'text', step);
   const decl = find(source.body, 'text');
   if (!decl) return [{ fix: { label: `Add \`text ${step}\``, result, edits: [insertAfterBrace(source.body, `text ${step}`)] } }];
   const size = matchArgs(decl, source.context)?.args.find((a) => a.slot === 'size');

@@ -78,7 +78,7 @@ function specsIn(context: Context, filter: (spec: KeywordSpec) => boolean = () =
 
 /**
  * Signatures of `specs` in schema order, without duplicates; forms that differ only by the keyword
- * share one line (`body|display|mono system|"<font name>"`). Bare keywords are never merged.
+ * share one line (`body|display system|serif|"<name>"`). Bare keywords are never merged.
  */
 function signatures(specs: readonly KeywordSpec[]): string[] {
   const groups = new Map<string, string[]>();
@@ -140,7 +140,7 @@ function vocabulary(): string {
 ${style.join('\n')}
 \`\`\`
 Scales: ${codes(scales)}. LENGTH (${LENGTH_UNITS.join(' ')}) only where a signature says LENGTH; a literal \`16px\` or \`#333\` elsewhere fails \`only-theme-values\`.
-Theme: ${codes(signatures(specsIn('theme')))}; in fonts: ${codes(signatures(specsIn('fonts')))}. \`fonts\` only names a font: the page loads it.
+Theme: ${codes(signatures(specsIn('theme', (spec) => spec.name !== 'fonts')))} · ${code(`fonts { ${signatures(specsIn('fonts')).join('; ')} }`)}. The page loads named fonts. \`display serif\` suits food, culture, news.
 \`stack\` stretches children; \`stack align start\` keeps badges narrow. Error box: \`surface danger; border strong\`; field in error: \`border danger\`. With a \`${DEFAULT_CONFIG.prefix}…\` class, links, buttons, lists, fieldsets and tables start bare; without, they are running text (\`<a>\`: accent, underlined). \`selected\` follows \`aria-selected\` and \`aria-current\`.`;
 }
 

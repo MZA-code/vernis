@@ -20,8 +20,8 @@ export interface ThemeParams {
 }
 
 export type Mood = 'neutral' | 'warm' | 'cool' | 'vivid' | 'muted';
-/** `system`, or a font family name. */
-export type FontChoice = { system: true } | { name: string };
+/** `system`, `serif`, or a font family name. */
+export type FontChoice = { system: true } | { serif: true } | { name: string };
 
 export const DEFAULT_THEME: ThemeParams = {
   hue: 250,
@@ -103,7 +103,7 @@ function readFonts(decl: Declaration, current: ThemeParams['fonts']): ThemeParam
     if (item.type !== 'declaration') continue;
     const arg = item.args[0];
     if (!arg || arg.kind === 'BLOCK') continue;
-    const choice: FontChoice = arg.kind === 'STRING' ? { name: arg.text } : { system: true };
+    const choice: FontChoice = arg.kind === 'STRING' ? { name: arg.text } : arg.text === 'serif' ? { serif: true } : { system: true };
     if (item.keyword === 'body' || item.keyword === 'display' || item.keyword === 'mono') fonts[item.keyword] = choice;
   }
   return fonts;

@@ -98,7 +98,7 @@ alpha { pad s }`);
 }
 target ".price" { text l strong accent }`);
     expect(css).toMatch(/@layer vernis\.raw \{\n {2}\.v-hero \{\n {4}background: conic-gradient/);
-    expect(css.trimEnd().endsWith('.price {\n  font-size: var(--v-text-l);\n  line-height: var(--v-leading-normal);\n  font-weight: var(--v-weight-strong);\n  color: var(--v-accent);\n}')).toBe(true);
+    expect(css.trimEnd().endsWith('.price {\n  font-size: var(--v-text-l);\n  line-height: var(--v-leading-normal);\n  letter-spacing: normal;\n  font-weight: var(--v-weight-strong);\n  color: var(--v-accent);\n}')).toBe(true);
     expect(map.raw).toEqual([{ component: 'hero', file: 'main.vrn', line: 3, col: 3, lines: 1 }]);
     expect(map.targets).toEqual([{ selector: '.price', file: 'main.vrn', line: 7, col: 1 }]);
   });
@@ -212,7 +212,7 @@ f { radius full }`);
     expect(rule(css, '.v-p')).toBe('.v-p {\npadding-inline: var(--v-space-l);\npadding-block: var(--v-space-s);\n}');
     expect(rule(css, '.v-q')).toBe('.v-q {\npadding: 0;\n}');
     expect(rule(css, '.v-t')).toBe(
-      '.v-t {\nfont-size: var(--v-text-4xl);\nline-height: var(--v-leading-tight);\nfont-weight: var(--v-weight-strong);\nfont-family: var(--v-font-display);\n}',
+      '.v-t {\nfont-size: var(--v-text-4xl);\nline-height: var(--v-leading-tight);\nletter-spacing: var(--v-tracking-tight);\nfont-weight: var(--v-weight-strong);\nfont-family: var(--v-font-display);\n}',
     );
     expect(rule(css, '.v-u')).toContain('line-height: var(--v-leading-normal);');
     expect(rule(css, '.v-q')).not.toContain('var(--v-space-0)');

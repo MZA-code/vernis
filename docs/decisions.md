@@ -29,7 +29,7 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - [D-009](#d-009--when-et-explore-en-v0) `when` et `explore` en v0
 - [D-010](#d-010--précisions-du-vocabulaire) Précisions du vocabulaire
 - [D-011](#d-011--valeurs-par-défaut-du-thème) Valeurs par défaut du thème
-- [D-012](#d-012--échelles-chiffrées) Échelles chiffrées — *tailles de texte complétées par D-070 (plancher de 12 px), espaces par D-091*
+- [D-012](#d-012--échelles-chiffrées) Échelles chiffrées — *tailles de texte complétées par D-070 (plancher de 12 px) et D-092 (grands titres), espaces par D-091*
 - [D-013](#d-013--effet-chiffré-de-mood) Effet chiffré de `mood`
 - [D-014](#d-014--variables---v--normatives) Variables `--v-*` normatives
 - [D-015](#d-015--surfaces-rôles-locaux-et-matrice-de-contraste) Surfaces, rôles locaux et matrice de contraste
@@ -109,6 +109,7 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - [D-089](#d-089--les-tons-sur-les-surfaces-et-les-bordures) Les tons sur les surfaces et les bordures
 - [D-090](#d-090--quatre-accents-supplémentaires) Quatre accents supplémentaires
 - [D-091](#d-091--les-grands-espaces-grandissent-avec-la-fenêtre) Les grands espaces grandissent avec la fenêtre
+- [D-092](#d-092--des-titres-qui-ont-plus-de-caractère) Des titres qui ont plus de caractère : tailles, lettres, `serif`
 
 ---
 
@@ -848,3 +849,15 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - **Conséquence** : le CSS de tous les programmes à thème généré change (trois variables). Une carte en `pad xl` gagne 8 px de chaque côté sur un grand écran.
 - **Écarté** : deux valeurs écrites par l'agent (`pad y 2xl wide 3xl`), un vocabulaire de plus ; un conseil dans la *skill*, qui n'a presque plus de place.
 - **Docs touchés** : 04 §2.1 ; 07 (question 59) ; `tests/unit/theme.test.ts`, `tests/unit/guarantees.test.ts`, `tests/render/fluid-space.test.ts` ; instantanés.
+
+## D-092 — Des titres qui ont plus de caractère
+- **Date** : 2026-12-22
+- **Décision** : trois changements dans le thème généré.
+  1. **Tailles** : `2xl`, `3xl` et `4xl` grandissent avec la fenêtre (mêmes bornes que D-091, 375 et 1280 px). Avec l'échelle par défaut, `4xl` va de 38 à 60 px au lieu de 49 px partout. `xl` et les tailles plus petites ne changent pas.
+  2. **Lettres** : `-0.02em` de `xl` à `4xl`. `letter-spacing` s'hérite en longueur, donc les autres tailles remettent `normal` ; sinon, un petit texte dans un grand titre serait trop serré.
+  3. **Police** : `serif` est accepté à côté de `system` pour `body` et `display`, pas pour `mono`. C'est la police à empattements de l'appareil, sans rien charger.
+- **Raison** : accord de l'humain, après une simulation sur les 15 pages Vernis. Sur téléphone, le titre de `menu` faisait 49 px sur trois lignes, contre 36 px sur deux côté Tailwind ; sur grand écran, 49 px contre 60. Les cinq pages `menu` de Tailwind ont un titre à empattements, contre deux sur cinq côté Vernis, écrites `"Georgia"` : sans cette police, elles retombent sur une police sans empattements.
+- **Non mesuré** : que les agents choisissent `serif` quand il convient, ni que les pages plaisent davantage.
+- **Conséquence** : le CSS de tous les programmes à thème généré change. Avec une grande échelle, les titres deviennent très grands sur un écran large (`scale 1.5` : 175 px pour `4xl`, contre 121). Un design system importé n'est pas touché.
+- **Skill** : `fonts` y est écrit une seule fois, et la *skill* indique où `display serif` convient ; la limite de 2 600 tokens ne change pas.
+- **Docs touchés** : 02 §9 ; 04 §2.1, §2.4 et §3.1 ; 07 (question 59) ; `skill/vernis-authoring/SKILL.md` ; `tests/unit/theme.test.ts`, `tests/unit/compile.test.ts`, `tests/unit/import.test.ts`, `tests/render/titles.test.ts` ; instantanés.

@@ -8,7 +8,7 @@ exports[`vernis check > prints the report of a render failure in text and JSON (
     "errors": 1,
     "warnings": 0,
     "out": "dist/vernis.css",
-    "bytes": 13550,
+    "bytes": 13730,
     "raw": {
       "blocks": 0,
       "lines": 0
@@ -111,7 +111,7 @@ exports[`vernis check > prints the report of a render failure in text and JSON (
 "error VRN500 contrast  hint  main.vrn:5:3
   measured 3.11, expected >= 4.5 (AA, 3 for large text) — light, every width
   fix: Use role fg instead of muted (contrast 11.76)
-wrote dist/vernis.css (13550 bytes)
+wrote dist/vernis.css (13730 bytes)
 checked 1 page at 320, 1024px in light, fits at 22 widths
 ✗ 1 error, 0 warnings
 "

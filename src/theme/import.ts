@@ -299,7 +299,7 @@ class Importer {
     return {
       params: { ...DEFAULT_THEME, scheme: 'light', contrast: this.target >= LEVEL_RATIO.AAA ? 'AAA' : 'AA' },
       target: this.target,
-      tokens: { ...base, space, text, radius, font },
+      tokens: { ...base, tracking: undefined, space, text, radius, font },
       light: scheme,
       dark: scheme,
       imported,

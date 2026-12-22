@@ -259,9 +259,10 @@ export const KEYWORDS: readonly KeywordSpec[] = [
   kw('fonts', ['theme'], [free('fonts { body …; display …; mono … }', [{ kind: 'value', name: 'fonts', type: { t: 'block', context: 'fonts' }, required: true }])], 'Font families.', 'fonts { body system; display "Fraunces" }'),
   kw('scheme', ['theme'], [free('scheme light|dark|auto', [{ kind: 'value', name: 'scheme', type: oneOf('light', 'dark', 'auto'), required: true }])], 'Light and dark modes.', 'scheme auto'),
   kw('explore', ['theme'], [free('explore <parameter> <values…>', [])], 'Generate and verify theme variants (v1).', 'explore hue 0..330 step 30', { since: 1 }),
-  ...(['body', 'display', 'mono'] as const).map((role) =>
-    kw(role, ['fonts'], [free(`${role} system|"<font name>"`, [{ kind: 'value', name: 'family', type: { t: 'union', of: [oneOf('system'), { t: 'string' }] }, required: true }])], `Font family for ${role} text.`, `${role} system`),
+  ...(['body', 'display'] as const).map((role) =>
+    kw(role, ['fonts'], [free(`${role} system|serif|"<name>"`, [{ kind: 'value', name: 'family', type: { t: 'union', of: [oneOf('system', 'serif'), { t: 'string' }] }, required: true }])], `Font family for ${role} text.`, `${role} serif`),
   ),
+  kw('mono', ['fonts'], [free('mono system|"<name>"', [{ kind: 'value', name: 'family', type: { t: 'union', of: [oneOf('system'), { t: 'string' }] }, required: true }])], 'Font family for mono text.', 'mono system'),
 
   // Token import (integration mode)
   kw(

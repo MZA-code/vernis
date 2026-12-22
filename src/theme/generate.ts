@@ -34,6 +34,8 @@ export interface ThemeTokens {
   space: Record<string, string>;
   text: Record<string, string>;
   leading: { normal: string; tight: string };
+  /** Letter spacing of the title sizes; an imported design system has none (D-092). */
+  tracking?: { tight: string } | undefined;
   weight: { regular: string; medium: string; strong: string };
   font: { body: string; display: string; mono: string };
   /** `s`, `m`, `l`, `full` (an imported theme may lack some steps, docs/05 §2.1). */
@@ -124,10 +126,13 @@ const SPACE_MULTIPLIERS: Record<string, number> = { '3xs': 0.125, '2xs': 0.25, x
 const SPACE_WIDE: Record<string, number> = { xl: 2.5, '2xl': 4.5, '3xl': 6.5 };
 /** Window widths between which a fluid value grows, in rem: 375px and 1280px. */
 const FLUID = { from: 375 / 16, to: 1280 / 16 } as const;
-const SIZE_EXPONENTS: Record<string, number> = { xs: -2, s: -1, m: 0, l: 1, xl: 2, '2xl': 3, '3xl': 4, '4xl': 5 };
+const SIZE_EXPONENTS: Record<string, number> = { xs: -2, s: -1, m: 0, l: 1, xl: 2 };
+/** The title sizes grow with the window: exponents up to 375px and from 1280px (D-092). */
+const SIZE_FLUID: Record<string, readonly [number, number]> = { '2xl': [2.6, 3.4], '3xl': [3.2, 4.4], '4xl': [3.9, 5.9] };
 const RADII = { sharp: [0, 2, 4], soft: [4, 8, 12], round: [8, 16, 24] } as const;
 
 const SYSTEM_FONTS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const SERIF_FONTS = 'ui-serif, Georgia, Cambria, "Times New Roman", serif';
 const MONO_FONTS = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 
 const SHADOW_GEOMETRY = [
@@ -267,7 +272,11 @@ export function tokens(params: ThemeParams): ThemeTokens {
 
   const base = params.basePx / 16;
   const text: Record<string, string> = {};
-  for (const step of SIZE) text[step] = `${num(Math.max(MIN_TEXT_REM, base * params.scale ** SIZE_EXPONENTS[step]!), 4)}rem`;
+  const sized = (exponent: number) => Math.max(MIN_TEXT_REM, base * params.scale ** exponent);
+  for (const step of SIZE) {
+    const [narrow, wide] = SIZE_FLUID[step] ?? [SIZE_EXPONENTS[step]!, SIZE_EXPONENTS[step]!];
+    text[step] = fluid(sized(narrow), sized(wide));
+  }
 
   const [s, m, l] = RADII[params.radius].map((px) => (px === 0 ? '0' : `${px}px`));
   const body = fontStack(params.fonts.body, SYSTEM_FONTS);
@@ -275,6 +284,7 @@ export function tokens(params: ThemeParams): ThemeTokens {
     space,
     text,
     leading: { normal: '1.5', tight: '1.2' },
+    tracking: { tight: '-0.02em' },
     weight: { regular: '400', medium: '500', strong: '700' },
     font: {
       body,
@@ -290,6 +300,7 @@ export function tokens(params: ThemeParams): ThemeTokens {
 
 function fontStack(choice: FontChoice, fallback: string): string {
   // Backslash first, then quote: `"Evil\\"` must stay one closed CSS string (R-006).
+  if ('serif' in choice) return SERIF_FONTS;
   return 'system' in choice ? fallback : `"${choice.name.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}", ${fallback}`;
 }
 

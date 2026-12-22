@@ -104,14 +104,24 @@ describe('color()', () => {
   });
 });
 
+/** A length of the theme at a window width, in px: fixed, or `clamp(MIN, BASE + SLOPE, MAX)`. */
+function at(length: string, width: number): number {
+  const fluid = /^clamp\((.+)rem, (.+)rem \+ (.+)vw, (.+)rem\)$/.exec(length);
+  if (!fluid) return parseFloat(length) * 16;
+  const [, min, base, slope, max] = fluid.map(Number);
+  return Math.min(Math.max(min! * 16, base! * 16 + (slope! * width) / 100), max! * 16);
+}
+
 describe('scale tokens (docs/04 §2.1)', () => {
   it('never goes below 12px, and keeps its order, whatever scale and base (A-008)', () => {
     for (const scale of [1.1, 1.25, 1.5]) {
       for (const basePx of [12, 16, 32]) {
         const { text } = generateTheme({ ...DEFAULT_THEME, scale, basePx }).theme.tokens;
-        const px = SIZE.map((step) => parseFloat(text[step]!) * 16);
-        expect(Math.min(...px), `${scale} ${basePx}`).toBeGreaterThanOrEqual(12);
-        expect([...px].sort((a, b) => a - b), `${scale} ${basePx}`).toEqual(px);
+        for (const width of [320, 800, 1920]) {
+          const px = SIZE.map((step) => at(text[step]!, width));
+          expect(Math.min(...px), `${scale} ${basePx} ${width}`).toBeGreaterThanOrEqual(12);
+          expect([...px].sort((a, b) => a - b), `${scale} ${basePx} ${width}`).toEqual(px);
+        }
       }
     }
   });
@@ -119,17 +129,13 @@ describe('scale tokens (docs/04 §2.1)', () => {
   it('uses the defaults: comfy spacing, 1.25 type scale, soft radius', () => {
     const { tokens } = generateTheme(DEFAULT_THEME).theme;
     expect(tokens.space).toMatchObject({ '0': '0', '3xs': '0.125rem', s: '0.75rem', m: '1rem', l: '1.5rem', '3xl': 'clamp(4rem, 2.9641rem + 4.4199vw, 6.5rem)' });
-    expect(tokens.text).toMatchObject({ xs: '0.75rem', s: '0.8rem', m: '1rem', xl: '1.5625rem', '4xl': '3.0518rem' });
+    expect(tokens.text).toMatchObject({ xs: '0.75rem', s: '0.8rem', m: '1rem', xl: '1.5625rem', '4xl': 'clamp(2.3875rem, 1.831rem + 2.3743vw, 3.7305rem)' });
     expect(tokens.radius).toEqual({ s: '4px', m: '8px', l: '12px', full: '9999px' });
     expect(tokens.font.body).toBe('system-ui, -apple-system, "Segoe UI", Roboto, sans-serif');
     expect(tokens.font.display).toBe(tokens.font.body);
   });
 
   it('makes the three largest spaces grow with the window, in proportion to the density (D-091)', () => {
-    const at = (length: string, width: number) => {
-      const [, min, base, slope, max] = /^clamp\((.+)rem, (.+)rem \+ (.+)vw, (.+)rem\)$/.exec(length)!.map(Number);
-      return Math.min(Math.max(min! * 16, base! * 16 + (slope! * width) / 100), max! * 16);
-    };
     for (const [density, unit] of [['compact', 0.75], ['comfy', 1], ['airy', 1.25]] as const) {
       const { space } = generateTheme(params({ density })).theme.tokens;
       for (const [step, narrow, wide] of [['xl', 32, 40], ['2xl', 48, 72], ['3xl', 64, 104]] as const) {
@@ -141,6 +147,25 @@ describe('scale tokens (docs/04 §2.1)', () => {
       expect(at(space['xl']!, 320)).toBeGreaterThan(parseFloat(space['l']!) * 16);
       expect(Object.values(space).filter((v) => v.startsWith('clamp'))).toHaveLength(3);
     }
+  });
+
+  it('makes the title sizes grow with the window, never by more than 2.5 times (D-092)', () => {
+    for (const scale of [1.1, 1.2, 1.25, 1.5]) {
+      const { text } = generateTheme(params({ scale })).theme.tokens;
+      expect(Object.keys(text).filter((step) => text[step]!.startsWith('clamp'))).toEqual(['2xl', '3xl', '4xl']);
+      // Past this ratio, zooming the page may no longer double the text (WCAG 1.4.4).
+      for (const step of ['2xl', '3xl', '4xl']) expect(at(text[step]!, 1920) / at(text[step]!, 320)).toBeLessThan(2.5);
+    }
+    const { text } = generateTheme(DEFAULT_THEME).theme.tokens;
+    expect([320, 375, 1280, 1920].map((width) => Math.round(at(text['4xl']!, width)))).toEqual([38, 38, 60, 60]);
+  });
+
+  it('accepts the serif of the device for body and display (D-092)', () => {
+    const { font } = generateTheme(params({ fonts: { body: { system: true }, display: { serif: true } } })).theme.tokens;
+    expect(font.display).toBe('ui-serif, Georgia, Cambria, "Times New Roman", serif');
+    expect(font.body).toMatch(/^system-ui/);
+    // `display` follows `body`.
+    expect(generateTheme(params({ fonts: { body: { serif: true } } })).theme.tokens.font.display).toMatch(/^ui-serif/);
   });
 
   it('follows density, base, scale, radius and fonts', () => {
@@ -171,6 +196,10 @@ describe('themeParams()', () => {
       radius: 'round',
       fonts: { body: { system: true }, display: { name: 'Fraunces' } },
     });
+  });
+
+  it('reads `serif` as a keyword, and "serif" as a font name', () => {
+    expect(read('theme { fonts { body serif; display "serif" } }').fonts).toEqual({ body: { serif: true }, display: { name: 'serif' } });
   });
 
   it('applies defaults, and converts base to px', () => {

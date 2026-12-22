@@ -87,11 +87,12 @@
     --v-text-m: 1rem;
     --v-text-l: 1.25rem;
     --v-text-xl: 1.5625rem;
-    --v-text-2xl: 1.9531rem;
-    --v-text-3xl: 2.4414rem;
-    --v-text-4xl: 3.0518rem;
+    --v-text-2xl: clamp(1.7863rem, 1.6417rem + 0.6172vw, 2.1355rem);
+    --v-text-3xl: clamp(2.0423rem, 1.7824rem + 1.1086vw, 2.6693rem);
+    --v-text-4xl: clamp(2.3875rem, 1.831rem + 2.3743vw, 3.7305rem);
     --v-leading-normal: 1.5;
     --v-leading-tight: 1.2;
+    --v-tracking-tight: -0.02em;
     --v-weight-regular: 400;
     --v-weight-medium: 500;
     --v-weight-strong: 700;
