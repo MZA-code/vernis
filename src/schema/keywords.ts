@@ -2,7 +2,7 @@
  * Keyword schema, by context (docs/02 §4, docs/08 §3). Single source of truth for signatures:
  * the validator, the documentation and the agent skill derive from it.
  */
-import { POLICY_SCALES, SCALES, TONE, type ScaleName } from './scales.js';
+import { EXTRA_ACCENT, POLICY_SCALES, SCALES, TONE, type ScaleName } from './scales.js';
 
 export type Context =
   | 'theme'
@@ -118,7 +118,7 @@ export const TOKEN_FORMATS = ['dtcg', 'css-vars'] as const;
 export const TOKEN_FORMATS_V1 = ['tailwind', 'style-dictionary'] as const;
 
 /** Targets of `map` (docs/05 §2.1). */
-export const MAP_ROLES = ['bg', 'fg', 'muted', 'accent', 'success', 'warning', 'danger'];
+export const MAP_ROLES = ['bg', 'fg', 'muted', 'accent', 'success', 'warning', 'danger', ...EXTRA_ACCENT];
 export const MAP_SCALES: Record<string, readonly string[]> = {
   space: SCALES.SPACE,
   text: SCALES.SIZE,
@@ -180,7 +180,7 @@ export const KEYWORDS: readonly KeywordSpec[] = [
   ),
   kw('grid', STYLE, [free('grid [min LENGTH] [gap SPACE]', [{ kind: 'key', key: 'min', type: LENGTH }, { kind: 'key', key: 'gap', type: SPACE }])], 'Fluid grid: columns of at least `min` (default 16rem).', 'grid min 16rem gap l'),
   kw('switch', STYLE, [free('switch at LENGTH [gap SPACE]', [{ kind: 'key', key: 'at', type: LENGTH, required: true }, { kind: 'key', key: 'gap', type: SPACE }])], 'Row, or column when its container is narrower than `at`.', 'switch at 48rem gap xl'),
-  kw('center', STYLE, [free('center [max LENGTH] [pad SPACE]', [{ kind: 'key', key: 'max', type: LENGTH }, { kind: 'key', key: 'pad', type: SPACE }])], 'Centered content, maximum width.', 'center max 72rem pad m'),
+  kw('center', STYLE, [free('center [max LENGTH] [pad SPACE]', [{ kind: 'key', key: 'max', type: LENGTH }, { kind: 'key', key: 'pad', type: SPACE }])], 'Centered content.', 'center max 72rem pad m'),
 
   // Box
   kw(
@@ -196,7 +196,7 @@ export const KEYWORDS: readonly KeywordSpec[] = [
     'Inner spacing.',
     'pad x l y s',
   ),
-  kw('surface', [...STYLE, 'page'], [free('surface base|raised|sunken|accent|inverse|success|warning|danger|none', [{ kind: 'value', name: 'surface', type: scale('SURFACE'), required: true }])], 'Background, shadow, text color and local roles; a tone is a pale tint.', 'surface raised'),
+  kw('surface', [...STYLE, 'page'], [free('surface base|raised|sunken|accent|accent2|accent3|accent4|accent5|inverse|success|warning|danger|none', [{ kind: 'value', name: 'surface', type: scale('SURFACE'), required: true }])], 'Background, shadow, text and local roles; accent2 to accent5: other hues (covers, avatars); tones: pale tints.', 'surface raised'),
   kw('radius', STYLE, [free('radius none|s|m|l|full', [{ kind: 'value', name: 'radius', type: scale('RADIUS'), required: true }])], 'Corner radius.', 'radius m'),
   kw(
     'border',
@@ -210,12 +210,12 @@ export const KEYWORDS: readonly KeywordSpec[] = [
     '1px border, gray or in a tone, on every side or one.',
     'border subtle bottom',
   ),
-  kw('width', STYLE, [free('width fill|fit|LENGTH', [{ kind: 'value', name: 'width', type: { t: 'union', of: [oneOf('fill', 'fit'), LENGTH] }, required: true }])], 'Inline size.', 'width 3rem'),
-  kw('min', STYLE, [free('min LENGTH', [{ kind: 'value', name: 'min', type: LENGTH, required: true }])], 'Minimum inline size.', 'min 12rem'),
-  kw('max', STYLE, [free('max LENGTH', [{ kind: 'value', name: 'max', type: LENGTH, required: true }])], 'Maximum inline size.', 'max 40rem'),
+  kw('width', STYLE, [free('width fill|fit|LENGTH', [{ kind: 'value', name: 'width', type: { t: 'union', of: [oneOf('fill', 'fit'), LENGTH] }, required: true }])], 'Width.', 'width 3rem'),
+  kw('min', STYLE, [free('min LENGTH', [{ kind: 'value', name: 'min', type: LENGTH, required: true }])], 'Minimum width.', 'min 12rem'),
+  kw('max', STYLE, [free('max LENGTH', [{ kind: 'value', name: 'max', type: LENGTH, required: true }])], 'Maximum width.', 'max 40rem'),
   kw('ratio', STYLE, [free('ratio N/N', [{ kind: 'value', name: 'ratio', type: { t: 'ratio' }, required: true }])], 'Fixed aspect ratio.', 'ratio 16/9'),
   kw('scroll', STYLE, [free('scroll x', [{ kind: 'value', name: 'axis', type: oneOf('x'), required: true }])], 'Wide content (a table) scrolls inside; `fits` accepts it.', 'scroll x'),
-  kw('bullets', STYLE, [free('bullets none', [{ kind: 'value', name: 'bullets', type: oneOf('none'), required: true }])], 'List without markers nor indent.', 'bullets none'),
+  kw('bullets', STYLE, [free('bullets none', [{ kind: 'value', name: 'bullets', type: oneOf('none'), required: true }])], 'No markers nor indent.', 'bullets none'),
 
   // Text
   kw(
@@ -236,7 +236,7 @@ export const KEYWORDS: readonly KeywordSpec[] = [
         atLeastOne('text'),
       ),
     ],
-    'Size, weight, color role, font, alignment.',
+    'Text style.',
     'text xl strong',
   ),
   kw('wrap', STYLE, [free('wrap anywhere', [{ kind: 'value', name: 'wrap', type: oneOf('anywhere'), required: true }])], 'Breaks long words and URLs.', 'wrap anywhere'),

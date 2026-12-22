@@ -2,7 +2,7 @@
 import type { Block, ComponentNode, Declaration, NamedBlock, RawBlock, TargetNode, TopNode, SimpleTopNode } from '../parser/ast.js';
 import type { Span } from '../schema/diagnostics.js';
 import type { Context } from '../schema/keywords.js';
-import { TONE } from '../schema/scales.js';
+import { OPTIONAL_SURFACES } from '../theme/generate.js';
 
 export interface Owner {
   component?: ComponentNode;
@@ -75,10 +75,10 @@ export function ownerFields(element: Pick<Element, 'owner' | 'part' | 'variant'>
   };
 }
 
-/** Tone surfaces that the program uses, by `surface danger` or by their variables in raw CSS (D-089). */
-export function usedTones(nodes: readonly TopNode[]): Set<(typeof TONE)[number]> {
+/** Tones and extra accents that the program uses, by `surface danger` or by their variables in raw CSS (D-089, D-090). */
+export function usedSurfaces(nodes: readonly TopNode[]): Set<(typeof OPTIONAL_SURFACES)[number]> {
   const all = [...elements(nodes)];
   const values = new Set(all.flatMap(({ body }) => declarations(body).flatMap((d) => (d.keyword === 'surface' && d.args[0] && 'text' in d.args[0] ? [d.args[0].text] : []))));
   const raw = all.flatMap(({ body }) => rawBlocks(body).map((block) => block.css)).join('\n');
-  return new Set(TONE.filter((tone) => values.has(tone) || raw.includes(`--v-surface-${tone}-`)));
+  return new Set(OPTIONAL_SURFACES.filter((name) => values.has(name) || raw.includes(`--v-surface-${name}-`)));
 }

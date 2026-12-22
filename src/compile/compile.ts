@@ -11,7 +11,7 @@ import type { Theme } from '../theme/generate.js';
 import { emit, minimumTarget, RING_OFFSET, RING_OUTSIDE, surfaceLevel } from './emit.js';
 import { countRawLines, print, withSuffix, type AtBlock, type Node, type Prop, type RawRule, type Rule } from './rules.js';
 import { reset, themeLayer } from './theme-css.js';
-import { usedTones } from '../guarantees/walk.js';
+import { usedSurfaces } from '../guarantees/walk.js';
 
 export interface SourceRef {
   file: string;
@@ -79,7 +79,7 @@ export function compile(nodes: readonly TopNode[], theme: Theme, config: Config,
   }
   const layers: Node[] = [];
   if (config.mode === 'create') layers.push({ prelude: '@layer vernis.reset', body: [...reset(config.prefix), ...c.pageRules] });
-  layers.push({ prelude: '@layer vernis.theme', body: themeLayer(theme, config.mode, usedTones(nodes)) });
+  layers.push({ prelude: '@layer vernis.theme', body: themeLayer(theme, config.mode, usedSurfaces(nodes)) });
   layers.push({ prelude: '@layer vernis.components', body: [...ringOffset([...c.motionSelectors, ...c.targetMotionSelectors]), ...c.componentRules, ...reducedMotion(c.motionSelectors)] });
   layers.push({ prelude: '@layer vernis.raw', body: c.rawRules });
 

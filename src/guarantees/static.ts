@@ -8,7 +8,7 @@ import { countRawLines } from '../compile/rules.js';
 import type { Declaration, RawBlock, TopNode } from '../parser/ast.js';
 import { isLiteral, matchArgs, type MatchedArg } from '../resolve/validate.js';
 import { diagnostic, replaceFix, type Diagnostic, type Fix, type Pos, type Span } from '../schema/diagnostics.js';
-import { isTone, POLICY_SCALES, SCALES, type ScaleName } from '../schema/scales.js';
+import { isExtraAccent, isTone, POLICY_SCALES, SCALES, type ScaleName } from '../schema/scales.js';
 import { css as colorCss } from '../theme/color.js';
 import { TEXT_ROLES, type Theme } from '../theme/generate.js';
 import { rawDeclarations, type RawDeclaration } from './raw.js';
@@ -365,14 +365,19 @@ function usable(scale: ScaleName, value: string, policy: Policy, component: stri
   return !reserved || (component !== undefined && reserved.components.has(component));
 }
 
+/**
+ * A tone surface carries a meaning: neither replaced by another value, nor suggested for one (D-089).
+ * An extra accent is only suggested for another one (D-090).
+ */
+const mayReplace = (value: string, candidate: string): boolean => !isTone(value) && !isTone(candidate) && (!isExtraAccent(candidate) || isExtraAccent(value));
+
 /** The usable value closest in the scale's order (lower first on a tie). */
 function nearestUsable(scale: ScaleName, value: string, policy: Policy, component: string | undefined): string | undefined {
   const steps = SCALES[scale];
   const index = steps.indexOf(value);
   for (let d = 1; d < steps.length; d++) {
     for (const candidate of [steps[index - d], steps[index + d]]) {
-      // A tone surface carries a meaning: neither replaced by another value, nor suggested for one (D-089).
-      if (candidate !== undefined && !(scale === 'SURFACE' && (isTone(value) || isTone(candidate))) && candidate !== NEUTRAL[scale] && usable(scale, candidate, policy, component)) return candidate;
+      if (candidate !== undefined && (scale !== 'SURFACE' || mayReplace(value, candidate)) && candidate !== NEUTRAL[scale] && usable(scale, candidate, policy, component)) return candidate;
     }
   }
   return undefined;

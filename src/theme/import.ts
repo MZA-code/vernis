@@ -11,12 +11,12 @@ import { matchArgs, type MatchedArg } from '../resolve/validate.js';
 import type { SourceHost } from '../resolve/load.js';
 import { diagnostic, replaceFix, type Diagnostic, type Fix, type Span, type TextEdit } from '../schema/diagnostics.js';
 import { MAP_ROLES, MAP_SCALES } from '../schema/keywords.js';
-import { isTone, SCALES, TONE } from '../schema/scales.js';
+import { EXTRA_ACCENT, isExtraAccent, isTone, SCALES, TONE } from '../schema/scales.js';
 import { LEVEL_RATIO } from '../guarantees/values.js';
-import { declarations, elements, ownerName, usedTones } from '../guarantees/walk.js';
+import { declarations, elements, ownerName, usedSurfaces } from '../guarantees/walk.js';
 import { closest, isAbsolutePath, leavesProject } from '../util/text.js';
 import { contrast, type Color } from './color.js';
-import { SURFACES, SURFACE_ROLES, type PLAIN_SURFACES, TEXT_ROLES, shadows, tokens as generatedTokens, type ImportedTheme, type SchemeColors, type SurfaceName, type SurfaceRole, type TextRole, type Theme } from './generate.js';
+import { SURFACES, SURFACE_ROLES, type OPTIONAL_SURFACES, type PLAIN_SURFACES, TEXT_ROLES, shadows, tokens as generatedTokens, type ImportedTheme, type SchemeColors, type SurfaceName, type SurfaceRole, type TextRole, type Theme } from './generate.js';
 import { DEFAULT_THEME } from './params.js';
 import { parseTokenFile, type Token, type TokenFile, type TokenKind } from './tokens.js';
 
@@ -73,7 +73,7 @@ export function importTheme(node: ThemeFromNode, nodes: readonly TopNode[], host
   }
   const file = parsed.file;
   const target = contrastTarget(nodes);
-  const importer = new Importer(node, file, path, target, diagnostics, usedTones(nodes));
+  const importer = new Importer(node, file, path, target, diagnostics, usedSurfaces(nodes));
   importer.readMaps();
   importer.requiredRoles();
   importer.usedTargets(nodes);
@@ -108,8 +108,8 @@ class Importer {
     private readonly path: string,
     private readonly target: number,
     private readonly diagnostics: Diagnostic[],
-    /** Tone surfaces that the source uses: the others are not derived. */
-    private readonly tones: ReadonlySet<SurfaceName>,
+    /** Tones and extra accents that the source uses: the others are not derived. */
+    private readonly used: ReadonlySet<SurfaceName>,
   ) {}
 
   // ---------------------------------------------------------------- map
@@ -356,13 +356,21 @@ class Importer {
     // inverse: background = fg, text = bg.
     surface('inverse', { ...baseRef('fg') }, { ...baseRef('bg'), own: true }, (role) => (role === 'muted' ? undefined : baseRef(role)));
     // accent: background = accent, text = bg or fg, whichever contrasts more.
-    const onAccent = contrast(bg.color, accent.color) >= contrast(fg.color, accent.color) ? baseRef('bg') : baseRef('fg');
-    surface('accent', { ...baseRef('accent') }, { ...onAccent, own: true, accentText: true }, (role) => (role === 'muted' ? undefined : baseRef(role)));
+    const filled = (name: SurfaceName, fill: Entry): void => {
+      const text = contrast(bg.color, fill.color) >= contrast(fg.color, fill.color) ? baseRef('bg') : baseRef('fg');
+      surface(name, fill, { ...text, own: true, accentText: true }, (role) => (role === 'muted' ? undefined : baseRef(role)));
+    };
+    filled('accent', { ...baseRef('accent') });
+    // extra accents: never invented, only mapped (D-090).
+    for (const extra of EXTRA_ACCENT) {
+      const mapped = mappedColor(extra);
+      if (mapped && this.used.has(extra)) filled(extra, mapped);
+    }
 
     // tones, when used and mapped: background = 12 % of the tone in bg, borders in the tone (D-089).
     for (const tone of TONE) {
       const mapped = mappedColor(tone);
-      if (!mapped || !this.tones.has(tone)) continue;
+      if (!mapped || !this.used.has(tone)) continue;
       const mix = (p: number, a: SurfaceName, b: Entry): Entry => ({ expr: `color-mix(in oklab, ${v('base', tone)} ${p}%, ${v(a, 'bg')})`, color: mixOklab(mapped.color, b.color, p / 100), own: false });
       const tint = mix(TONE_MIX, 'base', bg);
       surface(tone, tint, { ...baseRef('fg'), own: true }, (role) => (role === 'muted' ? undefined : baseRef(role)));
@@ -401,7 +409,7 @@ class Importer {
         const required = role === 'border-strong' ? BORDER_STRONG : this.target;
         const ratio = contrast(entry.color, e.bg!.color);
         if (ratio >= required - 0.005) continue;
-        const key = entry.accentText ? 'accent-text' : role;
+        const key = entry.accentText ? `${name}-text` : role;
         const failure = failures.get(key) ?? { surfaces: [], worst: Infinity, required };
         failure.surfaces.push(name);
         failure.worst = Math.min(failure.worst, ratio);
@@ -410,12 +418,13 @@ class Importer {
     }
     for (const [key, failure] of failures) {
       const ratio = Math.round(failure.worst * 100) / 100;
-      const role = key === 'accent-text' ? 'accent' : key;
+      const onFill = key.endsWith('-text');
+      const role = onFill ? key.slice(0, -'-text'.length) : key;
       const mapped = this.mapped.get(role);
       const where = mapped ? ` (\`${mapped.token.name}\`)` : '';
       const message =
-        key === 'accent-text'
-          ? `Neither \`bg\` nor \`fg\` of the imported design system reaches contrast ${failure.required} on its \`accent\`${where} (best: ${ratio}): text on \`surface accent\` will fail the rendered contrast check. Vernis reports it and never changes the design system's values.`
+        onFill
+          ? `Neither \`bg\` nor \`fg\` of the imported design system reaches contrast ${failure.required} on its \`${role}\`${where} (best: ${ratio}): text on \`surface ${role}\` will fail the rendered contrast check. Vernis reports it and never changes the design system's values.`
           : `Imported role \`${key}\`${where} has contrast ${ratio} on surface ${failure.surfaces.join(', ')}, below ${failure.required}: text using it will fail the rendered contrast check. Vernis reports it and never changes the design system's values.`;
       const span = mapped?.decl.span ?? { file: this.node.span.file, start: this.node.span.start, end: this.node.fileSpan.end };
       const d = diagnostic('VRN304', message, { span });
@@ -431,7 +440,7 @@ class Importer {
 }
 
 type SurfaceEntries = Partial<Record<SurfaceRole, Entry>>;
-type Entries = Record<(typeof PLAIN_SURFACES)[number], SurfaceEntries> & Partial<Record<(typeof TONE)[number], SurfaceEntries>>;
+type Entries = Record<(typeof PLAIN_SURFACES)[number], SurfaceEntries> & Partial<Record<(typeof OPTIONAL_SURFACES)[number], SurfaceEntries>>;
 
 /** One role on one surface: the emitted text, the resolved color, and where it comes from. */
 interface Entry {
@@ -466,6 +475,7 @@ function guaranteeDeclarations(nodes: readonly TopNode[]): { decl: Declaration; 
 
 /** The map target a style argument needs: `space.m`, `text.xl`, `radius.s`, or a semantic role. */
 function usedTarget(arg: MatchedArg, decl: Declaration): string | undefined {
+  if (decl.keyword === 'surface' && isExtraAccent(arg.value)) return arg.value;
   if ((decl.keyword === 'surface' || decl.keyword === 'border') && isTone(arg.value)) return arg.value;
   if (arg.type.t !== 'scale' || typeof arg.value !== 'string') return undefined;
   switch (arg.type.scale) {
@@ -560,6 +570,7 @@ const ROLE_WORDS: Record<string, readonly string[]> = {
   success: ['success', 'positive', 'valid'],
   warning: ['warning', 'caution', 'warn', 'attention'],
   danger: ['danger', 'error', 'critical', 'negative', 'destructive'],
+  ...Object.fromEntries(EXTRA_ACCENT.map((name) => [name, [name]])),
 };
 
 const FAMILY_WORDS: Record<string, readonly string[]> = {

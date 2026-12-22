@@ -3,13 +3,15 @@
  * always give the same values, rounded as they will be emitted.
  */
 import { diagnostic, type Diagnostic } from '../schema/diagnostics.js';
-import { SIZE, SPACE, TONE } from '../schema/scales.js';
+import { EXTRA_ACCENT, SIZE, SPACE, TONE } from '../schema/scales.js';
 import { color, contrast, searchLightness, WHITE, type Color } from './color.js';
 import type { FontChoice, Mood, ThemeParams } from './params.js';
 
 /** Surfaces without a meaning of their own: the only ones a fix may suggest. */
 export const PLAIN_SURFACES = ['base', 'raised', 'sunken', 'accent', 'inverse'] as const;
-export const SURFACES = [...PLAIN_SURFACES, ...TONE] as const;
+/** Surfaces emitted only when the source uses them. */
+export const OPTIONAL_SURFACES = [...EXTRA_ACCENT, ...TONE] as const;
+export const SURFACES = [...PLAIN_SURFACES, ...OPTIONAL_SURFACES] as const;
 export type SurfaceName = (typeof SURFACES)[number];
 
 /** Text roles of the contrast matrix (docs/04 §2.3). */
@@ -77,6 +79,11 @@ const MOODS: Record<Mood, { accentChroma: number; grayChroma: number; grayHue?: 
 
 const SEMANTIC_HUES = { success: 145, warning: 75, danger: 25 } as const;
 const SEMANTIC_CHROMA = 0.14;
+
+/** Hue of each extra accent, in degrees from that of the accent: the first ones are the furthest apart (D-090). */
+const EXTRA_TURNS: Record<(typeof EXTRA_ACCENT)[number], number> = { accent2: 45, accent3: 180, accent4: 90, accent5: 270 };
+/** Below this chroma, a brand color is a gray: its hue means nothing. */
+const GRAY_CHROMA = 0.02;
 
 const SURFACE_LIGHTNESS: Record<Exclude<(typeof PLAIN_SURFACES)[number], 'accent'>, Record<Scheme, number>> = {
   base: { light: 0.985, dark: 0.18 },
@@ -157,6 +164,11 @@ function schemeColors(params: ThemeParams, scheme: Scheme, target: number): Sche
     const fg = surface === 'accent' ? accentFill.fg : gray(bg.l >= LIGHT_BG ? NEAR_BLACK_L : LIGHT_FG_L);
     surfaces[surface] = surfaceRoles(params, bg, fg, gray, target);
   }
+  const accentHue = params.accent && params.accent.c >= GRAY_CHROMA ? params.accent.h : params.hue;
+  for (const extra of EXTRA_ACCENT) {
+    const { bg, fg } = hueFill((accentHue + EXTRA_TURNS[extra]) % 360, mood.accentChroma, scheme, target);
+    surfaces[extra] = surfaceRoles(params, bg, fg, gray, target);
+  }
   for (const tone of TONE) {
     const hue = SEMANTIC_HUES[tone];
     const tinted = (l: number) => color(l, TONE_GRAY_CHROMA, hue);
@@ -172,10 +184,13 @@ function schemeColors(params: ThemeParams, scheme: Scheme, target: number): Sche
  */
 function accentFillColor(params: ThemeParams, scheme: Scheme, target: number): { bg: Color; fg: Color } {
   if (params.accent) return brandFill(params.accent, target);
-  const chroma = MOODS[params.mood].accentChroma;
-  const fill = (l: number) => color(l, chroma, params.hue);
+  return hueFill(params.hue, MOODS[params.mood].accentChroma, scheme, target);
+}
+
+function hueFill(hue: number, chroma: number, scheme: Scheme, target: number): { bg: Color; fg: Color } {
+  const fill = (l: number) => color(l, chroma, hue);
   const start = ACCENT_FILL_LIGHTNESS[scheme];
-  const yellow = params.hue >= DARK_TEXT_HUES.from && params.hue <= DARK_TEXT_HUES.to;
+  const yellow = hue >= DARK_TEXT_HUES.from && hue <= DARK_TEXT_HUES.to;
   if (!yellow) {
     const bg = searchLightness(start, 0, fill, WHITE, target + FILL_MARGIN);
     if (bg) return { bg, fg: WHITE };

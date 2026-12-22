@@ -24,7 +24,7 @@ describe('contrast matrix (docs/06 J2: 12 hues × 5 moods × 2 schemes × AA/AAA
     const { theme, diagnostics } = generateTheme(params({ hue, mood, contrast: level }));
     expect(diagnostics).toEqual([]);
     expect(matrixFailures(theme)).toEqual([]);
-    expect(contrastMatrix(theme)).toHaveLength(2 * 8 * 7);
+    expect(contrastMatrix(theme)).toHaveLength(2 * 12 * 7);
   });
 });
 

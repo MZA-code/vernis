@@ -107,6 +107,7 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - [D-087](#d-087--le-langage-est-gelé-en-version-010) Le langage est gelé en version `0.1.0` — *gel **levé** par D-088*
 - [D-088](#d-088--le-gel-de-la-version-010-est-levé) Le gel de la version `0.1.0` est levé
 - [D-089](#d-089--les-tons-sur-les-surfaces-et-les-bordures) Les tons sur les surfaces et les bordures
+- [D-090](#d-090--quatre-accents-supplémentaires) Quatre accents supplémentaires
 
 ---
 
@@ -820,3 +821,16 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - **Vérifié** : matrice de contraste sur les 240 thèmes ; les trois tons, tous rôles, dans Chromium, en `AA`, en `AAA` et avec un thème importé ; les cinq pages `inscription`, réécrites à la main avec ces valeurs, passent `check`. **Non mesuré** : que des agents emploient d'eux-mêmes ces valeurs, et que les pages plaisent davantage.
 - **Écarté** : une couleur de bordure `accent`, qui n'a pas été demandée ; un nouveau mot-clé (`tone danger`), plus long à apprendre que deux valeurs.
 - **Docs touchés** : 02 §5 et §6 ; 03 §5 ; 04 §2.2 à §2.4 ; 05 §2.1 ; 07 (question 59) ; la *skill* `vernis-authoring` ; `tests/unit/tones.test.ts`, `tests/render/tones.test.ts`.
+
+## D-090 — Quatre accents supplémentaires
+- **Date** : 2026-12-22
+- **Décision** : `surface` accepte `accent2`, `accent3`, `accent4` et `accent5`.
+  1. Ce sont des fonds pleins d'une autre teinte, calculés comme `accent` : le texte y reste lisible. Les teintes sont à 45, 180, 90 et 270 degrés de celle de l'accent.
+  2. Ils ne sont ni des rôles de texte, ni des couleurs de bordure.
+  3. Comme les tons ([D-089](decisions.md)), ils ne sont émis que si la source les emploie. Aucune correction ne les propose, sauf la `policy`, pour remplacer l'un par un autre.
+  4. À l'import, le design system les fournit (`map … -> accent2`) ; Vernis ne les invente pas.
+  5. La *skill* les présente dans le résumé de `surface` (2 584 tokens mesurés) ; des résumés de mots-clés ont encore été raccourcis.
+- **Raison** : accord de l'humain, après une simulation. Quatre agents Vernis sur cinq ont écrit des variantes de couverture pour la page `catalogue`, avec trois fonds distincts seulement : `accent`, `inverse` et `sunken`.
+- **Vérifié** : matrice de contraste sur les 240 thèmes ; les cinq accents se distinguent pour 24 teintes et 5 ambiances ; tous les rôles dans Chromium, en `AA`, en `AAA` et avec un thème importé ; deux pages déjà livrées, réécrites à la main, passent `check`. **Non mesuré** : que des agents les emploient d'eux-mêmes, et que les pages plaisent davantage.
+- **Écarté** : des teintes nommées (`surface blue`), contraires au principe 4 ; une palette pour les dessins. Ces fonds, assez foncés pour porter du texte, y sont ternes : le jaune d'une flamme vire à l'olive (question 63).
+- **Docs touchés** : 02 §5 ; 03 §5 ; 04 §2.2 à §2.4 ; 05 §2.1 ; 07 (questions 59 et 63) ; la *skill* `vernis-authoring` ; `tests/unit/accents.test.ts`, `tests/render/tones.test.ts`.

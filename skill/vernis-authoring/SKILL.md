@@ -25,18 +25,18 @@ stack [gap SPACE] [align start|center|end|stretch]  # Vertical stack.
 row [gap SPACE] [align start|center|end|stretch] [justify start|center|end|between] [wrap]  # Horizontal row.
 grid [min LENGTH] [gap SPACE]  # Fluid grid: columns of at least `min` (default 16rem).
 switch at LENGTH [gap SPACE]  # Row, or column when its container is narrower than `at`.
-center [max LENGTH] [pad SPACE]  # Centered content, maximum width.
+center [max LENGTH] [pad SPACE]  # Centered content.
 pad SPACE | pad [x SPACE] [y SPACE]  # Inner spacing.
-surface base|raised|sunken|accent|inverse|success|warning|danger|none  # Background, shadow, text color and local roles; a tone is a pale tint.
+surface base|raised|sunken|accent|accent2|accent3|accent4|accent5|inverse|success|warning|danger|none  # Background, shadow, text and local roles; accent2 to accent5: other hues (covers, avatars); tones: pale tints.
 radius none|s|m|l|full  # Corner radius.
 border none|subtle|strong|success|warning|danger [top|bottom|start|end]  # 1px border, gray or in a tone, on every side or one.
-width fill|fit|LENGTH  # Inline size.
-min LENGTH  # Minimum inline size.
-max LENGTH  # Maximum inline size.
+width fill|fit|LENGTH  # Width.
+min LENGTH  # Minimum width.
+max LENGTH  # Maximum width.
 ratio N/N  # Fixed aspect ratio.
 scroll x  # Wide content (a table) scrolls inside; `fits` accepts it.
-bullets none  # List without markers nor indent.
-text [SIZE] [strong|medium|regular] [ROLE] [font body|display|mono] [align start|center|end]  # Size, weight, color role, font, alignment.
+bullets none  # No markers nor indent.
+text [SIZE] [strong|medium|regular] [ROLE] [font body|display|mono] [align start|center|end]  # Text style.
 wrap anywhere  # Breaks long words and URLs.
 measure [LENGTH]  # Maximum line length (default 65ch).
 truncate [lines N]  # Ellipsis after N lines (default 1).
