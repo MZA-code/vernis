@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { aggregate, markdown } from './aggregate.mjs';
 import { briefPath, briefProblems, briefText, requiredTexts } from './briefs.mjs';
 import { permutationTest, separated } from './compare.mjs';
-import { CRITERIA, prepareRating, score } from './rating.mjs';
+import { drawDuels, prepareRating, score } from './rating.mjs';
 import { order } from './series.mjs';
 import { measureRun } from './measure.mjs';
 import { prepareRun, TECHS } from './prepare.mjs';
@@ -73,13 +73,17 @@ try {
     failed = true;
   }
 
-  // Blind rating: no name of an arm in the page, and the right arm gets the right notes.
-  const rating = await prepareRating(runsDir, ['vernis', 'tailwind-audit']);
-  const key = JSON.parse(readFileSync(rating.key, 'utf8'));
-  const notes = Object.fromEntries(Object.entries(key.pages).map(([id, page]) => [id, Object.fromEntries(Object.keys(CRITERIA).map((c) => [c, page.tech === 'vernis' ? 4 : 2]))]));
-  const rated = score([{ series: key.series, notes }], key, ['vernis', 'tailwind-audit']);
-  if (rating.count !== 2 || rated.rows[0].difference !== 2 || /tailwind|"vernis"|vernis-1/i.test(readFileSync(rating.page, 'utf8'))) {
-    console.error('rating: wrong result', rating, rated.rows);
+  // Blind duels: no name of an arm in the page, each page once, and the right arm gets the points.
+  const { page, key: keyFile, count } = await prepareRating(runsDir, ['vernis', 'tailwind-audit']);
+  const key = JSON.parse(readFileSync(keyFile, 'utf8'));
+  const answer = (choose) => ({ series: key.series, answers: Object.fromEntries(Object.entries(key.duels).map(([id, duel]) => [id, { choice: choose(duel) }])) });
+  const wins = score([answer((d) => (d.left.tech === 'vernis' ? 'left' : 'right'))], key, 'vernis').total;
+  const judges = score([answer((d) => (d.left.tech === 'vernis' ? 'right' : 'left')), answer(() => 'same')], key, 'vernis').total;
+  const many = cases.flatMap((r) => [0, 1, 2].map((n) => ({ ...r, name: `${r.brief}-${r.tech}-${r.run}-${n}` })));
+  const drawn = drawDuels(many, ['vernis', 'tailwind-audit']);
+  const once = new Set(drawn.flatMap((d) => [d.left.name, d.right.name])).size;
+  if (count !== 1 || wins !== 1 || judges !== 0.25 || once !== many.length || drawn.some((d) => d.left.tech === d.right.tech || d.left.brief !== d.right.brief) || /tailwind|"vernis"|vernis-1/i.test(readFileSync(page, 'utf8'))) {
+    console.error('rating: wrong result', count, wins, judges, once);
     failed = true;
   }
   const result = aggregate(runsDir);
