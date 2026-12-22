@@ -46,6 +46,12 @@ it('removes the look of the browser from the elements of the program only', asyn
   expect(bare[5]).toContain(' italic ');
 });
 
+it('aligns a `th` of the program like a `td`, and keeps its weight (A-032)', async () => {
+  const table = (cls: string, attr = '') => `<table ${attr}><tr><th${cls}>H</th></tr></table>`;
+  const look = `[...document.querySelectorAll('th')].map((e) => { const s = getComputedStyle(e); return s.textAlign + ' ' + s.fontWeight; })`;
+  expect(await read(table(' class="v-box"') + table(' class="v-box"', 'style="text-align: end"') + table(''), look)).toEqual(['start 700', 'end 700', 'center 700']);
+});
+
 it('lets the component decide: its padding wins over the reset', async () => {
   expect(await read('<ul class="v-padded"><li>One</li></ul>', `getComputedStyle(document.querySelector('ul')).paddingInlineStart`)).toBe('16px');
 });

@@ -64,6 +64,10 @@
   :where(table[class^="v-"], table[class*=" v-"]) {
     border-collapse: collapse;
   }
+
+  :where(th[class^="v-"], th[class*=" v-"]) {
+    text-align: inherit;
+  }
 }
 
 @layer vernis.theme {

@@ -80,6 +80,8 @@ export const reset = (prefix: string): Rule[] => [
   { selector: own(prefix, 'dd', 'fieldset', 'legend'), props: [['margin', '0'], ['border', '0'], ['padding', '0'], ['min-inline-size', '0']] },
   { selector: own(prefix, 'address'), props: [['font-style', 'normal']] },
   { selector: own(prefix, 'table'), props: [['border-collapse', 'collapse']] },
+  // Like a `td`: the browser centers it. Its weight stays, as that of a heading (D-085).
+  { selector: own(prefix, 'th'), props: [['text-align', 'inherit']] },
 ];
 
 const RESET: Rule[] = [

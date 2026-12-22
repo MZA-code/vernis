@@ -65,6 +65,10 @@
     border-collapse: collapse;
   }
 
+  :where(th[class^="v-"], th[class*=" v-"]) {
+    text-align: inherit;
+  }
+
   body {
     font-family: var(--v-font-body);
     background: var(--v-surface-base-bg);

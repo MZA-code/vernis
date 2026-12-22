@@ -101,6 +101,7 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - [D-081](#d-081--tous-les-diagnostics-en-une-passe--bras-de-e2-alignés) Tous les diagnostics en une passe ; bras de E2 alignés
 - [D-082](#d-082--interactive-donne-la-taille-tactile-minimale) `interactive` donne la taille tactile minimale
 - [D-083](#d-083--wrap-anywhere-min-0-et-raw-dans-un-state-sont-acceptés) `wrap anywhere`, `min 0` et `raw` dans un `state` sont acceptés
+- [D-085](#d-085--un-th-du-programme-saligne-comme-un-td) Un `th` du programme s'aligne comme un `td`
 
 ---
 
@@ -756,3 +757,8 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - **Raison** : accord de l'humain, questions 54, 56 et 57. Les neuf sessions Vernis de E2 ont perdu leur première vérification sur des erreurs de langage, presque toujours celles-ci, dont le sens ne fait pas de doute. Refuser une écriture que tous les agents essaient coûte une itération à chaque page. `wrap` reste libre parce que cinq de ces neuf pages ont un composant `wrap`.
 - **Écarté** : un mot-clé pour les liens d'évitement, tant que `raw` suffit ; `align` seul, ambigu entre `stack`, `row` et `text`, que `VRN200` explique ([D-080](decisions.md)).
 - **Docs touchés** : 02 §4 à §7 ; 03 §3.3 ; 04 §3.3 ; 07 ; `experiences.md` ; `README.md` ; *skill* ; `tests/unit/natural-writing.test.ts` ; `fixtures/contrast/raw-hover-state`.
+## D-085 — Un `th` du programme s'aligne comme un `td`
+- **Date** : 2026-12-22
+- **Décision** : en mode création, un `<th>` qui porte une classe du programme reçoit `text-align: inherit`. Il garde son gras.
+- **Raison** : recette n° 3, A-032 ; suite de [D-079](decisions.md). Le navigateur centre les `th` : la première colonne d'un tableau livré était centrée sous un en-tête aligné à gauche. `inherit` plutôt que le `start` proposé : un `th` suit alors l'alignement donné à sa ligne ou à son tableau, comme un `td`. Le gras reste, comme celui des titres, que le reset garde aussi : il distingue l'en-tête, et `text regular` le retire.
+- **Docs touchés** : 04 §3.1 ; instantanés ; `tests/render/reset.test.ts`.
