@@ -95,6 +95,7 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - [D-075](#d-075--la-souris-sort-toujours-de-la-page-avant-la-mesure-a-024) La souris sort toujours de la page avant la mesure (A-024)
 - [D-076](#d-076--check---fix-ne-laisse-jamais-un-essai-non-validé-a-025) `check --fix` ne laisse jamais un essai non validé (A-025)
 - [D-077](#d-077--attribut-class-sans-guillemets-et-anneau-de-focus-en-variable-a-026-a-028) Attribut `class` sans guillemets et anneau de focus en variable (A-026, A-028)
+- [D-078](#d-078--un-contenu-qui-arrive-après-la-mesure-est-signalé-a-027) Un contenu qui arrive après la mesure est signalé (A-027)
 
 ---
 
@@ -708,3 +709,9 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
   3. Un `outline` sans style (`outline: red`) donne `VRN405` : le raccourci remet le style à `none`.
 - **Raison** : principe 6 pour la position ; pour la variable, une erreur serait fausse quand elle contient un vrai style, et le silence laisserait passer `none`.
 - **Docs touchés** : 03 §3 ; 04 §4 et §5 ; fixtures `known-classes/unquoted-class` et `focus-visible/variable-outline`.
+
+## D-078 — Un contenu qui arrive après la mesure est signalé (A-027)
+- **Date** : 2026-12-22
+- **Décision** : une visite par page regarde la page une seconde après le début de sa mesure. Si le nombre d'éléments (hors scripts et styles) ou la largeur du contenu a changé, l'avertissement `VRN904` de la page suggère `waitFor`. Un contenu plus tardif reste invisible, ce que dit le README. Un texte qui change sans ajouter d'élément (une horloge) n'est pas signalé.
+- **Raison** : principe 1 ; un contenu inséré après 400 ms passait au vert en silence. Le contre-audit proposait de comparer le début et la fin de la visite, mais une visite dure de 300 à 450 ms : le même contenu aurait été signalé ou non selon la vitesse de la machine (principe 11). Les attentes sont réparties entre les largeurs et les modes, donc parallèles. Un avertissement et non une erreur : une page animée par JavaScript peut changer sans défaut. Accord de l'humain.
+- **Docs touchés** : 04 §4 et §8 ; `README.md`.

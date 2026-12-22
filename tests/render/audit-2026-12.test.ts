@@ -146,6 +146,17 @@ describe.concurrent('audit of 2026-12-21', { timeout: 120_000 }, () => {
     expect(diagnostics[0]!.message).not.toContain('127.0.0.1');
   });
 
+  it('warns once per page about content that arrives after the measure, without `waitFor` (A-027)', async () => {
+    const insert = (ms: number, html: string) => page(`<div class="v-card" id="app">Hi</div><script>setTimeout(() => { document.getElementById("app").insertAdjacentHTML("beforeend", ${JSON.stringify(html).replace(/</g, '\\u003c')}); }, ${ms})</script>`);
+    // 700 ms: after every measure of this page, and before the second look.
+    const files = { 'late.html': insert(700, '<p style="font-size:4px">Late</p>'), 'script.html': insert(700, '<style>p { color: inherit }</style>'), 'still.html': page('<div class="v-card">Hi</div>') };
+    const { diagnostics } = await checkDir(project(CARD, files, { viewports: [320, 1024], schemes: ['light', 'dark'] }));
+    const late = diagnostics.filter((d) => d.code === 'VRN904');
+    expect(late.map((d) => /Page (\S+)/.exec(d.message)?.[1])).toEqual(['late.html']);
+    expect(late[0]!.message).toContain('"waitFor"');
+    expect((await checkDir(project(CARD, { 'late.html': files['late.html'] }, { waitFor: 900 }))).diagnostics.map((d) => d.code)).toEqual(['VRN504']);
+  });
+
   it('waits for the content rendered by JavaScript with `waitFor` (A-010)', async () => {
     const late = page('<div class="v-card" id="app"></div><script>setTimeout(() => { document.getElementById("app").innerHTML = "<p class=late style=font-size:4px>Late</p>"; }, 1200)</script>');
     const files = { 'index.html': late };

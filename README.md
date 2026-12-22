@@ -127,7 +127,7 @@ Catalogue complet, méthodes de mesure et exemptions : [doc 03](docs/03-garantie
 - **Tous les états** : seul le contraste de `hover`, `focus` et `active` est mesuré. Un menu fermé, une erreur de formulaire ou une étape suivante ne le sont que si une page les montre.
 - **Les iframes et le *shadow DOM*** : ignorés, et comptés dans le rapport (`not measured: …`).
 - **Le texte sur une image ou un dégradé** : signalé par l'avertissement `VRN501`, à vérifier à l'œil. `--strict` en fait un échec.
-- **Le contenu tardif** : une page rendue par JavaScript demande la clé `waitFor`.
+- **Le contenu tardif** : une page rendue par JavaScript demande la clé `waitFor`. Sans elle, un contenu arrivé dans la seconde qui suit la mesure donne un avertissement ; plus tard, il passe inaperçu.
 - **Les autres navigateurs** : la mesure se fait dans Chromium.
 - **L'accessibilité dans son ensemble** : ni les rôles, ni l'ordre de lecture, ni les textes alternatifs ne sont vérifiés.
 

@@ -19,6 +19,9 @@ export interface VisitOptions {
   stateWidths: readonly number[];
 }
 
+/** How long after its first measure a page is looked at again, for content that comes late (A-027). */
+const LATE_MS = 1000;
+
 /** How long `waitFor` waits for its selector. */
 const WAIT_FOR_MS = 10_000;
 
@@ -67,7 +70,13 @@ export async function atRest(tab: Page): Promise<void> {
   await tab.evaluate(settleAnimations);
 }
 
-export async function visit(options: VisitOptions, browserContext: BrowserContext, page: PageRef, width: number, scheme: Scheme, order: number): Promise<Observation> {
+/** What changes when a script renders late: the elements of the page (not its scripts and styles) and its width. */
+function content(): { elements: number; width: number } {
+  return { elements: document.querySelectorAll('body :not(script, style, link, meta, template, noscript)').length, width: document.documentElement.scrollWidth };
+}
+
+/** Measures a page at one width and in one scheme. `watchLate`: also reports content that comes after the measures. */
+export async function visit(options: VisitOptions, browserContext: BrowserContext, page: PageRef, width: number, scheme: Scheme, order: number, watchLate = false): Promise<Observation> {
   const { program, server } = options;
   const observation: Observation = { order, page, width, scheme };
   const tab = await browserContext.newPage();
@@ -75,6 +84,8 @@ export async function visit(options: VisitOptions, browserContext: BrowserContex
   try {
     const error = await open(tab, options, page);
     if (error) return { ...observation, error };
+    const start = performance.now();
+    const before = watchLate ? await tab.evaluate(content) : undefined;
     observation.probe = await tab.evaluate(probe, program.params);
     if (program.input.compiled) observation.loadsCss = await tab.evaluate(loadsVernis, program.input.config.out.split('/').at(-1)!);
 
@@ -88,6 +99,14 @@ export async function visit(options: VisitOptions, browserContext: BrowserContex
     observation.problems = [...problems];
     // Last: forcing a state changes the page.
     if (program.states.length > 0 && options.stateWidths.includes(width)) observation.states = await measureStates(tab, program);
+    if (before) {
+      await tab.waitForTimeout(Math.max(0, LATE_MS - (performance.now() - start)));
+      const after = await tab.evaluate(content);
+      if (after.elements !== before.elements || after.width !== before.width) {
+        const advice = program.input.config.waitFor === undefined ? 'set "waitFor" in the configuration' : 'choose a later "waitFor"';
+        observation.problems.push(`its content still changed after it was measured (${advice} to measure its final state)`);
+      }
+    }
   } catch (error) {
     observation.error = firstLine(error);
   } finally {

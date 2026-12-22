@@ -64,7 +64,8 @@ export async function runChecks(input: CheckInput): Promise<CheckResult> {
     const visits = combos.map(({ width, scheme }, index) => async () => {
       const browserContext = await browser!.newContext({ viewport: { width, height: config.viewportHeight }, colorScheme: scheme, deviceScaleFactor: 1 });
       try {
-        for (const [i, page] of pages.entries()) results.push(await visit(options, browserContext, page, width, scheme, index * pages.length + i));
+        // One visit per page waits for late content (A-027): spread over the combinations, these waits run in parallel.
+        for (const [i, page] of pages.entries()) results.push(await visit(options, browserContext, page, width, scheme, index * pages.length + i, i % combos.length === index));
       } finally {
         await browserContext.close();
       }
