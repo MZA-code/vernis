@@ -27,6 +27,10 @@ export interface FixLoopOptions {
   /** Also fix warnings (`--strict`). */
   strict: boolean;
   maxRounds?: number;
+  /** Receives every attempt as it ends, so that the caller still has them if the loop throws. */
+  attempts?: FixAttempt[];
+  /** Called with what undoes the trial in progress, then with undefined: for an interruption (Ctrl+C). */
+  onTrial?: (undo: (() => void) | undefined) => void;
 }
 
 /** Enough for a page written from scratch; a longer list deserves the eye of its author. */
@@ -38,7 +42,7 @@ const PLACEHOLDER = '<reason>';
 const BOM = '\uFEFF';
 
 export async function fixLoop(options: FixLoopOptions): Promise<{ attempts: FixAttempt[]; diagnostics: readonly Diagnostic[] }> {
-  const attempts: FixAttempt[] = [];
+  const { attempts = [], onTrial } = options;
   const undone = new Set<string>();
   let diagnostics = await options.evaluate();
   for (let round = 0; round < (options.maxRounds ?? MAX_FIX_ROUNDS); round++) {
@@ -46,17 +50,24 @@ export async function fixLoop(options: FixLoopOptions): Promise<{ attempts: FixA
     if (!next) break;
     const { diagnostic, fix } = next;
     const before = new Map([...new Set(fix.edits.map((e) => e.file))].sort(compareText).map((file) => [file, options.read(file)]));
-    for (const [file, text] of before) options.write(file, edited(text, fix, file));
-    const after = await options.evaluate();
-    const kept = better(diagnostics, after, options.strict);
-    const first = fix.edits[0]!;
-    attempts.push({ code: diagnostic.code, label: fix.label, file: first.file, line: first.range.start.line, kept });
-    if (kept) {
-      diagnostics = after;
-    } else {
+    const undo = (): void => {
       for (const [file, text] of before) options.write(file, text);
-      undone.add(key(diagnostic, fix));
+    };
+    const first = fix.edits[0]!;
+    const attempt: FixAttempt = { code: diagnostic.code, label: fix.label, file: first.file, line: first.range.start.line, kept: false };
+    onTrial?.(undo);
+    try {
+      for (const [file, text] of before) options.write(file, edited(text, fix, file));
+      const after = await options.evaluate();
+      attempt.kept = better(diagnostics, after, options.strict);
+      if (attempt.kept) diagnostics = after;
+    } finally {
+      // Also when the trial throws: a fix that nothing validated never stays (A-025).
+      attempts.push(attempt);
+      if (!attempt.kept) undo();
+      onTrial?.(undefined);
     }
+    if (!attempt.kept) undone.add(key(diagnostic, fix));
   }
   return { attempts, diagnostics };
 }

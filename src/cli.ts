@@ -177,7 +177,6 @@ function loadConfig(options: Options, io: CliIo): { config?: Config; dir: string
   return config ? { config, dir, diagnostics } : { dir, diagnostics };
 }
 
-/** Builds and writes the CSS and the map next to `out`; undefined result when nothing was written. */
 /** The brand color of the theme when no text was readable on it: what was asked, and what is used (D-073). */
 function adjustedAccent(theme: Theme): { accent?: { asked: string; used: string } } {
   const asked = theme.imported ? undefined : theme.params.accent;
@@ -185,6 +184,7 @@ function adjustedAccent(theme: Theme): { accent?: { asked: string; used: string 
   return asked && hexOf(asked) !== hexOf(used) ? { accent: { asked: hexOf(asked), used: hexOf(used) } } : {};
 }
 
+/** Builds and writes the CSS and the map next to `out`; no `extra` when nothing was written. */
 function buildAndWrite(config: Config, dir: string, options: Options): { result: BuildResult; extra?: Record<string, unknown> } {
   const result = build(config, { readFile: (path) => readText(join(dir, path)) }, { minify: options.minify ?? false });
   if (result.css === undefined || result.map === undefined) return { result };
@@ -215,6 +215,8 @@ function screenshotDir(options: Options, io: CliIo): { screenshots?: string } {
   return { screenshots };
 }
 
+const SIGNALS = ['SIGINT', 'SIGTERM'] as const;
+
 async function runCheck(options: Options, pages: string[] | undefined, io: CliIo): Promise<number> {
   const { config, dir, diagnostics } = loadConfig(options, io);
   if (!config) return report(diagnostics, options, io);
@@ -236,18 +238,33 @@ async function runCheck(options: Options, pages: string[] | undefined, io: CliIo
     return sortDiagnostics(last.diagnostics);
   };
   const fixes: FixAttempt[] = [];
+  // Ctrl+C during a trial: the sources get their text back before the process ends (A-025).
+  let undo: (() => void) | undefined;
+  const interrupted = (signal: NodeJS.Signals): void => {
+    try {
+      undo?.();
+    } finally {
+      process.exit(signal === 'SIGINT' ? 130 : 143);
+    }
+  };
   try {
     if (options.fix) {
-      const files = { read: (file: string) => readText(join(dir, file)) ?? '', write: (file: string, text: string) => writeText(join(dir, file), text), html: options.fixHtml ?? false, strict: options.strict ?? false };
+      // Before Chromium starts: Playwright also listens to these signals, and exits.
+      for (const signal of SIGNALS) process.on(signal, interrupted);
+      const files = { read: (file: string) => readText(join(dir, file)) ?? '', write: (file: string, text: string) => writeText(join(dir, file), text), html: options.fixHtml ?? false, strict: options.strict ?? false, attempts: fixes, onTrial: (u: typeof undo) => void (undo = u) };
       // The static rules first: they need no browser.
-      for (const render of [false, true]) fixes.push(...(await fixLoop({ ...files, evaluate: () => evaluate(render) })).attempts);
+      for (const render of [false, true]) await fixLoop({ ...files, evaluate: () => evaluate(render) });
       // The last round may have been undone: the report describes the files as they are.
       if (fixes.at(-1)?.kept === false) await evaluate(true);
     } else {
       await evaluate(true);
     }
+  } catch (error) {
+    // The fixes kept before the failure are in the files: the report lists them.
+    return report([failure(error, io)], options, io, options.fix ? { fixes } : {});
   } finally {
-    await browser?.close();
+    for (const signal of SIGNALS) process.off(signal, interrupted);
+    await browser?.close().catch(() => undefined);
   }
   const { diagnostics: all, checked } = last!;
   const summary = options.fix ? { ...last!.summary, fixes } : last!.summary;

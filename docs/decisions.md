@@ -93,6 +93,7 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - [D-073](#d-073--vocabulaire-dune-page-ordinaire-garantie-distinct-couleur-de-marque-seconde-skill-a-023) Vocabulaire d'une page ordinaire, garantie `distinct`, couleur de marque, seconde *skill* (A-023)
 - [D-074](#d-074--e2--un-troisième-bras-trois-briefs-a-022) E2 : un troisième bras, trois briefs (A-022)
 - [D-075](#d-075--la-souris-sort-toujours-de-la-page-avant-la-mesure-a-024) La souris sort toujours de la page avant la mesure (A-024)
+- [D-076](#d-076--check---fix-ne-laisse-jamais-un-essai-non-validé-a-025) `check --fix` ne laisse jamais un essai non validé (A-025)
 
 ---
 
@@ -691,3 +692,9 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - **Décision** : `atRest` déplace la souris hors de la page à chaque chargement, sans regarder d'abord si un élément est survolé. Le point 5 de [D-069](#d-069--le-vert-devient-fiable-audit-du-21-décembre-2026-a-001-à-a-007) est corrigé : le faux positif d'A-005 existe.
 - **Raison** : principe 11. Le contre-audit trouve un bouton en (0, 0) survolé dans 5 chargements sur 30, avec Chromium 158 ; Chromium peut appliquer le survol après la lecture de `:hover`. Avec Chromium 161 sous Windows, 0 sur 200 : la course ne s'y produit pas d'elle-même. Un test la simule, avec une première lecture périmée de `:hover` ; il échouait avant la correction. Un second fait 30 chargements d'un bouton en (0, 0).
 - **Docs touchés** : 03 §3.3 ; 08 §5.
+
+## D-076 — `check --fix` ne laisse jamais un essai non validé (A-025)
+- **Date** : 2026-12-22
+- **Décision** : si la vérification d'un essai lève une exception, ou si `SIGINT` ou `SIGTERM` arrive pendant l'essai, les fichiers retrouvent leur texte d'avant. Les corrections déjà validées restent, et le rapport d'échec les liste dans `summary.fixes`. Le code de sortie est 130 ou 143 après un signal.
+- **Raison** : D-071 promet qu'une correction n'est gardée que si elle aide ; un essai interrompu n'a rien prouvé. Annuler aussi les corrections validées ferait perdre du travail vérifié.
+- **Docs touchés** : 04 §6.

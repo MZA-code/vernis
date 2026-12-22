@@ -393,6 +393,7 @@ Options de `check` : `--fix`, `--fix-html`.
 - une correction qui contient `<reason>` n'est jamais appliquée : seul l'auteur connaît la raison ;
 - une correction n'est gardée que si le nombre d'erreurs **diminue** ; sinon les fichiers sont remis dans leur état et la correction n'est plus tentée. La boucle se termine donc toujours, et s'arrête au plus tard après 50 essais ;
 - seuls les fichiers `.vrn` du projet sont modifiés ; `--fix-html` ajoute les pages HTML ; rien n'est écrit hors du dossier de la configuration ;
+- si la vérification d'un essai échoue (navigateur arrêté, disque plein) ou est interrompue (Ctrl+C), les sources retrouvent leur texte d'avant l'essai ; les corrections déjà validées restent, et le rapport d'échec les liste ([D-076](decisions.md)). Le CSS compilé peut dater de l'essai jusqu'au prochain `build` ;
 - les avertissements ne sont corrigés qu'avec `--strict` ;
 - la boucle épuise d'abord les règles statiques, sans navigateur ; les fins de ligne et le BOM des fichiers sont conservés ;
 - `summary.fixes` liste chaque essai (code, libellé, fichier, ligne, gardé ou non), et le format texte une ligne `fixed …` ou `undone …`. Les diagnostics et le code de sortie décrivent les fichiers tels qu'ils sont laissés.

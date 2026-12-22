@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { build } from '../../src/build.js';
 import { DEFAULT_CONFIG } from '../../src/config.js';
-import { fixLoop } from '../../src/fix/loop.js';
+import { fixLoop, type FixAttempt } from '../../src/fix/loop.js';
 import { sortDiagnostics } from '../../src/report/report.js';
 import { diagnostic, type Diagnostic, type Fix } from '../../src/schema/diagnostics.js';
 
@@ -54,6 +54,54 @@ describe('fix loop (check --fix)', () => {
     const { text, attempts } = await fake('a.vrn', 'x', (t) => [diagnostic('VRN502', 'one', { fix: [insert('a.vrn', 'y')] }), ...(t.startsWith('y') ? [diagnostic('VRN503', 'two')] : [])]);
     expect(text).toBe('x');
     expect(attempts.map((a) => a.kept)).toEqual([false]);
+  });
+
+  it.each(['check', 'write'])('puts the files back when the %s of a trial throws (A-025)', async (failing) => {
+    const files = new Map([['a.vrn', 'x'], ['b.vrn', 'x']]);
+    const fix: Fix = { label: 'Both', edits: ['a.vrn', 'b.vrn'].flatMap((f) => insert(f, 'y').edits) };
+    let checks = 0;
+    let writes = 0;
+    const attempts: FixAttempt[] = [];
+    const loop = fixLoop({
+      evaluate: async () => {
+        if (++checks > 1) throw new Error('browser crashed');
+        return [diagnostic('VRN502', 'one', { fix: [fix] })];
+      },
+      read: (f) => files.get(f)!,
+      write: (f, t) => {
+        if (failing === 'write' && ++writes === 2) throw new Error('disk full');
+        files.set(f, t);
+      },
+      html: false,
+      strict: false,
+      attempts,
+    });
+    await expect(loop).rejects.toThrow(failing === 'write' ? 'disk full' : 'browser crashed');
+    expect([...files.values()]).toEqual(['x', 'x']);
+    expect(attempts.map((a) => a.kept)).toEqual([false]);
+  });
+
+  it('gives the caller a way to undo the trial in progress, for an interruption (A-025)', async () => {
+    const files = new Map([['a.vrn', 'x']]);
+    let undo: (() => void) | undefined;
+    const seen: string[] = [];
+    await fixLoop({
+      evaluate: async () => {
+        if (!files.get('a.vrn')!.startsWith('y')) return [diagnostic('VRN502', 'one', { fix: [insert('a.vrn', 'y')] })];
+        undo!();
+        seen.push(files.get('a.vrn')!);
+        files.set('a.vrn', 'yx');
+        return [];
+      },
+      read: (f) => files.get(f)!,
+      write: (f, t) => void files.set(f, t),
+      html: false,
+      strict: false,
+      onTrial: (u) => (undo = u),
+    });
+    expect(seen).toEqual(['x']);
+    // The fix is kept: nothing left to undo.
+    expect(undo).toBeUndefined();
   });
 
   it.each(['index.html', '../shared.vrn'])('does not change %s without being asked', async (file) => {
