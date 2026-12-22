@@ -28,7 +28,7 @@ npm run e1:audit --prefix experiments        # vernis audit des versions CSS et 
 - `e1-tokens/vernis/` : la version Vernis, c'est-à-dire `examples/landing` tel que E1 l'a mesuré (commit `8016b5c`), figé là parce que l'exemple a été corrigé ensuite ([D-064](../docs/decisions.md)). Compilé avec le Vernis actuel, son rendu suit les corrections du reset (liens, boutons).
 - `e1:count` compte les tokens avec l'endpoint de comptage de l'API Anthropic (gratuit, sans appel de modèle) : il lit la clé dans le fichier `.env` de la racine (`ANTHROPIC_API_KEY=…`, ignoré par git) et s'arrête sans elle.
 
-## E2 — Défauts (premier passage fait, second préparé, **payante**)
+## E2 — Défauts (premier passage fait, pilote du second fait, **payante**)
 
 Premier passage (19 décembre 2026) : le même brief, cinq fois en Tailwind et cinq fois en Vernis. Second passage ([D-074](../docs/decisions.md)) : trois bras (`tailwind`, `tailwind-audit`, `vernis`), trois briefs (`event`, `shop`, `settings`), trois exécutions, un dossier par modèle. Chaque exécution a son dossier, **hors du dépôt** (l'agent ne doit lire ni Vernis, ni les exemples, ni les autres exécutions ; voir « Isolement des exécutions » plus bas), avec :
 
@@ -53,7 +53,7 @@ Premier passage (19 décembre 2026) : le même brief, cinq fois en Tailwind et c
 Mesures :
 
 - **Violations** : erreurs de `vernis audit` sur la page livrée, en deux unités : diagnostics groupés (par sélecteur, ils dépendent du nommage des classes) et **occurrences** (élément × largeur × mode), l'unité de comparaison (doc 07, question 32).
-- **Itérations** : nombre d'appels à `check.mjs` (`vernis check` en Vernis ; compilation et captures en Tailwind). Les tours de l'agent viennent de `.exp/agent.json`.
+- **Itérations** : nombre d'appels à `check.mjs` (`vernis check` en Vernis ; compilation et captures en Tailwind ; captures aussi en Vernis depuis [D-081](../docs/decisions.md)). Les tours de l'agent viennent de `.exp/agent.json`.
 - Pour Vernis, `measure.mjs` note aussi les `relax` écrits et les lignes de `raw`.
 
 Vérifier la chaîne sans agent : `npm run e2:selftest --prefix experiments` (deux pages écrites à la main dans `e2-defects/samples/`, qui ne sont **pas** des résultats).

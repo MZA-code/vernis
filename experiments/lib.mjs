@@ -150,11 +150,11 @@ process.exitCode = audit.status ?? 1;
 /**
  * The `check.mjs` of a run: the agent's only feedback loop, which logs every call in
  * .exp/iterations.jsonl. It only names `../.tools` (relative), never the repository (R-021). `vernis`: `vernis check --format json` (exit code and diagnostic codes
- * logged). `tailwind`: Tailwind build and screenshots at 375 and 1440 px, light and dark.
+ * logged); with `screenshots`, it also takes them, as the other arms of E2 do (D-081). `tailwind`: Tailwind build and screenshots at 375 and 1440 px, light and dark.
  * `tailwind-audit`: the same, then `vernis audit --format json` on the page, with the built-in rules:
  * the verifier without the language (A-022).
  */
-export function checkScript(kind) {
+export function checkScript(kind, { screenshots = false } = {}) {
   const head = `// Feedback loop of this run (Vernis experiments). Every call is logged in ${RUN_DIR}/iterations.jsonl.
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, mkdirSync } from 'node:fs';
@@ -164,7 +164,7 @@ mkdirSync('${RUN_DIR}', { recursive: true });
 const log = (entry) => appendFileSync('${RUN_DIR}/iterations.jsonl', JSON.stringify(entry) + '\\n');
 `;
   if (kind === 'vernis') {
-    return `${head}const result = spawnSync(process.execPath, [fileURLToPath(new URL('../${TOOLS_DIR}/vernis/dist/cli.js', import.meta.url)), 'check', '--format', 'json', ...process.argv.slice(2)], { encoding: 'utf8' });
+    return `${head}const result = spawnSync(process.execPath, [fileURLToPath(new URL('../${TOOLS_DIR}/vernis/dist/cli.js', import.meta.url)), 'check', '--format', 'json', ${screenshots ? "'--screenshots', 'screenshots', " : ''}...process.argv.slice(2)], { encoding: 'utf8' });
 process.stdout.write(result.stdout);
 process.stderr.write(result.stderr);
 let report = {};

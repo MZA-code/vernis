@@ -127,7 +127,7 @@ vernis audit --pages "http://localhost:8000/" "http://localhost:8000/panier" --f
 ## 7. Déroulé type : une nouvelle fonctionnalité sur un gros site
 
 1. Le projet contient déjà `style/theme.vrn` (le `theme from` et la `policy`), maintenu par l'humain, et une configuration en `"mode": "integrate"`.
-2. L'agent charge les *skills* `vernis-authoring` et `vernis-integration` (2 591 et 902 tokens), puis lit `theme.vrn` : quelques centaines de tokens.
+2. L'agent charge les *skills* `vernis-authoring` et `vernis-integration` (2 571 et 902 tokens), puis lit `theme.vrn` : quelques centaines de tokens.
 3. Il écrit le composant de la fonctionnalité (`style/compare-table.vrn`, inclus par `use`) et le template qui l'utilise.
 4. Il lance `vernis check --pages <URL de la fonctionnalité> --format json`.
 5. Il corrige à partir des diagnostics, jusqu'au vert.

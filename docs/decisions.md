@@ -98,6 +98,7 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - [D-078](#d-078--un-contenu-qui-arrive-après-la-mesure-est-signalé-a-027) Un contenu qui arrive après la mesure est signalé (A-027)
 - [D-079](#d-079--les-éléments-du-programme-partent-sans-laspect-du-navigateur--selected-suit-aria-current) Les éléments du programme partent sans l'aspect du navigateur ; `selected` suit `aria-current`
 - [D-080](#d-080--un-argument-écrit-sans-son-mot-clé-est-reconnu) Un argument écrit sans son mot-clé est reconnu
+- [D-081](#d-081--tous-les-diagnostics-en-une-passe--bras-de-e2-alignés) Tous les diagnostics en une passe ; bras de E2 alignés
 
 ---
 
@@ -729,3 +730,9 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - **Décision** : quand un mot-clé inconnu et ses arguments forment des arguments valides d'un mot-clé du contexte, `VRN200` le dit (« It is an argument: write `text wrap anywhere` »), avec la correction si un seul mot-clé convient. Sinon, la recherche du mot le plus proche s'applique comme avant.
 - **Raison** : principe 6. Les trois agents Vernis du pilote ont écrit `wrap anywhere` seul, et le message proposait `raw`, l'échappatoire. La recherche passe par le schéma : aucune liste à tenir.
 - **Docs touchés** : 07 ; `tests/unit/vocabulary.test.ts`.
+
+## D-081 — Tous les diagnostics en une passe ; bras de E2 alignés
+- **Date** : 2026-12-22
+- **Décision** : la *skill* demande de relancer avec `--fix`, puis de traiter **tous** les diagnostics restants avant la vérification suivante, au lieu d'appliquer la première correction et de relancer. Dans E2, le bras Vernis reçoit la même consigne que le bras audité (corriger la page, relancer, regarder les captures), et `check.mjs` lui prend des captures.
+- **Raison** : une correction à la fois a coûté 14 itérations sur une page, et chaque itération relit toute la conversation. Le pilote comparait en partie nos consignes, pas les outils. La première correction du premier diagnostic reste ce que les tests en boucle fermée et `--fix` vérifient.
+- **Docs touchés** : `skill/vernis-authoring/SKILL.md` ; `experiments/e2-defects/` ; `experiences.md` ; 07 (question 49) ; `README.md` ; `CLAUDE.md`.

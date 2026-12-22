@@ -2,7 +2,7 @@
 
 <p align="center"><img src="vernis.webp" alt="Vernis : un agent IA écrit un fichier .vrn, le compilateur produit du CSS, le rendu est vérifié dans le navigateur et les erreurs reviennent à l'agent" width="800"></p>
 
-> **Nom de code provisoire.** Extension de fichier : `.vrn` · Commande : `vernis` · Statut : spécification v0.2, **prototype v0** (jalons J0 à J9) et expériences E1 à E3 faites ([résultats](docs/experiences.md)). Prototype de recherche : ni publié sur npm, ni stable.
+> **Nom de code provisoire.** Extension de fichier : `.vrn` · Commande : `vernis` · Statut : spécification v0.2, **prototype v0** (jalons J0 à J9), expériences E1 à E3 et pilote de comparaison avec un vérificateur seul ([résultats](docs/experiences.md)). Prototype de recherche : ni publié sur npm, ni stable.
 
 Vernis est un langage de style front **écrit par des agents IA et vérifié par une machine**, plutôt que relu ligne à ligne par un humain.
 
@@ -57,7 +57,7 @@ error VRN503 tap  button  main.vrn:4:3
   fix: Replace `pad x xs y 2xs` with `pad s` (about 44×44px)
 ```
 
-Avec `--format json`, le même rapport est structuré (code `VRNxxx`, position, mesure, correction applicable) : c'est la boucle qu'un agent répète jusqu'au vert.
+Avec `--format json`, le même rapport est structuré (code `VRNxxx`, position, mesure, correction applicable). L'agent lance `check --fix`, traite en une passe tout ce qui reste, et recommence jusqu'au vert.
 
 ## Deux usages visés
 
@@ -66,7 +66,7 @@ Avec `--format json`, le même rapport est structuré (code `VRNxxx`, position, 
 | Pour | petits sites générés par IA, prototypes, landing pages | nouvelles fonctionnalités sur des sites existants dotés d'un design system |
 | Thème | généré à partir de quelques paramètres (`hue`, `mood`, `density`…) | importé depuis les tokens existants (JSON DTCG, variables CSS) |
 | Règles | garanties par défaut | politiques du design system, non négociables |
-| CSS produit | autonome (avec reset) | isolé dans des `@layer`, sans reset, coexiste avec l'existant (seuls les `target` sont hors couche) |
+| CSS produit | autonome, avec un reset : un bouton, une liste ou un `fieldset` qui porte une classe Vernis part sans l'aspect du navigateur | isolé dans des `@layer`, sans reset, coexiste avec l'existant (seuls les `target` sont hors couche) |
 
 ## Installation
 
@@ -101,7 +101,7 @@ node dist/cli.js check --config examples/ds-integration/vernis.config.json     #
 
 ### Pour les agents
 
-La *skill* [`skill/vernis-authoring/SKILL.md`](skill/vernis-authoring/SKILL.md) (2 591 tokens mesurés avec le tokenizer de Claude Opus 5.5) donne à un agent le vocabulaire, les signatures et la boucle de travail. Sur un site existant ou un design system, il lit aussi [`skill/vernis-integration/SKILL.md`](skill/vernis-integration/SKILL.md) (902 tokens). Les deux sont générées depuis `src/schema/` (`npm run skill`), source unique des mots-clés et des codes de diagnostic.
+La *skill* [`skill/vernis-authoring/SKILL.md`](skill/vernis-authoring/SKILL.md) (2 571 tokens mesurés avec le tokenizer de Claude Opus 5.5) donne à un agent le vocabulaire, les signatures et la boucle de travail. Sur un site existant ou un design system, il lit aussi [`skill/vernis-integration/SKILL.md`](skill/vernis-integration/SKILL.md) (902 tokens). Les deux sont générées depuis `src/schema/` (`npm run skill`), source unique des mots-clés et des codes de diagnostic.
 
 ## Garanties vérifiées en v0
 
@@ -145,7 +145,7 @@ Détails, protocoles et limites : [`docs/experiences.md`](docs/experiences.md).
 | dont la part style seule | 2 775 | 2 607 | **1 495** | −46 % et −43 % |
 | *Skill*, lue une fois par session | — | — | 2 543 | coût fixe |
 
-La *skill* est comptée dans sa version du jour de la mesure (20 décembre 2026) ; elle en fait 2 591 aujourd'hui, ce qui ne change les écarts ci-dessous que d'un point environ.
+La *skill* est comptée dans sa version du jour de la mesure (20 décembre 2026) ; elle en fait 2 571 aujourd'hui, ce qui ne change les écarts ci-dessous que d'un point environ.
 
 **Une session de plusieurs pages de cette taille**, *skill* comprise (lue une fois) :
 
@@ -173,6 +173,15 @@ La *skill* est comptée dans sa version du jour de la mesure (20 décembre 2026)
 ### Fiabilité et design system
 
 - **E2 (défauts)** : les pages Vernis sont livrées sans défaut mesuré, hors une exception déclarée ; les pages Tailwind ont 8 violations chacune. Mais tout l'écart vient des cibles tactiles sous 44 px et de débordements invisibles : au seuil WCAG AA, aucune page Tailwind n'a de défaut visible.
+- **Pilote du second passage de E2** (22 décembre 2026) : trois pages, une session de Claude Opus 5.5 par case. Un troisième bras donne à l'agent Tailwind le vérificateur de Vernis (`vernis audit`), sans le langage.
+
+  | Total sur 3 pages | Tailwind | Tailwind + `vernis audit` | Vernis |
+  |---|---:|---:|---:|
+  | Violations livrées | 53 | 3 | 5 |
+  | dont ni acceptées ni déclarées | 53 | **0** | **0** |
+  | Coût des sessions | 2,52 $ | **2,31 $** | 2,71 $ |
+
+  Le vérificateur suffit à supprimer les défauts mesurés. Face à Tailwind + `vernis audit`, le langage ne réduit le coût que sur la page simple (0,39 $ contre 0,73 $) ; sur les deux pages denses, il l'augmente de 45 à 48 %. Deux biais jouent contre Vernis : son agent devait corriger un diagnostic à la fois et ne recevait pas de captures. Ils sont corrigés, comme une partie des défauts d'affichage trouvés, mais **aucune session n'a été refaite depuis**.
 - **E3 (design system)** : trois fonctionnalités sur trois livrées dans la `policy`, sans CSS brut, sans toucher au design system ni aux pages existantes.
 
 ## Développement
@@ -226,8 +235,9 @@ La documentation est en français ; le code, les messages et la *skill* sont en 
 
 ## Limites connues
 
-- Prototype v0 : le vocabulaire ne couvre pas encore les tableaux eux-mêmes (`border-collapse`, `vertical-align` : CSS brut `raw` nécessaire, [question 38](docs/07-questions-ouvertes.md)).
-- **Le gain vient peut-être surtout du vérificateur.** Dans un pilote de 9 sessions, un agent en Tailwind qui dispose de `vernis audit` livre aussi peu de défauts mesurés qu'un agent Vernis, pour moins cher sur les deux pages denses ; Vernis n'est moins cher que sur la page simple. Une seule session par cas : c'est une indication, pas une preuve ([`docs/experiences.md`](docs/experiences.md)).
+- **Le vocabulaire est court pour un écran dense** : 37 lignes de CSS brut (`raw`) dans l'écran de réglages du pilote, surtout `flex`, `min-width: 0` et `white-space: nowrap`. L'alignement vertical des cellules d'un tableau en demande aussi ([question 38](docs/07-questions-ouvertes.md)).
+- **Le gain vient peut-être surtout du vérificateur.** Le pilote ci-dessus va dans ce sens, mais avec une seule session par case : c'est une indication, pas une preuve ([`docs/experiences.md`](docs/experiences.md)).
+- **Les pages Vernis du pilote sont plus sobres que celles en Tailwind**, à l'œil, et `check` ne mesure pas cela.
 - L'anneau de focus n'a pas été testé dans Firefox ([question 48](docs/07-questions-ouvertes.md)).
 - Les constats de la [revue du prototype](docs/retour-revue-v0.md) sont tous traités.
 

@@ -63,6 +63,6 @@ Le développement se fait aussi sous Windows : accepte les CRLF en entrée, écr
 
 ## Boucle de travail sur les exemples
 
-Écris le `.vrn`, lance `vernis check --format json`, applique la première correction proposée, recommence jusqu'au vert.
+Écris le `.vrn`, lance `vernis check --format json --fix`, traite tous les diagnostics restants, recommence jusqu'au vert, puis regarde les captures (`--screenshots`).
 
 C'est exactement la boucle que Vernis doit rendre fluide pour tous les agents. Si elle est pénible pour toi (message obscur, correction inapplicable, diagnostic mal localisé), c'est un défaut de Vernis : note-le dans `docs/decisions.md` et corrige l'outil.

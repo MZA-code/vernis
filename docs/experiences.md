@@ -2,7 +2,7 @@
 
 Résultats des expériences du doc 06 §8, remplis au jalon J9. Noter honnêtement, y compris si une hypothèse est invalidée. Les sources et scripts sont dans `experiments/`, et la marche à suivre dans [`experiments/README.md`](../experiments/README.md).
 
-**État au 20 décembre 2026** : E1, E2 et E3 faites ; E1 remesurée le 20 décembre avec l'endpoint de comptage de tokens ([D-066](decisions.md)). E2 et E3 lancent des agents, donc consomment de l'API : elles ont été lancées avec l'accord de l'humain (CLAUDE.md, [D-036](decisions.md)).
+**État au 22 décembre 2026** : E1, E2 et E3 faites, plus un pilote de 9 sessions pour le second passage de E2 ; E1 remesurée le 20 décembre avec l'endpoint de comptage de tokens ([D-066](decisions.md)). E2 et E3 lancent des agents, donc consomment de l'API : elles ont été lancées avec l'accord de l'humain (CLAUDE.md, [D-036](decisions.md)).
 
 ## E1 — Tokens (H1 : économie)
 
@@ -133,14 +133,17 @@ Claude Opus 5.5, Claude Code 2.1.355, sessions lancées l'une après l'autre, 7,
 - **Le vérificateur suffit à supprimer les défauts mesurés.** Hors exceptions acceptées, les deux bras qui ont une mesure livrent 0 violation. Selon la lecture écrite d'avance, cela penche vers « la valeur est surtout dans le vérificateur ». Une seule exécution par case : c'est une indication, pas une preuve.
 - **Le langage n'est avantageux que sur la page simple.** Vernis coûte 47 % de moins que `tailwind-audit` sur `event`, mais 45 à 48 % de plus sur `shop` et `settings`. Ses agents écrivent pourtant moins (55 000 tokens produits contre 64 000) : c'est le nombre de tours qui coûte.
 - **Une part de ces tours vient de notre consigne.** `tech/vernis.md` et la *skill* disent de corriger le premier diagnostic, puis de relancer ; le bras audité reçoit « corrige la page ». Dans `shop`, neuf cibles tactiles ont été corrigées une par une. `--fix`, mentionné dans la consigne, n'a **jamais** été utilisé. La comparaison du coût est donc biaisée contre Vernis.
+- **Le bras Vernis n'avait pas de captures.** Les deux bras Tailwind en recevaient à chaque itération, avec la consigne de les regarder ; `check.mjs` n'en prenait pas pour Vernis. La comparaison du rendu est donc biaisée elle aussi.
 - **Le vocabulaire reste court pour un écran dense** : 37 lignes de `raw` dans `settings`, 11 dans `shop`, 0 dans `event`. Surtout `flex`, `min-width: 0`, `min-height` et `white-space: nowrap`.
 - **Les pages Vernis sont plus pauvres et ont des défauts visibles que `check` ne voit pas** (jugement sur captures, 1 280 px, clair ; fait par l'agent qui développe Vernis, pas en aveugle) :
   - styles du navigateur laissés par le reset : cadre des `fieldset`, retrait des `dd` et des `ul`, italique de `address` ;
   - page courante sans mise en valeur : l'agent écrit `state selected` et `aria-current="page"`, que `selected` ne reconnaît pas ;
   - lien d'évitement toujours affiché ; tableau qui n'occupe pas la largeur ; illustrations plus sommaires.
-- **Messages à améliorer** : deux agents sur trois ont écrit `wrap anywhere` comme un mot-clé, et `VRN200` leur a répondu « Did you mean `raw`? ».
-- **Protocole** : aucune lecture hors des dossiers constatée dans la transcription vérifiée (`vernis-1`) ; les commandes hors liste ont été refusées. `--max-turns 40` n'a pas arrêté deux sessions à 48 tours, à comprendre avant la suite. Le lanceur prenait `vernis-runs` pour le dépôt `vernis` au moment de sauter une exécution déjà faite : corrigé.
+- **Messages à améliorer** : les trois agents Vernis ont écrit `wrap anywhere` comme un mot-clé, et `VRN200` leur a répondu « Did you mean `raw`? ».
+- **Protocole** : aucune lecture hors des dossiers constatée dans la transcription vérifiée (`vernis-1`) ; les commandes hors liste ont été refusées. la colonne « Tours » reprend `num_turns` de Claude Code, qui compte les **appels d'outils** : les deux sessions à 48 ont fait 29 et 22 réponses, sous la limite de `--max-turns 40`. Le lanceur prenait `vernis-runs` pour le dépôt `vernis` au moment de sauter une exécution déjà faite : corrigé.
 - **Avant la série complète** : aligner les consignes des deux bras mesurés, corriger les défauts ci-dessus, puis refaire les trois sessions Vernis. Lancer les 18 autres maintenant mesurerait surtout ces défauts, déjà connus.
+
+**Corrigé depuis, le 22 décembre 2026, sans relancer d'agent** : reset et page courante ([D-079](decisions.md)), message pour un argument sans mot-clé ([D-080](decisions.md)), consignes et captures du bras Vernis alignées sur le bras audité ([D-081](decisions.md)). Restent le lien d'évitement toujours affiché et le tableau qui n'occupe pas la largeur : ils viennent de ce que l'agent a écrit. Les trois pages Vernis du pilote, recompilées avec le nouveau reset, passent toujours `check`. Les chiffres ci-dessus datent d'avant ces corrections. Les trois sessions Vernis sont à refaire, avec l'accord de l'humain.
 
 ## E3 — Design system (H3 : intégration)
 

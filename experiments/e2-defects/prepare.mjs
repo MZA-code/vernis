@@ -28,7 +28,7 @@ export function prepareRun(dir, tech, run, brief = 'event') {
   if (existsSync(join(dir, RUN_DIR, 'run.json'))) throw new Error(`${slash(dir)} is already prepared`);
   prepareTools(dirname(dir), { tailwind: usesTailwind(tech) });
   write(join(dir, 'PROMPT.md'), `${read(join(here, BRIEFS[brief]))}\n${read(join(here, 'tech', `${tech}.md`))}`);
-  write(join(dir, 'check.mjs'), checkScript(tech));
+  write(join(dir, 'check.mjs'), checkScript(tech, { screenshots: true }));
   if (usesTailwind(tech)) {
     write(join(dir, 'input.css'), '@import "tailwindcss";\n');
     linkNodeModules(dir);
