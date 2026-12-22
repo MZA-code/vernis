@@ -97,6 +97,7 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - [D-077](#d-077--attribut-class-sans-guillemets-et-anneau-de-focus-en-variable-a-026-a-028) Attribut `class` sans guillemets et anneau de focus en variable (A-026, A-028)
 - [D-078](#d-078--un-contenu-qui-arrive-après-la-mesure-est-signalé-a-027) Un contenu qui arrive après la mesure est signalé (A-027)
 - [D-079](#d-079--les-éléments-du-programme-partent-sans-laspect-du-navigateur--selected-suit-aria-current) Les éléments du programme partent sans l'aspect du navigateur ; `selected` suit `aria-current`
+- [D-080](#d-080--un-argument-écrit-sans-son-mot-clé-est-reconnu) Un argument écrit sans son mot-clé est reconnu
 
 ---
 
@@ -722,3 +723,9 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - **Décision** : en mode création, le reset retire l'aspect du navigateur aux `ul`, `ol`, `dd`, `fieldset`, `legend`, `address` et `table` qui portent une classe du programme (puces, retraits, cadre, italique, espace entre cellules). Sans classe, ils le gardent. `state selected` s'applique aussi à `[aria-current]`, sauf `aria-current="false"`, dans les deux modes.
 - **Raison** : le pilote de E2 a livré des pages « vertes » avec des cadres de `fieldset`, des listes décalées de 40 px et une page courante sans mise en valeur. Même règle que pour les liens et les boutons (D-060, D-063) : une classe désigne un composant, son absence du texte courant. `bullets none` reste utile sur un `target` et en intégration, sans reset. `aria-current` est l'attribut correct d'un lien de navigation ; `aria-selected` vaut pour les onglets et les options.
 - **Docs touchés** : 02 §6 ; 04 §3.1 et §3.3 ; 07 (questions 50 et 51) ; instantanés ; `tests/render/reset.test.ts`.
+
+## D-080 — Un argument écrit sans son mot-clé est reconnu
+- **Date** : 2026-12-22
+- **Décision** : quand un mot-clé inconnu et ses arguments forment des arguments valides d'un mot-clé du contexte, `VRN200` le dit (« It is an argument: write `text wrap anywhere` »), avec la correction si un seul mot-clé convient. Sinon, la recherche du mot le plus proche s'applique comme avant.
+- **Raison** : principe 6. Les trois agents Vernis du pilote ont écrit `wrap anywhere` seul, et le message proposait `raw`, l'échappatoire. La recherche passe par le schéma : aucune liste à tenir.
+- **Docs touchés** : 07 ; `tests/unit/vocabulary.test.ts`.

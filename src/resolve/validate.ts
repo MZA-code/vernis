@@ -266,8 +266,19 @@ class Validator {
       this.report('VRN209', `\`${decl.keyword}\` is not allowed in ${CONTEXT_NAMES[context]}.${where}`, decl.keywordSpan);
       return;
     }
+    const unknown = `Unknown keyword \`${decl.keyword}\` in ${CONTEXT_NAMES[context]}.`;
+    // `wrap anywhere` alone: arguments whose keyword is missing (D-080).
+    const word: TokenArg = { kind: 'IDENT', text: decl.keyword, span: decl.keywordSpan };
+    const takers = keywordsIn(context).filter((keyword) => matchArgs({ ...decl, keyword, args: [word, ...decl.args] }, context));
+    if (takers.length > 0 && decl.args.every((a) => a.kind !== 'BLOCK')) {
+      const text = [word, ...(decl.args as TokenArg[])].map((a) => a.text).join(' ');
+      const forms = takers.map((keyword) => `\`${keyword} ${text}\``);
+      const fix = takers.length === 1 ? [replaceFix(`Replace with ${forms[0]}`, decl.span, `${takers[0]} ${text}`)] : [];
+      this.report('VRN200', `${unknown} It is an argument: write ${forms.join(' or ')}.`, decl.keywordSpan, fix);
+      return;
+    }
     const candidates = [...keywordsIn(context), ...[...(ALLOWED_ITEMS[context] ?? [])]];
-    this.invalidWord(decl.keyword, decl.keywordSpan, candidates, `Unknown keyword \`${decl.keyword}\` in ${CONTEXT_NAMES[context]}.`, 'VRN200');
+    this.invalidWord(decl.keyword, decl.keywordSpan, candidates, unknown, 'VRN200');
   }
 }
 

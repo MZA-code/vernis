@@ -3,6 +3,7 @@ import { parse, wcagContrast } from 'culori';
 import { describe, expect, it } from 'vitest';
 import { build } from '../../src/build.js';
 import { DEFAULT_CONFIG } from '../../src/config.js';
+import { applyEdits } from '../../src/fix/apply.js';
 import { css, hexColor, hexOf } from '../../src/theme/color.js';
 import { generateTheme, matrixFailures } from '../../src/theme/generate.js';
 import { DEFAULT_THEME } from '../../src/theme/params.js';
@@ -26,6 +27,26 @@ describe('vocabulary of A-023', () => {
     ['bullets none; pad x s', 'list-style: none; padding-inline: var(--v-space-s);'],
     ['pad y s; bullets none', 'padding-block: var(--v-space-s); list-style: none; padding-inline-start: 0;'],
   ])('compiles `%s`', (source, expected) => expect(ruleOf(`box { ${source} }`)).toBe(expected));
+
+  it.each([
+    ['text s; wrap anywhere', 'text wrap anywhere', 'text s; text wrap anywhere'],
+    ['muted', 'text muted', 'text muted'],
+    ['anchored x', undefined, undefined],
+  ])('finds the keyword that takes `%s` as arguments (D-080)', (body, suggestion, fixed) => {
+    const [d, ...rest] = run(`box { ${body} }`).diagnostics;
+    expect([d!.code, rest.length]).toEqual(['VRN200', 0]);
+    if (suggestion === undefined) return expect(d!.message).not.toContain('argument');
+    expect(d!.message).toContain(`\`${suggestion}\``);
+    expect(applyEdits(`box { ${body} }`, d!.fix[0]!.edits)).toBe(`box { ${fixed} }`);
+    expect(run(`box { ${fixed} }`).diagnostics).toEqual([]);
+  });
+
+  it('names every keyword when several take these arguments, without choosing (D-080)', () => {
+    const [d] = run('box { gap m }').diagnostics;
+    expect(d!.message).toContain('`stack gap m`');
+    expect(d!.message).toContain('`row gap m`');
+    expect(d!.fix).toEqual([]);
+  });
 
   it.each(['theme { accent red }', 'theme { accent #12345678 }'])('refuses `%s`', (source) => {
     expect(run(`${source}\nbox { pad m }`).diagnostics.map((d) => d.code)).toEqual(['VRN300']);
