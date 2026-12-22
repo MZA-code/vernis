@@ -1,0 +1,9 @@
+{"tool":"vernis check","exit":2,"errors":4,"warnings":0,"codes":["VRN200","VRN200","VRN200","VRN200"]}
+{"tool":"vernis check","exit":1,"errors":8,"warnings":3,"codes":["VRN503","VRN503","VRN503","VRN503","VRN503","VRN503","VRN503","VRN503","VRN501","VRN501","VRN406"]}
+{"tool":"vernis check","exit":1,"errors":1,"warnings":3,"codes":["VRN503","VRN501","VRN501","VRN406"]}
+{"tool":"vernis check","exit":1,"errors":2,"warnings":7,"codes":["VRN503","VRN503","VRN501","VRN501","VRN406","VRN406","VRN406","VRN406","VRN406"]}
+{"tool":"vernis check","exit":0,"errors":0,"warnings":7,"codes":["VRN501","VRN501","VRN406","VRN406","VRN406","VRN406","VRN406"]}
+{"tool":"vernis check","exit":2,"errors":1,"warnings":0,"codes":["VRN209"]}
+{"tool":"vernis check","exit":1,"errors":1,"warnings":11,"codes":["VRN503","VRN501","VRN501","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406"]}
+{"tool":"vernis check","exit":0,"errors":0,"warnings":11,"codes":["VRN501","VRN501","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406"]}
+{"tool":"vernis check","exit":0,"errors":0,"warnings":11,"codes":["VRN501","VRN501","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406"]}

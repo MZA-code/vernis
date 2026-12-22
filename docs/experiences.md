@@ -2,7 +2,7 @@
 
 Résultats des expériences du doc 06 §8, remplis au jalon J9. Noter honnêtement, y compris si une hypothèse est invalidée. Les sources et scripts sont dans `experiments/`, et la marche à suivre dans [`experiments/README.md`](../experiments/README.md).
 
-**État au 22 décembre 2026** : E1, E2 et E3 faites, plus un pilote de 9 sessions pour le second passage de E2 ; E1 remesurée le 20 décembre avec l'endpoint de comptage de tokens ([D-066](decisions.md)). E2 et E3 lancent des agents, donc consomment de l'API : elles ont été lancées avec l'accord de l'humain (CLAUDE.md, [D-036](decisions.md)).
+**État au 22 décembre 2026** : E1, E2 et E3 faites, plus un pilote de 9 sessions pour le second passage de E2, dont les 3 sessions Vernis ont été refaites ; E1 remesurée le 20 décembre avec l'endpoint de comptage de tokens ([D-066](decisions.md)). E2 et E3 lancent des agents, donc consomment de l'API : elles ont été lancées avec l'accord de l'humain (CLAUDE.md, [D-036](decisions.md)).
 
 ## E1 — Tokens (H1 : économie)
 
@@ -143,7 +143,26 @@ Claude Opus 5.5, Claude Code 2.1.355, sessions lancées l'une après l'autre, 7,
 - **Protocole** : aucune lecture hors des dossiers constatée dans la transcription vérifiée (`vernis-1`) ; les commandes hors liste ont été refusées. la colonne « Tours » reprend `num_turns` de Claude Code, qui compte les **appels d'outils** : les deux sessions à 48 ont fait 29 et 22 réponses, sous la limite de `--max-turns 40`. Le lanceur prenait `vernis-runs` pour le dépôt `vernis` au moment de sauter une exécution déjà faite : corrigé.
 - **Avant la série complète** : aligner les consignes des deux bras mesurés, corriger les défauts ci-dessus, puis refaire les trois sessions Vernis. Lancer les 18 autres maintenant mesurerait surtout ces défauts, déjà connus.
 
-**Corrigé depuis, le 22 décembre 2026, sans relancer d'agent** : reset et page courante ([D-079](decisions.md)), message pour un argument sans mot-clé ([D-080](decisions.md)), consignes et captures du bras Vernis alignées sur le bras audité ([D-081](decisions.md)). Restent le lien d'évitement toujours affiché et le tableau qui n'occupe pas la largeur : ils viennent de ce que l'agent a écrit. Les trois pages Vernis du pilote, recompilées avec le nouveau reset, passent toujours `check`. Les chiffres ci-dessus datent d'avant ces corrections. Les trois sessions Vernis sont à refaire, avec l'accord de l'humain.
+**Corrigé depuis, le 22 décembre 2026, sans relancer d'agent** : reset et page courante ([D-079](decisions.md)), message pour un argument sans mot-clé ([D-080](decisions.md)), consignes et captures du bras Vernis alignées sur le bras audité ([D-081](decisions.md)). Restent le lien d'évitement toujours affiché et le tableau qui n'occupe pas la largeur : ils viennent de ce que l'agent a écrit. Les trois pages Vernis du pilote, recompilées avec le nouveau reset, passent toujours `check`. Les chiffres ci-dessus datent d'avant ces corrections. Les trois sessions Vernis ont été refaites ensuite (ci-dessous).
+
+#### Les trois sessions Vernis refaites, le 22 décembre 2026
+
+Avec l'accord de l'humain : même modèle, même version de Claude Code, mêmes briefs, une session par brief, 2,84 $. Résultats : `experiments/e2-defects/results-pilot-2.json` ; sources livrées : `experiments/e2-defects/runs-pilot-2/`. Les deux bras Tailwind n'ont pas été refaits.
+
+| Brief | Coût avant | Coût après | `tailwind-audit` | Itérations | Tours | Lignes de `raw` | Violations livrées |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `event` | 0,39 $ | 0,55 $ | 0,73 $ | 3 → 4 | 15 → 27 | 0 → 0 | 1 → 1 |
+| `shop` | 1,12 $ | 1,08 $ | 0,77 $ | 14 → 9 | 48 → 59 | 11 → 9 | 1 → 1 |
+| `settings` | 1,20 $ | 1,21 $ | 0,81 $ | 8 → 7 | 48 → 55 | 37 → 0 | 3 → 3 |
+| **Total** | 2,71 $ | **2,84 $** | **2,31 $** | 25 → 20 | 111 → 141 | 48 → 9 | 5 → 5 |
+
+- **Le surcoût de Vernis ne venait pas surtout de notre consigne**, contrairement à ce que le pilote laissait supposer. Les itérations baissent de 25 à 20, mais le coût ne baisse pas : les agents regardent maintenant leurs captures (12 lues, contre 0) et retouchent la page ensuite. Vernis reste 23 % plus cher que `tailwind-audit` : 25 % de moins sur `event`, 40 et 49 % de plus sur `shop` et `settings`.
+- **Violations** : 5, toutes des conteneurs défilants (`scroll x`) ou une case à cocher en `relax`. Aucun défaut non déclaré, comme avant.
+- **Le rendu s'est amélioré** (même jugement sur captures, pas en aveugle) : page et onglet courants mis en valeur, tableaux en pleine largeur, plus de cadres ni de listes décalées, plus de lien d'évitement affiché, illustrations plus soignées. Une part vient du reset, une part des captures. Les pages restent plus sobres que celles de `tailwind-audit` ; dans `settings`, la liste en erreur n'a pas de bordure rouge et le bouton de suppression est noir.
+- **`--fix` sert quand la consigne le met en avant** : utilisé dans deux sessions sur trois, il a fait passer `shop` de 8 erreurs à 1 et `event` de 3 à 0.
+- **Presque toutes les erreurs du premier rendu sont des cibles tactiles** : 19 sur 20 dans ces trois sessions, 31 sur 37 avec celles du pilote. L'agent écrit `interactive`, puis découvre au rendu que l'élément est trop petit. Vernis mesure ce qu'il pourrait garantir par construction (doc 07, question 55).
+- **`wrap anywhere` seul : trois agents sur trois, encore.** Le nouveau message les a corrigés du premier coup, mais la signature de la *skill* induit la même erreur à chaque fois (question 56).
+- **Limite** : une session par case. Entre deux passages, `event` varie de 0,16 $ : un écart de cet ordre ne dit rien.
 
 ## E3 — Design system (H3 : intégration)
 

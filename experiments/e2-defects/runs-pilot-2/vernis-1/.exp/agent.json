@@ -1,0 +1,127 @@
+{
+  "duration_api_ms": 96823,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.5493338,
+  "usage": {
+    "input_tokens": 30,
+    "cache_creation_input_tokens": 31333,
+    "cache_read_input_tokens": 308949,
+    "output_tokens": 11838,
+    "output_tokens_details": {
+      "thinking_tokens": 860
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 31333,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 178,
+        "cache_read_input_tokens": 34017,
+        "cache_creation_input_tokens": 4519,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4519
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 30,
+      "outputTokens": 11838,
+      "cacheReadInputTokens": 308949,
+      "cacheCreationInputTokens": 31333,
+      "webSearchRequests": 0,
+      "costUSD": 0.5493338,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 860,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 31333,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01QKXbfFbxqMesCZ9ePtEGuj",
+      "tool_input": {
+        "command": "cd \"<runs>/vernis-1\"; ls -la; cat vernis.config.json; ls -R .claude style 2>/dev/null; cat .claude/skills/vernis-authoring/SKILL.md"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_013C6jcjdNmMTXPrzhR4LufJ",
+      "tool_input": {
+        "command": "cd \"<runs>/vernis-1\" && python - <<'EOF'\np='style/main.vrn'; s=open(p,encoding='utf-8').read()\ns=s.replace(\"part gps { text s muted; wrap anywhere }\",\"part gps { text s muted wrap anywhere }\")\ns=s.replace(\"\"\"  part form { switch at 32rem gap s }\n  part field { stack gap 2xs; width fill }\"\"\",\"\"\"  part form { stack gap 2xs }\n  part controls { switch at 28rem gap s }\"\"\")\ns=s.replace(\"  part submit { align end }\\n\",\"\")\nopen(p,'w',encoding='utf-8').write(s)\np='index.html'; s=open(p,encoding='utf-8').read()\nold=s[s.index('            <div class=\"v-newsletter__field\">'):s.index('          </form>')]\nnew='''            <label class=\"v-newsletter__label\" for=\"email\">Email address</label>\n            <div class=\"v-newsletter__controls\">\n              <input class=\"v-newsletter__input\" id=\"email\" name=\"email\" type=\"email\" autocomplete=\"email\" required aria-describedby=\"email-hint\">\n              <button class=\"v-button\" type=\"submit\">Subscribe</button>\n            </div>\n            <p id=\"email-hint\" class=\"v-newsletter__hint\">One email per month, unsubscribe anytime.</p>\n'''\ns=s.replace(old,new)\nopen(p,'w',encoding='utf-8').write(s)\nEOF\nnode check.mjs",
+        "timeout": 300000
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 27,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "DONE",
+  "ttft_ms": 1515,
+  "type": "result",
+  "duration_ms": 112475,
+  "tool_calls": {
+    "refused": {
+      "read_only": 1,
+      "sent": 0,
+      "may_change": 1
+    },
+    "not_refused": {
+      "read_only": 9,
+      "sent": 0,
+      "may_change": 12
+    }
+  },
+  "ttft_stream_ms": 1021,
+  "time_to_request_ms": 225,
+  "first_content_frame_ms": 1021,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

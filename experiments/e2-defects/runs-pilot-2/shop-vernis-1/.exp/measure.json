@@ -1,0 +1,48 @@
+{
+  "brief": "shop",
+  "tech": "vernis",
+  "run": 1,
+  "delivered": true,
+  "build": {
+    "exit": 0,
+    "errors": 0,
+    "codes": []
+  },
+  "relax": 0,
+  "rawLines": 9,
+  "audit": {
+    "exit": 1,
+    "rules": "built-in",
+    "violations": 1,
+    "occurrences": 4,
+    "warnings": 8,
+    "byRule": {
+      "fits": 1
+    },
+    "diagnostics": [
+      {
+        "code": "VRN502",
+        "rule": "fits",
+        "selector": "#inhalt > section.v-section > div.v-tablewrap",
+        "measured": "335px overflow",
+        "expected": "no overflow",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375
+        ]
+      }
+    ]
+  },
+  "iterations": 9,
+  "lastCheckExit": 0,
+  "agent": {
+    "turns": 59,
+    "costUsd": 1.0799528,
+    "durationMs": 204879,
+    "isError": false
+  }
+}

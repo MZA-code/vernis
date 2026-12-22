@@ -1,0 +1,266 @@
+# Quayside Cloud — account settings
+theme { hue 205; mood cool; contrast AA; density compact; radius soft; scheme auto }
+
+defaults { ensures { focus-visible } }
+
+page { surface base; text m }
+
+# Inline SVG icons: a fixed size, so the reset's max-inline-size never collapses them in flex rows.
+icon {
+  width 1.25rem
+  min 1.25rem
+  variant s { width 1rem; min 1rem }
+}
+
+# ---------- Top bar ----------
+topbar {
+  row gap s align center justify between
+  pad x m y 2xs
+  surface raised
+  border subtle bottom
+  part start { row gap 2xs align center wrap; min 0px }
+  part end { row gap 2xs align center }
+  part brand { row gap xs align center; pad y m; text m strong; width fit }
+  part logo { text accent }
+}
+
+switcher {
+  row gap 2xs align center
+  pad x s y m
+  radius s
+  surface none
+  border subtle
+  text s medium font mono
+  min 0px
+  interactive
+  part label { truncate }
+  part icon { text muted }
+  state hover { surface sunken }
+}
+
+iconbutton {
+  row align center justify center
+  pad m
+  radius full
+  surface none
+  text muted
+  interactive
+  part dot { text danger }
+  state hover { surface sunken; text fg }
+  state disabled { text muted }
+}
+
+avatar {
+  row align center justify center
+  pad xs
+  radius full
+  surface accent
+  text s strong
+  width fit
+  variant soft { surface sunken; text fg }
+}
+
+# ---------- Layout ----------
+shell {
+  switch at 52rem gap l
+  pad m
+  center max 90rem pad m
+}
+
+sidenav {
+  stack gap 3xs
+  max 15rem
+}
+
+navlink {
+  row gap s align center
+  pad x s y m
+  radius s
+  text s medium muted
+  interactive
+  state hover { surface sunken; text fg }
+  state selected { surface sunken; text strong accent }
+}
+
+main {
+  stack gap l
+  min 0px
+  part title { text 2xl strong font display }
+}
+
+tabs {
+  row gap 2xs
+  border subtle bottom
+  scroll x
+}
+
+tab {
+  row align center
+  pad x m y m
+  text s medium muted
+  surface none
+  border none
+  interactive
+  state hover { text fg }
+  state selected { text strong accent; border strong bottom }
+}
+
+# ---------- Panels ----------
+panel {
+  stack gap m
+  pad l
+  surface raised
+  border subtle
+  radius m
+  min 0px
+  part head { stack gap 3xs }
+  part title { text l strong font display }
+  part desc { text s muted; measure }
+  part footer { row gap s justify end wrap; pad y s; border subtle top }
+}
+
+form {
+  stack gap m
+}
+
+field {
+  stack gap 2xs
+  max 36rem
+  part label { text s strong }
+  part hint { text xs muted }
+  part error { row gap 2xs align center; text xs strong danger }
+}
+
+input {
+  pad x s y m
+  radius s
+  surface base
+  border strong
+  text m
+  width fill
+  interactive
+  variant invalid { border strong; text danger }
+}
+
+check {
+  row gap s align start
+  pad y s
+  interactive
+  ensures { relax tap "the native checkbox sits inside its label; the whole label row is the click target and is taller than 44px" }
+  part box { width fit }
+  part body { stack gap 3xs }
+  part label { text s strong }
+  part hint { text xs muted }
+}
+
+button {
+  row gap xs align center justify center
+  pad x m y m
+  radius s
+  text s strong
+  surface accent
+  border subtle
+  width fit
+  interactive
+  variant ghost { surface none; border strong; text fg }
+  variant danger { surface none; border strong; text danger }
+  variant destructive { surface inverse; border strong; text danger }
+  state hover { lift }
+  state disabled { surface sunken; border subtle; text muted }
+}
+
+# ---------- Usage ----------
+tiles {
+  grid min 13rem gap m
+}
+
+tile {
+  stack gap 2xs
+  pad m
+  surface sunken
+  radius m
+  part label { text s medium muted }
+  part value { text 2xl strong font display }
+  part unit { text m medium muted }
+  part meta { text xs muted }
+}
+
+trend {
+  row gap xs align center
+  text xs strong
+  width fit
+  variant bad { text danger }
+  variant neutral { text muted }
+}
+
+meter {
+  surface base
+  border subtle
+  radius full
+  part fill { surface accent; radius full; pad y 2xs }
+}
+
+# ---------- Table ----------
+tablewrap {
+  scroll x
+  border subtle
+  radius s
+}
+
+table {
+  width fill
+  text s
+  part th { pad x s y xs; text xs strong muted align start; surface sunken; border subtle bottom }
+  part td { pad x s y xs; border subtle bottom }
+  part name { text s strong; min 9rem }
+  part key { text xs font mono muted }
+  part actions { row gap 2xs justify end }
+}
+
+badge {
+  row gap 3xs align center
+  pad x xs y 3xs
+  radius full
+  text xs strong
+  border subtle
+  width fit
+  variant success { text success }
+  variant warning { text warning }
+  variant muted { text muted }
+}
+
+# ---------- Members ----------
+members {
+  stack gap 0
+  bullets none
+}
+
+member {
+  row gap s align center justify between wrap
+  pad y s
+  border subtle bottom
+  part who { row gap s align center; min 0px }
+  part id { stack gap 3xs; min 0px }
+  part name { text s strong }
+  part email { text xs muted wrap anywhere }
+  part side { row gap s align center }
+  part role { text xs medium muted }
+}
+
+# ---------- Danger zone ----------
+danger {
+  stack gap 0
+  border strong
+  radius m
+  surface raised
+}
+
+dangeritem {
+  row gap m align center justify between wrap
+  pad m
+  border subtle bottom
+  part body { stack gap 3xs; max 40rem }
+  part title { text s strong }
+  part desc { text s muted; measure }
+  variant last { border none }
+}

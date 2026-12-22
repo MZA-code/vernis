@@ -1,0 +1,303 @@
+{
+  "runs": [
+    {
+      "name": "settings-vernis-1",
+      "brief": "settings",
+      "tech": "vernis",
+      "run": 1,
+      "delivered": true,
+      "build": {
+        "exit": 0,
+        "errors": 0,
+        "codes": []
+      },
+      "relax": 1,
+      "rawLines": 0,
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 3,
+        "occurrences": 22,
+        "warnings": 9,
+        "byRule": {
+          "tap": 1,
+          "fits": 2
+        },
+        "diagnostics": [
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "#pause",
+            "measured": "13×13px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#api-keys > div.v-tablewrap",
+            "measured": "501px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024
+            ]
+          },
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "body > div.v-shell > main.v-main > div.v-tabs",
+            "measured": "7px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320
+            ]
+          }
+        ]
+      },
+      "iterations": 7,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 55,
+        "costUsd": 1.2107818,
+        "durationMs": 239159,
+        "isError": false
+      }
+    },
+    {
+      "name": "shop-vernis-1",
+      "brief": "shop",
+      "tech": "vernis",
+      "run": 1,
+      "delivered": true,
+      "build": {
+        "exit": 0,
+        "errors": 0,
+        "codes": []
+      },
+      "relax": 0,
+      "rawLines": 9,
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 1,
+        "occurrences": 4,
+        "warnings": 8,
+        "byRule": {
+          "fits": 1
+        },
+        "diagnostics": [
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#inhalt > section.v-section > div.v-tablewrap",
+            "measured": "335px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          }
+        ]
+      },
+      "iterations": 9,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 59,
+        "costUsd": 1.0799528,
+        "durationMs": 204879,
+        "isError": false
+      }
+    },
+    {
+      "name": "vernis-1",
+      "brief": "event",
+      "tech": "vernis",
+      "run": 1,
+      "delivered": true,
+      "build": {
+        "exit": 0,
+        "errors": 0,
+        "codes": []
+      },
+      "relax": 0,
+      "rawLines": 0,
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 1,
+        "occurrences": 4,
+        "warnings": 0,
+        "byRule": {
+          "fits": 1
+        },
+        "diagnostics": [
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#schedule > div.v-wrap.v-section__body > div.v-schedule",
+            "measured": "354px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          }
+        ]
+      },
+      "iterations": 4,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 27,
+        "costUsd": 0.5493338,
+        "durationMs": 112475,
+        "isError": false
+      }
+    }
+  ],
+  "byTech": {
+    "vernis": {
+      "runs": 3,
+      "delivered": 3,
+      "violations": {
+        "total": 5,
+        "mean": 1.7,
+        "median": 1,
+        "cleanRuns": 0
+      },
+      "occurrences": {
+        "total": 30,
+        "mean": 10,
+        "median": 4
+      },
+      "byRule": {
+        "tap": 1,
+        "fits": 4
+      },
+      "iterations": {
+        "mean": 6.7,
+        "median": 7
+      },
+      "turns": 47,
+      "costUsd": 0.95,
+      "relax": 1,
+      "rawLines": 9
+    }
+  },
+  "byBrief": {
+    "settings": {
+      "vernis": {
+        "runs": 1,
+        "delivered": 1,
+        "violations": {
+          "total": 3,
+          "mean": 3,
+          "median": 3,
+          "cleanRuns": 0
+        },
+        "occurrences": {
+          "total": 22,
+          "mean": 22,
+          "median": 22
+        },
+        "byRule": {
+          "tap": 1,
+          "fits": 2
+        },
+        "iterations": {
+          "mean": 7,
+          "median": 7
+        },
+        "turns": 55,
+        "costUsd": 1.21,
+        "relax": 1,
+        "rawLines": 0
+      }
+    },
+    "shop": {
+      "vernis": {
+        "runs": 1,
+        "delivered": 1,
+        "violations": {
+          "total": 1,
+          "mean": 1,
+          "median": 1,
+          "cleanRuns": 0
+        },
+        "occurrences": {
+          "total": 4,
+          "mean": 4,
+          "median": 4
+        },
+        "byRule": {
+          "fits": 1
+        },
+        "iterations": {
+          "mean": 9,
+          "median": 9
+        },
+        "turns": 59,
+        "costUsd": 1.08,
+        "relax": 0,
+        "rawLines": 9
+      }
+    },
+    "event": {
+      "vernis": {
+        "runs": 1,
+        "delivered": 1,
+        "violations": {
+          "total": 1,
+          "mean": 1,
+          "median": 1,
+          "cleanRuns": 0
+        },
+        "occurrences": {
+          "total": 4,
+          "mean": 4,
+          "median": 4
+        },
+        "byRule": {
+          "fits": 1
+        },
+        "iterations": {
+          "mean": 4,
+          "median": 4
+        },
+        "turns": 27,
+        "costUsd": 0.55,
+        "relax": 0,
+        "rawLines": 0
+      }
+    }
+  }
+}

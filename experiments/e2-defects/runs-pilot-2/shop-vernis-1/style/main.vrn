@@ -1,0 +1,187 @@
+# Nordlicht – Produktseite
+theme { hue 160; mood cool; contrast AA; scale 1.25; density comfy; radius soft; scheme auto }
+
+policy { focus-visible }
+
+page { surface base; text m }
+
+skip {
+  pad m
+  surface inverse
+  text s strong
+  interactive
+  # Hidden until it receives keyboard focus.
+  raw { position: absolute; left: 0; top: 0; z-index: 10; transform: translateY(-120%) }
+}
+target ".v-skip:focus" { raw { transform: none } }
+
+wrap {
+  stack gap 2xl
+  center max 80rem pad m
+}
+
+main { stack gap 2xl }
+
+sr {
+  raw { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+}
+
+header {
+  row gap m align center justify between wrap
+  pad y s
+  border subtle bottom
+  part brand { text xl strong font display; interactive; pad y xs }
+  part nav { row gap s wrap; bullets none }
+  part link { row align center; pad x xs y s; text m medium; interactive; radius s }
+  part tools { row gap s align center wrap }
+}
+
+search {
+  row gap xs align center
+  part input { pad s; border strong; radius m; surface base; text m; min 10rem; width fill; interactive }
+  part button { pad x m y s; radius m; surface accent; text m medium; interactive }
+}
+
+cart {
+  row align center justify center
+  pad xs
+  radius full
+  interactive
+  part badge { pad x 2xs; radius full; surface accent; text xs strong }
+}
+
+crumbs {
+  row gap xs align center wrap
+  bullets none
+  text s muted
+  part link { row align center; pad x 3xs y m; text s accent; interactive }
+  part sep { text s muted }
+  part current { text s fg wrap anywhere; pad y s }
+}
+
+product {
+  switch at 48rem gap xl
+}
+
+gallery {
+  stack gap s
+  width fill
+  part main { ratio 4/3; surface sunken; radius l; width fill }
+  part thumbs { row gap xs; bullets none }
+  part item { width fill }
+  part thumb { row align center justify center; pad xs; surface sunken; radius s; border subtle; ratio 1/1; width fill; interactive; state selected { border strong } }
+}
+
+info {
+  stack gap m
+  width fill
+  part title { text 3xl strong font display wrap anywhere }
+  part prices { row gap s align center wrap }
+  part price { text 2xl strong }
+  part old { text l muted }
+  part badge { pad x xs y 3xs; radius s; surface accent; text s strong }
+  part rating { row gap xs align center wrap; text m muted }
+  part stars { text m warning }
+  part text { text m; measure }
+}
+
+options {
+  stack gap m
+  part group { stack gap xs; border none; pad 0 }
+  part legend { text m strong; pad y xs }
+  part choices { row gap xs wrap }
+  part qty { pad s; border strong; radius m; surface base; text m; width 6rem; interactive }
+  part label { text m strong }
+  part actions { row gap s wrap }
+}
+
+choice {
+  row gap xs align center justify center
+  pad x m y s
+  min 3.5rem
+  border subtle
+  radius full
+  text m medium
+  interactive
+  raw { position: relative }
+  # The native radio stays in the accessibility tree and covers the whole pill (tap target = pill).
+  part input { raw { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer } }
+  part dot { row; radius full }
+  variant soldout { text muted }
+}
+
+btn {
+  row gap xs align center justify center
+  pad x l y s
+  radius m
+  text m strong
+  surface accent
+  interactive
+  variant secondary { surface none; border strong; text accent }
+}
+
+notice {
+  pad m
+  radius m
+  surface accent
+  text m
+}
+
+section {
+  stack gap m
+  part title { text 2xl strong font display }
+}
+
+specs {
+  grid min 18rem gap s
+  part item { stack gap 3xs; pad s; surface raised; radius m }
+  part term { text s muted }
+  part value { text m medium wrap anywhere }
+}
+
+tablewrap {
+  scroll x
+  border subtle
+  radius m
+}
+
+table {
+  width fill
+  text m
+  part head { surface sunken; text s strong align start; pad x m y s; raw { white-space: nowrap } }
+  part cell { pad x m y s; border subtle bottom; text align start; raw { white-space: nowrap } }
+}
+
+reviews {
+  grid min 18rem gap m
+  part card { stack gap xs; pad l; surface raised; radius m }
+  part name { text m strong }
+  part meta { row gap s wrap; text s muted }
+  part stars { text m warning }
+  part body { text m; measure }
+  part link { text m accent wrap anywhere; interactive }
+}
+
+related {
+  grid min 14rem gap m
+  bullets none
+  part card { stack gap xs; pad m; surface raised; radius m }
+  part photo { ratio 4/3; surface sunken; radius s; width fill }
+  part name { text m strong }
+  part price { text m }
+  part link { row align center; pad y s; text m accent strong; interactive }
+}
+
+footer {
+  stack gap s
+  pad y xl
+  border subtle top
+  part links { row gap m wrap; bullets none }
+  part link { row align center; pad y m; text s; interactive }
+  part small { text s muted }
+}
+
+target ".v-choice:has(input:checked)" { border strong; surface sunken; text strong }
+target ".v-choice:has(input:disabled)" { text muted }
+target ".v-choice:has(input:focus-visible)" { raw { outline: 2px solid var(--v-accent); outline-offset: var(--v-ring-offset) } }
+target ".v-choice:has(input:disabled)" { raw { cursor: not-allowed } }
