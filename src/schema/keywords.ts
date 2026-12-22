@@ -223,21 +223,23 @@ export const KEYWORDS: readonly KeywordSpec[] = [
     [...STYLE, 'page'],
     [
       free(
-        'text [SIZE] [strong|medium|regular] [ROLE] [font body|display|mono] [align start|center|end] [wrap anywhere]',
+        'text [SIZE] [strong|medium|regular] [ROLE] [font body|display|mono] [align start|center|end]',
         [
           { kind: 'value', name: 'size', type: scale('SIZE') },
           { kind: 'value', name: 'weight', type: oneOf('strong', 'medium', 'regular') },
           { kind: 'value', name: 'role', type: scale('ROLE') },
           { kind: 'key', key: 'font', type: oneOf('body', 'display', 'mono') },
           { kind: 'key', key: 'align', type: oneOf('start', 'center', 'end') },
+          // `wrap anywhere` on its own is the documented form; here for the sources that predate it (D-083).
           { kind: 'key', key: 'wrap', type: oneOf('anywhere') },
         ],
         atLeastOne('text'),
       ),
     ],
-    'Size, weight, color role, font, alignment; `wrap anywhere` breaks long words and URLs.',
+    'Size, weight, color role, font, alignment.',
     'text xl strong',
   ),
+  kw('wrap', STYLE, [free('wrap anywhere', [{ kind: 'value', name: 'wrap', type: oneOf('anywhere'), required: true }])], 'Breaks long words and URLs.', 'wrap anywhere'),
   kw('measure', STYLE, [free('measure [LENGTH]', [{ kind: 'value', name: 'measure', type: LENGTH }])], 'Maximum line length (default 65ch).', 'measure 40ch'),
   kw('truncate', STYLE, [free('truncate [lines N]', [{ kind: 'key', key: 'lines', type: { t: 'number', min: 1, integer: true } }])], 'Ellipsis after N lines (default 1).', 'truncate lines 2'),
 
@@ -362,8 +364,14 @@ export const TOP_KEYWORDS = ['theme', 'policy', 'defaults', 'page', 'target', 'u
 /** States allowed in `state <name> { }`. */
 export const STATES = ['hover', 'focus', 'active', 'disabled', 'selected', 'expanded'] as const;
 
+/**
+ * Keywords that are also an everyday component name (`wrap { center max 72rem }`) and a flag (`row
+ * wrap`): not reserved, and read as a declaration only when an argument follows (D-083).
+ */
+export const FREE_KEYWORDS: ReadonlySet<string> = new Set(['wrap']);
+
 /** Names a component cannot take (docs/02 §4). */
-export const RESERVED_NAMES: ReadonlySet<string> = new Set([...TOP_KEYWORDS, ...ITEM_KEYWORDS, ...KEYWORDS.map((k) => k.name)]);
+export const RESERVED_NAMES: ReadonlySet<string> = new Set([...TOP_KEYWORDS, ...ITEM_KEYWORDS, ...KEYWORDS.map((k) => k.name).filter((name) => !FREE_KEYWORDS.has(name))]);
 
 /** The keyword spec valid in `context`, if any. */
 export function findKeyword(name: string, context: Context): KeywordSpec | undefined {

@@ -36,7 +36,8 @@ max LENGTH  # Maximum inline size.
 ratio N/N  # Fixed aspect ratio.
 scroll x  # Wide content (a table) scrolls inside the element, which `fits` accepts.
 bullets none  # List without markers nor indent.
-text [SIZE] [strong|medium|regular] [ROLE] [font body|display|mono] [align start|center|end] [wrap anywhere]  # Size, weight, color role, font, alignment; `wrap anywhere` breaks long words and URLs.
+text [SIZE] [strong|medium|regular] [ROLE] [font body|display|mono] [align start|center|end]  # Size, weight, color role, font, alignment.
+wrap anywhere  # Breaks long words and URLs.
 measure [LENGTH]  # Maximum line length (default 65ch).
 truncate [lines N]  # Ellipsis after N lines (default 1).
 interactive  # Pointer, focus ring; `tap` size where centered.

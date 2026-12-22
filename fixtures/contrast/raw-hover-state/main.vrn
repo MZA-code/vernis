@@ -1,0 +1,10 @@
+# D-083: a color set by a raw block of a state is measured like any other.
+page { surface base; text m }
+
+action {
+  surface accent
+  pad m
+  text m
+  interactive
+  state hover { raw { color: #3a78b0; } }
+}

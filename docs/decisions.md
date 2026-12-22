@@ -100,6 +100,7 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - [D-080](#d-080--un-argument-écrit-sans-son-mot-clé-est-reconnu) Un argument écrit sans son mot-clé est reconnu
 - [D-081](#d-081--tous-les-diagnostics-en-une-passe--bras-de-e2-alignés) Tous les diagnostics en une passe ; bras de E2 alignés
 - [D-082](#d-082--interactive-donne-la-taille-tactile-minimale) `interactive` donne la taille tactile minimale
+- [D-083](#d-083--wrap-anywhere-min-0-et-raw-dans-un-state-sont-acceptés) `wrap anywhere`, `min 0` et `raw` dans un `state` sont acceptés
 
 ---
 
@@ -745,3 +746,13 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - **Écarté** : une zone tactile invisible autour de l'élément (elle recouvrirait ses voisins, et la mesure porte sur la boîte) ; la taille sur tous les axes, sans condition ; la même chose sur les `target`, qui changerait le site existant (principe 10).
 - **Limite** : `align-content` sur un bloc demande Chrome 123, Firefox 125 ou Safari 17.4 ; avant, le texte d'un lien en bloc plus petit que 44 px reste en haut. Une carte `interactive` sans mise en page, étirée par ses voisines, centre son contenu en hauteur : lui donner `stack`.
 - **Docs touchés** : 02 §6 ; 03 §3 et §3.2 ; 04 §3.3 ; 07 (question 55) ; `experiences.md` ; `README.md` ; *skill* ; `tests/unit/interactive-size.test.ts`, `tests/render/interactive-size.test.ts`, `fixtures/tap/fixed-width`.
+
+## D-083 — `wrap anywhere`, `min 0` et `raw` dans un `state` sont acceptés
+- **Date** : 2026-12-22
+- **Décision** :
+  1. `wrap anywhere` est un mot-clé, et la forme documentée. `text … wrap anywhere` ([D-073](decisions.md)) reste accepté. `wrap` n'est pas réservé : un composant ou une partie peut porter ce nom.
+  2. `0` est accepté partout où une longueur est attendue ; il est compilé en `0px`. Un `min` plus petit que le seuil de `tap` n'annule plus la largeur que donne `interactive` ([D-082](decisions.md)).
+  3. Un bloc `raw` est accepté dans un `state`. Il compte dans `raw max` et dans le rapport ; `reduced-motion` et `focus-visible` s'y appliquent ; s'il touche aux couleurs, le contraste de l'état est mesuré.
+- **Raison** : accord de l'humain, questions 54, 56 et 57. Les neuf sessions Vernis de E2 ont perdu leur première vérification sur des erreurs de langage, presque toujours celles-ci, dont le sens ne fait pas de doute. Refuser une écriture que tous les agents essaient coûte une itération à chaque page. `wrap` reste libre parce que cinq de ces neuf pages ont un composant `wrap`.
+- **Écarté** : un mot-clé pour les liens d'évitement, tant que `raw` suffit ; `align` seul, ambigu entre `stack`, `row` et `text`, que `VRN200` explique ([D-080](decisions.md)).
+- **Docs touchés** : 02 §4 à §7 ; 03 §3.3 ; 04 §3.3 ; 07 ; `experiences.md` ; `README.md` ; *skill* ; `tests/unit/natural-writing.test.ts` ; `fixtures/contrast/raw-hover-state`.

@@ -3,6 +3,7 @@ import { diagnostic, replaceFix, type Diagnostic, type DiagnosticCode, type Span
 import {
   ITEM_KEYWORDS,
   KEYWORDS,
+  FREE_KEYWORDS,
   RESERVED_NAMES,
   STATES,
   STYLE_INSTEAD,
@@ -45,6 +46,7 @@ const ALLOWED_ITEMS: Partial<Record<Context, ReadonlySet<Item['type']>>> = {
   part: new Set(['state', 'raw']),
   variant: new Set(['part', 'state', 'raw']),
   target: new Set(['state', 'ensures', 'raw']),
+  state: new Set(['raw']),
 };
 
 interface Scope {
@@ -492,7 +494,9 @@ class ArgMatcher {
 
   private unexpected(arg: Arg, form: Form, used: ReadonlySet<Slot>): void {
     const startsItem =
-      arg.kind === 'IDENT' && ((ITEM_KEYWORDS as readonly string[]).includes(arg.text) || findKeyword(arg.text, this.context) !== undefined);
+      arg.kind === 'IDENT' &&
+      ((ITEM_KEYWORDS as readonly string[]).includes(arg.text) || findKeyword(arg.text, this.context) !== undefined) &&
+      !(FREE_KEYWORDS.has(arg.text) && arg === this.decl.args.at(-1));
     if (startsItem) {
       const at = arg.span.start;
       this.fail('VRN201', `\`${arg.text}\` starts a new declaration: separate it from \`${this.spec.name}\` with a new line or \`;\`.`, arg.span, [
@@ -565,6 +569,8 @@ function check(type: ValueType, arg: Arg): Accept {
     case 'enum':
       return token.kind === 'IDENT' && type.values.includes(token.text) ? { ok: true, value: token.text } : { ok: false };
     case 'length': {
+      // `0` needs no unit, as in CSS; compiled with one, since `calc()` and `min()` ask for it (D-083).
+      if (token.kind === 'NUMBER' && token.text === '0') return check(type, { ...token, kind: 'LENGTH', text: '0px' });
       if (token.kind !== 'LENGTH') return { ok: false };
       const unit = token.text.replace(/^[0-9.]+/, '');
       if (type.units && !type.units.includes(unit)) return { ok: false, message: `\`${token.text}\`: unit must be ${orList(type.units)}.` };

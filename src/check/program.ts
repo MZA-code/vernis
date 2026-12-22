@@ -1,6 +1,7 @@
 /** What the render checks know of the compiled program: owners, guarantees, sources (docs/04 §4, point 5). */
 import type { ContrastValue, GuaranteeSet } from '../guarantees/values.js';
-import { declarations, elements, ownerName, type Element } from '../guarantees/walk.js';
+import { rawDeclarations } from '../guarantees/raw.js';
+import { declarations, elements, ownerName, rawBlocks, type Element } from '../guarantees/walk.js';
 import { matchArgs } from '../resolve/validate.js';
 import type { TopNode } from '../parser/ast.js';
 import type { ElementSource } from './fixes.js';
@@ -118,6 +119,9 @@ function selectorOf(element: Element, prefix: string): string {
   return element.part ? `${variant ? `${variant} ` : ''}${root}__${element.part}` : (variant ?? root);
 }
 
+/** Raw properties of a state that may change the contrast of its text. */
+const PAINTS = /^(--|color$|background|opacity$|filter$|mix-blend-mode$|all$|-webkit-text-fill-color$)/;
+
 const FORCED: readonly ForcedState[] = ['hover', 'focus', 'active'];
 
 /** The `hover`, `focus` and `active` blocks that set a surface or a text color, in source order. */
@@ -127,7 +131,8 @@ function colorStates(nodes: readonly TopNode[], prefix: string): StateSource[] {
     const state = FORCED.find((s) => s === element.state);
     if (!state || element.context !== 'state') continue;
     const colored = declarations(element.body).some((d) => d.keyword === 'surface' || (d.keyword === 'text' && matchArgs(d, 'state')?.values.has('role')));
-    if (!colored) continue;
+    // A raw block may set any color, directly or through a variable: measured too (D-083).
+    if (!colored && !rawBlocks(element.body).some((raw) => rawDeclarations(raw).some((d) => PAINTS.test(d.property)))) continue;
     const { component, target } = element.owner;
     result.push({
       state,

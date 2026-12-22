@@ -182,6 +182,7 @@ Avec l'accord de l'humain : mêmes briefs, mêmes consignes, même modèle, 2,47
 - **Violations** : 5, toutes des conteneurs défilants ou une case à cocher en `relax`, comme avant.
 - **Rendu** : du même niveau qu'au deuxième passage. La zone de danger est maintenant rouge, mais ses boutons occupent la moitié de la largeur, ce que `check` ne voit pas.
 - **La première vérification est toujours perdue en erreurs de syntaxe**, et ce sont les mêmes : `wrap anywhere` seul (neuf sessions sur neuf), `min 0` (les trois `settings`), `raw` dans un `state`, pour montrer un lien d'évitement au focus (`event` et `shop`). Le compilateur sait déjà ce que l'agent veut dire (doc 07, questions 54, 56 et 57).
+  **Corrigé depuis** ([D-083](decisions.md)) : les trois écritures sont acceptées. La première soumission des neuf sessions Vernis, reconstituée et recompilée, passe de 43 erreurs de langage à 4 ; sept sur neuf compilent du premier coup, contre aucune. Restent `align` seul, ambigu entre `stack`, `row` et `text`, un `relax` hors de `ensures` et un `;` oublié. Comme pour D-082, ce rejeu ne mesure pas le coût d'une session.
 - **Limite** : une session par case, et des bras Tailwind non refaits. Conclure sur le coût demande plusieurs sessions par case, avec une version figée de Vernis.
 
 ## E3 — Design system (H3 : intégration)

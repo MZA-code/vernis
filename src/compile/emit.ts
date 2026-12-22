@@ -6,6 +6,7 @@ import type { Declaration } from '../parser/ast.js';
 import { isLiteral, matchDeclaration, type ArgValue } from '../resolve/validate.js';
 import type { Context } from '../schema/keywords.js';
 import { SURFACE_ROLES } from '../theme/generate.js';
+import { lengthToPx } from '../guarantees/values.js';
 import type { Prop } from './rules.js';
 
 export interface Emitted {
@@ -132,6 +133,9 @@ export function emit(decl: Declaration, context: Context, level: number): Emitte
       if (m.has('wrap')) add('overflow-wrap', 'anywhere');
       break;
     }
+    case 'wrap':
+      add('overflow-wrap', 'anywhere');
+      break;
     case 'scroll':
       add('overflow-x', 'auto');
       break;
@@ -193,7 +197,9 @@ export function minimumTarget(decls: readonly Declaration[], context: Context, m
       ? [centered('align'), centered('justify')]
       : [false, layout.keyword === 'stack' && centered('align')];
   if (block) props.push(['min-block-size', `${min}px`]);
-  if (inline && !last('min')) props.push(['min-inline-size', `${min}px`]);
+  const declared = lengthToPx(String(value(last('min'), 'min')));
+  // `min 0` lets a flex item shrink, not its target; a length that is not absolute is kept.
+  if (inline && (!last('min') || (declared !== undefined && declared < min))) props.push(['min-inline-size', `${min}px`]);
   // Buttons and fields center their text themselves. A textarea starts at the top: not touched.
   return { props, children: layout ? [] : [{ suffix: ':where(:not(textarea))', props: [['align-content', 'center']] }] };
 }

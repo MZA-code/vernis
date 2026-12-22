@@ -157,7 +157,7 @@ class Compiler {
 
     const base: (Rule | RawRule)[] = [];
     const variants: (Rule | RawRule)[] = [];
-    const states: Rule[] = [];
+    const states: (Rule | RawRule)[] = [];
     const out = { rules: this.componentRules, motion: this.motionSelectors };
 
     const rootLevel = levelOf(node.body, 0);
@@ -185,14 +185,14 @@ class Compiler {
       if ('verbatim' in rule) this.rawRules.push(rule);
       else out.rules.push(rule);
     }
-    this.componentBytes[node.name] = Buffer.byteLength(print([...base, ...variants, ...states, ...this.rawRules.slice(rawStart)]));
+    this.componentBytes[node.name] = Buffer.byteLength(print([...[...base, ...variants, ...states].filter((rule) => !('verbatim' in rule)), ...this.rawRules.slice(rawStart)]));
   }
 
   target(node: TargetNode): void {
     const owner: Owner = { target: node.selector };
     this.map.targets.push({ selector: node.selector, ...ref(node.span) });
     const rules: (Rule | RawRule)[] = [];
-    const states: Rule[] = [];
+    const states: (Rule | RawRule)[] = [];
     const before = this.motionSelectors.length;
     this.element(node.body, 'target', node.selector, 0, owner, rules, states, undefined, true);
     // Motion selectors collected for a target go to the unlayered block.
@@ -232,7 +232,7 @@ class Compiler {
     inherited: number,
     owner: Owner,
     rules: (Rule | RawRule)[],
-    states: Rule[],
+    states: (Rule | RawRule)[],
     base?: Block,
     unlayeredRaw = false,
   ): void {
@@ -249,7 +249,7 @@ class Compiler {
     }
     const level = levelOf(body, inherited);
     rules.push(...childRules);
-    for (const raw of body.items.filter((item): item is RawBlock => item.type === 'raw')) {
+    for (const raw of rawBlocks(body)) {
       this.raw(raw, selector, owner, unlayeredRaw ? rules : undefined);
     }
     for (const state of named(body, 'state')) {
@@ -257,6 +257,8 @@ class Compiler {
       const rule: Rule = { selector: stateSelector, props: [] };
       states.push(rule);
       states.push(...this.declarations(state.body, 'state', stateSelector, level, rule.props));
+      // Kept with the states, which come last: they win over the raw blocks of the element (D-083).
+      for (const raw of rawBlocks(state.body)) this.raw(raw, stateSelector, owner, states);
     }
   }
 
@@ -292,6 +294,10 @@ class Compiler {
     if (unlayered) unlayered.push(rule);
     else this.rawRules.push(rule);
   }
+}
+
+function rawBlocks(body: Block): RawBlock[] {
+  return body.items.filter((item): item is RawBlock => item.type === 'raw');
 }
 
 function declarations(body: Block): Declaration[] {

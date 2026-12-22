@@ -78,7 +78,7 @@ Le lexer reconnaît d'abord les symboles `{`, `}`, `;`, `->`, `>=`, `<=`, `"`, `
 | `RANGE` | nombre `..` nombre | `320..1920` |
 | `RATIO` | nombre `/` nombre | `16/9`, `1/1` |
 | `NUMBER` | `[0-9]+(\.[0-9]+)?` | `28`, `1.25`, `0` |
-| `LENGTH` | nombre suivi d'une unité parmi `px rem em ch vw vh svh dvh %` | `16rem`, `65ch`, `44px`, `100%` |
+| `LENGTH` | nombre suivi d'une unité parmi `px rem em ch vw vh svh dvh %` | `16rem`, `65ch`, `44px`, `100%` ; `0` seul est accepté, sans unité ([D-083](decisions.md)) |
 | `BYTES` | nombre suivi de `kb` (1 kb = 1 000 octets) | `30kb` |
 | `PATH` | segments `[A-Za-z0-9_-]+` séparés par `.`, le dernier pouvant être `*` | `color.brand.600`, `spacing.*`, `space.m` |
 | `IDENT` | `[A-Za-z0-9][A-Za-z0-9-]*`, sensible à la casse | `stack`, `2xl`, `AA`, `only-theme-values` |
@@ -117,7 +117,7 @@ Contextes : `theme`, `fonts` (le bloc `fonts { }` du thème), `theme-from`, `pol
 | composant | déclarations de style, `part`, `variant`, `state`, `ensures`, `raw` |
 | `part` | déclarations de style, `state`, `raw` |
 | `variant` | déclarations de style, `state`, `raw`, et des `part` **déjà déclarées** dans le composant, pour les surcharger |
-| `state` | déclarations de style uniquement |
+| `state` | déclarations de style, `raw` |
 | `target` | déclarations de style, `state`, `ensures`, `raw` |
 | `ensures` | garanties et `relax` (doc 03) |
 
@@ -125,7 +125,7 @@ Un élément placé ailleurs produit `VRN209` ; une `part` surchargée par un `v
 
 ### Noms réservés
 
-Un composant ne peut pas porter le nom d'un bloc ou d'un mot-clé du langage (`theme`, `policy`, `defaults`, `page`, `target`, `use`, `part`, `variant`, `state`, `ensures`, `raw`, `when`, `explore`, ni aucun mot-clé du schéma comme `stack`, `text`, `grid`, `center`…). Sinon : `VRN204`, avec un nom de remplacement suggéré (`text` → `text-block`).
+Un composant ne peut pas porter le nom d'un bloc ou d'un mot-clé du langage (`theme`, `policy`, `defaults`, `page`, `target`, `use`, `part`, `variant`, `state`, `ensures`, `raw`, `when`, `explore`, ni aucun mot-clé du schéma comme `stack`, `text`, `grid`, `center`…). Seule exception : `wrap`, nom de composant courant ([D-083](decisions.md)). Sinon : `VRN204`, avec un nom de remplacement suggéré (`text` → `text-block`).
 
 Un nom de composant, de partie ou de variante ne contient ni `--` ni `__`, qui séparent variantes et parties dans les classes : le composant `a--b` produirait la classe de la variante `b` de `a`. Sinon : `VRN201`, avec le nom où chaque suite de `-` ou de `_` devient un seul `-` ([D-067](decisions.md)).
 
@@ -178,7 +178,8 @@ Les déclarations des tableaux ci-dessous sont autorisées dans les contextes `c
 
 | Déclaration | Effet |
 |---|---|
-| `text [SIZE] [strong\|medium\|regular] [ROLE] [font body\|display\|mono] [align start\|center\|end] [wrap anywhere]` | taille, graisse, rôle de couleur, police, alignement ; `wrap anywhere` coupe les mots longs et les URL ; au moins un argument |
+| `text [SIZE] [strong\|medium\|regular] [ROLE] [font body\|display\|mono] [align start\|center\|end]` | taille, graisse, rôle de couleur, police, alignement ; au moins un argument |
+| `wrap anywhere` | coupe les mots longs et les URL ; `text … wrap anywhere` reste accepté ([D-083](decisions.md)) |
 | `measure [LENGTH]` | longueur de ligne maximale (`65ch` par défaut) |
 | `truncate [lines N]` | coupe le texte avec des points de suspension (une ligne par défaut) |
 
@@ -212,6 +213,7 @@ hero {
 ```
 
 - **Lecture** : lorsque le mot `raw` est suivi de `{`, le lexer lit le contenu **sans l'analyser** jusqu'à l'accolade fermante appariée, en respectant les chaînes CSS (`"…"`, `'…'`) et les commentaires CSS (`/* … */`). Les `#` y sont donc du CSS (`#fff`, `#main`), pas des commentaires. Un bloc non fermé produit `VRN102`. Le CSS obtenu est validé par Lightning CSS ; une erreur produit `VRN107` à la position exacte dans le `.vrn`.
+- **Dans un `state`** ([D-083](decisions.md)), le bloc s'applique à l'élément dans cet état, après les autres blocs `raw` du composant : `skip { raw { position: absolute; top: -10rem; } state focus { raw { top: 0; } } }` montre un lien d'évitement au focus. S'il touche aux couleurs, le contraste de l'état est mesuré.
 - Le mot `raw` **non suivi** de `{` est une déclaration ordinaire (par exemple `raw max 0` dans une `policy`).
 - Le contenu est du **CSS brut** : des déclarations appliquées à l'élément du bloc englobant (composant, partie, variante ou `target`). Il peut utiliser les variables du thème (`--v-*`, liste au doc 04 §2.4).
 - Il échappe aux **garanties statiques** (`only-theme-values` notamment).

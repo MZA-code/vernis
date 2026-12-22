@@ -29,7 +29,6 @@ describe('vocabulary of A-023', () => {
   ])('compiles `%s`', (source, expected) => expect(ruleOf(`box { ${source} }`)).toBe(expected));
 
   it.each([
-    ['text s; wrap anywhere', 'text wrap anywhere', 'text s; text wrap anywhere'],
     ['muted', 'text muted', 'text muted'],
     ['anchored x', undefined, undefined],
   ])('finds the keyword that takes `%s` as arguments (D-080)', (body, suggestion, fixed) => {
