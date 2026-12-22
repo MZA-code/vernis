@@ -242,7 +242,7 @@ export const KEYWORDS: readonly KeywordSpec[] = [
   kw('truncate', STYLE, [free('truncate [lines N]', [{ kind: 'key', key: 'lines', type: { t: 'number', min: 1, integer: true } }])], 'Ellipsis after N lines (default 1).', 'truncate lines 2'),
 
   // Interaction
-  kw('interactive', STYLE, [free('interactive', [])], 'Pointer cursor, transition, visible focus ring.', 'interactive'),
+  kw('interactive', STYLE, [free('interactive', [])], 'Pointer, focus ring; `tap` size where centered.', 'interactive'),
   kw('lift', STYLE, [free('lift', [])], 'Shadow one level higher (max 3).', 'state hover { lift }'),
 
   // Theme (creation mode)

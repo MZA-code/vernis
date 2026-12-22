@@ -186,7 +186,7 @@ Les déclarations des tableaux ci-dessous sont autorisées dans les contextes `c
 
 | Déclaration | Effet |
 |---|---|
-| `interactive` | curseur, transition (neutralisée sous `prefers-reduced-motion`), anneau de focus visible |
+| `interactive` | curseur, transition (neutralisée sous `prefers-reduced-motion`), anneau de focus visible ; taille minimale égale au seuil `tap` du composant (44 px par défaut), sur chaque axe où le contenu reste centré : la hauteur avec `row align center` ou sans mise en page, la largeur avec `row justify center`, `stack align center` ou `text align center` ([D-082](decisions.md)) |
 | `lift` | élève l'ombre d'un cran (niveau 0 à 3, plafonné à 3) |
 | `state hover\|focus\|active\|disabled\|selected\|expanded { … }` | styles d'état ; `focus` suit `:focus-visible`, `disabled` suit aussi `aria-disabled`, `selected` suit `aria-selected` et `aria-current` (la page courante d'une navigation, sauf `aria-current="false"`), `expanded` suit `aria-expanded` et l'attribut `open` d'un `<details>` |
 

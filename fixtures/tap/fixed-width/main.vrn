@@ -4,6 +4,7 @@ page { surface base; text m }
 button {
   pad x xs y 2xs
   width 30px
+  row # no `align center`: `interactive` does not give the height (D-082)
   text s
   interactive
 }

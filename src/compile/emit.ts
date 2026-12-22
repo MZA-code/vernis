@@ -173,6 +173,31 @@ export function emit(decl: Declaration, context: Context, level: number): Emitte
   return { props, children, motion };
 }
 
+/**
+ * Minimum size of an `interactive` element: the `tap` threshold `min`, on each axis where the content
+ * stays centered in the larger box (D-082). Elsewhere it would stick to an edge, which `check` does
+ * not see: the size is then left to `pad`, and measured. `decls` are those of the element, base first
+ * for a variant.
+ */
+export function minimumTarget(decls: readonly Declaration[], context: Context, min: number): Pick<Emitted, 'props' | 'children'> {
+  const last = (...keywords: string[]) => decls.filter((d) => keywords.includes(d.keyword)).at(-1);
+  const value = (decl: Declaration | undefined, slot: string) => (decl ? matchDeclaration(decl, context)?.get(slot) : undefined);
+  const props: Prop[] = [];
+  // A growing side would change a fixed shape.
+  if (last('ratio')) return { props, children: [] };
+  const layout = last('row', 'stack', 'grid', 'switch');
+  const centered = (slot: string) => value(layout, slot) === 'center';
+  const [block, inline] = !layout
+    ? [true, value(last('text'), 'align') === 'center']
+    : layout.keyword === 'row'
+      ? [centered('align'), centered('justify')]
+      : [false, layout.keyword === 'stack' && centered('align')];
+  if (block) props.push(['min-block-size', `${min}px`]);
+  if (inline && !last('min')) props.push(['min-inline-size', `${min}px`]);
+  // Buttons and fields center their text themselves. A textarea starts at the top: not touched.
+  return { props, children: layout ? [] : [{ suffix: ':where(:not(textarea))', props: [['align-content', 'center']] }] };
+}
+
 /** `surface S`: background, text color, local roles and shadow (docs/04 §2.5). */
 export function surfaceProps(surface: string): Prop[] {
   // `none` gives back the parent's roles: a variant or state may cancel the surface of its base

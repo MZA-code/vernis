@@ -8,7 +8,7 @@ import type { Block, ComponentNode, Declaration, Item, NamedBlock, RawBlock, Sim
 import { diagnostic, type Diagnostic, type Pos } from '../schema/diagnostics.js';
 import type { Context } from '../schema/keywords.js';
 import type { Theme } from '../theme/generate.js';
-import { emit, RING_OFFSET, RING_OUTSIDE, surfaceLevel } from './emit.js';
+import { emit, minimumTarget, RING_OFFSET, RING_OUTSIDE, surfaceLevel } from './emit.js';
 import { countRawLines, print, withSuffix, type AtBlock, type Node, type Prop, type RawRule, type Rule } from './rules.js';
 import { reset, themeLayer } from './theme-css.js';
 
@@ -40,6 +40,8 @@ export interface CompileOptions {
   minify?: boolean;
   /** File name used in Lightning CSS messages. */
   filename?: string;
+  /** `tap` threshold of a component in px, given to its `interactive` elements (D-082). */
+  tap?: (component: string) => number | undefined;
 }
 
 /** Browser targets of the output (D-030): no fallback is needed for oklch, color-mix and @layer. */
@@ -68,7 +70,7 @@ const ref = (pos: { file: string; start: Pos }): SourceRef => ({ file: pos.file,
 
 /** Compiles a validated program in creation mode. */
 export function compile(nodes: readonly TopNode[], theme: Theme, config: Config, options: CompileOptions = {}): CompileResult {
-  const c = new Compiler(config);
+  const c = new Compiler(config, options.tap ?? (() => undefined));
   for (const node of nodes) {
     if (node.type === 'component') c.component(node);
     else if (node.type === 'target') c.target(node);
@@ -123,6 +125,8 @@ function reducedMotion(selectors: readonly string[]): AtBlock[] {
 interface Owner {
   component?: string;
   target?: string;
+  /** `tap` threshold of the component, in px. */
+  tap?: number;
 }
 
 class Compiler {
@@ -136,14 +140,18 @@ class Compiler {
   readonly componentBytes: Record<string, number> = {};
   readonly map: SourceMap;
 
-  constructor(private readonly config: Config) {
+  constructor(
+    private readonly config: Config,
+    private readonly tap: (component: string) => number | undefined,
+  ) {
     this.map = { version: 1, prefix: config.prefix, classes: {}, targets: [], raw: [] };
   }
 
   component(node: ComponentNode): void {
     const cls = `${this.config.prefix}${node.name}`;
     const root = `.${cls}`;
-    const owner: Owner = { component: node.name };
+    const tap = this.tap(node.name);
+    const owner: Owner = { component: node.name, ...(tap === undefined ? {} : { tap }) };
     const rawStart = this.rawRules.length;
     this.map.classes[cls] = { ...ref(node.span), component: node.name };
 
@@ -156,19 +164,21 @@ class Compiler {
     this.element(node.body, 'component', root, 0, owner, base, states);
 
     const partLevels = new Map<string, number>();
+    const partBodies = new Map<string, Block>();
     for (const part of named(node.body, 'part')) {
       const cls2 = `${cls}__${part.name}`;
       this.map.classes[cls2] = { ...ref(part.span), component: node.name, part: part.name };
       partLevels.set(part.name, levelOf(part.body, 0));
+      partBodies.set(part.name, part.body);
       this.element(part.body, 'part', `.${cls2}`, 0, owner, base, states);
     }
     for (const variant of named(node.body, 'variant')) {
       const variantSelector = `.${cls}--${variant.name}`;
       this.map.classes[`${cls}--${variant.name}`] = { ...ref(variant.span), component: node.name, variant: variant.name };
-      this.element(variant.body, 'variant', variantSelector, rootLevel, owner, variants, states);
+      this.element(variant.body, 'variant', variantSelector, rootLevel, owner, variants, states, node.body);
       for (const part of named(variant.body, 'part')) {
         const level = partLevels.get(part.name) ?? 0;
-        this.element(part.body, 'part', `${variantSelector} .${cls}__${part.name}`, level, owner, variants, states);
+        this.element(part.body, 'part', `${variantSelector} .${cls}__${part.name}`, level, owner, variants, states, partBodies.get(part.name));
       }
     }
     for (const rule of [...base, ...variants, ...states]) {
@@ -184,7 +194,7 @@ class Compiler {
     const rules: (Rule | RawRule)[] = [];
     const states: Rule[] = [];
     const before = this.motionSelectors.length;
-    this.element(node.body, 'target', node.selector, 0, owner, rules, states, true);
+    this.element(node.body, 'target', node.selector, 0, owner, rules, states, undefined, true);
     // Motion selectors collected for a target go to the unlayered block.
     this.targetMotionSelectors.push(...this.motionSelectors.splice(before));
     this.targetRules.push(...rules, ...states);
@@ -212,7 +222,8 @@ class Compiler {
   /**
    * Compiles the declarations, raw blocks and states of one element (component root, part,
    * variant, target). Rules go to `rules`, state rules to `states`. `inherited` is the shadow
-   * level of the element before its own declarations (that of the base element for a variant).
+   * level of the element before its own declarations (that of the base element for a variant), and
+   * `base` the block of that base element.
    */
   private element(
     body: Block,
@@ -222,11 +233,20 @@ class Compiler {
     owner: Owner,
     rules: (Rule | RawRule)[],
     states: Rule[],
+    base?: Block,
     unlayeredRaw = false,
   ): void {
     const main: Rule = { selector, props: [] };
     rules.push(main);
     const childRules = this.declarations(body, context, selector, inherited, main.props);
+    // The elements of a `target` belong to the site: only a component gets the size (D-082).
+    if (owner.tap !== undefined && declarations(body).some((d) => d.keyword === 'interactive')) {
+      const minimum = minimumTarget([...(base ? declarations(base) : []), ...declarations(body)], context, owner.tap);
+      // Without the reset, the padding would be added to the minimum.
+      if (this.config.mode !== 'create' && minimum.props.length > 0) main.props.push(['box-sizing', 'border-box']);
+      main.props.push(...minimum.props);
+      for (const child of minimum.children) childRules.push({ selector: withSuffix(selector, child.suffix), props: child.props });
+    }
     const level = levelOf(body, inherited);
     rules.push(...childRules);
     for (const raw of body.items.filter((item): item is RawBlock => item.type === 'raw')) {

@@ -99,6 +99,7 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - [D-079](#d-079--les-éléments-du-programme-partent-sans-laspect-du-navigateur--selected-suit-aria-current) Les éléments du programme partent sans l'aspect du navigateur ; `selected` suit `aria-current`
 - [D-080](#d-080--un-argument-écrit-sans-son-mot-clé-est-reconnu) Un argument écrit sans son mot-clé est reconnu
 - [D-081](#d-081--tous-les-diagnostics-en-une-passe--bras-de-e2-alignés) Tous les diagnostics en une passe ; bras de E2 alignés
+- [D-082](#d-082--interactive-donne-la-taille-tactile-minimale) `interactive` donne la taille tactile minimale
 
 ---
 
@@ -736,3 +737,11 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - **Décision** : la *skill* demande de relancer avec `--fix`, puis de traiter **tous** les diagnostics restants avant la vérification suivante, au lieu d'appliquer la première correction et de relancer. Dans E2, le bras Vernis reçoit la même consigne que le bras audité (corriger la page, relancer, regarder les captures), et `check.mjs` lui prend des captures.
 - **Raison** : une correction à la fois a coûté 14 itérations sur une page, et chaque itération relit toute la conversation. Le pilote comparait en partie nos consignes, pas les outils. *Suite, le même jour* : les trois sessions refaites montrent moins d'itérations (20 contre 25), mais pas un coût plus bas ; la consigne n'expliquait pas l'essentiel du surcoût. La première correction du premier diagnostic reste ce que les tests en boucle fermée et `--fix` vérifient.
 - **Docs touchés** : `skill/vernis-authoring/SKILL.md` ; `experiments/e2-defects/` ; `experiences.md` ; 07 (question 49) ; `README.md` ; `CLAUDE.md`.
+
+## D-082 — `interactive` donne la taille tactile minimale
+- **Date** : 2026-12-22
+- **Décision** : dans un composant, `interactive` donne à l'élément une taille minimale égale au seuil `tap` en vigueur (jeu intégré, `defaults`, `ensures`, `policy`), sur chaque axe où son contenu reste centré (tableau du doc 04 §3.3). `relax tap` la retire. Pas sur un `target`, ni avec `ratio`. La mesure de `tap` ne change pas.
+- **Raison** : accord de l'humain, question 55. 31 des 37 erreurs du premier rendu des agents de E2 étaient des cibles trop petites, que le langage pouvait éviter : mieux vaut garantir que mesurer puis corriger (`01-principes`). Limiter aux axes centrés évite un texte collé en haut ou à gauche d'une boîte agrandie, défaut visible que `check` ne voit pas ; les agents écrivent déjà `row align center` presque partout.
+- **Écarté** : une zone tactile invisible autour de l'élément (elle recouvrirait ses voisins, et la mesure porte sur la boîte) ; la taille sur tous les axes, sans condition ; la même chose sur les `target`, qui changerait le site existant (principe 10).
+- **Limite** : `align-content` sur un bloc demande Chrome 123, Firefox 125 ou Safari 17.4 ; avant, le texte d'un lien en bloc plus petit que 44 px reste en haut. Une carte `interactive` sans mise en page, étirée par ses voisines, centre son contenu en hauteur : lui donner `stack`.
+- **Docs touchés** : 02 §6 ; 03 §3 et §3.2 ; 04 §3.3 ; 07 (question 55) ; `experiences.md` ; `README.md` ; *skill* ; `tests/unit/interactive-size.test.ts`, `tests/render/interactive-size.test.ts`, `fixtures/tap/fixed-width`.

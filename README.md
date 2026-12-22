@@ -53,8 +53,8 @@ Le HTML utilise les classes générées (`v-site-header`, `v-site-header__link`)
 
 ```text
 error VRN503 tap  button  main.vrn:4:3
-  measured 37.08×31.19px, expected >= 44px — light and dark, every width
-  fix: Replace `pad x xs y 2xs` with `pad s` (about 44×44px)
+  measured 34×44px, expected >= 44px — light and dark, every width
+  fix: Replace `pad x xs y 2xs` with `pad x m y 2xs` (50×44px)
 ```
 
 Avec `--format json`, le même rapport est structuré (code `VRNxxx`, position, mesure, correction applicable). L'agent lance `check --fix`, traite en une passe tout ce qui reste, et recommence jusqu'au vert.
@@ -101,7 +101,7 @@ node dist/cli.js check --config examples/ds-integration/vernis.config.json     #
 
 ### Pour les agents
 
-La *skill* [`skill/vernis-authoring/SKILL.md`](skill/vernis-authoring/SKILL.md) (2 571 tokens mesurés avec le tokenizer de Claude Opus 5.5) donne à un agent le vocabulaire, les signatures et la boucle de travail. Sur un site existant ou un design system, il lit aussi [`skill/vernis-integration/SKILL.md`](skill/vernis-integration/SKILL.md) (902 tokens). Les deux sont générées depuis `src/schema/` (`npm run skill`), source unique des mots-clés et des codes de diagnostic.
+La *skill* [`skill/vernis-authoring/SKILL.md`](skill/vernis-authoring/SKILL.md) (2 572 tokens mesurés avec le tokenizer de Claude Opus 5.5) donne à un agent le vocabulaire, les signatures et la boucle de travail. Sur un site existant ou un design system, il lit aussi [`skill/vernis-integration/SKILL.md`](skill/vernis-integration/SKILL.md) (902 tokens). Les deux sont générées depuis `src/schema/` (`npm run skill`), source unique des mots-clés et des codes de diagnostic.
 
 ## Garanties vérifiées en v0
 
@@ -109,7 +109,7 @@ La *skill* [`skill/vernis-authoring/SKILL.md`](skill/vernis-authoring/SKILL.md) 
 |---|---|---|
 | Contraste | `contrast AA` · `contrast >= 4.5` | axe-core sur le rendu, chaque largeur, clair et sombre ; aussi dans les états `hover`, `focus` et `active` |
 | Pas de débordement | `fits 320..1920` | `scrollWidth` des éléments du périmètre, aux largeurs configurées et entre elles |
-| Zones tactiles | `tap >= 44px` | boîte des éléments interactifs |
+| Zones tactiles | `tap >= 44px` | boîte des éléments interactifs ; `interactive` donne déjà cette taille là où le contenu est centré |
 | Taille de texte minimale | `text >= s` | `font-size` calculée ; un thème généré ne descend jamais sous 12 px |
 | Distinction | `distinct` · `distinct >= 3` | fond, bordure ou ombre d'un élément interactif, contre ce qui l'entoure |
 | Valeurs du thème | `only-theme-values` | statique, sur la source |
@@ -145,7 +145,7 @@ Détails, protocoles et limites : [`docs/experiences.md`](docs/experiences.md).
 | dont la part style seule | 2 775 | 2 607 | **1 495** | −46 % et −43 % |
 | *Skill*, lue une fois par session | — | — | 2 543 | coût fixe |
 
-La *skill* est comptée dans sa version du jour de la mesure (20 décembre 2026) ; elle en fait 2 571 aujourd'hui, ce qui ne change les écarts ci-dessous que d'un point environ.
+La *skill* est comptée dans sa version du jour de la mesure (20 décembre 2026) ; elle en fait 2 572 aujourd'hui, ce qui ne change les écarts ci-dessous que d'un point environ.
 
 **Une session de plusieurs pages de cette taille**, *skill* comprise (lue une fois) :
 
@@ -181,7 +181,7 @@ La *skill* est comptée dans sa version du jour de la mesure (20 décembre 2026)
   | dont ni acceptées ni déclarées | 53 | **0** | **0** | **0** |
   | Coût des sessions | 2,52 $ | **2,31 $** | 2,71 $ | 2,84 $ |
 
-  Le vérificateur suffit à supprimer les défauts mesurés. Face à Tailwind + `vernis audit`, Vernis coûte moins cher sur la page simple (0,39 puis 0,55 $, contre 0,73 $) et 40 à 49 % de plus sur les deux pages denses. Les sessions Vernis ont été refaites après correction du reset et des consignes : les pages sont plus soignées, avec bien moins de CSS brut (9 lignes contre 48), mais **pas moins chères**. Au premier rendu, presque toutes les erreurs sont des cibles tactiles trop petites : c'est la prochaine piste ([question 55](docs/07-questions-ouvertes.md)).
+  Le vérificateur suffit à supprimer les défauts mesurés. Face à Tailwind + `vernis audit`, Vernis coûte moins cher sur la page simple (0,39 puis 0,55 $, contre 0,73 $) et 40 à 49 % de plus sur les deux pages denses. Les sessions Vernis ont été refaites après correction du reset et des consignes : les pages sont plus soignées, avec bien moins de CSS brut (9 lignes contre 48), mais **pas moins chères**. Au premier rendu, presque toutes les erreurs étaient des cibles tactiles trop petites. `interactive` donne maintenant cette taille ([D-082](docs/decisions.md)) : les mêmes sources, recompilées, passent de 37 erreurs à 12. L'effet sur le coût d'une session n'est pas encore mesuré.
 - **E3 (design system)** : trois fonctionnalités sur trois livrées dans la `policy`, sans CSS brut, sans toucher au design system ni aux pages existantes.
 
 ## Développement

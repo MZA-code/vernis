@@ -39,7 +39,7 @@ bullets none  # List without markers nor indent.
 text [SIZE] [strong|medium|regular] [ROLE] [font body|display|mono] [align start|center|end] [wrap anywhere]  # Size, weight, color role, font, alignment; `wrap anywhere` breaks long words and URLs.
 measure [LENGTH]  # Maximum line length (default 65ch).
 truncate [lines N]  # Ellipsis after N lines (default 1).
-interactive  # Pointer cursor, transition, visible focus ring.
+interactive  # Pointer, focus ring; `tap` size where centered.
 lift  # Shadow one level higher (max 3).
 ```
 Scales: `SPACE 0 3xs 2xs xs s m l xl 2xl 3xl` · `SIZE xs s m l xl 2xl 3xl 4xl` · `RADIUS none s m l full` · `ROLE fg muted accent success warning danger` · `SURFACE base raised sunken accent inverse none`. LENGTH (px rem em ch vw vh svh dvh %) only where a signature says LENGTH; a literal `16px` or `#333` elsewhere fails `only-theme-values`.

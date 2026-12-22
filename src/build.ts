@@ -78,7 +78,7 @@ export function build(config: Config, host: SourceHost, options: BuildOptions = 
   }
   if (prepared.stopped || !nodes || !theme || !guarantees) return { diagnostics };
 
-  const compiled = compile(nodes, theme, config, { minify: options.minify ?? false, filename: config.out });
+  const compiled = compile(nodes, theme, config, { minify: options.minify ?? false, filename: config.out, tap: (name) => guarantees.components.get(name)?.tap?.value });
   diagnostics.push(...compiled.diagnostics);
   if (hasUsageError(compiled.diagnostics) || compiled.diagnostics.some((d) => d.code === 'VRN107')) return { diagnostics };
 

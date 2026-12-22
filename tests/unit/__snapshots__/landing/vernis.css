@@ -368,11 +368,16 @@
     color: var(--v-muted);
     cursor: pointer;
     transition: background-color var(--v-duration) var(--v-ease), color var(--v-duration) var(--v-ease), box-shadow var(--v-duration) var(--v-ease), transform var(--v-duration) var(--v-ease);
+    min-block-size: 44px;
   }
 
   .v-site-header__link:focus-visible {
     outline: 2px solid var(--v-accent);
     outline-offset: var(--v-ring-offset);
+  }
+
+  .v-site-header__link:where(:not(textarea)) {
+    align-content: center;
   }
 
   .v-site-header__link:hover {
@@ -623,6 +628,7 @@
     --v-ring-offset: -4px;
     cursor: pointer;
     transition: background-color var(--v-duration) var(--v-ease), color var(--v-duration) var(--v-ease), box-shadow var(--v-duration) var(--v-ease), transform var(--v-duration) var(--v-ease);
+    min-block-size: 44px;
   }
 
   .v-button:focus-visible {
@@ -706,11 +712,16 @@
     font-weight: var(--v-weight-strong);
     cursor: pointer;
     transition: background-color var(--v-duration) var(--v-ease), color var(--v-duration) var(--v-ease), box-shadow var(--v-duration) var(--v-ease), transform var(--v-duration) var(--v-ease);
+    min-block-size: 44px;
   }
 
   .v-faq-item__question:focus-visible {
     outline: 2px solid var(--v-accent);
     outline-offset: var(--v-ring-offset);
+  }
+
+  .v-faq-item__question:where(:not(textarea)) {
+    align-content: center;
   }
 
   .v-faq-item__answer {
@@ -783,11 +794,16 @@
     color: var(--v-muted);
     cursor: pointer;
     transition: background-color var(--v-duration) var(--v-ease), color var(--v-duration) var(--v-ease), box-shadow var(--v-duration) var(--v-ease), transform var(--v-duration) var(--v-ease);
+    min-block-size: 44px;
   }
 
   .v-site-footer__link:focus-visible {
     outline: 2px solid var(--v-accent);
     outline-offset: var(--v-ring-offset);
+  }
+
+  .v-site-footer__link:where(:not(textarea)) {
+    align-content: center;
   }
 
   .v-site-footer__legal {

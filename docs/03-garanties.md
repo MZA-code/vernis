@@ -49,7 +49,7 @@ Le `contrast` du thème est la **cible de génération** (doc 04 §2). Le `contr
 |---|---|---|---|---|
 | Contraste | `contrast AA` · `contrast AAA` · `contrast >= 4.5` | rendu (+ statique sur le thème) | règle `color-contrast` d'axe-core (`color-contrast-enhanced` pour `AAA`) sur chaque page, dans chaque mode ; pour un seuil numérique, comparaison avec le ratio que fournit axe pour chaque nœud. Le générateur de thème vérifie aussi chaque paire rôle-surface à l'avance | ✅ |
 | Pas de débordement | `fits 320..1920` | rendu | voir §3.1 | ✅ |
-| Zones tactiles | `tap >= 44px` | rendu | voir §3.2 (WCAG 2.2 : 24 px au niveau AA, 44 px au niveau AAA) | ✅ |
+| Zones tactiles | `tap >= 44px` | rendu, et par construction pour `interactive` | voir §3.2 (WCAG 2.2 : 24 px au niveau AA, 44 px au niveau AAA) | ✅ |
 | Taille de texte minimale | `text >= s` · `text >= 14px` | rendu | `font-size` calculée de chaque élément visible (§3.5) qui contient directement du texte non vide ; une valeur d'échelle est convertie en px avec le thème | ✅ |
 | Distinction | `distinct` · `distinct >= 3` | rendu | voir §3.6 | ✅ |
 | Valeurs du thème uniquement | `only-theme-values` | statique | aucune couleur, aucun espacement ni aucune taille littérale dans la source, hors positions typées `LENGTH` (principe 5) et blocs `raw`. Relâchée avec `relax`, la valeur littérale est compilée telle quelle | ✅ |
@@ -76,6 +76,7 @@ Le `contrast` du thème est la **cible de génération** (doc 04 §2). Le `contr
 - **Éléments mesurés** : `a[href]`, `button`, `input` (sauf `type="hidden"`), `select`, `textarea`, `[role="button"]`, `[tabindex]` (sauf `-1`), et les composants `interactive`.
 - **Exemptions** : les éléments en `display: inline` (liens dans un paragraphe : exception « inline » du critère WCAG 2.5.8), les éléments invisibles (`display: none`, `visibility: hidden`, taille nulle, ou masqués visuellement, §3.5) et les éléments désactivés.
 - **Mesure** : la largeur **et** la hauteur de la boîte englobante sont supérieures ou égales au seuil.
+- **Par construction** ([D-082](decisions.md)) : un élément `interactive` d'un composant reçoit le seuil en vigueur comme taille minimale, sur chaque axe où son contenu reste centré (doc 04 §3.3). `relax tap` la retire. La mesure reste faite partout : elle couvre les autres axes, les éléments sans `interactive` (une case à cocher native, un logo cliquable), les `target` et ce qu'un `raw` réduit.
 
 ### 3.3 Mesure de `contrast`
 

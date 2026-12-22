@@ -207,6 +207,16 @@ Un lien du texte courant prend le rôle `accent` de sa surface et reste soulign�
 - `scroll x` : `overflow-x: auto`. `bullets none` : `list-style: none; padding-inline-start: 0`, ce dernier omis si le bloc a un `pad` sur cet axe. `border … top|bottom|start|end` : `border-block-start`, `border-block-end`, `border-inline-start`, `border-inline-end`. `text … wrap anywhere` : `overflow-wrap: anywhere`.
 - `truncate` (une ligne) : `overflow: hidden; text-overflow: ellipsis; white-space: nowrap` ; `truncate lines N` : `display: -webkit-box; -webkit-line-clamp: N; -webkit-box-orient: vertical; overflow: hidden`.
 - `interactive` : `cursor: pointer`, `transition` sur `background-color, color, box-shadow, transform` avec `var(--v-duration) var(--v-ease)`, et l'anneau de focus sous `:focus-visible` : `outline: 2px solid var(--v-accent); outline-offset: var(--v-ring-offset)`. La première règle de `vernis.components`, `:where(<éléments interactive>) { --v-ring-offset: 2px }`, la pose sur chaque élément lui-même, qui n'hérite donc jamais de celle d'un parent, et sans spécificité ; `surface S` la remplace par `-4px` sur son propre élément, `surface none` la remet à `2px` ([D-053](decisions.md)). Cela fonctionne sans `@property`, absent de Firefox 113 à 127, qui sont dans nos cibles ([D-070](decisions.md)).
+- **Taille minimale** de `interactive` ([D-082](decisions.md)) : `min-block-size` et `min-inline-size` au seuil `tap` effectif du composant, chacun seulement si le contenu reste centré sur cet axe. Une variante est jugée avec la mise en page de son élément de base.
+
+  | Mise en page de l'élément | Hauteur | Largeur |
+  |---|---|---|
+  | aucune | oui, avec `align-content: center` (sauf `textarea`) | avec `text … align center` |
+  | `row` | avec `align center` | avec `justify center` |
+  | `stack` | non | avec `align center` |
+  | `grid`, `switch` | non | non |
+
+  Rien avec `ratio` (la forme changerait), dans un `state`, ni sur un `target`, dont les éléments appartiennent au site ; pas de largeur si l'élément déclare `min`. Sur un lien en `display: inline`, dans une phrase, ces propriétés n'ont pas d'effet. En mode intégration, sans reset, `box-sizing: border-box` les accompagne, pour que le padding soit compris.
 - Les transitions générées sont neutralisées par `@media (prefers-reduced-motion: reduce)` : un seul bloc à la fin de `vernis.components`, qui liste les éléments `interactive` (et un autre après les règles `target`, s'il y a lieu).
 - **Ordre de sortie** : couches dans l'ordre ci-dessus ; dans une couche, les composants dans l'ordre de la source après développement des `use` ; dans un composant : racine, parties, variantes (et leurs parties), états. Aucun tri alphabétique, aucun horodatage, fins de ligne LF.
 - **Lightning CSS** : version figée dans `package.json`, cibles fixes Chrome 111, Firefox 113, Safari 16.4 (support d'`oklch`, `color-mix` et `@layer` sans repli). La sortie par défaut est **imprimée par Vernis** dans les formes ci-dessus, car Lightning CSS fusionnerait des règles voisines et réécrirait des valeurs (`calc`, couleurs) ; il valide chaque bloc `raw` et le transpile vers les cibles (imbrication `&`), relit la sortie entière, et la minifie sur `--minify` ([D-044](decisions.md)). Les propriétés émises par Vernis ne demandent aucun préfixe pour ces cibles.
