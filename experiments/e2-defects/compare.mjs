@@ -22,18 +22,29 @@ export function permutationTest(strata) {
     const all = [...a, ...b];
     return [...choices(all.length, a.length)].map((picked) => mean(picked.map((i) => all[i])) - mean(all.filter((_, i) => !picked.includes(i))));
   });
-  let extreme = 0;
-  let total = 0;
-  const visit = (stratum, sum) => {
-    if (stratum === differences.length) {
-      total++;
-      if (Math.abs(sum) >= Math.abs(observed) - 1e-12) extreme++;
-      return;
+  const permutations = differences.reduce((product, list) => product * list.length, 1);
+  const limit = Math.abs(observed) - 1e-12;
+  if (limit <= 0) return { observed, p: 1, permutations };
+  // Every sum of the other strata, completed by counting in the sorted last one: exact, and fast enough
+  // for six sessions per case (789 million permutations).
+  const last = Float64Array.from(differences.at(-1)).sort();
+  /** Number of values of `last` below `x` (or equal to it). */
+  const below = (x, orEqual) => {
+    let [low, high] = [0, last.length];
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (last[middle] < x || (orEqual && last[middle] === x)) low = middle + 1;
+      else high = middle;
     }
-    for (const d of differences[stratum]) visit(stratum + 1, sum + d);
+    return low;
+  };
+  let extreme = 0;
+  const visit = (stratum, sum) => {
+    if (stratum === differences.length - 1) extreme += last.length - below(limit - sum, false) + below(-limit - sum, true);
+    else for (const d of differences[stratum]) visit(stratum + 1, sum + d);
   };
   visit(0, 0);
-  return { observed, p: extreme / total, permutations: total };
+  return { observed, p: extreme / permutations, permutations };
 }
 
 /** True when every value of one arm is above every value of the other. */

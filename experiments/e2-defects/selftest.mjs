@@ -3,14 +3,31 @@
 // experiment results: they only show that the scripts work.
 // Usage: node experiments/e2-defects/selftest.mjs [--keep]
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, rmSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { aggregate, markdown } from './aggregate.mjs';
+import { briefPath, briefProblems, briefText, requiredTexts } from './briefs.mjs';
 import { permutationTest, separated } from './compare.mjs';
+import { CRITERIA, prepareRating, score } from './rating.mjs';
+import { order } from './series.mjs';
 import { measureRun } from './measure.mjs';
 import { prepareRun, TECHS } from './prepare.mjs';
+
+/** The plain version of `permutationTest`, for small series. */
+function bruteForce(strata) {
+  const mean = (v) => v.reduce((a, b) => a + b, 0) / v.length;
+  const observed = Math.abs(strata.reduce((sum, [a, b]) => sum + mean(a) - mean(b), 0));
+  let sums = [0];
+  for (const [a, b] of strata) {
+    const all = [...a, ...b];
+    const splits = Array.from({ length: 2 ** all.length }, (_, mask) => all.map((_, i) => (mask >> i) & 1)).filter((bits) => bits.filter(Boolean).length === a.length);
+    const differences = splits.map((bits) => mean(all.filter((_, i) => bits[i])) - mean(all.filter((_, i) => !bits[i])));
+    sums = sums.flatMap((s) => differences.map((d) => s + d));
+  }
+  return sums.filter((s) => Math.abs(s) >= observed - 1e-12).length / sums.length;
+}
 
 const here = dirname(fileURLToPath(import.meta.url));
 const runsDir = mkdtempSync(join(tmpdir(), 'vernis-e2-selftest-'));
@@ -33,6 +50,36 @@ try {
   const same = permutationTest([[[1, 2, 3], [1, 2, 3]]]);
   if (apart.p !== 0.1 || apart.observed !== -6 || same.p !== 1 || !separated([1, 2], [3, 4]) || separated([1, 3], [2, 4])) {
     console.error('compare: wrong permutation test', apart, same);
+    failed = true;
+  }
+  // Three strata, counted one by one: the fast count must give the same p.
+  const strata = [[[1, 2, 4], [2, 3, 5]], [[1, 1, 2], [2, 2, 3]], [[3, 1, 2], [2, 5, 4]]];
+  if (Math.abs(permutationTest(strata).p - bruteForce(strata)) > 1e-12) {
+    console.error('compare: the fast count differs from the plain one');
+    failed = true;
+  }
+
+  const shop = requiredTexts(briefText(briefPath('shop')));
+  const untouched = briefProblems('MODELE');
+  if (shop.length < 15 || !untouched.some((p) => p.includes('placeholder')) || briefText(briefPath('MODELE')).includes('<!--')) {
+    console.error('briefs: wrong check', shop.length, untouched);
+    failed = true;
+  }
+
+  const cases = [1, 2].flatMap((run) => ['a', 'b'].flatMap((brief) => ['vernis', 'tailwind-audit'].map((tech) => ({ run, brief, tech }))));
+  const firsts = order(cases).filter((_, i) => i % 2 === 0).map((r) => r.tech);
+  if (order(cases).length !== 8 || firsts.filter((t) => t === 'vernis').length !== 2) {
+    console.error('series: the arms do not alternate', order(cases));
+    failed = true;
+  }
+
+  // Blind rating: no name of an arm in the page, and the right arm gets the right notes.
+  const rating = await prepareRating(runsDir, ['vernis', 'tailwind-audit']);
+  const key = JSON.parse(readFileSync(rating.key, 'utf8'));
+  const notes = Object.fromEntries(Object.entries(key.pages).map(([id, page]) => [id, Object.fromEntries(Object.keys(CRITERIA).map((c) => [c, page.tech === 'vernis' ? 4 : 2]))]));
+  const rated = score([{ series: key.series, notes }], key, ['vernis', 'tailwind-audit']);
+  if (rating.count !== 2 || rated.rows[0].difference !== 2 || /tailwind|"vernis"|vernis-1/i.test(readFileSync(rating.page, 'utf8'))) {
+    console.error('rating: wrong result', rating, rated.rows);
     failed = true;
   }
   const result = aggregate(runsDir);
