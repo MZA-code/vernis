@@ -2,7 +2,7 @@
 
 Résultats des expériences du doc 06 §8, remplis au jalon J9. Noter honnêtement, y compris si une hypothèse est invalidée. Les sources et scripts sont dans `experiments/`, et la marche à suivre dans [`experiments/README.md`](../experiments/README.md).
 
-**État au 22 décembre 2026** : E1, E2 et E3 faites, plus un pilote de 9 sessions pour le second passage de E2, dont les 3 sessions Vernis ont été refaites ; E1 remesurée le 20 décembre avec l'endpoint de comptage de tokens ([D-066](decisions.md)). E2 et E3 lancent des agents, donc consomment de l'API : elles ont été lancées avec l'accord de l'humain (CLAUDE.md, [D-036](decisions.md)).
+**État au 22 décembre 2026** : E1, E2 et E3 faites, plus un pilote de 9 sessions pour le second passage de E2, dont les 3 sessions Vernis ont été refaites deux fois ; E1 remesurée le 20 décembre avec l'endpoint de comptage de tokens ([D-066](decisions.md)). E2 et E3 lancent des agents, donc consomment de l'API : elles ont été lancées avec l'accord de l'humain (CLAUDE.md, [D-036](decisions.md)).
 
 ## E1 — Tokens (H1 : économie)
 
@@ -164,6 +164,25 @@ Avec l'accord de l'humain : même modèle, même version de Claude Code, mêmes 
   **Corrigé depuis** ([D-082](decisions.md)). Les six premières versions que les agents ont soumises à la mesure, reconstituées depuis les transcriptions et recompilées, passent de 37 erreurs à 12, et de 31 cibles tactiles à 6 ; les deux pages `event` n'ont plus aucune erreur au premier rendu. Restent trois cases à cocher ou boutons radio natifs, un logo sans `interactive` et deux largeurs. Ce rejeu ne lance aucun agent : il ne dit pas si une session coûte moins cher.
 - **`wrap anywhere` seul : trois agents sur trois, encore.** Le nouveau message les a corrigés du premier coup, mais la signature de la *skill* induit la même erreur à chaque fois (question 56).
 - **Limite** : une session par case. Entre deux passages, `event` varie de 0,16 $ : un écart de cet ordre ne dit rien.
+
+#### Troisième passage de Vernis, avec la taille tactile de `interactive`, le 22 décembre 2026
+
+Avec l'accord de l'humain : mêmes briefs, mêmes consignes, même modèle, 2,47 $. Seuls Vernis et sa *skill* ont changé ([D-082](decisions.md)). Résultats : `experiments/e2-defects/results-pilot-3.json` ; sources livrées : `experiments/e2-defects/runs-pilot-3/`.
+
+| Brief | Coût, passages 1 → 2 → 3 | `tailwind-audit` | Itérations | Tours | Lignes de `raw` | Erreurs au premier rendu | Violations livrées |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `event` | 0,39 → 0,55 → 0,63 $ | 0,73 $ | 3 → 4 → 5 | 15 → 27 → 32 | 0 → 0 → 2 | 1 → 3 → 1 | 1 → 1 → 1 |
+| `shop` | 1,12 → 1,08 → 0,99 $ | 0,77 $ | 14 → 9 → 6 | 48 → 59 → 48 | 11 → 9 → 37 | 11 → 8 → 3 | 1 → 1 → 1 |
+| `settings` | 1,20 → 1,21 → 0,85 $ | 0,81 $ | 8 → 7 → 5 | 48 → 55 → 42 | 37 → 0 → 4 | 5 → 9 → 3 | 3 → 3 → 3 |
+| **Total** | 2,71 → 2,84 → **2,47 $** | **2,31 $** | 25 → 20 → 16 | 111 → 141 → 122 | 48 → 9 → 43 | 17 → 20 → 7 | 5 → 5 → 5 |
+
+- **Les erreurs du premier rendu baissent nettement** : 7, contre 17 et 20 ; dont 4 cibles tactiles, contre 12 et 19. C'est l'effet attendu de D-082, et il se lit dans les traces.
+- **Le coût baisse de 13 %, sans preuve que ce soit grâce à D-082.** Vernis reste 7 % plus cher que `tailwind-audit` au total : 14 % de moins sur `event`, 29 % de plus sur `shop`, 5 % sur `settings`. L'essentiel du gain vient de `settings`, dont la page est aussi plus simple (13 icônes SVG contre 21 ; le brief n'en impose pas dans la navigation).
+- **Le nombre de lignes de `raw` ne mesure rien ici** : 48, 9, puis 43. La baisse du deuxième passage était du hasard, pas un progrès.
+- **Violations** : 5, toutes des conteneurs défilants ou une case à cocher en `relax`, comme avant.
+- **Rendu** : du même niveau qu'au deuxième passage. La zone de danger est maintenant rouge, mais ses boutons occupent la moitié de la largeur, ce que `check` ne voit pas.
+- **La première vérification est toujours perdue en erreurs de syntaxe**, et ce sont les mêmes : `wrap anywhere` seul (neuf sessions sur neuf), `min 0` (les trois `settings`), `raw` dans un `state`, pour montrer un lien d'évitement au focus (`event` et `shop`). Le compilateur sait déjà ce que l'agent veut dire (doc 07, questions 54, 56 et 57).
+- **Limite** : une session par case, et des bras Tailwind non refaits. Conclure sur le coût demande plusieurs sessions par case, avec une version figée de Vernis.
 
 ## E3 — Design system (H3 : intégration)
 

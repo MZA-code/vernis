@@ -1,0 +1,135 @@
+theme { hue 200; mood cool; contrast AA; scale 1.25; density comfy; radius soft; scheme auto }
+
+policy { focus-visible }
+
+page { surface base; text m }
+
+skip {
+  pad x m y s
+  surface accent
+  radius s
+  text s strong
+  interactive
+  raw { position: absolute; inset-inline-start: 0; inset-block-start: 0; z-index: 10; transform: translateY(-120%) }
+}
+
+target ".v-skip:focus" { raw { transform: none } }
+
+header {
+  pad x m y s
+  surface raised
+  border subtle bottom
+  part inner { center max 72rem; row gap m align center justify between wrap }
+  part brand { text l strong font display; interactive }
+  part nav { row gap 2xs wrap; bullets none }
+  part link { pad x s y xs; radius s; text s medium; interactive
+    state hover { surface sunken }
+  }
+}
+
+wrap { center max 72rem pad m; stack gap l }
+
+hero {
+  pad y 3xl
+  surface sunken
+  part inner { center max 72rem pad m; stack gap l align start }
+  part title { text 4xl strong font display; measure 18ch }
+  part subtitle { text l muted; measure }
+  part actions { row gap s wrap }
+}
+
+button {
+  row gap xs align center justify center
+  pad x l y s
+  radius full
+  text m medium
+  surface accent
+  interactive
+  state hover { lift }
+  variant ghost { surface none; border strong; text accent }
+}
+
+section {
+  pad y 2xl
+  part title { text 2xl strong font display }
+  part lead { text m muted; measure }
+  variant alt { surface sunken }
+}
+
+schedule {
+  scroll x
+  radius m
+  border subtle
+  surface raised
+  part table { width fill }
+  part head { text s strong muted; pad x m y s; border subtle bottom; text align start }
+  part cell { text m; pad x m y s; border subtle bottom }
+  part time { text m strong font mono; pad x m y s; border subtle bottom }
+}
+
+grid4 { grid min 15rem gap m }
+grid3 { grid min 16rem gap l }
+
+speaker {
+  stack gap s align start
+  pad l
+  surface raised
+  radius m
+  border subtle
+  part photo { width 5rem; ratio 1/1; radius full; surface accent; row align center justify center; text xl strong }
+  part name { text l strong }
+  part role { text s muted }
+  part links { row gap xs }
+  part link { row align center justify center; width 2.75rem; ratio 1/1; radius full; border subtle; text fg; interactive
+    state hover { surface sunken }
+  }
+}
+
+tier {
+  stack gap m
+  pad l
+  surface raised
+  radius l
+  border subtle
+  part badge { text xs strong; pad x s y 3xs; radius full; surface inverse; width fit }
+  part name { text xl strong }
+  part price { text 3xl strong font display }
+  part features { stack gap xs; bullets none; text m }
+  variant best { surface accent; lift }
+}
+
+venue {
+  stack gap s
+  pad l
+  surface raised
+  radius m
+  border subtle
+  part address { text l medium }
+  part gps { text s muted wrap anywhere }
+}
+
+newsletter {
+  stack gap s
+  max 32rem
+  part label { text m strong }
+  part row { row gap s align center wrap }
+  part field { min 14rem }
+  part input { pad x m y s; radius m; border strong; surface base; text m; interactive }
+  part hint { text s muted }
+}
+
+sponsors {
+  row gap m wrap justify center
+  bullets none
+  part logo { pad x l y m; radius m; border subtle; text l strong muted font display }
+}
+
+footer {
+  pad y xl
+  surface sunken
+  border subtle top
+  part inner { center max 72rem pad m; stack gap m }
+  part links { row gap s wrap; bullets none }
+  part link { pad x xs y xs; text s medium accent; interactive }
+  part small { text s muted; measure }
+}

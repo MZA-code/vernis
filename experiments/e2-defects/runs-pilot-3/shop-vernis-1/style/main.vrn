@@ -1,0 +1,209 @@
+theme { hue 160; mood cool; contrast AA; scale 1.25; density comfy; radius soft; scheme auto; fonts { body system; display system; mono system } }
+
+policy { focus-visible }
+
+page { surface base; text m }
+
+skip {
+  pad x m y s
+  surface inverse
+  text s strong
+  interactive
+  raw { position: absolute; left: 0.5rem; top: -10rem; z-index: 10; }
+}
+
+wrap { center max 80rem pad m }
+
+header {
+  surface raised
+  border subtle bottom
+  part inner { row gap m align center justify between wrap; pad y s }
+  part brand { text xl strong font display; interactive }
+  part nav { row gap 2xs wrap; bullets none }
+  part link { pad x s y xs; text m medium; radius s; interactive; state hover { surface sunken } }
+  part tools { row gap s align center wrap }
+}
+
+search {
+  row gap 2xs align center
+  part field { pad x s y xs; surface base; border strong; radius s; text m; width 12rem; interactive }
+}
+
+button {
+  row gap xs align center justify center
+  pad x l y s
+  radius m
+  text m strong
+  surface accent
+  interactive
+  state hover { lift }
+  variant small { pad x m y xs }
+  variant ghost { surface none; border strong; text accent }
+}
+
+cart {
+  pad xs
+  radius full
+  interactive
+  raw { position: relative; display: inline-flex; color: inherit; }
+  state hover { surface sunken }
+  part badge { surface accent; radius full; text xs strong; pad x 2xs; raw { position: absolute; top: 0; right: 0; min-width: 1.25rem; text-align: center; line-height: 1.25rem; } }
+}
+
+crumbs {
+  row gap 2xs wrap
+  bullets none
+  text s muted
+  part item { row gap 2xs align center }
+  part link { pad x 3xs; text s accent; interactive; raw { text-decoration: underline; } }
+  part current { text s fg medium }
+}
+
+product {
+  switch at 48rem gap xl
+  part media { stack gap s; raw { min-width: 0; } }
+  part info { stack gap m; raw { min-width: 0; } }
+}
+
+photo {
+  surface sunken
+  radius l
+  ratio 4/5
+  raw { display: grid; place-items: center; overflow: hidden; }
+  variant thumb { radius m; ratio 1/1; width fill }
+  variant card { radius m; ratio 4/3 }
+}
+
+thumbs {
+  raw { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.5rem; }
+  bullets none
+  part btn { radius m; border subtle; width fill; interactive; raw { display: block; padding: 0; overflow: hidden; }; state selected { border strong } }
+}
+
+title { text 3xl strong font display; measure 24ch }
+
+price {
+  row gap s align center wrap
+  part now { text 2xl strong }
+  part old { text m muted; raw { text-decoration: line-through; } }
+  part badge { surface accent; radius full; pad x s y 3xs; text s strong }
+}
+
+rating { row gap xs align center wrap; text s muted; part stars { text m accent } }
+
+lead { text m muted; measure }
+
+choice {
+  stack gap xs
+  raw { border: 0; padding: 0; margin: 0; min-width: 0; }
+  part legend { text s strong; raw { padding: 0; } }
+  part list { row gap xs wrap }
+  part value { text s muted regular }
+}
+
+swatch {
+  radius full
+  interactive
+  raw { position: relative; display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; cursor: pointer; }
+  part input { raw { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; } }
+  part dot { radius full; border strong; raw { display: block; width: 2rem; height: 2rem; box-shadow: 0 0 0 2px var(--v-surface-bg, Canvas), 0 0 0 4px transparent; } }
+  variant green { raw { --sw: #2f5d46; } }
+  variant blue { raw { --sw: #1f2f55; } }
+  variant yellow { raw { --sw: #e2c23a; } }
+  variant grey { raw { --sw: #8a8d8f; } }
+  ensures { relax only-theme-values "swatch dots must show the real product colors, which are not theme colors" }
+}
+
+size {
+  raw { position: relative; display: inline-grid; }
+  part input { raw { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; } }
+  part label { pad x m y xs; radius m; border strong; text m medium; raw { min-width: 3rem; min-height: 2.75rem; display: inline-grid; place-items: center; } }
+}
+
+qty {
+  row gap s align center wrap
+  part label { text s strong }
+  part field { pad x s y xs; surface base; border strong; radius s; text m; width 5rem; interactive }
+}
+
+actions { row gap s wrap }
+
+notice {
+  surface sunken
+  border strong start
+  radius m
+  pad m
+  text m
+  row gap s align start
+}
+
+section { stack gap m; pad y l }
+
+heading { text 2xl strong font display }
+
+specs {
+  grid min 18rem gap s
+  raw { margin: 0; }
+  part item { stack gap 3xs; pad s; surface raised; radius m; border subtle }
+  part term { text s muted medium }
+  part desc { text m fg strong wrap anywhere; raw { margin: 0; } }
+}
+
+table {
+  scroll x
+  radius m
+  border subtle
+  part grid { width fill; raw { border-collapse: collapse; min-width: 36rem; } }
+  part head { surface sunken; text s strong; pad x m y s; raw { text-align: left; } }
+  part cell { pad x m y s; text m; border subtle top }
+  part rowhead { pad x m y s; text m strong; border subtle top; raw { text-align: left; } }
+}
+
+reviews { grid min 18rem gap m; bullets none }
+
+review {
+  stack gap xs
+  pad l
+  surface raised
+  radius l
+  border subtle
+  part head { row gap xs align center justify between wrap }
+  part name { text m strong }
+  part date { text s muted }
+  part stars { text m accent }
+  part body { text m wrap anywhere; measure }
+  part link { text m accent wrap anywhere; raw { text-decoration: underline; } }
+}
+
+cards { grid min 14rem gap m; bullets none }
+
+card {
+  stack gap xs
+  pad m
+  surface raised
+  radius l
+  border subtle
+  part name { text m strong }
+  part price { text m muted }
+  part link { text m accent strong; interactive; raw { text-decoration: underline; align-self: start; } }
+}
+
+footer {
+  surface sunken
+  border subtle top
+  part inner { stack gap m; pad y l }
+  part nav { row gap m wrap; bullets none }
+  part link { text s accent; interactive; raw { text-decoration: underline; } }
+  part small { text s muted }
+}
+
+target ".v-swatch__dot" { raw { background: var(--sw); } }
+target ".v-swatch:has(:checked) .v-swatch__dot" { raw { box-shadow: 0 0 0 2px var(--v-bg, Canvas), 0 0 0 4px currentColor; } }
+target ".v-swatch:has(:focus-visible)" { raw { outline: 3px solid currentColor; outline-offset: 2px; } }
+target ".v-size:has(:checked) .v-size__label" { surface inverse }
+target ".v-size:has(:focus-visible) .v-size__label" { raw { outline: 3px solid currentColor; outline-offset: 2px; } }
+target ".v-size:has(:disabled) .v-size__label" { text muted; border subtle; raw { text-decoration: line-through; cursor: not-allowed; } }
+
+target ".v-skip:focus" { raw { top: 0.5rem; } }
+
+srtext { raw { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }

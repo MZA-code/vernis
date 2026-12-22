@@ -175,13 +175,14 @@ La *skill* est comptée dans sa version du jour de la mesure (20 décembre 2026)
 - **E2 (défauts)** : les pages Vernis sont livrées sans défaut mesuré, hors une exception déclarée ; les pages Tailwind ont 8 violations chacune. Mais tout l'écart vient des cibles tactiles sous 44 px et de débordements invisibles : au seuil WCAG AA, aucune page Tailwind n'a de défaut visible.
 - **Pilote du second passage de E2** (22 décembre 2026) : trois pages, une session de Claude Opus 5.5 par case. Un troisième bras donne à l'agent Tailwind le vérificateur de Vernis (`vernis audit`), sans le langage.
 
-  | Total sur 3 pages | Tailwind | Tailwind + `vernis audit` | Vernis | Vernis, refait |
-  |---|---:|---:|---:|---:|
-  | Violations livrées | 53 | 3 | 5 | 5 |
-  | dont ni acceptées ni déclarées | 53 | **0** | **0** | **0** |
-  | Coût des sessions | 2,52 $ | **2,31 $** | 2,71 $ | 2,84 $ |
+  | Total sur 3 pages | Tailwind | Tailwind + `vernis audit` | Vernis, 1er passage | 2e | 3e |
+  |---|---:|---:|---:|---:|---:|
+  | Violations livrées | 53 | 3 | 5 | 5 | 5 |
+  | dont ni acceptées ni déclarées | 53 | **0** | **0** | **0** | **0** |
+  | Erreurs au premier rendu | — | — | 17 | 20 | **7** |
+  | Coût des sessions | 2,52 $ | **2,31 $** | 2,71 $ | 2,84 $ | 2,47 $ |
 
-  Le vérificateur suffit à supprimer les défauts mesurés. Face à Tailwind + `vernis audit`, Vernis coûte moins cher sur la page simple (0,39 puis 0,55 $, contre 0,73 $) et 40 à 49 % de plus sur les deux pages denses. Les sessions Vernis ont été refaites après correction du reset et des consignes : les pages sont plus soignées, avec bien moins de CSS brut (9 lignes contre 48), mais **pas moins chères**. Au premier rendu, presque toutes les erreurs étaient des cibles tactiles trop petites. `interactive` donne maintenant cette taille ([D-082](docs/decisions.md)) : les mêmes sources, recompilées, passent de 37 erreurs à 12. L'effet sur le coût d'une session n'est pas encore mesuré.
+  Le vérificateur suffit à supprimer les défauts mesurés. Vernis a été corrigé entre les passages : reset et consignes avant le 2e ; avant le 3e, `interactive`, qui donne la taille tactile minimale ([D-082](docs/decisions.md)). Ses pages sont plus soignées et partent avec moins d'erreurs, mais il reste **7 % plus cher** que Tailwind + `vernis audit` : moins cher sur la page simple (0,63 $ contre 0,73 $), plus cher sur les deux pages denses (0,99 $ contre 0,77 $, et 0,85 $ contre 0,81 $). Avec une session par case, ces écarts de coût restent dans le bruit.
 - **E3 (design system)** : trois fonctionnalités sur trois livrées dans la `policy`, sans CSS brut, sans toucher au design system ni aux pages existantes.
 
 ## Développement
@@ -235,7 +236,7 @@ La documentation est en français ; le code, les messages et la *skill* sont en 
 
 ## Limites connues
 
-- **Le vocabulaire est court pour un écran dense** : l'écran de réglages du pilote a demandé 37 lignes de CSS brut (`raw`) à un agent, et aucune à un autre. L'alignement vertical des cellules d'un tableau en demande aussi ([question 38](docs/07-questions-ouvertes.md)).
+- **Le vocabulaire est court pour un écran dense** : selon l'agent, une même page dense demande de 0 à 37 lignes de CSS brut (`raw`). L'alignement vertical des cellules d'un tableau en demande aussi ([question 38](docs/07-questions-ouvertes.md)).
 - **Le gain vient peut-être surtout du vérificateur.** Le pilote ci-dessus va dans ce sens, mais avec une seule session par case : c'est une indication, pas une preuve ([`docs/experiences.md`](docs/experiences.md)).
 - **Les pages Vernis du pilote sont plus sobres que celles en Tailwind**, à l'œil, et `check` ne mesure pas cela.
 - L'anneau de focus n'a pas été testé dans Firefox ([question 48](docs/07-questions-ouvertes.md)).

@@ -1,0 +1,10 @@
+{
+  "entry": "e2-no-source.vrn",
+  "pages": [
+    "index.html"
+  ],
+  "schemes": [
+    "light",
+    "dark"
+  ]
+}
