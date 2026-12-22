@@ -1,18 +1,122 @@
-# Vernis — un langage de style pour agents IA
+# Vernis — vérifier le rendu des pages écrites par des agents IA
+
+> **Nom de code provisoire.** Commande : `vernis` · Statut : **prototype de recherche**, version `0.1.0`, ni publié sur npm, ni stable.
+
+Un agent IA qui écrit une page ne voit pas toujours ce qu'elle donne : texte trop pâle, débordement sur téléphone, bouton trop petit. Vernis ouvre la page dans un **vrai navigateur**, mesure ces défauts et les décrit pour que l'agent les corrige seul.
+
+Le dépôt contient deux outils :
+
+| | [`vernis audit`](#auditer-ses-pages) | [Le langage Vernis](#le-langage-vernis-piste-de-recherche) |
+|---|---|---|
+| Rôle | **vérifier** des pages déjà écrites | **écrire** le style dans un langage qui compile en CSS |
+| Fonctionne avec | HTML, Tailwind, CSS classique, page servie par une application | ses propres fichiers `.vrn` |
+| À apprendre | rien | un vocabulaire, donné à l'agent par une *skill* |
+| État | **à essayer en premier** | piste de recherche, avantage non établi |
+
+**Pourquoi commencer par `audit`** : dans nos essais, c'est lui qui supprime les défauts mesurés, avec ou sans le langage. Sur trois pages, un agent Tailwind seul a livré 53 violations ; avec `vernis audit`, il en a livré 3, toutes acceptées d'avance, sans coûter plus cher. Il n'y avait qu'une session par page, et la plupart des violations étaient des cibles tactiles de moins de 44 px, un seuil plus strict que le niveau AA de WCAG ([résultats](#résultats-des-expériences)).
+
+## Installation
+
+Prérequis : Node 22 ou plus récent.
+
+```bash
+git clone https://github.com/MZA-code/vernis.git
+cd vernis
+npm install
+npx playwright install chromium
+npm run build
+```
+
+## Auditer ses pages
+
+```bash
+node dist/cli.js audit --pages "site/*.html"               # des fichiers
+node dist/cli.js audit --pages "http://localhost:8000/"    # une page servie par une application
+```
+
+`audit` ne modifie rien. Il ouvre chaque page à six largeurs, de 320 à 1920 px, et cherche les débordements à d'autres largeurs entre elles. Par exemple, sur le site d'exemple du dépôt :
+
+```text
+$ node dist/cli.js audit --pages "examples/ds-integration/site/index.html"
+
+error VRN500 contrast  examples/ds-integration/site/index.html body > footer.site-footer > p.legal
+  measured 2.36, expected >= 4.5 (AA, 3 for large text) — light, every width
+error VRN503 tap  examples/ds-integration/site/index.html body > header.site-header > a.logo
+  measured 118×30px, expected >= 44px — light, every width
+error VRN504 text-min  examples/ds-integration/site/index.html body > footer.site-footer > p.legal
+  measured 11px, expected >= 12px — light, every width
+```
+
+(sortie abrégée)
+
+### Ce qui est mesuré
+
+| Garantie | Seuil par défaut | Mesure |
+|---|---|---|
+| Contraste | WCAG AA | axe-core sur le rendu, page au repos (pas au survol) |
+| Pas de débordement | de 320 à 1920 px | contenu plus large que son conteneur ou que la page |
+| Zones tactiles | 44 px | taille des liens, boutons et champs ; WCAG AA ne demande que 24 px |
+| Taille de texte | 12 px | taille calculée de chaque texte visible |
+
+### Dans la boucle d'un agent
+
+Avec `--format json`, chaque défaut donne l'élément, la mesure, la valeur attendue et les largeurs concernées. Une consigne de ce genre suffit :
+
+```text
+Après chaque modification, lance :
+  node <dossier de vernis>/dist/cli.js audit --pages <page> --format json --screenshots shots
+Corrige tous les défauts signalés, relance, et recommence jusqu'à ce qu'il n'y en ait plus.
+Regarde aussi les captures dans shots/. Un large tableau qui défile dans son
+propre conteneur est signalé comme `fits` : laisse-le tel quel.
+```
+
+En CI, le code de sortie suffit : `0` si tout passe, `1` si une garantie échoue, `2` si la commande ou la configuration est fausse.
+
+### Changer les seuils, ou mesurer le mode sombre
+
+Sans configuration, `audit` ne mesure que le mode clair, avec les seuils ci-dessus. Pour les changer, il faut deux petits fichiers :
+
+```json
+{ "entry": "audit.vrn", "pages": ["index.html"], "schemes": ["light", "dark"] }
+```
+
+```vrn
+# audit.vrn : des seuils seulement, aucun style
+defaults {
+  ensures { contrast AA; tap >= 24px; text >= 12px; fits 375..1440 }
+}
+```
+
+```bash
+node dist/cli.js audit --config audit.config.json
+```
+
+Les seuils valent pour toute la page : `audit` n'a pas encore d'exception pour un seul élément. Le détail est dans le [doc 05](docs/05-sites-existants-et-design-systems.md) §6.
+
+## Ce que le vert ne garantit pas
+
+- **L'esthétique** : Vernis mesure des seuils. La hiérarchie, l'alignement et le goût restent à juger à l'œil (`--screenshots`).
+- **Toutes les largeurs** : `fits` est mesuré à une vingtaine de largeurs, les autres garanties aux six largeurs configurées.
+- **Tous les états** : `audit` mesure la page au repos. `check` y ajoute le contraste de `hover`, `focus` et `active`, qu'il connaît par la source. Un menu fermé, une erreur de formulaire ou une étape suivante ne le sont que si une page les montre.
+- **Les iframes et le *shadow DOM*** : ignorés, et comptés dans le rapport (`not measured: …`).
+- **Le texte sur une image ou un dégradé** : signalé par l'avertissement `VRN501`, à vérifier à l'œil. `--strict` en fait un échec.
+- **Le contenu tardif** : une page rendue par JavaScript demande la clé `waitFor`. Sans elle, un contenu arrivé dans la seconde qui suit la mesure donne un avertissement ; plus tard, il passe inaperçu.
+- **Les autres navigateurs** : la mesure se fait dans Chromium.
+- **L'accessibilité dans son ensemble** : ni les rôles, ni l'ordre de lecture, ni les textes alternatifs ne sont vérifiés.
+
+## Le langage Vernis (piste de recherche)
 
 <p align="center"><img src="vernis.webp" alt="Vernis : un agent IA écrit un fichier .vrn, le compilateur produit du CSS, le rendu est vérifié dans le navigateur et les erreurs reviennent à l'agent" width="800"></p>
 
-> **Nom de code provisoire.** Extension de fichier : `.vrn` · Commande : `vernis` · Statut : spécification v0.2, **prototype v0** (jalons J0 à J9), version `0.1.0`, expériences E1 à E3 et comparaison avec un vérificateur seul ([résultats](docs/experiences.md)). Prototype de recherche : ni publié sur npm, ni stable.
-
-Vernis est un langage de style front **écrit par des agents IA et vérifié par une machine**, plutôt que relu ligne à ligne par un humain.
-
-L'agent décrit une **intention** (mise en page, surfaces, typographie, thème) et des **contrats** (`ensures`). Le compilateur :
+L'agent décrit une **intention** (mise en page, surfaces, typographie, thème) et des **contrats** (`ensures`) dans un fichier `.vrn`. Le compilateur :
 
 1. génère du **CSS standard** (aucun JavaScript à l'exécution) ;
-2. affiche le résultat dans un **vrai navigateur**, à plusieurs largeurs d'écran, en clair et en sombre ;
-3. **échoue** (code de sortie 1) si une garantie est violée, avec une erreur rédigée pour que l'agent se corrige seul. Le CSS est écrit quand même : c'est le code de sortie qui bloque, en CI par exemple.
+2. affiche le résultat dans le même navigateur qu'`audit`, à plusieurs largeurs, en clair et en sombre ;
+3. **échoue** (code de sortie 1) si une garantie est violée. Le CSS est écrit quand même : c'est le code de sortie qui bloque, en CI par exemple.
 
 L'idée vient de [Rattle](https://github.com/anthropics/rattle), le langage de recherche d'Anthropic où chaque fonction porte des contrats `requires` / `ensures` vérifiés par la machine.
+
+**Où en est cette piste** : sur des pages nouvelles, la version `0.1.0` coûte environ 9 % de moins que Tailwind avec `vernis audit`, mais ses pages plaisent moins (4 duels à l'aveugle sur 15). Son avantage n'est donc pas établi.
 
 ```text
   fichier .vrn (intention + contrats)
@@ -28,7 +132,7 @@ L'idée vient de [Rattle](https://github.com/anthropics/rattle), le langage de r
     ✓ OK     ✗ erreurs structurées ──► l'agent corrige ──► recompile
 ```
 
-## Aperçu
+### Aperçu
 
 ```vrn
 theme {
@@ -59,7 +163,7 @@ error VRN503 tap  button  main.vrn:4:3
 
 Avec `--format json`, le même rapport est structuré (code `VRNxxx`, position, mesure, correction applicable). L'agent lance `check --fix`, traite en une passe tout ce qui reste, et recommence jusqu'au vert.
 
-## Deux usages visés
+### Deux usages visés
 
 | | Mode **création** | Mode **intégration** |
 |---|---|---|
@@ -68,26 +172,13 @@ Avec `--format json`, le même rapport est structuré (code `VRNxxx`, position, 
 | Règles | garanties par défaut | politiques du design system, non négociables |
 | CSS produit | autonome, avec un reset : un bouton, une liste ou un `fieldset` qui porte une classe Vernis part sans l'aspect du navigateur | isolé dans des `@layer`, sans reset, coexiste avec l'existant (seuls les `target` sont hors couche) |
 
-## Installation
-
-Prérequis : Node 22 ou plus récent.
-
-```bash
-git clone https://github.com/MZA-code/vernis.git
-cd vernis
-npm install
-npx playwright install chromium
-npm run build
-```
-
-## Utilisation
+### Utilisation
 
 ```bash
 node dist/cli.js init --hue 210 --mood vivid    # crée vernis.config.json, style/main.vrn et index.html
 node dist/cli.js build                          # compile le .vrn en CSS (dist/vernis.css + vernis.map.json)
 node dist/cli.js check                          # compile, affiche dans Chromium et vérifie les garanties
 node dist/cli.js check --fix                    # applique les corrections sûres, revérifie, annule ce qui n'aide pas
-node dist/cli.js audit --pages "site/*.html"    # mesure des pages existantes, sans source .vrn
 ```
 
 Options communes : `--config <fichier>`, `--format text|json`, `--strict` (les avertissements font aussi échouer), `--pages <url|glob>`, `--screenshots <dossier>`. Le détail est dans le [doc 04](docs/04-compilateur-et-verificateur.md) §6 (commandes) et §7 (configuration).
@@ -103,7 +194,7 @@ node dist/cli.js check --config examples/ds-integration/vernis.config.json     #
 
 La *skill* [`skill/vernis-authoring/SKILL.md`](skill/vernis-authoring/SKILL.md) (2 583 tokens mesurés avec le tokenizer de Claude Opus 5.5) donne à un agent le vocabulaire, les signatures et la boucle de travail. Sur un site existant ou un design system, il lit aussi [`skill/vernis-integration/SKILL.md`](skill/vernis-integration/SKILL.md) (902 tokens). Les deux sont générées depuis `src/schema/` (`npm run skill`), source unique des mots-clés et des codes de diagnostic.
 
-## Garanties vérifiées en v0
+### Garanties vérifiées par `check`
 
 | Garantie | Syntaxe | Mesure |
 |---|---|---|
@@ -120,22 +211,26 @@ La *skill* [`skill/vernis-authoring/SKILL.md`](skill/vernis-authoring/SKILL.md) 
 
 Catalogue complet, méthodes de mesure et exemptions : [doc 03](docs/03-garanties.md). Une exception se déclare dans la source, avec une raison : `ensures { relax tap "pagination dense, voulue par le design" }`.
 
-### Ce que le vert ne garantit pas
-
-- **L'esthétique** : `check` mesure des seuils. La hiérarchie, l'alignement et le goût restent à juger à l'œil (`--screenshots`).
-- **Toutes les largeurs** : `fits` est mesuré à une vingtaine de largeurs, les autres garanties aux six largeurs configurées.
-- **Tous les états** : seul le contraste de `hover`, `focus` et `active` est mesuré. Un menu fermé, une erreur de formulaire ou une étape suivante ne le sont que si une page les montre.
-- **Les iframes et le *shadow DOM*** : ignorés, et comptés dans le rapport (`not measured: …`).
-- **Le texte sur une image ou un dégradé** : signalé par l'avertissement `VRN501`, à vérifier à l'œil. `--strict` en fait un échec.
-- **Le contenu tardif** : une page rendue par JavaScript demande la clé `waitFor`. Sans elle, un contenu arrivé dans la seconde qui suit la mesure donne un avertissement ; plus tard, il passe inaperçu.
-- **Les autres navigateurs** : la mesure se fait dans Chromium.
-- **L'accessibilité dans son ensemble** : ni les rôles, ni l'ordre de lecture, ni les textes alternatifs ne sont vérifiés.
-
 ## Résultats des expériences
 
 Détails, protocoles et limites : [`docs/experiences.md`](docs/experiences.md).
 
-### Consommation de tokens
+### Fiabilité
+
+- **E2, premier passage (défauts)**, contre un agent Tailwind **sans aucune mesure**, donc une comparaison qui avantage Vernis : les pages Vernis sont livrées sans défaut mesuré, hors une exception déclarée ; les pages Tailwind ont 8 violations chacune. Mais tout l'écart vient des cibles tactiles sous 44 px et de débordements invisibles : au seuil WCAG AA, aucune page Tailwind n'a de défaut visible.
+- **Pilote du second passage de E2** (22 décembre 2026) : trois pages, une session de Claude Opus 5.5 par case. Un troisième bras donne à l'agent Tailwind le vérificateur de Vernis (`vernis audit`), sans le langage.
+
+  | Total sur 3 pages | Tailwind | Tailwind + `vernis audit` | Vernis, 1er passage | 2e | 3e |
+  |---|---:|---:|---:|---:|---:|
+  | Violations livrées | 53 | 3 | 5 | 5 | 5 |
+  | dont ni acceptées ni déclarées | 53 | **0** | **0** | **0** | **0** |
+  | Erreurs au premier rendu | — | — | 17 | 20 | **7** |
+  | Coût des sessions | 2,52 $ | **2,31 $** | 2,71 $ | 2,84 $ | 2,47 $ |
+
+  Le vérificateur suffit à supprimer les défauts mesurés. Vernis a été corrigé entre les passages : reset et consignes avant le 2e ; avant le 3e, `interactive`, qui donne la taille tactile minimale ([D-082](docs/decisions.md)). Ses pages sont plus soignées et partent avec moins d'erreurs, mais il était encore, au 3e passage, 7 % plus cher que Tailwind + `vernis audit` : moins cher sur la page simple (0,63 $ contre 0,73 $), plus cher sur les deux pages denses (0,99 $ contre 0,77 $, et 0,85 $ contre 0,81 $). Avec une session par case, ces écarts de coût restent dans le bruit. Depuis, le langage accepte les écritures que les agents essayaient d'abord ([D-083](docs/decisions.md)) : sept de leurs neuf premières versions compilent du premier coup, contre aucune.
+- **E3 (design system)** : trois fonctionnalités sur trois livrées dans la `policy`, sans CSS brut, sans toucher au design system ni aux pages existantes.
+
+### Coût du langage
 
 **Une même landing page, au même rendu** (E1). Tokens mesurés avec l'endpoint de comptage de l'API Anthropic et le tokenizer de Claude Opus 5.5. Seul ce que l'agent écrit est compté (HTML, styles, configuration), jamais le CSS généré.
 
@@ -174,21 +269,6 @@ La *skill* est comptée dans sa version du jour de la mesure (20 décembre 2026)
 - **La *skill* se paie une fois par session.** Pour une seule page, Vernis consomme plus de tokens bruts que le CSS ou Tailwind. Il rejoint le CSS à la deuxième page, et fait mieux que les deux à partir de la troisième.
 - **En coût réel, l'écart est plus favorable qu'en tokens bruts.** Les tokens de la *skill* sont lus, et peuvent être mis en cache ; ceux des sources sont écrits, plus chers et plus lents. C'est ce que montre la série ci-dessus, avec les réserves indiquées.
 - **Échantillons réduits.** E1 porte sur un seul exemple, dont les versions CSS et Tailwind ont été écrites par l'agent qui développe Vernis. E2 porte sur un seul modèle, trois pages et un seul évaluateur. Les nombres de tokens dépendent du tokenizer ; les écarts relatifs sont ce qui compte.
-
-### Fiabilité et design system
-
-- **E2, premier passage (défauts)**, contre un agent Tailwind **sans aucune mesure**, donc une comparaison qui avantage Vernis : les pages Vernis sont livrées sans défaut mesuré, hors une exception déclarée ; les pages Tailwind ont 8 violations chacune. Mais tout l'écart vient des cibles tactiles sous 44 px et de débordements invisibles : au seuil WCAG AA, aucune page Tailwind n'a de défaut visible.
-- **Pilote du second passage de E2** (22 décembre 2026) : trois pages, une session de Claude Opus 5.5 par case. Un troisième bras donne à l'agent Tailwind le vérificateur de Vernis (`vernis audit`), sans le langage.
-
-  | Total sur 3 pages | Tailwind | Tailwind + `vernis audit` | Vernis, 1er passage | 2e | 3e |
-  |---|---:|---:|---:|---:|---:|
-  | Violations livrées | 53 | 3 | 5 | 5 | 5 |
-  | dont ni acceptées ni déclarées | 53 | **0** | **0** | **0** | **0** |
-  | Erreurs au premier rendu | — | — | 17 | 20 | **7** |
-  | Coût des sessions | 2,52 $ | **2,31 $** | 2,71 $ | 2,84 $ | 2,47 $ |
-
-  Le vérificateur suffit à supprimer les défauts mesurés. Vernis a été corrigé entre les passages : reset et consignes avant le 2e ; avant le 3e, `interactive`, qui donne la taille tactile minimale ([D-082](docs/decisions.md)). Ses pages sont plus soignées et partent avec moins d'erreurs, mais il était encore, au 3e passage, 7 % plus cher que Tailwind + `vernis audit` : moins cher sur la page simple (0,63 $ contre 0,73 $), plus cher sur les deux pages denses (0,99 $ contre 0,77 $, et 0,85 $ contre 0,81 $). Avec une session par case, ces écarts de coût restent dans le bruit. Depuis, le langage accepte les écritures que les agents essayaient d'abord ([D-083](docs/decisions.md)) : sept de leurs neuf premières versions compilent du premier coup, contre aucune.
-- **E3 (design system)** : trois fonctionnalités sur trois livrées dans la `policy`, sans CSS brut, sans toucher au design system ni aux pages existantes.
 
 ## Développement
 

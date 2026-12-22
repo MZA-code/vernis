@@ -111,6 +111,7 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - [D-091](#d-091--les-grands-espaces-grandissent-avec-la-fenêtre) Les grands espaces grandissent avec la fenêtre
 - [D-092](#d-092--des-titres-qui-ont-plus-de-caractère) Des titres qui ont plus de caractère : tailles, lettres, `serif`
 - [D-093](#d-093--les-résultats-de-la-série-sur-des-briefs-nouveaux-sont-publiés) Les résultats de la série sur des briefs nouveaux sont publiés
+- [D-094](#d-094--vernis-audit-est-présenté-en-premier) `vernis audit` est présenté en premier
 
 ---
 
@@ -869,3 +870,9 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - **Raison** : recette n° 4 (A-035, A-036), accord de l'humain. D-088 à D-092 ont été poussées sans ces résultats, alors qu'elles s'appuient dessus : personne ne pouvait les vérifier, et un résultat défavorable semblait écarté.
 - **Règle pour la suite** : les résultats d'une série et l'outil qui les produit sont publiés **avant** tout changement de `src/` ou de `skill/` qui s'en inspire.
 - **Docs touchés** : `experiences.md` ; 07 (questions 58 et 59) ; protocole ; `README.md` ; `experiments/README.md`.
+
+## D-094 — `vernis audit` est présenté en premier
+- **Date** : 2026-12-22
+- **Décision** : le README commence par `vernis audit`, avec un exemple réel et une consigne pour agent. Le langage vient ensuite, présenté comme une piste de recherche dont l'avantage n'est pas établi. Aucun code ne change.
+- **Raison** : accord de l'humain, d'après les résultats publiés ([D-093](#d-093--les-résultats-de-la-série-sur-des-briefs-nouveaux-sont-publiés)) et la recette n° 4 (§5). Les défauts mesurés disparaissent grâce au vérificateur, avec ou sans le langage.
+- **Docs touchés** : `README.md` ; 07 (question 52).
