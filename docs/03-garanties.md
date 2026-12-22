@@ -9,7 +9,7 @@
 | `<composant> { ensures { } }` | ce composant, ses parties, ses variantes et ses états | — |
 | `policy { }` | tout le projet | **jamais** (règle du design system) |
 
-Chaque garantie est identifiée par sa **règle** : `contrast`, `fits`, `tap`, `text-min` (syntaxe `text >= …`), `only-theme-values`, `reduced-motion`, `css-budget`, `known-classes`, `focus-visible`. La valeur effective d'une règle pour un composant se calcule ainsi ([D-016](decisions.md)) :
+Chaque garantie est identifiée par sa **règle** : `contrast`, `fits`, `tap`, `text-min` (syntaxe `text >= …`), `distinct`, `only-theme-values`, `reduced-motion`, `css-budget`, `known-classes`, `focus-visible`. La valeur effective d'une règle pour un composant se calcule ainsi ([D-016](decisions.md)) :
 
 1. On part du **jeu intégré**.
 2. `defaults` **remplace règle par règle** les valeurs qu'il cite, dans un sens comme dans l'autre (c'est le choix du projet). Les règles qu'il ne cite pas gardent leur valeur intégrée. `relax <règle> "raison"` dans `defaults` retire une règle du jeu intégré.
@@ -17,21 +17,21 @@ Chaque garantie est identifiée par sa **règle** : `contrast`, `fits`, `tap`, `
 4. La `policy` s'applique **en dernier, comme un plancher** : la valeur effective est la plus stricte entre celle obtenue et celle de la politique. Relâcher une règle fixée par une politique produit `VRN211`.
 
 ```vrn
-carousel {
-  row gap m
-  ensures { relax fits "défilement horizontal volontaire" }
+chart {
+  min 48rem
+  ensures { relax fits "graphique large, lu en paysage" }
 }
 ```
 
-La raison est obligatoire (`VRN210` sinon) et reprise dans le rapport (`summary.relaxed`, et une ligne `relaxed …` au format texte, doc 04 §5). La règle se nomme comme le mot-clé de la garantie : `relax contrast`, `relax fits`, `relax tap`, `relax text` (pour `text >= …`), `relax only-theme-values`, `relax reduced-motion`.
+La raison est obligatoire et doit être une vraie raison : absente, vide ou laissée à `"<reason>"` (ce qu'insèrent nos propres corrections), elle produit `VRN210` ([D-070](decisions.md)). Elle est reprise dans le rapport (`summary.relaxed`, et une ligne `relaxed …` au format texte, doc 04 §5). La règle se nomme comme le mot-clé de la garantie : `relax contrast`, `relax fits`, `relax tap`, `relax text` (pour `text >= …`), `relax distinct`, `relax only-theme-values`, `relax reduced-motion`.
 
-« Plus strict » signifie : pour `contrast`, plus exigeant sur le texte courant **et** sur le grand texte (`AA` demande 4.5 et 3 pour le grand texte, `AAA` 7 et 4.5, `contrast >= N` N partout) : `AAA` est plus strict que `AA`, et `contrast >= 4.5` que `AA` ; quand chacun est plus strict quelque part (`AAA` et `contrast >= 5`), le plancher de la `policy` donne le plus grand ratio pour tout texte (`contrast >= 7`) ([D-067](decisions.md)) ; pour `fits`, une plage qui en contient une autre (si aucune ne contient l'autre, le plancher de la `policy` donne leur union) ; pour `tap` et `text >=`, une valeur plus grande ; pour les règles sans valeur, présente plus stricte qu'absente. Les longueurs se convertissent en px avec 1rem = 1em = 16px ; un cran (`text >= xs`) avec le thème.
+« Plus strict » signifie : pour `contrast`, plus exigeant sur le texte courant **et** sur le grand texte (`AA` demande 4.5 et 3 pour le grand texte, `AAA` 7 et 4.5, `contrast >= N` N partout) : `AAA` est plus strict que `AA`, et `contrast >= 4.5` que `AA` ; quand chacun est plus strict quelque part (`AAA` et `contrast >= 5`), le plancher de la `policy` donne le plus grand ratio pour tout texte (`contrast >= 7`) ([D-067](decisions.md)) ; pour `fits`, une plage qui en contient une autre (si aucune ne contient l'autre, le plancher de la `policy` donne leur union) ; pour `tap`, `text >=` et `distinct`, une valeur plus grande (`distinct` seul est le plus faible) ; pour les règles sans valeur, présente plus stricte qu'absente. Les longueurs se convertissent en px avec 1rem = 1em = 16px ; un cran (`text >= xs`) avec le thème.
 
 Le bloc `page`, et tout ce qui n'appartient à aucun composant ni `target`, suit le jeu obtenu après `defaults` et la `policy`.
 
 ### 1.1 Jeu intégré
 
-- **Règles par composant** : `contrast AA`, `fits 320..1920`, `tap >= 44px`, `text >= xs`, `only-theme-values`, `reduced-motion`.
+- **Règles par composant** : `contrast AA`, `fits 320..1920`, `tap >= 44px`, `text >= xs`, `distinct`, `only-theme-values`, `reduced-motion`.
 - **Règles de projet**, toujours actives : `known-classes`, `focus-visible`. `css-budget` n'est actif que s'il est déclaré, dans `policy` ou dans `defaults`. Les règles de projet ne peuvent pas apparaître dans l'`ensures` d'un composant (`VRN209`).
 
 ### 1.2 Thème et garanties
@@ -51,11 +51,12 @@ Le `contrast` du thème est la **cible de génération** (doc 04 §2). Le `contr
 | Pas de débordement | `fits 320..1920` | rendu | voir §3.1 | ✅ |
 | Zones tactiles | `tap >= 44px` | rendu | voir §3.2 (WCAG 2.2 : 24 px au niveau AA, 44 px au niveau AAA) | ✅ |
 | Taille de texte minimale | `text >= s` · `text >= 14px` | rendu | `font-size` calculée de chaque élément visible (§3.5) qui contient directement du texte non vide ; une valeur d'échelle est convertie en px avec le thème | ✅ |
+| Distinction | `distinct` · `distinct >= 3` | rendu | voir §3.6 | ✅ |
 | Valeurs du thème uniquement | `only-theme-values` | statique | aucune couleur, aucun espacement ni aucune taille littérale dans la source, hors positions typées `LENGTH` (principe 5) et blocs `raw`. Relâchée avec `relax`, la valeur littérale est compilée telle quelle | ✅ |
-| Mouvement réduit | `reduced-motion` | statique | toute transition ou animation générée est neutralisée sous `prefers-reduced-motion: reduce` ; un bloc `raw` qui déclare `transition…` ou `animation…` (valeur autre que `none` ou `0s`) est signalé, sauf s'il contient lui-même une règle `@media (prefers-reduced-motion: reduce)` ; les commentaires du bloc sont ignorés ([D-067](decisions.md)) | ✅ |
+| Mouvement réduit | `reduced-motion` | statique | toute transition ou animation générée est neutralisée sous `prefers-reduced-motion: reduce` ; un bloc `raw` qui déclare `transition…` ou `animation…` (valeur autre que `none` ou `0s`) est signalé, sauf si une règle `@media (prefers-reduced-motion: reduce)` du même bloc la neutralise vraiment : même famille de propriétés, même sélecteur, placée après (ou `!important`), sans autre condition. Le bloc est analysé par Lightning CSS : ni la casse, ni les commentaires, ni les échappements ne trompent la règle ([D-069](decisions.md)) | ✅ |
 | Budget CSS | `css-budget 30kb` | statique (projet) | taille du CSS produit, **minifié** puis compressé en gzip (niveau 9) ; 1 kb = 1 000 octets | ✅ |
 | Classes connues | `known-classes` | rendu (projet) | sur le DOM rendu de chaque page : toute classe qui commence par le préfixe existe dans `vernis.map.json` (sinon erreur, avec la classe connue la plus proche) ; un composant jamais rencontré donne un avertissement | ✅ |
-| Focus visible | `focus-visible` | statique en v0, rendu en v1 | v0 : tout élément `interactive` reçoit un anneau de focus (par construction), posé sur une surface avec laquelle il contraste (doc 04 §2.1, [D-053](decisions.md)) ; un bloc `raw` d'un composant `interactive` qui le retire (`outline: none`, `outline: 0`, `outline: 0 solid red`, `outline-style: none`, `outline-width: 0`) est signalé ; v1 : navigation au clavier et comparaison des styles calculés | ⚠️ partiel |
+| Focus visible | `focus-visible` | statique en v0, rendu en v1 | v0 : tout élément `interactive` reçoit un anneau de focus (par construction), posé sur une surface avec laquelle il contraste (doc 04 §2.1, [D-053](decisions.md)) ; un bloc `raw` d'un composant `interactive` qui le retire (`outline: none`, `outline: 0`, un style, une largeur ou une couleur qui le rend invisible, `transparent` compris, `all: unset`), sur l'élément ou dans une règle imbriquée, est signalé ([D-069](decisions.md)) ; v1 : navigation au clavier et comparaison des styles calculés | ⚠️ partiel |
 | Pas de chevauchement | `no-overlap` | rendu | intersections entre boîtes sœurs dans le flux | v1 |
 | Longueur de ligne | `measure <= 75ch` | rendu | largeur des blocs de texte rapportée à la taille de police | v1 |
 | Stabilité | `no-layout-shift` | rendu | `PerformanceObserver` (CLS) au chargement | v1 |
@@ -64,10 +65,10 @@ Le `contrast` du thème est la **cible de génération** (doc 04 §2). Le `contr
 
 ### 3.1 Mesure de `fits`
 
-- **Largeurs testées** : celles de `viewports` (configuration, doc 04 §7) comprises dans la plage. Il n'y a pas d'autre liste. Hauteur de la fenêtre : `viewportHeight` (800 px par défaut).
+- **Largeurs testées** : celles de `viewports` (configuration, doc 04 §7) comprises dans la plage, puis un **balayage** réservé à `fits` ([D-069](decisions.md)) : chaque page, dans le premier mode, est redimensionnée aux bornes de chaque plage `fits` en vigueur, tous les 80 px entre elles, et à 1 px de part et d'autre de chaque seuil de largeur des règles `@media` des feuilles de style lisibles. Une plage qui ne contient aucune largeur configurée est donc mesurée quand même. Un défaut trouvé par le balayage n'est rapporté que si le même élément n'échoue pas déjà à une largeur configurée ; `where.viewports` donne alors la plus petite largeur en échec, la pire et la plus grande. `summary.fitsWidths` compte les largeurs mesurées. Hauteur de la fenêtre : `viewportHeight` (800 px par défaut).
 - **Page** : `document.documentElement.scrollWidth <= clientWidth + 1`.
 - **Éléments** : pour chaque élément dans le périmètre (§3.4), `scrollWidth <= clientWidth + 1`. La tolérance de 1 px absorbe les arrondis de sous-pixel.
-- **Exemptions** : les éléments produits par `truncate` (texte coupé volontairement) ne sont pas mesurés (détectés par `text-overflow: ellipsis` ou `-webkit-line-clamp`), ni les éléments masqués visuellement (§3.5).
+- **Exemptions** : les éléments qui déclarent `scroll x`, tant qu'ils défilent vraiment (`overflow-x` calculé à `auto` ou `scroll`) ; leur contenu reste mesuré, et la page aussi. Un conteneur défilant écrit en `raw` n'est pas exempté : il demande `scroll x` ou un `relax`. De même, les éléments produits par `truncate` (texte coupé volontairement) ne sont pas mesurés (détectés par `text-overflow: ellipsis` ou `-webkit-line-clamp`), ni les éléments masqués visuellement (§3.5).
 - **Élément signalé** : seuls les éléments qui débordent **sans descendant qui déborde lui-même** sont signalés : un conteneur trop étroit pour ses enfants l'est, pas ses ancêtres. Le débordement de la page n'est signalé que si aucun élément ne l'explique.
 
 ### 3.2 Mesure de `tap`
@@ -82,15 +83,29 @@ Le `contrast` du thème est la **cible de génération** (doc 04 §2). Le `contr
 - Le contraste, comme toutes les mesures de rendu, est mesuré sur l'**état stable** de la page : transitions et animations finies terminées, animations infinies annulées, quel que soit le moment où le CSS arrive (injecté ou lié). Une couleur intermédiaire, par exemple pendant la transition de `interactive`, n'est jamais mesurée (doc 04 §4, point 3, [D-051](decisions.md)).
 - `contrast AA` et `contrast AAA` reprennent le verdict d'axe-core (`color-contrast`, `color-contrast-enhanced`), qui tient compte du grand texte (3 en AA, 4.5 en AAA). Un seuil numérique (`contrast >= 5`) est comparé au ratio mesuré par axe pour chaque nœud, quelle que soit la taille du texte.
 - Sans bloc `page`, le fond du mode sombre est celui du canevas du navigateur, qui n'est pas une surface Vernis : axe ne sait pas le lire (`VRN501`) et les rôles n'y sont pas garantis. Une page Vernis en mode création déclare donc `page { surface base }`.
+- **États** ([D-069](decisions.md)) : la mesure au repos vérifie qu'aucun élément n'est survolé. Puis, pour chaque bloc `state hover`, `focus` ou `active` qui déclare une `surface` ou une couleur de `text`, la pseudo-classe est forcée sur les éléments concernés et le contraste de ces éléments et de leur contenu est mesuré, à la plus petite et à la plus grande largeur, dans chaque mode. Le diagnostic est placé sur le bloc `state`, avec `where.state`. Un élément déjà en échec au repos n'est pas signalé une seconde fois. `disabled`, `selected` et `expanded` suivent un attribut : ils sont mesurés quand la page le porte. Seul le contraste est mesuré dans un état.
+- Dans un élément `scroll x`, axe ne peut pas lire le texte défilé hors de vue : l'avertissement est retiré quand le même élément a été mesuré à une autre largeur dans le même mode ; sinon il reste.
 - Les nœuds qu'axe ne sait pas trancher (`incomplete` : fond en dégradé ou en image, superpositions) ne font **pas** échouer : ils produisent l'avertissement `contrast-unverified` (`VRN501`), qui invite à vérifier la capture.
 
 ### 3.4 Périmètre de `vernis check`
 
 `check` ne signale que les éléments **dont Vernis est responsable** : ceux qui portent une classe préfixée connue, ceux qu'un `target` sélectionne, et leurs descendants. En mode création, le bloc `page` stylise `body` : toute la page est donc dans le périmètre. Les défauts hors périmètre sont seulement **comptés** dans le résumé (`summary.outsideScope`) ; `vernis audit` sert à les examiner. Un élément sans classe est rattaché à la source de son plus proche ancêtre connu.
 
+**Hors de portée** : le contenu des `<iframe>` et des *shadow DOM* n'est mesuré par aucune règle. Le résumé les compte (`summary.unmeasured`, et une ligne `not measured: …` au format texte), pour que le vert ne passe pas pour une preuve ([D-069](decisions.md)).
+
 ### 3.5 Éléments masqués visuellement
 
-Un élément est **masqué visuellement** quand lui-même ou l'un de ses ancêtres découpe tout ce qu'il peint : `clip-path: inset(…)` dont les retraits se rejoignent (`inset(50%)`), `clip: rect(…)` sans surface sur un élément positionné en `absolute` ou `fixed`, ou une boîte d'au plus 1 × 1 px qui masque son débordement. C'est le motif `sr-only` des textes réservés aux lecteurs d'écran (liens d'évitement, légendes de tableau). Rien de ces éléments n'est à l'écran : `fits`, `tap` et `text >=` ne les mesurent pas, et axe-core les exclut déjà de `contrast`. Un lien d'évitement qui devient visible au focus n'est mesuré que dans l'état sans focus : la mesure de l'état `:focus` est en v1 ([D-052](decisions.md)).
+Un élément est **masqué visuellement** quand lui-même ou l'un de ses ancêtres découpe tout ce qu'il peint : `clip-path: inset(…)` dont les retraits se rejoignent (`inset(50%)`), `clip: rect(…)` sans surface sur un élément positionné en `absolute` ou `fixed`, ou une boîte d'au plus 1 × 1 px qui masque son débordement. C'est le motif `sr-only` des textes réservés aux lecteurs d'écran (liens d'évitement, légendes de tableau). Rien de ces éléments n'est à l'écran : `fits`, `tap` et `text >=` ne les mesurent pas, et axe-core les exclut déjà de `contrast`. Un lien d'évitement qui devient visible au focus n'est mesuré que dans l'état sans focus : son `tap` et son `fits` dans l'état `:focus` sont en v1 ([D-052](decisions.md)).
+
+### 3.6 Mesure de `distinct`
+
+Un bouton de la couleur de la carte qui le porte a un texte lisible, donc passe `contrast`, mais ne ressemble plus à un bouton (doc 07, question 31, [D-073](decisions.md)).
+
+- **Éléments mesurés** : les éléments déclarés `interactive` (composant, partie, variante ou `target`), visibles et non désactivés, qui peignent un fond. Sans fond, un élément est un texte interactif : rien à distinguer. `audit`, sans map, ne sait pas lesquels le sont et ne mesure pas cette règle.
+- **Mesure** : le plus grand contraste entre ce qui entoure l'élément (fonds de ses ancêtres, superposés jusqu'au premier opaque) et son fond ou l'une de ses bordures. Une image ou un dégradé, sur l'élément ou autour : pas de mesure.
+- **`distinct`** (jeu intégré) : échoue quand rien ne sépare l'élément de son entourage, c'est-à-dire un contraste sous 1.02 et aucune ombre. Les surfaces d'un thème généré sont toujours plus éloignées (1.04 au moins).
+- **`distinct >= N`** : le contraste doit atteindre N, sans compter l'ombre. `distinct >= 3` est le critère WCAG 1.4.11.
+- **Limite** : l'entourage est celui du DOM. Un élément positionné au-dessus d'un autre qui n'est pas son ancêtre est comparé au mauvais fond.
 
 ## 4. Gravité
 
@@ -131,7 +146,7 @@ policy {
 
 ## 6. Limites assumées
 
-- Les garanties de rendu sont **empiriques** : on mesure un ensemble de largeurs et de pages, on ne prouve rien pour toutes les largeurs possibles. C'est moins fort que les preuves de Rattle, mais mesurable dès aujourd'hui.
+- Les garanties de rendu sont **empiriques** : on mesure un ensemble de largeurs et de pages (`fits` à une vingtaine de largeurs, le reste aux largeurs configurées), on ne prouve rien pour toutes les largeurs possibles. C'est moins fort que les preuves de Rattle, mais mesurable dès aujourd'hui.
 - L'**esthétique** n'est pas garantie. Elle passe par `explore` et le jugement humain.
 - Une garantie ne vaut que pour les **pages vérifiées** : la liste des pages fait partie de la configuration.
-- `text >= xs` (jeu intégré) ne protège que contre les tailles **hors échelle** (`raw`, CSS existant) : `xs` est le plus petit cran. Sa valeur en pixels dépend du thème (10,24 px avec `base 16px` et `scale 1.25`).
+- `text >= xs` (jeu intégré) ne protège que contre les tailles **hors échelle** (`raw`, CSS existant) : `xs` est le plus petit cran. Dans un thème généré, aucun cran ne descend sous 12 px, quels que soient `base` et `scale` ([D-070](decisions.md)) ; dans un thème importé, `xs` vaut ce que dit le design system.

@@ -14,6 +14,85 @@ Modèle :
 
 Les décisions D-001 à D-039 proviennent de la revue du 19 décembre 2026 ([`revue-2026-12-19.md`](revue-2026-12-19.md)).
 
+## Index
+
+Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplacé ou complété.
+
+- [D-001](#d-001--langue-du-code-et-des-messages) Langue du code et des messages
+- [D-002](#d-002--hiérarchie-des-documents-et-procédure-de-décision) Hiérarchie des documents et procédure de décision
+- [D-003](#d-003--règles-lexicales) Règles lexicales
+- [D-004](#d-004--lecture-brute-de-raw) Lecture brute de `raw`
+- [D-005](#d-005--séparateurs-répétables-et-noms-réservés) Séparateurs répétables et noms réservés
+- [D-006](#d-006--imbrication-par-contexte) Imbrication par contexte
+- [D-007](#d-007--schéma-indexé-par-contexte) Schéma indexé par contexte
+- [D-008](#d-008--sémantique-de-use) Sémantique de `use`
+- [D-009](#d-009--when-et-explore-en-v0) `when` et `explore` en v0
+- [D-010](#d-010--précisions-du-vocabulaire) Précisions du vocabulaire
+- [D-011](#d-011--valeurs-par-défaut-du-thème) Valeurs par défaut du thème
+- [D-012](#d-012--échelles-chiffrées) Échelles chiffrées — *tailles de texte complétées par D-070 (plancher de 12 px)*
+- [D-013](#d-013--effet-chiffré-de-mood) Effet chiffré de `mood`
+- [D-014](#d-014--variables---v--normatives) Variables `--v-*` normatives
+- [D-015](#d-015--surfaces-rôles-locaux-et-matrice-de-contraste) Surfaces, rôles locaux et matrice de contraste
+- [D-016](#d-016--précédence-des-garanties) Précédence des garanties
+- [D-017](#d-017--règles-de-projet-et-css-budget) Règles de projet et `css-budget`
+- [D-018](#d-018--mesure-de-fits) Mesure de `fits` — *complétée par D-052, D-069 (balayage) et D-073 (`scroll x`)*
+- [D-019](#d-019--mesure-de-tap) Mesure de `tap`
+- [D-020](#d-020--contraste--incomplete-et-thème) Contraste : `incomplete` et thème
+- [D-021](#d-021--périmètre-de-check) Périmètre de `check` — *complétée par D-069 (iframes)*
+- [D-022](#d-022--format-unique-des-diagnostics-et-catalogue-de-codes) Format unique des diagnostics et catalogue de codes
+- [D-023](#d-023--corrections-sous-forme-de-modifications-de-texte) Corrections sous forme de modifications de texte
+- [D-024](#d-024--sortie-json-et-ordre) Sortie JSON et ordre
+- [D-025](#d-025--couche-thème-en-intégration) Couche thème en intégration
+- [D-026](#d-026--target-hors-couche) `target` hors couche
+- [D-027](#d-027--import-de-tokens-et-map) Import de tokens et `map`
+- [D-028](#d-028--modes-en-intégration) Modes en intégration
+- [D-029](#d-029--options-de-cli-et-fichiers-produits) Options de CLI et fichiers produits
+- [D-030](#d-030--configuration) Configuration
+- [D-031](#d-031--contenu-du-reset-et-place-de-page) Contenu du reset et place de `page`
+- [D-032](#d-032--jalon-j0-et-scripts-npm) Jalon J0 et scripts npm — *scripts complétés par D-072*
+- [D-033](#d-033--format-des-fixtures) Format des fixtures
+- [D-034](#d-034--critère-de-non-régression-de-j7) Critère de non-régression de J7
+- [D-035](#d-035--format-et-budget-de-la-skill) Format et budget de la *skill* — *budget **remplacé** par D-065 ; complétée par D-073*
+- [D-036](#d-036--protocole-des-expériences) Protocole des expériences
+- [D-037](#d-037--déterminisme-multiplateforme) Déterminisme multiplateforme
+- [D-038](#d-038--known-classes-sur-le-dom-rendu) `known-classes` sur le DOM rendu
+- [D-039](#d-039--comptage-de-raw-et-portée-des-réservations) Comptage de `raw` et portée des réservations
+- [D-040](#d-040--outillage-de-j0) Outillage de J0
+- [D-041](#d-041--choix-dimplémentation-de-j1) Choix d'implémentation de J1
+- [D-042](#d-042--choix-dimplémentation-de-j2) Choix d'implémentation de J2
+- [D-043](#d-043--texte-blanc-sur-laccent) Texte blanc sur l'accent — *complétée par D-073 (couleur de marque)*
+- [D-044](#d-044--choix-dimplémentation-de-j3) Choix d'implémentation de J3
+- [D-045](#d-045--choix-dimplémentation-de-j4) Choix d'implémentation de J4
+- [D-046](#d-046--choix-dimplémentation-de-j5) Choix d'implémentation de J5 — *`@axe-core/playwright` **remplacé** par D-070*
+- [D-047](#d-047--choix-dimplémentation-de-j6-diagnostics-et-suggestions) Choix d'implémentation de J6 (diagnostics et suggestions)
+- [D-048](#d-048--choix-dimplémentation-de-j7-mode-intégration) Choix d'implémentation de J7 (mode intégration)
+- [D-049](#d-049--choix-dimplémentation-de-j8-skill-agent) Choix d'implémentation de J8 (*skill* agent) — *budget **remplacé** par D-065 ; complétée par D-073 (deux *skills*)*
+- [D-050](#d-050--choix-dimplémentation-de-j9-expériences) Choix d'implémentation de J9 (expériences) — *comptage de E1 **remplacé** par D-066*
+- [D-051](#d-051--corrections-de-la-revue-v0--mesure-sur-létat-stable-serveur-robuste-exécutions-isolées-r-001-r-005-r-021) Corrections de la revue v0 : mesure sur l'état stable, serveur robuste, exécutions isolées (R-001, R-005, R-021)
+- [D-052](#d-052--les-éléments-masqués-visuellement-ne-sont-pas-mesurés) Les éléments masqués visuellement ne sont pas mesurés
+- [D-053](#d-053--lanneau-de-focus-est-posé-sur-la-surface-dont-il-prend-la-couleur-r-002) L'anneau de focus est posé sur la surface dont il prend la couleur (R-002) — *`@property` **remplacé** par D-070, le reste est en vigueur*
+- [D-054](#d-054--le-sélecteur-dun-target-est-validé-r-003) Le sélecteur d'un `target` est validé (R-003)
+- [D-055](#d-055--une-restriction-de-la-policy-sapplique-aux-valeurs-littérales-r-004) Une restriction de la `policy` s'applique aux valeurs littérales (R-004)
+- [D-056](#d-056--le-déterminisme-entre-systèmes-est-vérifié-par-une-ci-sur-trois-os) Le déterminisme entre systèmes est vérifié par une CI sur trois OS
+- [D-057](#d-057--audit-sert-les-pages-hors-de-root-depuis-leur-dossier-commun) `audit` sert les pages hors de `root` depuis leur dossier commun
+- [D-058](#d-058--vernis-init-écrit-une-page-de-départ) `vernis init` écrit une page de départ
+- [D-059](#d-059--color-dans-un-bloc-de-style-propose-text-rôle) `color` dans un bloc de style propose `text <rôle>`
+- [D-060](#d-060--les-liens-prennent-le-thème-pas-le-bleu-du-navigateur) Les liens prennent le thème, pas le bleu du navigateur
+- [D-061](#d-061--state-expanded-suit-aussi-details-open) `state expanded` suit aussi `<details open>`
+- [D-062](#d-062--la-skill-dit-que-le-vert-est-un-plancher) La *skill* dit que le vert est un plancher
+- [D-063](#d-063--un-bouton-du-programme-perd-laspect-du-navigateur) Un bouton du programme perd l'aspect du navigateur
+- [D-064](#d-064--exampleslanding-corrigé-de-ses-défauts-visibles) `examples/landing` corrigé de ses défauts visibles
+- [D-065](#d-065--le-budget-de-la-skill-passe-à-2-600-tokens-mesurés) Le budget de la *skill* passe à 2 600 tokens mesurés
+- [D-066](#d-066--e1-est-mesurée-par-lendpoint-de-comptage-sur-une-version-figée) E1 est mesurée par l'endpoint de comptage, sur une version figée
+- [D-067](#d-067--constats-mineurs-de-la-revue-v0-r-006-à-r-027) Constats mineurs de la revue v0 (R-006 à R-027)
+- [D-068](#d-068--en-mode-intégration-un-target-ne-peut-pas-être-global) En mode intégration, un `target` ne peut pas être global
+- [D-069](#d-069--le-vert-devient-fiable-audit-du-21-décembre-2026-a-001-à-a-007) Le vert devient fiable (audit du 21 décembre 2026, A-001 à A-007)
+- [D-070](#d-070--robustesse-et-honnêteté-du-rapport-a-008-à-a-015) Robustesse et honnêteté du rapport (A-008 à A-015)
+- [D-071](#d-071--vernis-check---fix-a-017) `vernis check --fix` (A-017)
+- [D-072](#d-072--outillage-et-maintenance-a-016-a-018-à-a-021) Outillage et maintenance (A-016, A-018 à A-021)
+- [D-073](#d-073--vocabulaire-dune-page-ordinaire-garantie-distinct-couleur-de-marque-seconde-skill-a-023) Vocabulaire d'une page ordinaire, garantie `distinct`, couleur de marque, seconde *skill* (A-023)
+- [D-074](#d-074--e2--un-troisième-bras-trois-briefs-a-022) E2 : un troisième bras, trois briefs (A-022)
+
 ---
 
 ## D-001 — Langue du code et des messages
@@ -543,3 +622,65 @@ Les décisions D-001 à D-039 proviennent de la revue du 19 décembre 2026 ([`re
 - **Décision** : en mode intégration, chaque sélecteur de la liste d'un `target` doit contenir une classe, un id ou un attribut `data-*`, hors de `:not()` et `:has()` ; un `:is()` ou un `:where()` compte quand chacun de ses sélecteurs en contient un. Le sujet du sélecteur (son dernier composé) ne peut pas être `html`, `body` ni `:root`, même avec une classe (`body.home`). Sinon : nouveau code `VRN214` (schéma, erreur d'usage, code 2), à la position de la chaîne. Quand la liste mêle des sélecteurs ciblés et globaux, la correction garde les sélecteurs ciblés, tels qu'écrits ; sinon il n'y a pas de correction. La règle s'applique après la validation du sélecteur (D-054), sur l'arbre de sélecteurs de Lightning CSS (`src/resolve/selector.ts`), dans l'étape qui connaît le mode (`prepare`, partagée par `build`, `check` et `audit`). En mode création, un `target` global reste permis.
 - **Raison** : principe 10 (« en mode intégration, Vernis coexiste avec le CSS existant, sans reset global ni sélecteur global ») ; question 6 de la revue v0. Les règles `target` sont émises hors couche et l'emportent sur le CSS du site : `target "h3"` restylait tous les titres du site, `target "body"` son fond et sa police, ce que le bloc `page` n'a déjà pas le droit de faire en intégration (`VRN212`). Les attributs standard (`href`, `type`, `aria-*`) ne comptent pas, car ils se trouvent sur tout le site ; un attribut `data-*` est un crochet choisi par le site, comme une classe. Le sujet `html`, `body` ou `:root` est refusé même ciblé, parce qu'il style la page entière. Une liste de mots interdits (`*`, `html`, `body`) aurait laissé passer `h3` ou `a[href]`. En mode création, Vernis possède la page : un `target "h3"` y est un choix de l'auteur.
 - **Docs touchés** : 02 §2 (`target`) ; 04 §5 (catalogue, 214) ; 05 §1 et §4 ; fixtures `schema/target-global-integrate`, `schema/target-page-integrate` et `schema/target-global-create` ; tests de `tests/unit/selector.test.ts` ; `retour-revue-v0.md` (suivi).
+
+## D-069 — Le vert devient fiable (audit du 21 décembre 2026, A-001 à A-007)
+- **Date** : 2026-12-22
+- **Décision** :
+  1. **A-001** : le point d'entrée du CLI compare des chemins réels (`isMain`, `src/util/main.ts`), pour fonctionner à travers le lien que crée npm (jonction sous Windows). Avant, `npx vernis check` ne faisait rien et sortait en 0. Testé dans un processus séparé.
+  2. **A-002** : une page qui ne charge pas le CSS compilé donne l'avertissement `VRN407` en mode création, avec le `<link>` en correction ; en mode intégration, elle est comptée dans `summary.injected`. La mesure continue d'injecter le CSS.
+  3. **A-003** : `fits` est mesuré par un balayage, en plus des largeurs configurées : bornes des plages, pas de 80 px, et 1 px de part et d'autre des seuils `@media`. Une seule passe par page, dans le premier mode, sans axe-core.
+  4. **A-004** : une seule fonction découpe les listes de sélecteurs (`src/util/selector.ts`) ; elle connaît les échappements et les chaînes. L'autre transformait `.a\,button` en une règle globale sur `button`.
+  5. **A-005** : la mesure au repos vérifie que rien n'est survolé, puis le contraste de `state hover`, `focus` et `active` est mesuré en forçant la pseudo-classe, à la plus petite et à la plus grande largeur. Le faux positif décrit par l'audit (bouton survolé en (0, 0) au chargement) n'a pas été reproduit avec Chromium 161 ; la garde est testée en déplaçant la souris.
+  6. **A-006** : les iframes sont exclues d'axe-core, et `summary.unmeasured` compte les iframes et les racines *shadow DOM* non mesurées.
+  7. **A-007** : les règles sur `raw` (`reduced-motion`, `focus-visible`) analysent le bloc avec Lightning CSS (`src/guarantees/raw.ts`) au lieu d'expressions régulières ; la règle `prefers-reduced-motion` doit neutraliser la propriété en cause.
+- **Raison** : principe 1. Un agent fait confiance au code de sortie : un vert qui n'a rien vérifié est pire qu'une erreur. Choix validés par l'humain pour A-002, A-003 et A-005. Une plage `fits` sans largeur testée devait seulement être signalée ; la mesurer est plus simple pour l'agent.
+- **Docs touchés** : 03 §3, §3.1, §3.3, §3.4 et §4 ; 04 §4, §5 ; 07 (questions 44 et 45) ; fixtures `page-css/*`, `fits/between-viewports`, `fits/range-without-viewport`, `contrast/hover-state`, `contrast/iframe`, `reduced-motion/*`, `focus-visible/*`.
+
+## D-070 — Robustesse et honnêteté du rapport (A-008 à A-015)
+- **Date** : 2026-12-22
+- **Décision** :
+  1. **A-008** : dans un thème généré, aucune taille de texte ne descend sous 0.75rem (12 px), et `base` vaut 12 px au moins (10 avant). Seuil choisi par l'humain.
+  2. **A-009** : un `relax` dont la raison est vide, blanche ou `<reason>` donne `VRN210`.
+  3. **A-010** : les erreurs JavaScript, requêtes en échec et réponses ≥ 400 d'une page donnent un avertissement `VRN904` groupé ; la clé `waitFor` (sélecteur ou durée) attend un contenu rendu par JavaScript.
+  4. **A-011** : une erreur de lecture ou d'écriture donne `VRN900` et le code 2 ; toute autre exception, `VRN903`. Avec `--format json`, la sortie reste du JSON.
+  5. **A-012** : les noms de captures sont uniques dans une exécution (suffixe `-2`, `-3`…).
+  6. **A-013** : le préfixe est retiré avant de découper une classe en composant, partie et variante.
+  7. **A-014** : `out` hors du projet donne `VRN213`.
+  8. **A-015** : `--v-ring-offset` n'est plus une propriété enregistrée (`@property`, absent de Firefox 113 à 127, dans nos cibles) : une règle `:where(…)` la pose sur chaque élément interactif, qui n'hérite donc pas de celle d'un parent. Non testé dans Firefox.
+  9. **Dépendance** : `axe-core` 4.14.1 remplace `@axe-core/playwright`, qui l'embarquait. Appelé directement dans la page, il prend environ 20 ms par mesure au lieu de 180, ce qui paie les états et le balayage de D-069 : 10 pages × 6 largeurs × 2 modes en 11,2 s (12,0 s avant l'audit, objectif 15 s).
+- **Raison** : principes 3 (défauts sûrs : « taille minimale garantie » ne doit pas laisser passer 7 px), 6 et 9 (React ou Vue ne sont pas couverts si l'on mesure avant leur rendu).
+- **Docs touchés** : 02 §9 ; 03 §1.1 et §6 ; 04 §2.1, §3.3, §4, §5, §6, §7 et §8 ; 06 §3 ; 07 (questions 23 et 48) ; fixtures `relax/placeholder-reason`.
+
+## D-071 — `vernis check --fix` (A-017)
+- **Date** : 2026-12-22
+- **Décision** : `check --fix` applique la première correction du premier diagnostic, revérifie et recommence (`src/fix/loop.ts`). Une correction n'est gardée que si le nombre d'erreurs diminue ; une correction qui contient `<reason>` n'est jamais appliquée ; les pages HTML ne sont modifiées qu'avec `--fix-html` ; rien n'est écrit hors du projet ; 50 essais au plus. Chaque essai est listé dans `summary.fixes`. Pas de commande `vernis fix` séparée.
+- **Raison** : une correction appliquée par l'outil coûte moins de tours et d'erreurs qu'une modification à la ligne et à la colonne faite par l'agent. L'audit demandait d'annuler si les erreurs augmentent ; exiger une baisse stricte garantit en plus que la boucle se termine. Un `relax` engage l'auteur : l'outil ne l'écrit pas à sa place. Accord de l'humain.
+- **Docs touchés** : 04 §5 et §6 ; 07 (question 18) ; `README.md` ; les deux *skills*.
+
+## D-072 — Outillage et maintenance (A-016, A-018 à A-021)
+- **Date** : 2026-12-22
+- **Décision** :
+  1. **A-016** : la CI lance les tests de rendu sous Linux. Ni linter ni couverture pour l'instant (doc 07, question 47).
+  2. **A-018** : `check.ts` ne fait plus qu'orchestrer ; une règle par fichier dans `src/check/rules/`, plus `visit.ts`, `program.ts`, `group.ts` et `page-report.ts`.
+  3. **A-019** : `CLAUDE.md` donne l'état réel et une table « si tu touches à X, lis Y » ; seuls les docs 01 et 08 restent à lire en entier. Ce journal a un index, avec les décisions remplacées marquées.
+  4. **A-020** : `files` limite le paquet à `dist`, `skill`, `README.md` et `LICENSE` ; `prepare` compile à l'installation. Le paquet reste `private`.
+  5. **A-021** : README corrigé, avec une section sur ce que le vert ne garantit pas ; bannière servie en WebP (53 ko au lieu de 920).
+  6. **Tests de rendu en parallèle** : Chromium partagé par fichier, quatre tests à la fois, trois fichiers à la fois ; boucle fermée découpée en deux fichiers. Plus de processus sature la machine et fait expirer des délais.
+- **Raison** : le cœur du projet, la mesure dans un navigateur, n'était protégé que localement ; et un projet qui vise l'économie de tokens faisait lire 228 ko avant toute tâche.
+- **Docs touchés** : 06 §3 et §4 ; 07 (questions 39 et 47) ; 08 §1, §4 et §5 ; `CLAUDE.md` ; `README.md`.
+
+## D-073 — Vocabulaire d'une page ordinaire, garantie `distinct`, couleur de marque, seconde *skill* (A-023)
+- **Date** : 2026-12-22
+- **Décision** :
+  1. **Mots-clés** : `scroll x` (dispensé de `fits` tant qu'il défile vraiment), `text … wrap anywhere`, `border … top|bottom|start|end`, `bullets none`. Noms réservés ajoutés : `scroll`, `bullets`, `accent`, `distinct`.
+  2. **`distinct`**, dans le jeu intégré : un élément `interactive` qui peint un fond doit se détacher de ce qui l'entoure par ce fond, une bordure ou une ombre (`VRN505`). `distinct >= 3` demande le critère WCAG 1.4.11.
+  3. **Couleur de marque** : `accent #hex` dans `theme`. La couleur exacte est gardée tant qu'un texte blanc ou quasi noir y est lisible ; sinon sa luminosité bouge du plus petit écart possible, et le résumé le dit.
+  4. **Deux *skills*** : `vernis-authoring` (création, 2 591 tokens pour un budget de 2 600) et `vernis-integration` (sites existants et design systems, 902 pour 1 200).
+- **Raison** : les cinq agents Vernis de E2 ont écrit du `raw` pour une page ordinaire (question 38). Principe 4 pour les mots-clés, principe 12 pour la seconde *skill*. Pour `distinct` par défaut, le seuil ne refuse que l'élément réellement confondu avec son fond : 3:1 aurait refusé `surface sunken` et `border subtle`, courants et voulus. Pour la marque, un client reconnaît sa couleur avant de juger le texte ; à revoir par l'humain (question 40). Accord de l'humain pour sortir du périmètre v0.
+- **Docs touchés** : 01 (principe 12) ; 02 §3, §6 et §9 ; 03 §1, §3, §3.1, §3.3 et §3.6 ; 04 §2.2, §3.3, §4 et §5 ; 05 §7 ; 06 §4 et §9 ; 07 (questions 28, 31, 38, 40, 45 et 46) ; fixtures `distinct/*` et `fits/scroll-x` ; `examples/landing`.
+
+## D-074 — E2 : un troisième bras, trois briefs (A-022)
+- **Date** : 2026-12-22
+- **Décision** : `experiments/e2-defects/` prépare trois bras : Tailwind, Tailwind avec `vernis audit` dans la boucle (`tailwind-audit`), Vernis. Trois briefs : l'événement de E2, une page produit en allemand, un écran de réglages dense. Trois exécutions par bras et par brief, soit 27 sessions par modèle ; le modèle se choisit au lancement, avec un dossier par modèle. Le bras audité accepte un tableau qui défile dans son conteneur, que `audit` signale faute de map. Le bras Vernis peut appeler `node check.mjs --fix`, le lanceur l'autorise. **Rien n'est lancé** : accord de l'humain nécessaire ([D-036](#d-036--protocole-des-expériences)).
+- **Raison** : dans E2, les agents Vernis recevaient des mesures et les agents Tailwind des captures seulement ; l'expérience ne dit donc pas si le gain vient du langage ou du vérificateur. Varier les briefs plutôt que répéter le même : les cinq pages d'un même brief se ressemblaient beaucoup.
+- **Docs touchés** : 06 §8 ; `experiences.md` ; `experiments/README.md`.

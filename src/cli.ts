@@ -1,19 +1,24 @@
 #!/usr/bin/env node
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { cac } from 'cac';
+import { hexOf } from './theme/color.js';
+import type { Theme } from './theme/generate.js';
+import { chromium, type Browser } from 'playwright';
 import { build, prepare, type BuildResult } from './build.js';
 import { runChecks } from './check/check.js';
 import { auditRoot } from './check/pages.js';
 import { CONFIG_FILE, DEFAULT_CONFIG, outputDir, parseConfig, type Config } from './config.js';
+import { fixLoop, type FixAttempt } from './fix/loop.js';
 import { builtinSet } from './guarantees/values.js';
 import { generateTheme } from './theme/generate.js';
 import { DEFAULT_THEME } from './theme/params.js';
-import { exitCode, formatJson, formatText, makeReport, MAX_DIAGNOSTICS, type RelaxedEntry } from './report/report.js';
+import { exitCode, formatJson, formatText, makeReport, MAX_DIAGNOSTICS, sortDiagnostics, type RelaxedEntry } from './report/report.js';
 import type { Relaxed } from './guarantees/resolve.js';
 import { diagnostic, type Diagnostic } from './schema/diagnostics.js';
 import type { GuaranteeSet } from './guarantees/values.js';
+import { createDir, IoError, readText, writeText } from './util/io.js';
+import { isMain } from './util/main.js';
 import { VERSION } from './version.js';
 
 export interface CliIo {
@@ -35,7 +40,7 @@ Usage: vernis <command> [options]
 Commands:
   init     start a project: config, main.vrn, index.html   [--hue N] [--mood M]
   build    compile .vrn to CSS                             [--minify]
-  check    compile, render and verify guarantees           [--minify] [--pages …] [--screenshots <dir>]
+  check    compile, render and verify guarantees           [--minify] [--pages …] [--screenshots <dir>] [--fix]
   audit    verify existing pages without .vrn source       --pages <url|glob>… [--screenshots <dir>]
 
 Options:
@@ -45,6 +50,8 @@ Options:
   --max-errors <n>      diagnostics shown (default: 20)
   --pages <url|glob>    pages to check, replacing "pages" of the configuration (repeatable)
   --screenshots <dir>   save a full-page screenshot per page, width and scheme
+  --fix                 check: apply the first fix, check again, repeat; a fix that does not help is undone
+  --fix-html            with --fix, change the HTML pages too (only .vrn files otherwise)
   --version, --help
 `;
 
@@ -58,16 +65,18 @@ interface Options {
   mood?: string;
   pages?: string | string[];
   screenshots?: string;
+  fix?: boolean;
+  fixHtml?: boolean;
 }
 
 const MOODS = ['neutral', 'warm', 'cool', 'vivid', 'muted'];
 
-const KNOWN_OPTIONS = new Set(['config', 'format', 'strict', 'maxErrors', 'max-errors', 'minify', 'hue', 'mood', 'pages', 'screenshots', 'help', 'h', 'version', 'v']);
+const KNOWN_OPTIONS = new Set(['config', 'format', 'strict', 'maxErrors', 'max-errors', 'minify', 'hue', 'mood', 'pages', 'screenshots', 'fix', 'fixHtml', 'fix-html', 'help', 'h', 'version', 'v']);
 
 /** Runs the CLI with the given arguments (without `node` and the script path) and returns the exit code. */
 export async function runCli(args: readonly string[], io: CliIo): Promise<number> {
   const cli = cac('vernis');
-  for (const option of ['--config <file>', '--format <format>', '--strict', '--max-errors <n>', '--minify', '--hue <n>', '--mood <mood>', '--pages <pages>', '--screenshots <dir>']) {
+  for (const option of ['--config <file>', '--format <format>', '--strict', '--max-errors <n>', '--minify', '--hue <n>', '--mood <mood>', '--pages <pages>', '--screenshots <dir>', '--fix', '--fix-html']) {
     cli.option(option, '');
   }
   for (const name of ['init', 'build', 'check', 'audit']) cli.command(name, '');
@@ -106,16 +115,41 @@ export async function runCli(args: readonly string[], io: CliIo): Promise<number
     io.err(`error: --max-errors must be a whole number (0 or more), got "${String(options.maxErrors)}".\n`);
     return EXIT_USAGE;
   }
+  if (options.fixHtml) options.fix = true;
+  if (options.fix && command !== 'check') {
+    io.err(`error: --fix only works with "vernis check".\n`);
+    return EXIT_USAGE;
+  }
+  try {
+    return await run(command, options, parsed.args, io);
+  } catch (error) {
+    return report([failure(error, io)], options, io);
+  }
+}
+
+function run(command: string, options: Options, args: readonly string[], io: CliIo): number | Promise<number> {
   switch (command) {
     case 'init':
       return init(options, io);
     case 'build':
       return runBuild(options, io);
     case 'check':
-      return runCheck(options, pageArgs(options, parsed.args), io);
+      return runCheck(options, pageArgs(options, args), io);
     default:
-      return runAudit(options, pageArgs(options, parsed.args), io);
+      return runAudit(options, pageArgs(options, args), io);
   }
+}
+
+/**
+ * An exception as a diagnostic, so that the report keeps its format (valid JSON) and the exit code is
+ * 2, never 1, the code of a violated guarantee (A-011): VRN900 for a file, VRN903 for a bug of Vernis.
+ */
+function failure(error: unknown, io: CliIo): Diagnostic {
+  if (error instanceof IoError) {
+    return diagnostic('VRN900', `Cannot ${error.action} ${relative(io.cwd, error.path).split(sep).join('/') || '.'}: ${error.message}. Check the paths of the configuration and of the command.`);
+  }
+  io.err(`${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`);
+  return diagnostic('VRN903', `Internal error: ${(error instanceof Error ? error.message : String(error)).split('\n')[0]}. This is a bug of Vernis: please report it.`);
 }
 
 /** `--pages a --pages b c` → [a, b, c]; undefined when no page is given. */
@@ -139,20 +173,26 @@ function loadConfig(options: Options, io: CliIo): { config?: Config; dir: string
   if (!existsSync(path)) {
     return { dir, diagnostics: [diagnostic('VRN900', `Configuration file not found: ${shown}. Run "vernis init" or pass --config <file>.`)] };
   }
-  const { config, diagnostics } = parseConfig(readFileSync(path, 'utf8'), shown);
+  const { config, diagnostics } = parseConfig(readText(path)!, shown);
   return config ? { config, dir, diagnostics } : { dir, diagnostics };
 }
 
 /** Builds and writes the CSS and the map next to `out`; undefined result when nothing was written. */
+/** The brand color of the theme when no text was readable on it: what was asked, and what is used (D-073). */
+function adjustedAccent(theme: Theme): { accent?: { asked: string; used: string } } {
+  const asked = theme.imported ? undefined : theme.params.accent;
+  const used = theme.light.surfaces.accent.bg;
+  return asked && hexOf(asked) !== hexOf(used) ? { accent: { asked: hexOf(asked), used: hexOf(used) } } : {};
+}
+
 function buildAndWrite(config: Config, dir: string, options: Options): { result: BuildResult; extra?: Record<string, unknown> } {
   const result = build(config, { readFile: (path) => readText(join(dir, path)) }, { minify: options.minify ?? false });
   if (result.css === undefined || result.map === undefined) return { result };
   const out = join(dir, config.out);
-  mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, result.css);
-  writeFileSync(join(dir, outputDir(config), 'vernis.map.json'), `${JSON.stringify(result.map, null, 2)}\n`);
+  writeText(out, result.css);
+  writeText(join(dir, outputDir(config), 'vernis.map.json'), `${JSON.stringify(result.map, null, 2)}\n`);
   const raw = { blocks: result.map.raw.length, lines: result.map.raw.reduce((sum, r) => sum + r.lines, 0) };
-  return { result, extra: { out: config.out, bytes: Buffer.byteLength(result.css), raw, relaxed: relaxedEntries(result.guarantees?.relaxed ?? []) } };
+  return { result, extra: { out: config.out, bytes: Buffer.byteLength(result.css), raw, relaxed: relaxedEntries(result.guarantees?.relaxed ?? []), ...(result.theme ? adjustedAccent(result.theme) : {}) } };
 }
 
 /** Relaxed guarantees and their reasons, in source order (docs/03 §1). */
@@ -167,25 +207,51 @@ function runBuild(options: Options, io: CliIo): number {
   return report(result.diagnostics, options, io, extra);
 }
 
+/** The folder of `--screenshots`, created before the browser starts: a wrong path is not a page failure. */
+function screenshotDir(options: Options, io: CliIo): { screenshots?: string } {
+  if (!options.screenshots) return {};
+  const screenshots = resolve(io.cwd, options.screenshots);
+  createDir(screenshots);
+  return { screenshots };
+}
+
 async function runCheck(options: Options, pages: string[] | undefined, io: CliIo): Promise<number> {
   const { config, dir, diagnostics } = loadConfig(options, io);
   if (!config) return report(diagnostics, options, io);
-  const { result, extra } = buildAndWrite(config, dir, options);
-  const { css, map, nodes, theme, guarantees } = result;
-  if (!extra || css === undefined || !map || !nodes || !theme || !guarantees || exitCode(result.diagnostics) === EXIT_USAGE) {
-    return report(result.diagnostics, options, io, extra);
+  const shots = screenshotDir(options, io);
+  // `--fix` checks several times: every round shares one browser, started when a round needs it.
+  let browser: Browser | undefined;
+  let last: { diagnostics: Diagnostic[]; summary: Record<string, unknown> | undefined; checked: boolean } | undefined;
+  const evaluate = async (render: boolean): Promise<Diagnostic[]> => {
+    const { result, extra } = buildAndWrite(config, dir, options);
+    const { css, map, nodes, theme, guarantees } = result;
+    if (!render || !extra || css === undefined || !map || !nodes || !theme || !guarantees || exitCode(result.diagnostics) === EXIT_USAGE) {
+      last = { diagnostics: result.diagnostics, summary: extra, checked: false };
+    } else {
+      // Without `--fix`, or when Chromium cannot start, `runChecks` starts it and reports the failure (VRN902).
+      if (options.fix) browser ??= await chromium.launch().catch(() => undefined);
+      const checked = await runChecks({ config, configDir: dir, ...(pages ? { pages } : {}), ...shots, compiled: { css, map, nodes, theme, guarantees }, ...(browser ? { browser } : {}) });
+      last = { diagnostics: [...result.diagnostics, ...checked.diagnostics], summary: { ...extra, ...checked.summary }, checked: true };
+    }
+    return sortDiagnostics(last.diagnostics);
+  };
+  const fixes: FixAttempt[] = [];
+  try {
+    if (options.fix) {
+      const files = { read: (file: string) => readText(join(dir, file)) ?? '', write: (file: string, text: string) => writeText(join(dir, file), text), html: options.fixHtml ?? false, strict: options.strict ?? false };
+      // The static rules first: they need no browser.
+      for (const render of [false, true]) fixes.push(...(await fixLoop({ ...files, evaluate: () => evaluate(render) })).attempts);
+      // The last round may have been undone: the report describes the files as they are.
+      if (fixes.at(-1)?.kept === false) await evaluate(true);
+    } else {
+      await evaluate(true);
+    }
+  } finally {
+    await browser?.close();
   }
-  const checked = await runChecks({
-    config,
-    configDir: dir,
-    ...(pages ? { pages } : {}),
-    ...(options.screenshots ? { screenshots: resolve(io.cwd, options.screenshots) } : {}),
-    compiled: { css, map, nodes, theme, guarantees },
-  });
-  const all = [...result.diagnostics, ...checked.diagnostics];
-  const summary = { ...extra, ...checked.summary };
-  const full = makeReport(all, summary, Infinity, options.strict ?? false);
-  writeFileSync(join(dir, outputDir(config), 'vernis-report.json'), formatJson(full));
+  const { diagnostics: all, checked } = last!;
+  const summary = options.fix ? { ...last!.summary, fixes } : last!.summary;
+  if (checked) writeText(join(dir, outputDir(config), 'vernis-report.json'), formatJson(makeReport(all, summary, Infinity, options.strict ?? false)));
   return report(all, options, io, summary);
 }
 
@@ -215,7 +281,7 @@ async function runAudit(options: Options, pages: string[] | undefined, io: CliIo
     config,
     configDir: dir,
     ...(pages ? { pages } : {}),
-    ...(options.screenshots ? { screenshots: resolve(io.cwd, options.screenshots) } : {}),
+    ...screenshotDir(options, io),
     auditSet: rules.set,
   });
   return report(checked.diagnostics, options, io, { rules: rules.from, ...checked.summary });
@@ -236,10 +302,6 @@ function auditRules(config: Config | undefined, dir: string): { set: GuaranteeSe
   return { set: builtinSet(generateTheme(DEFAULT_THEME).theme), from: 'built-in' };
 }
 
-function readText(path: string): string | undefined {
-  return existsSync(path) ? readFileSync(path, 'utf8') : undefined;
-}
-
 function init(options: Options, io: CliIo): number {
   const hue = options.hue === undefined ? 250 : Number(options.hue);
   const mood = options.mood ?? 'neutral';
@@ -254,13 +316,12 @@ function init(options: Options, io: CliIo): number {
   if (problems.length > 0) return report(problems, options, io);
 
   const config = { entry: 'style/main.vrn', out: 'dist/vernis.css', mode: 'create', pages: ['*.html'] };
-  writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`);
-  mkdirSync(dirname(entryPath), { recursive: true });
-  writeFileSync(entryPath, starter(hue, mood));
+  writeText(configPath, `${JSON.stringify(config, null, 2)}\n`);
+  writeText(entryPath, starter(hue, mood));
   // A starter page, so that the first `check` renders something; only in a folder without pages,
   // where the `*.html` of the configuration would find nothing (VRN901).
   const hasPage = readdirSync(io.cwd).some((name) => name.toLowerCase().endsWith('.html'));
-  if (!hasPage) writeFileSync(join(io.cwd, 'index.html'), STARTER_PAGE);
+  if (!hasPage) writeText(join(io.cwd, 'index.html'), STARTER_PAGE);
   const created = hasPage ? `${CONFIG_FILE} and style/main.vrn` : `${CONFIG_FILE}, style/main.vrn and index.html`;
   io.out(`Created ${created}. Next: run "vernis check", then write your components and pages.\n`);
   return EXIT_OK;
@@ -308,8 +369,7 @@ button {
 `;
 }
 
-const invokedDirectly = process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
-if (invokedDirectly) {
+if (isMain(import.meta.url)) {
   runCli(process.argv.slice(2), {
     out: (text) => process.stdout.write(text),
     err: (text) => process.stderr.write(text),

@@ -88,7 +88,7 @@ Un mot qui ne correspond à aucune forme produit `VRN100`. Un `IDENT` qui commen
 Autres lexèmes :
 
 - `STRING` : `"…"` sur une seule ligne, avec les échappements `\"` et `\\`.
-- `HEX` : `#` immédiatement suivi de 3 à 8 chiffres hexadécimaux, puis d'une fin de mot (`#333`, `#6b7280`). Ce lexème existe **uniquement pour produire un diagnostic utile** : une couleur littérale est refusée par `only-theme-values` (`VRN400`), avec le rôle le plus proche en suggestion.
+- `HEX` : `#` immédiatement suivi de 3 à 8 chiffres hexadécimaux, puis d'une fin de mot (`#333`, `#6b7280`). Il n'est admis que pour la couleur de marque du thème (`accent #0b6e4f`, §9). Ailleurs, il n'existe que pour produire un diagnostic utile : une couleur littérale est refusée par `only-theme-values` (`VRN400`), avec le rôle le plus proche en suggestion.
 - **Commentaire** : `#` suivi d'une espace, d'une tabulation, d'un autre `#` ou de la fin de ligne, jusqu'à la fin de la ligne. Tout autre `#` qui n'est pas un `HEX` produit `VRN100`.
 - `COMPARATOR` : `>=`, `<=`.
 - `ARROW` : `->`, entouré d'espaces.
@@ -167,16 +167,18 @@ Les déclarations des tableaux ci-dessous sont autorisées dans les contextes `c
 | `pad [x SPACE] [y SPACE]` | marges intérieures horizontales et/ou verticales (au moins une des deux) |
 | `surface SURFACE` | fond, ombre, couleur du texte et rôles de couleur locaux |
 | `radius RADIUS` | arrondi |
-| `border none\|subtle\|strong` | bordure de 1px dans la couleur de bordure de la surface courante |
+| `border none\|subtle\|strong [top\|bottom\|start\|end]` | bordure de 1px dans la couleur de bordure de la surface courante, sur les quatre côtés ou sur un seul ; `border none bottom` retire un côté |
 | `width fill\|fit\|LENGTH` | largeur (`inline-size`) : `100%`, `fit-content` ou une longueur |
 | `min LENGTH` · `max LENGTH` | largeur minimale et maximale (`min-inline-size`, `max-inline-size`) |
 | `ratio N/N` | proportions fixes (deux termes non nuls) |
+| `scroll x` | un contenu large (un tableau) défile dans l'élément ; `fits` l'accepte sans `relax` (doc 03 §3.1) |
+| `bullets none` | liste sans puces ni retrait ; un `pad` du même bloc garde sa marge intérieure, quel que soit l'ordre |
 
 ### Texte
 
 | Déclaration | Effet |
 |---|---|
-| `text [SIZE] [strong\|medium\|regular] [ROLE] [font body\|display\|mono] [align start\|center\|end]` | taille, graisse, rôle de couleur, police, alignement ; au moins un argument |
+| `text [SIZE] [strong\|medium\|regular] [ROLE] [font body\|display\|mono] [align start\|center\|end] [wrap anywhere]` | taille, graisse, rôle de couleur, police, alignement ; `wrap anywhere` coupe les mots longs et les URL ; au moins un argument |
 | `measure [LENGTH]` | longueur de ligne maximale (`65ch` par défaut) |
 | `truncate [lines N]` | coupe le texte avec des points de suspension (une ligne par défaut) |
 
@@ -235,11 +237,12 @@ Tous les paramètres sont facultatifs. Sans bloc `theme` (et sans `theme from`),
 
 | Paramètre | Valeurs | Défaut | Effet |
 |---|---|---|---|
-| `hue` | 0 à 360 | `250` | teinte principale (accent et teinte des gris) |
+| `hue` | 0 à 360 | `250`, ou la teinte d'`accent` | teinte principale (accent et teinte des gris) |
+| `accent` | `HEX` à 3 ou 6 chiffres | aucun | couleur de marque : le fond de `surface accent`, gardé tel quel tant qu'un texte y est lisible (doc 04 §2.2) ; avec `hue`, celui-ci ne règle plus que les gris |
 | `mood` | `neutral` `warm` `cool` `vivid` `muted` | `neutral` | saturation de l'accent et teinte des gris (doc 04 §2.2) |
 | `contrast` | `AA` `AAA` | `AA` | niveau de contraste garanti par construction |
 | `scale` | nombre entre 1.1 et 1.5, ex. `1.2`, `1.25`, `1.333` | `1.25` | ratio de l'échelle typographique |
-| `base` | `LENGTH` en `px` ou `rem`, de 10 à 32 px (1rem = 16px) | `16px` | taille du texte `m` |
+| `base` | `LENGTH` en `px` ou `rem`, de 12 à 32 px (1rem = 16px) | `16px` | taille du texte `m` |
 | `density` | `compact` `comfy` `airy` | `comfy` | échelle des espacements |
 | `radius` | `sharp` `soft` `round` | `soft` | échelle des arrondis |
 | `fonts { body …; display …; mono … }` | `system` ou un nom de police entre guillemets | `system` partout | familles de polices |

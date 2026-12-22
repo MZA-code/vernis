@@ -1,0 +1,4 @@
+# A-002: a link to a file that is not `out`.
+page { surface base; text m }
+
+card { pad m }

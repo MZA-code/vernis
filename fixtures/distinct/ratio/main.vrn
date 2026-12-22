@@ -1,0 +1,8 @@
+# WCAG 1.4.11: a subtle border does not reach 3.
+page { surface base; text m }
+button {
+  pad x l y s
+  interactive
+  variant quiet { surface sunken; border subtle }
+  ensures { distinct >= 3 }
+}

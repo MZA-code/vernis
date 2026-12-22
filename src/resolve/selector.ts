@@ -4,6 +4,7 @@
  * `raw max`, `only-theme-values`, `reduced-motion` and `focus-visible` (R-003).
  */
 import { transform, type Selector, type SelectorComponent } from 'lightningcss';
+import { splitSelectorList } from '../util/selector.js';
 
 export interface SelectorProblem {
   message: string;
@@ -70,32 +71,6 @@ export interface GlobalSelectors {
   kept: string[];
   /** True when a global selector styles the page itself (`html`, `body`, `:root`). */
   page: boolean;
-}
-
-/** Splits a validated selector list at its top-level commas, outside strings and brackets. */
-export function splitSelectorList(selector: string): string[] {
-  const parts: string[] = [];
-  let depth = 0;
-  let quote: string | undefined;
-  let start = 0;
-  for (let i = 0; i < selector.length; i++) {
-    const c = selector[i]!;
-    if (c === '\\') {
-      i++;
-      continue;
-    }
-    if (quote) {
-      if (c === quote) quote = undefined;
-    } else if (c === '"' || c === "'") quote = c;
-    else if (c === '(' || c === '[') depth++;
-    else if (c === ')' || c === ']') depth--;
-    else if (c === ',' && depth === 0) {
-      parts.push(selector.slice(start, i).trim());
-      start = i + 1;
-    }
-  }
-  parts.push(selector.slice(start).trim());
-  return parts;
 }
 
 /** A hook chosen by the site: a class, an id, a `data-*` attribute, or `:is()`/`:where()` of scoped selectors only. */

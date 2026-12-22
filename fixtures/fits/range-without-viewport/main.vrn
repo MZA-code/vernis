@@ -1,0 +1,5 @@
+# A-003: no configured width is in 400..700; the bounds of the range are measured anyway.
+page { surface base; text m }
+
+defaults { ensures { fits 400..700 } }
+card { row; pad m }

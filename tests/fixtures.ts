@@ -75,8 +75,15 @@ export const position = (d: Diagnostic) => ({ code: d.code, source: { file: d.so
 export const wanted = (expected: Expected) =>
   expected.diagnostics.map((d) => ({ code: d.code, source: { file: d.source.file ?? 'main.vrn', line: d.source.line, col: d.source.col } }));
 
+/**
+ * The fix once the agent has written the reason: a fix may insert `"<reason>"`, which Vernis refuses as
+ * is (A-009). Only the inserted text changes.
+ */
+export const withReason = (fix: Fix): Fix => ({ ...fix, edits: fix.edits.map((e) => ({ ...e, newText: e.newText.replaceAll('"<reason>"', '"a real reason"') })) });
+
 /** The files of `dir` changed by every edit of `fix` (applied from the end of each file to the start). */
-export function applyFix(dir: string, fix: Fix): Record<string, string> {
+export function applyFix(dir: string, given: Fix): Record<string, string> {
+  const fix = withReason(given);
   const files: Record<string, string> = {};
   for (const file of new Set(fix.edits.map((e) => e.file))) {
     files[file] = applyEdits(readFileSync(join(dir, file), 'utf8'), fix.edits.filter((e) => e.file === file));

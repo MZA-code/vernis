@@ -3,7 +3,7 @@
  * responsible, computed with the theme and the measurements. Each function returns the fixes in
  * order of preference (the first one applies as is), possibly none.
  */
-import { differenceEuclidean, parse, wcagContrast, type Color as CuloriColor } from 'culori';
+import { blend, differenceEuclidean, formatRgb, parse, wcagContrast, type Color as CuloriColor } from 'culori';
 import type { Block, Declaration } from '../parser/ast.js';
 import { closest } from '../util/text.js';
 import { isLiteral, matchArgs } from '../resolve/validate.js';
@@ -13,6 +13,7 @@ import { SCALES } from '../schema/scales.js';
 import { css } from '../theme/color.js';
 import { SURFACES, type SurfaceName, type TextRole, type Theme } from '../theme/generate.js';
 import { ROOT_PX, stepToPx } from '../guarantees/values.js';
+import { rawDeclarations } from '../guarantees/raw.js';
 import { declarations, rawBlocks } from '../guarantees/walk.js';
 
 export interface ElementSource {
@@ -40,8 +41,7 @@ function spaceAtLeast(theme: Theme, px: number): string | undefined {
 
 /** True when a raw block of the element sets one of these properties. */
 function rawSets(body: Block, properties: readonly string[]): boolean {
-  const pattern = new RegExp(`(^|[\\s;{])(${properties.join('|')})\\s*:`);
-  return rawBlocks(body).some((raw) => pattern.test(raw.css));
+  return rawBlocks(body).some((raw) => rawDeclarations(raw).some((d) => properties.includes(d.property)));
 }
 
 // ------------------------------------------------------------ tap
@@ -90,6 +90,33 @@ export function tapFixes(source: ElementSource, theme: Theme, measured: { width:
 
 // ------------------------------------------------------------ text >=
 
+/** The color seen when `colors` are stacked, the first one on top. */
+export function over(colors: readonly string[]): string {
+  const known = colors.filter((c) => parse(c) !== undefined);
+  return formatRgb(blend([...known].reverse(), 'normal', 'rgb'));
+}
+
+export const ratioOf = (a: string, b: string): number => wcagContrast(a, b);
+
+/**
+ * `distinct`: a `border strong` on the element, whose contrast with its own surface the theme
+ * guarantees; kept only if it also reaches `min` against every measured backdrop. It goes to the
+ * variant when that is what sets the surface.
+ */
+export function distinctFixes(source: ElementSource, variant: ElementSource | undefined, theme: Theme, samples: readonly { scheme: 'light' | 'dark'; backdrop: string }[], min: number): RenderFix[] {
+  const holder = variant && surfaceOf(variant) ? variant : source;
+  const surface = surfaceOf(holder);
+  if (!surface || [source, ...(variant ? [variant] : [])].some((s) => rawSetsBorder(s))) return [];
+  const ratio = Math.min(...samples.map(({ scheme, backdrop }) => wcagContrast(css(theme[scheme].surfaces[surface]['border-strong']), backdrop)));
+  if (ratio < min) return [];
+  const result = `border contrast ${round(ratio)}`;
+  const decl = find(holder.body, 'border');
+  if (decl) return [{ fix: { ...replaceFix(`Replace \`${declText(decl)}\` with \`border strong\``, decl.span, 'border strong'), result }, at: decl.span }];
+  return [{ fix: { label: 'Add `border strong`', result, edits: [insertAfterBrace(holder.body, 'border strong')] }, at: find(holder.body, 'surface')!.span }];
+}
+
+const rawSetsBorder = (source: ElementSource): boolean => rawBlocks(source.body).some((raw) => rawDeclarations(raw).some((d) => d.property.startsWith('border') && !d.property.includes('radius')));
+
 /** `text >=`: the smallest size of the scale that reaches the threshold. */
 export function textFixes(source: ElementSource, theme: Theme, min: number): RenderFix[] {
   const step = SCALES.SIZE.find((s) => (stepToPx(theme, 'text', s) ?? 0) >= min - 0.01);
@@ -133,19 +160,20 @@ export function contrastFixes(source: ElementSource, theme: Theme, samples: read
   const fixes: RenderFix[] = [];
   const decl = find(source.body, 'text');
   const roleArg = decl ? matchArgs(decl, source.context)?.args.find((a) => a.slot === 'role') : undefined;
-  const role = roleArg && !isLiteral(roleArg.value) ? (String(roleArg.value) as TextRole) : undefined;
+  const literal = roleArg && isLiteral(roleArg.value) ? roleArg.value.literal : undefined;
+  const role = roleArg && literal === undefined ? (String(roleArg.value) as TextRole) : undefined;
   const surface = surfaceOf(source);
   const backgrounds = samples.flatMap((s) => (s.background && parse(s.background) ? [{ scheme: s.scheme, bg: parse(s.background)!, fg: s.fg ? parse(s.fg) : undefined }] : []));
 
   // 1. A more contrasted role, measured against the real backgrounds.
-  if (decl && roleArg && role && role !== 'fg' && backgrounds.length === samples.length && backgrounds.length > 0) {
+  if (decl && roleArg && role !== 'fg' && backgrounds.length === samples.length && backgrounds.length > 0) {
     // The fg the element really gets (its own surface, else the nearest parent's); the theme's when not measured.
     const ratio = Math.min(...backgrounds.map(({ scheme, bg, fg }) => wcagContrast(fg ?? css(theme[scheme].surfaces[surface ?? 'base'].fg), bg)));
-    if (ratio >= min) fixes.push({ fix: { ...replaceFix(`Use role fg instead of ${role}`, roleArg.span, 'fg'), result: `contrast ${round(ratio)}` }, at: decl.span });
+    if (ratio >= min) fixes.push({ fix: { ...replaceFix(`Use role fg instead of ${role ?? literal}`, roleArg.span, 'fg'), result: `contrast ${round(ratio)}` }, at: decl.span });
   }
 
-  // 2. Another surface: the theme guarantees its roles, unless raw CSS overrides the colors.
-  if (options.surface !== false && !find(source.body, 'surface') && !rawSets(source.body, ['background', 'background-color', 'color']) && backgrounds.length > 0) {
+  // 2. Another surface: the theme guarantees its roles, unless raw CSS or a literal color overrides them.
+  if (literal === undefined && options.surface !== false && !find(source.body, 'surface') && !rawSets(source.body, ['background', 'background-color', 'color']) && backgrounds.length > 0) {
     const worst = backgrounds[0]!;
     const distance = differenceEuclidean('oklch');
     // `raised` adds a shadow, a visible change beyond the colors (and a new VRN501 over its neighbors):
@@ -192,12 +220,14 @@ export interface OverflowInfo {
   child?: { source?: ElementSource; name?: string; width: number };
   /** The overflow comes from the element's own text (a long word, a URL). */
   text: boolean;
+  /** That text cannot wrap (`white-space: nowrap` from raw or the page). */
+  nowrap?: boolean;
 }
 
 /**
  * `fits`, in order: let a `row` wrap, or turn it into a `switch` (a column below the measured
  * content width); replace the fixed `width` of a child that is too wide by a `max`, or lower its
- * `min`; `truncate` text that cannot wrap. Raising `switch at`, a smaller `grid min` or a
+ * `min`; break a long word anywhere, or `truncate` it. Raising `switch at`, a smaller `grid min` or a
  * `measure` never removes an overflow: a switcher always wraps, `grid min` compiles to
  * `min(MIN, 100%)` and `measure` to a maximum width (D-047).
  */
@@ -230,6 +260,13 @@ export function fitsFixes(source: ElementSource | undefined, info: OverflowInfo)
     }
   }
   if (source && info.text && !info.child && !find(source.body, 'truncate')) {
+    const text = find(source.body, 'text');
+    // Breaking the word keeps the whole text: it comes before cutting it.
+    if (!info.nowrap && !text?.args.some((a) => a.kind !== 'BLOCK' && a.text === 'wrap')) {
+      const label = 'Break the long word (`text … wrap anywhere`)';
+      if (text) fixes.push({ fix: { label, edits: [{ file: text.span.file, range: { start: text.span.end, end: text.span.end }, newText: ' wrap anywhere' }] }, at: text.span });
+      else fixes.push({ fix: { label, edits: [insertAfterBrace(source.body, 'text wrap anywhere')] } });
+    }
     fixes.push({ fix: { label: 'Add `truncate` (cuts the text with an ellipsis)', edits: [insertAfterBrace(source.body, 'truncate')] } });
   }
   return fixes;
@@ -259,7 +296,7 @@ export function classPosition(html: string, cls: string): Pos | undefined {
   return undefined;
 }
 
-function positionOf(text: string, offset: number): Pos {
+export function positionOf(text: string, offset: number): Pos {
   const before = text.slice(0, offset).replace(/\r\n?/g, '\n');
   const lines = before.split('\n');
   return { line: lines.length, col: [...lines[lines.length - 1]!].length + 1 };

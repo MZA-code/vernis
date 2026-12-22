@@ -11,6 +11,7 @@ import { STYLE_INSTEAD, findKeyword, type Context } from './schema/keywords.js';
 import { generateTheme, type Theme } from './theme/generate.js';
 import { importTheme } from './theme/import.js';
 import { themeParams } from './theme/params.js';
+import { leavesProject } from './util/text.js';
 
 export interface BuildOptions {
   minify?: boolean;
@@ -72,6 +73,9 @@ export function prepare(config: Config, host: SourceHost): Prepared {
 export function build(config: Config, host: SourceHost, options: BuildOptions = {}): BuildResult {
   const prepared = prepare(config, host);
   const { nodes, theme, guarantees, diagnostics } = prepared;
+  if (leavesProject(config.out)) {
+    diagnostics.push(diagnostic('VRN213', `"out" leaves the folder of vernis.config.json (${config.out}): the CSS, the map and the report are written outside the project.`));
+  }
   if (prepared.stopped || !nodes || !theme || !guarantees) return { diagnostics };
 
   const compiled = compile(nodes, theme, config, { minify: options.minify ?? false, filename: config.out });

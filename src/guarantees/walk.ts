@@ -1,5 +1,6 @@
 /** Every styled element of a program, with its context and owner, in source order. */
 import type { Block, ComponentNode, Declaration, NamedBlock, RawBlock, TargetNode, TopNode, SimpleTopNode } from '../parser/ast.js';
+import type { Span } from '../schema/diagnostics.js';
 import type { Context } from '../schema/keywords.js';
 
 export interface Owner {
@@ -15,6 +16,8 @@ export interface Element {
   part?: string;
   variant?: string;
   state?: string;
+  /** The whole `state` block, for a state. */
+  span?: Span;
 }
 
 export function* elements(nodes: readonly TopNode[]): Generator<Element> {
@@ -39,7 +42,7 @@ function* componentElements(node: ComponentNode): Generator<Element> {
 
 function* withStates(element: Element): Generator<Element> {
   yield element;
-  for (const state of named(element.body, 'state')) yield { ...element, context: 'state', body: state.body, state: state.name };
+  for (const state of named(element.body, 'state')) yield { ...element, context: 'state', body: state.body, state: state.name, span: state.span };
 }
 
 export function declarations(body: Block): Declaration[] {

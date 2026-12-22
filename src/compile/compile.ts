@@ -76,17 +76,12 @@ export function compile(nodes: readonly TopNode[], theme: Theme, config: Config,
   const layers: Node[] = [];
   if (config.mode === 'create') layers.push({ prelude: '@layer vernis.reset', body: [...reset(config.prefix), ...c.pageRules] });
   layers.push({ prelude: '@layer vernis.theme', body: themeLayer(theme, config.mode) });
-  layers.push({ prelude: '@layer vernis.components', body: [...c.componentRules, ...reducedMotion(c.motionSelectors)] });
+  layers.push({ prelude: '@layer vernis.components', body: [...ringOffset([...c.motionSelectors, ...c.targetMotionSelectors]), ...c.componentRules, ...reducedMotion(c.motionSelectors)] });
   layers.push({ prelude: '@layer vernis.raw', body: c.rawRules });
 
-  // The ring offset is registered only when a focus ring is emitted (D-053).
-  const ring: Rule[] = c.ring
-    ? [{ selector: `@property ${RING_OFFSET}`, props: [['syntax', "'<length>'"], ['inherits', 'false'], ['initial-value', RING_OUTSIDE]] }]
-    : [];
   const order = config.mode === 'create' ? 'vernis.reset, vernis.theme, vernis.components, vernis.raw' : 'vernis.theme, vernis.components, vernis.raw';
   const statement = `@layer ${order};`;
   const source = [
-    print(ring),
     print(layers),
     // `target` rules are unlayered so that they can win over the site's own CSS (D-026).
     print([...c.targetRules, ...reducedMotion(c.targetMotionSelectors)]),
@@ -110,6 +105,15 @@ export function compile(nodes: readonly TopNode[], theme: Theme, config: Config,
   return { css, minified, map: c.map, componentBytes: c.componentBytes, diagnostics };
 }
 
+/**
+ * Default offset of the focus ring, on each `interactive` element itself, so that it never inherits
+ * the one a surface sets on a parent. `:where()` has no specificity: the surface of the element wins,
+ * whatever block declares it. Works without `@property`, absent from Firefox 113 to 127 (A-015, D-070).
+ */
+function ringOffset(selectors: readonly string[]): Rule[] {
+  return selectors.length === 0 ? [] : [{ selector: `:where(${selectors.join(', ')})`, props: [[RING_OFFSET, RING_OUTSIDE]] }];
+}
+
 function reducedMotion(selectors: readonly string[]): AtBlock[] {
   if (selectors.length === 0) return [];
   return [{ prelude: '@media (prefers-reduced-motion: reduce)', body: [{ selector: selectors.join(', '), props: [['transition', 'none']] }] }];
@@ -130,8 +134,6 @@ class Compiler {
   readonly diagnostics: Diagnostic[] = [];
   readonly componentBytes: Record<string, number> = {};
   readonly map: SourceMap;
-  /** True once an `interactive` declaration emits a focus ring (D-053). */
-  ring = false;
 
   constructor(private readonly config: Config) {
     this.map = { version: 1, prefix: config.prefix, classes: {}, targets: [], raw: [] };
@@ -243,13 +245,15 @@ class Compiler {
     let current = level;
     // A role given by `text` wins over the text color of `surface`, whatever their order (D-046).
     const textColor = declarations(body).some((d) => d.keyword === 'text' && emit(d, context, level)?.props.some(([p]) => p === 'color'));
+    // In the same way, `pad` wins over the indent that `bullets none` removes.
+    const padded = declarations(body).some((d) => d.keyword === 'pad' && emit(d, context, level)?.props.some(([p]) => p !== 'padding-block'));
     for (const decl of declarations(body)) {
       const emitted = emit(decl, context, current);
       if (!emitted) continue;
-      props.push(...(decl.keyword === 'surface' && textColor ? emitted.props.filter(([p]) => p !== 'color') : emitted.props));
+      const overridden = decl.keyword === 'surface' && textColor ? 'color' : decl.keyword === 'bullets' && padded ? 'padding-inline-start' : undefined;
+      props.push(...emitted.props.filter(([p]) => p !== overridden));
       for (const child of emitted.children) children.push({ selector: withSuffix(selector, child.suffix), props: child.props });
       if (emitted.motion) this.motionSelectors.push(selector);
-      if (decl.keyword === 'interactive') this.ring = true;
       if (decl.keyword === 'surface') current = surfaceLevelOf(decl, current);
     }
     return children;

@@ -19,6 +19,8 @@ export interface RuleValues {
   tap: number;
   /** In px. */
   text: number;
+  /** Contrast ratio between an interactive element and what surrounds it. */
+  distinct: number;
   'only-theme-values': true;
   'reduced-motion': true;
 }
@@ -35,6 +37,12 @@ export type GuaranteeSet = { [R in RuleName]?: Setting<R> };
 export const LEVEL_RATIO = { AA: 4.5, AAA: 7 } as const;
 /** What a level asks of large text (WCAG); a numeric ratio asks the same of every text. */
 export const LEVEL_LARGE_RATIO = { AA: 3, AAA: 4.5 } as const;
+
+/**
+ * `distinct` alone: below this contrast, two backgrounds are the same color to the eye. The surfaces of
+ * every generated theme are further apart (at least 1.04 between `base` and `raised`, D-073).
+ */
+export const SAME_COLOR = 1.02;
 
 /** Ratio a contrast value asks of large text. */
 export const largeRatio = (value: ContrastValue): number => (value.level ? LEVEL_LARGE_RATIO[value.level] : value.ratio);
@@ -75,6 +83,7 @@ export function weaker<R extends RuleName>(rule: R, a: RuleValues[R], b: RuleVal
     }
     case 'tap':
     case 'text':
+    case 'distinct':
       return (a as number) < (b as number);
     default:
       return false;
@@ -123,6 +132,8 @@ export function ruleValue(keyword: string, values: ReadonlyMap<string, ArgValue>
       const px = isLiteral(min) ? lengthToPx(min.literal) : (stepToPx(theme, 'text', String(min)) ?? lengthToPx(String(min)));
       return px === undefined ? undefined : { rule: 'text', value: px };
     }
+    case 'distinct':
+      return { rule: 'distinct', value: values.has('ratio') ? Number(values.get('ratio')) : SAME_COLOR };
     case 'only-theme-values':
       return { rule: 'only-theme-values', value: true };
     case 'reduced-motion':
@@ -139,6 +150,7 @@ export function builtinSet(theme: Theme): GuaranteeSet {
     fits: { value: { min: 320, max: 1920 }, label: 'fits 320..1920' },
     tap: { value: 44, label: 'tap >= 44px' },
     text: { value: stepToPx(theme, 'text', 'xs') ?? 10, label: 'text >= xs' },
+    distinct: { value: SAME_COLOR, label: 'distinct' },
     'only-theme-values': { value: true, label: 'only-theme-values' },
     'reduced-motion': { value: true, label: 'reduced-motion' },
   };

@@ -1,0 +1,4 @@
+# A-002: the page links `out`.
+page { surface base; text m }
+
+card { pad m }

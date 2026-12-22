@@ -241,20 +241,21 @@ f { radius full }`);
     expect(rule(css, '.v-button')).toContain('transition: background-color var(--v-duration) var(--v-ease), color var(--v-duration) var(--v-ease)');
     expect(rule(css, '.v-button:focus-visible')).toBe('.v-button:focus-visible {\noutline: 2px solid var(--v-accent);\noutline-offset: var(--v-ring-offset);\n}');
     expect(components(css)).toContain('@media (prefers-reduced-motion: reduce) {\n.v-button {\ntransition: none;\n}\n}');
-    // The ring offset is registered, not inherited, outside by default (D-053).
-    expect(css).toContain("@property --v-ring-offset {\n  syntax: '<length>';\n  inherits: false;\n  initial-value: 2px;\n}");
+    // The offset is set on the element itself, without specificity: outside by default, never inherited (D-053, D-070).
+    expect(rule(css, ':where(.v-button)')).toBe(':where(.v-button) {\n--v-ring-offset: 2px;\n}');
+    expect(css).not.toContain('@property');
   });
 
   it('draws the focus ring inside an element that paints its own surface (R-002, D-053)', () => {
     const { css } = compileOk('button { interactive; surface accent; variant plain { surface none }; state hover { surface raised } }');
     expect(rule(css, '.v-button')).toContain('--v-ring-offset: -4px;');
-    expect(rule(css, '.v-button--plain')).toContain('--v-ring-offset: initial;');
+    expect(rule(css, '.v-button--plain')).toContain('--v-ring-offset: 2px;');
     expect(rule(css, '.v-button:hover')).toContain('--v-ring-offset: -4px;');
   });
 
-  it('registers the ring offset only when a focus ring is emitted', () => {
+  it('sets the default ring offset only when a focus ring is emitted', () => {
     const { css } = compileOk('card { surface raised }');
-    expect(css).not.toContain('@property');
+    expect(css).not.toContain(':where(.v-card)');
   });
 
   it('maps every state to its selector', () => {

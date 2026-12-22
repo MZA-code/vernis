@@ -1,0 +1,7 @@
+# A-009: the placeholder of our own fixes, and a blank, are not reasons.
+card {
+  ensures {
+    relax tap "<reason>"
+    relax contrast " "
+  }
+}

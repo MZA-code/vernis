@@ -24,6 +24,8 @@ export type ValueType =
   | { t: 'enum'; values: readonly string[] }
   /** `px` bounds apply to px and rem (16px per rem), R-008. */
   | { t: 'length'; units?: readonly string[]; minPx?: number; maxPx?: number }
+  /** A HEX color (the brand color of the theme). */
+  | { t: 'color' }
   | { t: 'number'; min?: number; max?: number; integer?: boolean }
   | { t: 'ratio' }
   | { t: 'range' }
@@ -109,7 +111,7 @@ function kw(
 const atLeastOne = (what: string) => (m: ReadonlyMap<string, unknown>) => (m.size === 0 ? `\`${what}\` needs at least one argument.` : undefined);
 
 /** Rule names that `relax` accepts: the guarantee keywords as written in `ensures`. */
-export const RELAXABLE_RULES = ['contrast', 'fits', 'tap', 'text', 'only-theme-values', 'reduced-motion'] as const;
+export const RELAXABLE_RULES = ['contrast', 'fits', 'tap', 'text', 'distinct', 'only-theme-values', 'reduced-motion'] as const;
 
 /** Token formats of `theme from` (docs/05 §2); the v1 formats produce `VRN105`. */
 export const TOKEN_FORMATS = ['dtcg', 'css-vars'] as const;
@@ -196,11 +198,24 @@ export const KEYWORDS: readonly KeywordSpec[] = [
   ),
   kw('surface', [...STYLE, 'page'], [free('surface base|raised|sunken|accent|inverse|none', [{ kind: 'value', name: 'surface', type: scale('SURFACE'), required: true }])], 'Background, shadow, text color and local roles.', 'surface raised'),
   kw('radius', STYLE, [free('radius none|s|m|l|full', [{ kind: 'value', name: 'radius', type: scale('RADIUS'), required: true }])], 'Corner radius.', 'radius m'),
-  kw('border', STYLE, [free('border none|subtle|strong', [{ kind: 'value', name: 'border', type: oneOf('none', 'subtle', 'strong'), required: true }])], '1px border in the surface border color.', 'border subtle'),
+  kw(
+    'border',
+    STYLE,
+    [
+      free('border none|subtle|strong [top|bottom|start|end]', [
+        { kind: 'value', name: 'border', type: oneOf('none', 'subtle', 'strong'), required: true },
+        { kind: 'value', name: 'side', type: oneOf('top', 'bottom', 'start', 'end') },
+      ]),
+    ],
+    '1px border in the surface border color, on every side or one.',
+    'border subtle bottom',
+  ),
   kw('width', STYLE, [free('width fill|fit|LENGTH', [{ kind: 'value', name: 'width', type: { t: 'union', of: [oneOf('fill', 'fit'), LENGTH] }, required: true }])], 'Inline size.', 'width 3rem'),
   kw('min', STYLE, [free('min LENGTH', [{ kind: 'value', name: 'min', type: LENGTH, required: true }])], 'Minimum inline size.', 'min 12rem'),
   kw('max', STYLE, [free('max LENGTH', [{ kind: 'value', name: 'max', type: LENGTH, required: true }])], 'Maximum inline size.', 'max 40rem'),
   kw('ratio', STYLE, [free('ratio N/N', [{ kind: 'value', name: 'ratio', type: { t: 'ratio' }, required: true }])], 'Fixed aspect ratio.', 'ratio 16/9'),
+  kw('scroll', STYLE, [free('scroll x', [{ kind: 'value', name: 'axis', type: oneOf('x'), required: true }])], 'Wide content (a table) scrolls inside the element, which `fits` accepts.', 'scroll x'),
+  kw('bullets', STYLE, [free('bullets none', [{ kind: 'value', name: 'bullets', type: oneOf('none'), required: true }])], 'List without markers nor indent.', 'bullets none'),
 
   // Text
   kw(
@@ -208,18 +223,19 @@ export const KEYWORDS: readonly KeywordSpec[] = [
     [...STYLE, 'page'],
     [
       free(
-        'text [SIZE] [strong|medium|regular] [ROLE] [font body|display|mono] [align start|center|end]',
+        'text [SIZE] [strong|medium|regular] [ROLE] [font body|display|mono] [align start|center|end] [wrap anywhere]',
         [
           { kind: 'value', name: 'size', type: scale('SIZE') },
           { kind: 'value', name: 'weight', type: oneOf('strong', 'medium', 'regular') },
           { kind: 'value', name: 'role', type: scale('ROLE') },
           { kind: 'key', key: 'font', type: oneOf('body', 'display', 'mono') },
           { kind: 'key', key: 'align', type: oneOf('start', 'center', 'end') },
+          { kind: 'key', key: 'wrap', type: oneOf('anywhere') },
         ],
         atLeastOne('text'),
       ),
     ],
-    'Size, weight, color role, font, alignment.',
+    'Size, weight, color role, font, alignment; `wrap anywhere` breaks long words and URLs.',
     'text xl strong',
   ),
   kw('measure', STYLE, [free('measure [LENGTH]', [{ kind: 'value', name: 'measure', type: LENGTH }])], 'Maximum line length (default 65ch).', 'measure 40ch'),
@@ -231,10 +247,11 @@ export const KEYWORDS: readonly KeywordSpec[] = [
 
   // Theme (creation mode)
   kw('hue', ['theme'], [free('hue 0..360', [{ kind: 'value', name: 'hue', type: { t: 'number', min: 0, max: 360 }, required: true }])], 'Main hue.', 'hue 210'),
+  kw('accent', ['theme'], [free('accent HEX', [{ kind: 'value', name: 'accent', type: { t: 'color' }, required: true }])], 'Brand color; also gives the default `hue`.', 'accent #0b6e4f'),
   kw('mood', ['theme'], [free('mood neutral|warm|cool|vivid|muted', [{ kind: 'value', name: 'mood', type: oneOf('neutral', 'warm', 'cool', 'vivid', 'muted'), required: true }])], 'Accent saturation and gray tint.', 'mood vivid'),
   kw('contrast', ['theme'], [free('contrast AA|AAA', [{ kind: 'value', name: 'level', type: oneOf('AA', 'AAA'), required: true }])], 'Contrast level guaranteed by construction.', 'contrast AA'),
   kw('scale', ['theme'], [free('scale 1.1..1.5', [{ kind: 'value', name: 'scale', type: { t: 'number', min: 1.1, max: 1.5 }, required: true }])], 'Type scale ratio.', 'scale 1.25'),
-  kw('base', ['theme'], [free('base LENGTH (px or rem)', [{ kind: 'value', name: 'base', type: { t: 'length', units: ['px', 'rem'], minPx: 10, maxPx: 32 }, required: true }])], 'Size of text `m` (10 to 32px).', 'base 16px'),
+  kw('base', ['theme'], [free('base LENGTH (px or rem)', [{ kind: 'value', name: 'base', type: { t: 'length', units: ['px', 'rem'], minPx: 12, maxPx: 32 }, required: true }])], 'Size of text `m` (12 to 32px).', 'base 16px'),
   kw('density', ['theme'], [free('density compact|comfy|airy', [{ kind: 'value', name: 'density', type: oneOf('compact', 'comfy', 'airy'), required: true }])], 'Spacing scale.', 'density comfy'),
   kw('radius', ['theme'], [free('radius sharp|soft|round', [{ kind: 'value', name: 'radius', type: oneOf('sharp', 'soft', 'round'), required: true }])], 'Radius scale.', 'radius soft'),
   kw('fonts', ['theme'], [free('fonts { body …; display …; mono … }', [{ kind: 'value', name: 'fonts', type: { t: 'block', context: 'fonts' }, required: true }])], 'Font families.', 'fonts { body system; display "Fraunces" }'),
@@ -293,6 +310,16 @@ export const KEYWORDS: readonly KeywordSpec[] = [
     ],
     'Minimum text size, or allowed text sizes.',
     'text >= s',
+  ),
+  kw(
+    'distinct',
+    GUARANTEE,
+    [
+      sequence('distinct >= N', [{ kind: 'literal', text: '>=' }, { kind: 'value', name: 'ratio', type: { t: 'number', min: 1, max: 21 }, required: true }], firstIs('>=')),
+      free('distinct', []),
+    ],
+    'An interactive element that paints a surface stands out from what surrounds it.',
+    'distinct >= 3',
   ),
   kw('only-theme-values', GUARANTEE, [free('only-theme-values', [])], 'No literal color, spacing or size.', 'only-theme-values'),
   kw('reduced-motion', GUARANTEE, [free('reduced-motion', [])], 'Generated motion is neutralized under prefers-reduced-motion.', 'reduced-motion'),

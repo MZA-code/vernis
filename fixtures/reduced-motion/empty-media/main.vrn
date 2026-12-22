@@ -1,0 +1,8 @@
+# A-007: an empty rule neutralizes nothing.
+card {
+  pad m
+  raw {
+    animation: spin 2s infinite;
+    @media (prefers-reduced-motion: reduce) { }
+  }
+}

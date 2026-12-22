@@ -1,0 +1,7 @@
+# A-007: CSS keywords are not case-sensitive.
+button {
+  interactive
+  raw {
+    OUTLINE: NONE;
+  }
+}

@@ -74,7 +74,7 @@ plan {
   part name     { text l strong }
   part price    { text 3xl strong font display }
   part period   { text s muted }
-  part features { stack gap xs; text m }
+  part features { stack gap xs; text m; bullets none }
   part feature  { text m }
   variant featured {
     surface accent

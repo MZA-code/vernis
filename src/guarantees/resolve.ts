@@ -97,6 +97,16 @@ export function resolveGuarantees(nodes: readonly TopNode[], theme: Theme): { gu
       );
       return false;
     }
+    // The placeholder that Vernis' own fixes insert is not a reason, nor is an empty one (A-009).
+    if (relax.reason.trim() === '' || relax.reason.trim() === '<reason>') {
+      diagnostics.push(
+        diagnostic('VRN210', `\`relax ${relax.rule}\` needs a real reason, not "${relax.reason}": say why the guarantee cannot hold here, or remove the relax and fix the cause. The report quotes it.`, {
+          span: entry.decl.args[1]?.span ?? entry.decl.span,
+          ...(component ? { component } : {}),
+        }),
+      );
+      return false;
+    }
     relaxed.push({ owner, rule: relax.rule, reason: relax.reason, span: entry.decl.span });
     return true;
   };

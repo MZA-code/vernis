@@ -17,8 +17,8 @@ export interface Emitted {
 }
 
 /**
- * Offset of the focus ring, registered as a non-inherited property (D-053): `surface` sets it on its
- * own element only, so the ring of an element that paints a surface is drawn inside it.
+ * Offset of the focus ring (D-053, D-070): `surface` sets it on its own element, so the ring of an
+ * element that paints a surface is drawn inside it. The default is set on every `interactive` element.
  */
 export const RING_OFFSET = '--v-ring-offset';
 export const RING_OUTSIDE = '2px';
@@ -31,6 +31,7 @@ export function surfaceLevel(surface: string): number {
 
 const ALIGN: Record<string, string> = { start: 'flex-start', center: 'center', end: 'flex-end', stretch: 'stretch' };
 const JUSTIFY: Record<string, string> = { start: 'flex-start', center: 'center', end: 'flex-end', between: 'space-between' };
+const BORDER_SIDE = { top: 'border-block-start', bottom: 'border-block-end', start: 'border-inline-start', end: 'border-inline-end' } as const;
 const TIGHT_SIZES = new Set(['xl', '2xl', '3xl', '4xl']);
 const TRANSITION = ['background-color', 'color', 'box-shadow', 'transform'].map((p) => `${p} var(--v-duration) var(--v-ease)`).join(', ');
 
@@ -100,7 +101,8 @@ export function emit(decl: Declaration, context: Context, level: number): Emitte
       break;
     case 'border': {
       const border = String(m.get('border'));
-      add('border', border === 'none' ? 'none' : `1px solid var(--v-border-${border})`);
+      const side = m.get('side') as keyof typeof BORDER_SIDE | undefined;
+      add(side ? BORDER_SIDE[side] : 'border', border === 'none' ? 'none' : `1px solid var(--v-border-${border})`);
       break;
     }
     case 'width': {
@@ -127,8 +129,16 @@ export function emit(decl: Declaration, context: Context, level: number): Emitte
       if (m.has('role')) add('color', role(m.get('role')));
       if (m.has('font')) add('font-family', `var(--v-font-${String(m.get('font'))})`);
       if (m.has('align')) add('text-align', String(m.get('align')));
+      if (m.has('wrap')) add('overflow-wrap', 'anywhere');
       break;
     }
+    case 'scroll':
+      add('overflow-x', 'auto');
+      break;
+    case 'bullets':
+      add('list-style', 'none');
+      add('padding-inline-start', '0');
+      break;
     case 'measure':
       add('max-inline-size', m.has('measure') ? String(m.get('measure')) : 'var(--v-measure)');
       break;
@@ -173,7 +183,7 @@ export function surfaceProps(surface: string): Prop[] {
       ['color', 'inherit'],
       ['box-shadow', 'none'],
       ...SURFACE_ROLES.map((r) => [`--v-${r}`, 'inherit'] as const),
-      [RING_OFFSET, 'initial'],
+      [RING_OFFSET, RING_OUTSIDE],
     ];
   }
   const props: Prop[] = [

@@ -84,6 +84,9 @@ const SURFACE_LIGHTNESS: Record<Exclude<SurfaceName, 'accent'>, Record<Scheme, n
 };
 
 const ACCENT_FILL_LIGHTNESS: Record<Scheme, number> = { light: 0.6, dark: 0.65 };
+/** No generated text size goes below 12px, whatever `scale`: the vocabulary itself stays readable (A-008, D-070). */
+export const MIN_TEXT_REM = 0.75;
+
 /** Hues where a darkened fill would turn mustard or olive: keep the fill bright, with near-black text (D-043). */
 const DARK_TEXT_HUES = { from: 80, to: 120 } as const;
 const NEAR_BLACK_L = 0.15;
@@ -155,6 +158,7 @@ function schemeColors(params: ThemeParams, scheme: Scheme, target: number): Sche
  * yellow hues, which keep a bright fill with near-black text, the fill being lightened if needed.
  */
 function accentFillColor(params: ThemeParams, scheme: Scheme, target: number): { bg: Color; fg: Color } {
+  if (params.accent) return brandFill(params.accent, target);
   const chroma = MOODS[params.mood].accentChroma;
   const fill = (l: number) => color(l, chroma, params.hue);
   const start = ACCENT_FILL_LIGHTNESS[scheme];
@@ -167,6 +171,21 @@ function accentFillColor(params: ThemeParams, scheme: Scheme, target: number): {
   return { bg: searchLightness(start, 1, fill, nearBlack, target + FILL_MARGIN) ?? fill(start), fg: nearBlack };
 }
 
+/**
+ * Accent surface of a brand color: the color itself, with white text if it is readable, else with
+ * near-black text. When neither is (a narrow band in AA, a wider one in AAA), the fill moves by the
+ * smallest lightness that makes one of them readable (D-073).
+ */
+function brandFill(brand: Color, target: number): { bg: Color; fg: Color } {
+  const required = target + FILL_MARGIN;
+  const nearBlack = color(NEAR_BLACK_L, 0, 0);
+  for (const fg of [WHITE, nearBlack]) if (contrast(brand, fg) >= required) return { bg: brand, fg };
+  const fill = (l: number) => color(l, brand.c, brand.h);
+  const darker = searchLightness(brand.l, 0, fill, WHITE, required)!;
+  const lighter = searchLightness(brand.l, 1, fill, nearBlack, required)!;
+  return brand.l - darker.l <= lighter.l - brand.l ? { bg: darker, fg: WHITE } : { bg: lighter, fg: nearBlack };
+}
+
 function surfaceRoles(
   params: ThemeParams,
   bg: Color,
@@ -174,21 +193,22 @@ function surfaceRoles(
   gray: (l: number) => Color,
   target: number,
 ): Record<SurfaceRole, Color> {
-  const light = bg.l >= LIGHT_BG;
+  const light = fg.l < bg.l;
   const away = light ? 0 : 1;
-  const chroma = MOODS[params.mood].accentChroma;
+  const brand = params.accent;
 
   // Lowest contrast still >= T + margin, searched from the background toward the text color.
   const muted = searchLightness(bg.l, fg.l, gray, bg, target + MUTED_MARGIN) ?? fg;
 
-  const colored = (hue: number, c: number): Color =>
-    searchLightness(light ? 0.5 : 0.75, away, (l) => color(l, c, hue), bg, target + COLOR_MARGIN) ?? fg;
+  const colored = (hue: number, c: number, from = light ? 0.5 : 0.75): Color =>
+    searchLightness(from, away, (l) => color(l, c, hue), bg, target + COLOR_MARGIN) ?? fg;
 
   return {
     bg,
     fg,
     muted,
-    accent: colored(params.hue, chroma),
+    // The brand color itself where it is readable, else the closest lightness that is.
+    accent: brand ? (contrast(brand, bg) >= target + COLOR_MARGIN ? brand : colored(brand.h, brand.c, brand.l)) : colored(params.hue, MOODS[params.mood].accentChroma),
     success: colored(SEMANTIC_HUES.success, SEMANTIC_CHROMA),
     warning: colored(SEMANTIC_HUES.warning, SEMANTIC_CHROMA),
     danger: colored(SEMANTIC_HUES.danger, SEMANTIC_CHROMA),
@@ -213,7 +233,7 @@ export function tokens(params: ThemeParams): ThemeTokens {
 
   const base = params.basePx / 16;
   const text: Record<string, string> = {};
-  for (const step of SIZE) text[step] = `${num(base * params.scale ** SIZE_EXPONENTS[step]!, 4)}rem`;
+  for (const step of SIZE) text[step] = `${num(Math.max(MIN_TEXT_REM, base * params.scale ** SIZE_EXPONENTS[step]!), 4)}rem`;
 
   const [s, m, l] = RADII[params.radius].map((px) => (px === 0 ? '0' : `${px}px`));
   const body = fontStack(params.fonts.body, SYSTEM_FONTS);

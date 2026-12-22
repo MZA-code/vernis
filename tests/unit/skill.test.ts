@@ -9,19 +9,21 @@ import { build } from '../../src/build.js';
 import { DEFAULT_CONFIG } from '../../src/config.js';
 import { ITEM_KEYWORDS, KEYWORDS, RELAXABLE_RULES, STATES, TOKEN_FORMATS, TOP_KEYWORDS } from '../../src/schema/keywords.js';
 import { SCALES } from '../../src/schema/scales.js';
-import { EXAMPLE, generateSkill, SKILL_FILE, SKILL_NAME } from '../../src/skill/generate.js';
+import { EXAMPLE, generateIntegrationSkill, generateSkill, INTEGRATION_EXAMPLE, INTEGRATION_FILE, INTEGRATION_NAME, SKILL_FILE, SKILL_NAME } from '../../src/skill/generate.js';
 
-const committed = readFileSync(SKILL_FILE, 'utf8');
 const generated = generateSkill();
+const integration = generateIntegrationSkill();
+const SKILLS = [
+  { name: SKILL_NAME, file: SKILL_FILE, text: generated, again: generateSkill, limit: 2600 },
+  { name: INTEGRATION_NAME, file: INTEGRATION_FILE, text: integration, again: generateIntegrationSkill, limit: 1200 },
+];
 
 /**
- * docs/06 §9 (D-065): under 2 600 tokens, measured with the tokenizer of claude-opus-5-5. Without an
+ * docs/06 §9 (D-065, D-073): under 2 600 tokens, and 1 200 for the integration skill, measured with the tokenizer of claude-opus-5-5. Without an
  * API key, the estimate uses the ratio measured on the skill itself (2.37 characters per token,
  * rounded down to 2.35 to stay on the safe side).
  */
-const TOKEN_LIMIT = 2600;
 const CHARS_PER_TOKEN = 2.35;
-const ESTIMATE_LIMIT = TOKEN_LIMIT;
 /**
  * Measuring sends SKILL.md to the API: only on request (`npm run skill:tokens`, which sets
  * VERNIS_COUNT_TOKENS=1), never because a key happens to be in the environment (R-022).
@@ -31,10 +33,10 @@ const API_KEY = process.env['ANTHROPIC_API_KEY'];
 
 const words = (text: string) => new Set(text.match(/[A-Za-z0-9][A-Za-z0-9-]*/g) ?? []);
 
-describe('agent skill', () => {
+describe.each(SKILLS)('agent skill $name', ({ name, file, text: generated, again, limit }) => {
   it('is up to date: regenerating gives the committed bytes, with LF line endings', () => {
-    expect(committed).toBe(generated);
-    expect(generateSkill()).toBe(generated);
+    expect(readFileSync(file, 'utf8')).toBe(generated);
+    expect(again()).toBe(generated);
     expect(generated).not.toContain('\r');
     expect(generated.endsWith('\n')).toBe(true);
   });
@@ -52,8 +54,8 @@ describe('agent skill', () => {
     // Agent Skills: lowercase letters, digits and hyphens, at most 64 characters, same as the directory.
     expect(fields['name']).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
     expect(fields['name']!.length).toBeLessThanOrEqual(64);
-    expect(fields['name']).toBe(SKILL_NAME);
-    expect(basename(dirname(SKILL_FILE))).toBe(SKILL_NAME);
+    expect(fields['name']).toBe(name);
+    expect(basename(dirname(file))).toBe(name);
     // A plain YAML scalar on one line: no `: `, no ` #` comment, no leading indicator; at most 1 024 characters.
     const description = fields['description']!;
     expect(description.length).toBeGreaterThan(0);
@@ -62,7 +64,7 @@ describe('agent skill', () => {
     expect(description).toMatch(/\bUse when\b/);
   });
 
-  it.runIf(COUNT)(`stays under ${TOKEN_LIMIT} tokens (Anthropic token counting endpoint)`, async () => {
+  it.runIf(COUNT)(`stays under ${limit} tokens (Anthropic token counting endpoint)`, async () => {
     expect(API_KEY, 'VERNIS_COUNT_TOKENS=1 needs ANTHROPIC_API_KEY (in .env)').toBeDefined();
     const response = await fetch('https://api.anthropic.com/v1/messages/count_tokens', {
       method: 'POST',
@@ -71,11 +73,29 @@ describe('agent skill', () => {
     });
     expect(response.ok, await response.clone().text()).toBe(true);
     const { input_tokens: tokens } = (await response.json()) as { input_tokens: number };
-    expect(tokens).toBeLessThan(TOKEN_LIMIT);
+    process.stdout.write(`${name}: ${tokens} tokens\n`);
+    expect(tokens).toBeLessThan(limit);
   });
 
-  it.skipIf(COUNT)(`stays under the estimated budget without measuring (characters / ${CHARS_PER_TOKEN} <= ${ESTIMATE_LIMIT})`, () => {
-    expect(generated.length / CHARS_PER_TOKEN).toBeLessThanOrEqual(ESTIMATE_LIMIT);
+  it.skipIf(COUNT)(`stays under the estimated budget without measuring (characters / ${CHARS_PER_TOKEN} <= ${limit})`, () => {
+    expect(generated.length / CHARS_PER_TOKEN).toBeLessThanOrEqual(limit);
+  });
+});
+
+describe('agent skills', () => {
+  it('embeds an integration example that builds without any diagnostic', () => {
+    const scale = (values: Record<string, string>) => ({ $type: 'dimension', ...Object.fromEntries(Object.entries(values).map(([k, v]) => [k, { $value: v }])) });
+    const tokens = {
+      color: { $type: 'color', white: { $value: '#ffffff' }, ink: { 600: { $value: '#4b5563' }, 900: { $value: '#111827' } }, brand: { 600: { $value: '#1d4ed8' } } },
+      spacing: scale({ s: '8px', m: '16px', l: '24px' }),
+      font: { size: scale({ m: '16px', l: '20px', xl: '25px' }) },
+      radius: scale({ s: '4px' }),
+    };
+    expect(integration).toContain(INTEGRATION_EXAMPLE);
+    const files: Record<string, string> = { 'main.vrn': INTEGRATION_EXAMPLE, 'tokens.json': JSON.stringify(tokens) };
+    const result = build({ ...DEFAULT_CONFIG, mode: 'integrate', entry: 'main.vrn' }, { readFile: (path) => files[path] });
+    expect(result.diagnostics.map((d) => `${d.code} ${d.message}`)).toEqual([]);
+    expect(result.css).toBeDefined();
   });
 
   it('embeds an example that builds without any diagnostic', () => {
@@ -98,12 +118,15 @@ describe('agent skill', () => {
   });
 
   it('mentions every v0 keyword, block, state, scale value, token format and relaxable rule of the schema', () => {
-    const present = words(generated);
+    const present = words(`${generated}\n${integration}`);
     const v0 = KEYWORDS.filter((spec) => spec.since === 0).map((spec) => spec.name);
     const blocks = [...TOP_KEYWORDS, ...ITEM_KEYWORDS.filter((name) => name !== 'when')]; // `when` is v1 (docs/02 §6)
     const values = Object.values(SCALES).flat();
     const missing = [...v0, ...blocks, ...STATES, ...values, ...TOKEN_FORMATS, ...RELAXABLE_RULES].filter((name) => !present.has(name));
     expect(missing).toEqual([]);
+    // What creates a page is all in the first skill.
+    const create = KEYWORDS.filter((spec) => spec.since === 0 && !spec.contexts.every((c) => c === 'policy' || c === 'theme-from')).map((spec) => spec.name);
+    expect([...create, ...STATES, ...values].filter((n) => !words(generated).has(n))).toEqual([]);
   });
 
   it('does not teach v1 features', () => {

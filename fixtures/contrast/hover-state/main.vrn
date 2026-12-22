@@ -1,0 +1,11 @@
+# A-005: 1.02 on hover, whatever the place of the button in the page.
+page { surface base; text m }
+
+action {
+  surface accent
+  pad m
+  text m
+  interactive
+  ensures { relax only-theme-values "brand color" }
+  state hover { text m #3a78b0 }
+}

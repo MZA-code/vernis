@@ -23,7 +23,7 @@ describe('guarantee precedence (docs/03 §1)', () => {
     expect(set.contrast?.value).toEqual({ ratio: 4.5, level: 'AA' });
     expect(set.fits?.value).toEqual({ min: 320, max: 1920 });
     expect(set.tap?.value).toBe(44);
-    expect(set.text?.value).toBeCloseTo(10.24);
+    expect(set.text?.value).toBe(12);
     expect(set['only-theme-values']).toBeDefined();
     expect(set['reduced-motion']).toBeDefined();
   });

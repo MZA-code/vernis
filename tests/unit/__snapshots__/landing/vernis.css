@@ -1,11 +1,5 @@
 @layer vernis.reset, vernis.theme, vernis.components, vernis.raw;
 
-@property --v-ring-offset {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 2px;
-}
-
 @layer vernis.reset {
   *, *::before, *::after {
     box-sizing: border-box;
@@ -83,7 +77,7 @@
     --v-space-xl: 2.5rem;
     --v-space-2xl: 3.75rem;
     --v-space-3xl: 5rem;
-    --v-text-xs: 0.64rem;
+    --v-text-xs: 0.75rem;
     --v-text-s: 0.8rem;
     --v-text-m: 1rem;
     --v-text-l: 1.25rem;
@@ -312,6 +306,10 @@
 }
 
 @layer vernis.components {
+  :where(.v-site-header__link, .v-button, .v-faq-item__question, .v-site-footer__link) {
+    --v-ring-offset: 2px;
+  }
+
   .v-shell {
     margin-inline: auto;
     max-inline-size: 72rem;
@@ -521,6 +519,8 @@
     gap: var(--v-space-xs);
     font-size: var(--v-text-m);
     line-height: var(--v-leading-normal);
+    list-style: none;
+    padding-inline-start: 0;
   }
 
   .v-plan__feature {
@@ -622,7 +622,7 @@
     --v-danger: inherit;
     --v-border-subtle: inherit;
     --v-border-strong: inherit;
-    --v-ring-offset: initial;
+    --v-ring-offset: 2px;
     border: 1px solid var(--v-border-subtle);
     font-size: var(--v-text-m);
     line-height: var(--v-leading-normal);

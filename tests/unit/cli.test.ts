@@ -134,6 +134,37 @@ describe('vernis build', () => {
   });
 });
 
+describe('files that cannot be read or written (A-011)', () => {
+  it('reports an entry that is a folder with VRN900, exit code 2 and valid JSON', async () => {
+    write('vernis.config.json', JSON.stringify({ entry: 'style' }));
+    write('style/main.vrn', 'card { pad m }\n');
+    const io = capture();
+    expect(await runCli(['build', '--format', 'json'], io)).toBe(EXIT_USAGE);
+    const report = JSON.parse(io.stdout) as { ok: boolean; diagnostics: { code: string; message: string }[] };
+    expect(report.ok).toBe(false);
+    expect(report.diagnostics).toMatchObject([{ code: 'VRN900', message: expect.stringContaining('Cannot read style: it is a folder') as string }]);
+  });
+
+  it('reports an output folder that is a file', async () => {
+    write('vernis.config.json', JSON.stringify({ entry: 'main.vrn' }));
+    write('main.vrn', 'card { pad m }\n');
+    write('dist', 'not a folder');
+    const io = capture();
+    expect(await runCli(['build'], io)).toBe(EXIT_USAGE);
+    expect(io.stdout).toContain('VRN900');
+    expect(io.stdout).toContain('Cannot create dist');
+  });
+
+  it('warns when `out` leaves the project (VRN213, A-014)', async () => {
+    write('p/vernis.config.json', JSON.stringify({ entry: 'main.vrn', out: '../escaped/vernis.css' }));
+    write('p/main.vrn', 'card { pad m }\n');
+    const io = capture();
+    expect(await runCli(['build', '--config', 'p/vernis.config.json'], io)).toBe(EXIT_OK);
+    expect(io.stdout).toContain('warning VRN213');
+    expect(io.stdout).toContain('../escaped/vernis.css');
+  });
+});
+
 describe('version', () => {
   it('matches package.json', () => {
     const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { version: string };

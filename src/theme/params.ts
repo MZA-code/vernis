@@ -1,9 +1,13 @@
 import type { Declaration, ThemeNode } from '../parser/ast.js';
 import { matchDeclaration } from '../resolve/validate.js';
+import { hexColor, type Color } from './color.js';
 
 /** Theme parameters of creation mode (docs/02 §9), with defaults applied. */
 export interface ThemeParams {
+  /** Hue of the grays, and of the accent without `accent`. */
   hue: number;
+  /** Brand color (`accent #0b6e4f`): the accent fill, kept as is whenever a text is readable on it. */
+  accent?: Color;
   mood: Mood;
   contrast: 'AA' | 'AAA';
   scale: number;
@@ -45,6 +49,9 @@ export function themeParams(node: ThemeNode | undefined): ThemeParams {
       case 'hue':
         params.hue = Number(first);
         break;
+      case 'accent':
+        params.accent = hexColor(first);
+        break;
       case 'mood':
         params.mood = first as Mood;
         break;
@@ -71,6 +78,9 @@ export function themeParams(node: ThemeNode | undefined): ThemeParams {
         break;
     }
   }
+  // The grays follow the brand color, unless `hue` says otherwise or the brand has no hue.
+  const ownHue = node.body.items.some((item) => item.type === 'declaration' && item.keyword === 'hue');
+  if (params.accent && params.accent.c > 0 && !ownHue) params.hue = Math.round(params.accent.h);
   return params;
 }
 

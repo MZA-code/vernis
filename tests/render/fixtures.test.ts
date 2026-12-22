@@ -6,7 +6,7 @@ import { checkFixture } from './helpers.js';
 /** Render fixtures (docs/06 J5): every fixture folder with an index.html. The closed loop is in closed-loop.test.ts. */
 const cases = listFixtures('render');
 
-describe('render fixtures', { timeout: 120_000 }, () => {
+describe.concurrent('render fixtures', { timeout: 120_000 }, () => {
   it('covers the defects of docs/06 J5', () => {
     const codes = cases.flatMap((f) => f.expected.diagnostics.map((d) => d.code));
     for (const code of ['VRN500', 'VRN502', 'VRN503', 'VRN504', 'VRN403']) expect(codes).toContain(code);

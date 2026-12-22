@@ -1,4 +1,5 @@
 /** Text and JSON reports (docs/04 §5). Messages are in English (D-001). */
+import type { FixAttempt } from '../fix/loop.js';
 import { isUsageError, type Diagnostic } from '../schema/diagnostics.js';
 import { compareText } from '../util/text.js';
 
@@ -87,6 +88,8 @@ export function formatJson(report: Report): string {
   return `${JSON.stringify(report, null, 2)}\n`;
 }
 
+const count = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? '' : 's'}`;
+
 /** `a`, `a and b`, `a, b and c`. */
 function andList(items: readonly string[]): string {
   return items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
@@ -112,15 +115,17 @@ function advice(message: string): string {
 export function formatText(report: Report): string {
   const lines: string[] = [];
   const { pages, viewports, schemes } = report.summary;
-  const allWidths = Array.isArray(viewports) ? viewports.length : 0;
+  const allWidths: number[] = Array.isArray(viewports) ? viewports : [];
   for (const d of report.diagnostics) {
     const owner = d.component ? `${d.component}${d.part ? `.${d.part}` : ''}${d.variant ? ` (variant ${d.variant})` : ''}` : '';
     const at = d.source ? `${d.source.file}:${d.source.line}:${d.source.col}` : d.where ? `${d.where.pages.join(', ')} ${d.where.selector}` : '';
     lines.push([`${d.severity} ${d.code} ${d.rule}`, owner, at].filter(Boolean).join('  '));
     if (d.where) {
-      const widths = d.where.viewports.length === allWidths && allWidths > 1 ? 'every width' : andList(d.where.viewports.map((v) => `${v}px`));
+      const widths = allWidths.length > 1 && allWidths.every((v) => d.where!.viewports.includes(v)) && d.where.viewports.length === allWidths.length ? 'every width' : d.where.viewports.length > 1 && !d.where.viewports.some((v) => allWidths.includes(v))
+          ? `${d.where.viewports[0]}px to ${d.where.viewports.at(-1)}px` // widths of the sweep
+          : andList(d.where.viewports.map((v) => `${v}px`));
       const onPages = typeof pages === 'number' && pages > 1 ? `${d.where.pages.join(', ')}, ` : '';
-      lines.push(`  measured ${d.measured ?? '?'}, expected ${d.expected ?? '?'} — ${onPages}${andList(d.where.schemes)}, ${widths}`);
+      lines.push(`  measured ${d.measured ?? '?'}, expected ${d.expected ?? '?'} — ${onPages}${andList(d.where.schemes)}, ${widths}${d.where.state ? `, ${d.where.state}` : ''}`);
     } else {
       lines.push(`  ${d.message}`);
     }
@@ -128,12 +133,18 @@ export function formatText(report: Report): string {
     if (fix) lines.push(`  fix: ${fix.label}${fix.result ? ` (${fix.result})` : ''}`);
     else if (d.where) lines.push(`  ${advice(d.message)}`);
   }
-  const { errors, warnings, truncated, out, bytes, outsideScope, relaxed } = report.summary;
+  const { errors, warnings, truncated, out, bytes, outsideScope, relaxed, fitsWidths, injected } = report.summary;
+  const unmeasured = report.summary['unmeasured'] as { iframes: number; shadowRoots: number } | undefined;
   if (typeof out === 'string') lines.push(`wrote ${out} (${String(bytes)} bytes)`);
+  const accent = report.summary['accent'] as { asked: string; used: string } | undefined;
+  if (accent) lines.push(`accent ${accent.asked} moved to ${accent.used} for a readable text on it`);
   if (typeof pages === 'number' && Array.isArray(viewports) && Array.isArray(schemes)) {
     const outside = typeof outsideScope === 'number' && outsideScope > 0 ? `; ${outsideScope} failure(s) outside Vernis scope (see vernis audit)` : '';
-    lines.push(`checked ${pages} page${pages === 1 ? '' : 's'} at ${viewports.join(', ')}px in ${schemes.join(' and ')}${outside}`);
+    lines.push(`checked ${pages} page${pages === 1 ? '' : 's'} at ${viewports.join(', ')}px in ${schemes.join(' and ')}${typeof fitsWidths === 'number' && fitsWidths > viewports.length ? `, fits at ${fitsWidths} widths` : ''}${outside}`);
+    if (typeof injected === 'number' && injected > 0 && !report.diagnostics.some((d) => d.code === 'VRN407')) lines.push(`injected the compiled CSS in ${count(injected, 'page')} that ${injected === 1 ? 'does' : 'do'} not load it`);
+    if (unmeasured && unmeasured.iframes + unmeasured.shadowRoots > 0) lines.push(`not measured: ${count(unmeasured.iframes, 'iframe')}, ${count(unmeasured.shadowRoots, 'shadow root')}`);
   }
+  for (const f of (report.summary['fixes'] as FixAttempt[] | undefined) ?? []) lines.push(`${f.kept ? 'fixed' : 'undone'} ${f.code}: ${f.label}  ${f.file}:${f.line}`);
   for (const r of relaxed ?? []) lines.push(`relaxed ${r.rule} in ${r.owner}: "${r.reason}"  ${r.source.file}:${r.source.line}:${r.source.col}`);
   const counts = `${errors} error${errors === 1 ? '' : 's'}, ${warnings} warning${warnings === 1 ? '' : 's'}`;
   const more = truncated ? ` (${errors + warnings - report.diagnostics.length} not shown: raise --max-errors)` : '';

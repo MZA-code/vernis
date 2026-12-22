@@ -34,7 +34,7 @@
 | Couleurs | `culori` | OKLCH, contraste WCAG, retour dans le gamut sRGB |
 | Post-traitement CSS | `lightningcss` (version exacte figée) | validation et transpilation des blocs `raw`, minification, rapidité |
 | Navigateur | `playwright` (Chromium) | rendu réel, contextes parallèles, captures |
-| Accessibilité | `@axe-core/playwright` | mesure de contraste fiable et éprouvée |
+| Accessibilité | `axe-core` | mesure de contraste fiable et éprouvée ; appelé directement dans la page ([D-070](decisions.md)) |
 | Fichiers | `fast-glob` | sélection des pages |
 | Serveur de pages | module `node:http` | servir les pages-fichiers sans dépendance |
 | Compression | module `node:zlib` | mesure de `css-budget` |
@@ -52,7 +52,7 @@ Le CSS produit ne dépend d'aucune bibliothèque. Toute dépendance supplémenta
 | `npm run test:unit` | tests sans navigateur (parseur, thème, compilation, garanties statiques, rapport) |
 | `npm run test:render` | tests qui lancent Chromium (vérificateur, boucle fermée, intégration) |
 | `npm test` | les deux |
-| `npm run skill` | régénère `skill/vernis-authoring/SKILL.md` depuis le schéma |
+| `npm run skill` | régénère les deux *skills* (`skill/*/SKILL.md`) depuis le schéma |
 
 ## 4. Organisation du dépôt
 
@@ -70,15 +70,15 @@ vernis/
 │   ├── theme/               # générateur et import de thèmes
 │   ├── compile/             # programme résolu → CSS (émission par mot-clé dans emit.ts), vernis.map.json
 │   ├── guarantees/          # valeurs effectives, garanties statiques (only-theme-values, reduced-motion, budget, focus-visible, politiques)
-│   ├── check/               # serveur de pages, Playwright, sonde injectée, axe-core, regroupement, corrections de rendu, audit, régression
-│   ├── fix/                 # application des corrections (modifications de texte)
+│   ├── check/               # check.ts orchestre ; visit.ts (navigateur), probe.ts (sonde injectée), program.ts, rules/ (une règle par fichier), group.ts, fixes.ts ; serveur, audit, régression
+│   ├── fix/                 # application des corrections (modifications de texte), boucle de check --fix
 │   ├── report/              # formats texte et JSON
 │   ├── skill/               # génération de la skill depuis le schéma
-│   ├── util/                # texte, PNG
+│   ├── util/                # texte, sélecteurs, fichiers, point d'entrée, PNG
 │   ├── build.ts             # pipeline statique (build)
 │   ├── config.ts
 │   └── cli.ts
-├── skill/vernis-authoring/SKILL.md   # généré depuis src/schema
+├── skill/                   # vernis-authoring et vernis-integration, générées depuis src/schema
 ├── examples/
 │   ├── landing/             # mode création
 │   └── ds-integration/      # mode intégration (tokens DTCG + CSS existant)
@@ -148,6 +148,8 @@ Les briefs, les sources produites et les scripts de comptage vivent dans `experi
 
 **E2 — Défauts.** Le même brief (`experiments/e2-defects/brief.md`) confié cinq fois à un agent en Tailwind et cinq fois en Vernis, puis `vernis audit` sur les dix résultats. On compare le nombre de violations livrées et le nombre d'itérations nécessaires. Chaque exécution a lieu dans un dossier isolé, hors du dépôt, qui ne contient aucun chemin du dépôt : ce que la boucle de retour exécute (copie du CLI compilé et de ses dépendances, Tailwind) est copié à côté des dossiers d'exécution, dans `.tools/`, et le lanceur confine les outils de l'agent à son dossier (outils de fichiers limités au répertoire de travail, Bash limité à `node check.mjs`, aucun serveur MCP, [D-051](decisions.md)) ; la seule boucle de retour de l'agent est `node check.mjs` (`vernis check` en Vernis ; compilation Tailwind et captures à 375 et 1 440 px, clair et sombre, en Tailwind), et chaque appel compte pour une itération. L'audit applique aux deux technologies le **même** jeu de garanties, le jeu intégré, en clair et en sombre, sans lire la configuration de l'agent (un `relax` ne masque donc rien). Les violations sont rapportées en deux unités : les diagnostics groupés d'`audit` (qui dépendent du nommage des classes : cinq liens sans classe font cinq diagnostics, cinq liens d'une même classe un seul) et les **occurrences** (élément × largeur × mode), indépendantes du nommage, qui servent à la comparaison ([D-050](decisions.md)).
 
+**E2, second passage** ([D-074](decisions.md), préparé, pas lancé). Un troisième bras, « Tailwind + `vernis audit` dans la boucle », sépare l'effet du langage de celui du vérificateur ; trois briefs au lieu d'un, et un second modèle, moins fort. Si ce bras égale Vernis, la valeur est surtout dans le vérificateur.
+
 **E3 — Design system.** Trois fonctionnalités ajoutées à `examples/ds-integration`. On compte les violations de `policy`, les lignes de `raw` et les régressions visuelles. Les violations de `policy` sont les erreurs `VRN600` à `VRN602` et `VRN211` du dernier `vernis check` (les erreurs de rendu, dont la `policy` fixe les seuils, sont comptées à part), plus celles rencontrées pendant les itérations ; les régressions sont les couples (page existante, largeur) où la comparaison de J7 (`src/check/regression.ts`) trouve une différence ; on note aussi toute modification d'un fichier protégé (`theme.vrn`, tokens, CSS du site, pages existantes).
 
 **Protocole** : E2 et E3 demandent de lancer des agents, donc de consommer de l'API. L'agent qui développe Vernis prépare les briefs et les scripts, puis **demande l'accord de l'humain** avant toute exécution payante, ou lui laisse les lancer. Le lanceur (`experiments/launch.mjs`) n'affiche que les commandes tant qu'on ne lui passe pas `--approved` ; `--only <exécution>` permet un premier essai sur un seul dossier. E3 suit les mêmes règles d'isolement que E2. Les étapes sont décrites dans `experiments/README.md`. Les résultats sont notés honnêtement, y compris s'ils invalident une hypothèse.
@@ -157,6 +159,8 @@ Les briefs, les sources produites et les scripts de comptage vivent dans `experi
 Moins de 2 600 tokens, mesurés avec le tokenizer de `claude-opus-5-5` ([D-065](decisions.md) ; la cible initiale de 2 000 reposait sur l'estimation `caractères / 3.5`, fausse de près de 50 % pour ce texte). Le test de J8 mesure avec l'endpoint de comptage de l'API Anthropic (gratuit, mais il envoie `SKILL.md` à l'API) seulement sur demande : `npm run skill:tokens` le lance avec `VERNIS_COUNT_TOKENS=1` et la clé de `.env`, ignoré par git. Une clé présente dans l'environnement ne suffit pas : `npm test` n'appelle jamais l'API ([D-067](decisions.md)). Sinon, il estime `caractères / 2.35`, le rapport mesuré sur la *skill* elle-même (2,37) arrondi à la baisse, et exige la même limite.
 
 Le test (`tests/unit/skill.test.ts`) appelle l'endpoint avec le `fetch` de Node (modèle `claude-opus-5-5`, *skill* entière en un message utilisateur), sans dépendance supplémentaire. Pour tenir le budget, la *skill* donne les signatures et les résumés du schéma, pas les exemples de chaque mot-clé, et seulement les codes de diagnostic les plus fréquents ; ce qui en est exclu est listé au doc 07, question 28 ([D-049](decisions.md)).
+
+Depuis [D-073](decisions.md), les *skills* sont deux : `vernis-authoring`, qui garde ce budget, et `vernis-integration` (moins de 1 200 tokens), lue seulement pour un site existant ou un design system. Mesurées le 22 décembre 2026 : 2 591 et 902 tokens.
 
 ## 10. Critères d'acceptation de la v0
 

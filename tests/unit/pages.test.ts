@@ -2,7 +2,17 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { auditRoot } from '../../src/check/pages.js';
+import { auditRoot, pageSlugs } from '../../src/check/pages.js';
+
+describe('pageSlugs', () => {
+  const slugs = (...names: string[]) => [...pageSlugs(names.map((name) => ({ name }))).values()];
+
+  it('gives each page its own screenshot name (A-012)', () => {
+    expect(slugs('a/b.html', 'a_b.html', 'index.html')).toEqual(['a_b', 'a_b-2', 'index']);
+    expect(slugs('http://one.test/x?id=1', 'http://two.test/x', 'http://one.test/x?id=2')).toEqual(['x', 'x-2', 'x-3']);
+    expect(slugs('A.html', 'a.html', 'a-2.html')).toEqual(['A', 'a-3', 'a-2']);
+  });
+});
 
 /** Server root of `vernis audit` for pages outside `root` (D-057). */
 describe('auditRoot', () => {

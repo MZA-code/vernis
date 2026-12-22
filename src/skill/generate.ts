@@ -1,13 +1,13 @@
 /**
- * Generates skill/vernis-authoring/SKILL.md (docs/06 J8): an Agent Skills file that teaches an agent
- * to write Vernis. Keywords, signatures, summaries, scales, guarantees and diagnostic codes are derived
+ * Generates the agent skills (docs/06 J8, D-073): skill/vernis-authoring/SKILL.md teaches the language,
+ * skill/vernis-integration/SKILL.md what an existing site or a design system adds, read only then. Keywords, signatures, summaries, scales, guarantees and diagnostic codes are derived
  * from src/schema; only the prose (purpose, loop, advice) is written here, as short templates.
  * Budget: under 2 600 tokens measured with the claude-opus-5-5 tokenizer (docs/06 §9, D-065), hence
  * the compact notation (D-049).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { EXIT_GUARANTEES, EXIT_OK, EXIT_USAGE } from '../cli.js';
 import { DEFAULT_CONFIG } from '../config.js';
 import { builtinSet } from '../guarantees/values.js';
@@ -16,11 +16,15 @@ import { ITEM_KEYWORDS, KEYWORDS, RELAXABLE_RULES, STATES, TOKEN_FORMATS, TOP_KE
 import { LENGTH_UNITS, POLICY_SCALES, SCALES, type ScaleName } from '../schema/scales.js';
 import { generateTheme } from '../theme/generate.js';
 import { DEFAULT_THEME } from '../theme/params.js';
+import { isMain } from '../util/main.js';
 
 export const SKILL_NAME = 'vernis-authoring';
+export const INTEGRATION_NAME = 'vernis-integration';
 
 /** Where `npm run skill` writes the skill (the same path from src/skill and from dist/skill). */
-export const SKILL_FILE = fileURLToPath(new URL(`../../skill/${SKILL_NAME}/SKILL.md`, import.meta.url));
+const fileOf = (name: string): string => fileURLToPath(new URL(`../../skill/${name}/SKILL.md`, import.meta.url));
+export const SKILL_FILE = fileOf(SKILL_NAME);
+export const INTEGRATION_FILE = fileOf(INTEGRATION_NAME);
 
 /** The example of the skill: it must build without any diagnostic (tested). */
 export const EXAMPLE = `theme { hue 210; mood vivid; scheme auto }
@@ -44,17 +48,15 @@ button {
   interactive
   variant ghost { surface none; border subtle; text accent }
 }
-gallery {
-  row gap m
-  ensures { relax fits "horizontal scroll is intended" }
-}`;
+gallery { row gap m; scroll x }`;
 
 /** The codes an agent meets most often (docs/04 §5), shown with their catalog title. */
-const FREQUENT: readonly DiagnosticCode[] = ['VRN200', 'VRN201', 'VRN210', 'VRN400', 'VRN500', 'VRN502', 'VRN503', 'VRN600'];
+const FREQUENT: readonly DiagnosticCode[] = ['VRN200', 'VRN201', 'VRN210', 'VRN400', 'VRN500', 'VRN502', 'VRN503'];
+
+const INTEGRATION_CODES: readonly DiagnosticCode[] = ['VRN211', 'VRN214', 'VRN302', 'VRN303', 'VRN304', 'VRN600', 'VRN601', 'VRN602'];
 
 const V0 = KEYWORDS.filter((spec) => spec.since === 0);
 
-/** v0 keywords valid in `context`, in schema order. */
 /**
  * Forms of `ensures` not already shown by the built-in set: `contrast AA|AAA` becomes `contrast AAA`
  * next to the built-in `contrast AA` (R-025).
@@ -69,6 +71,7 @@ function otherForms(usages: readonly string[], builtin: readonly string[]): stri
   });
 }
 
+/** v0 keywords valid in `context`, in schema order. */
 function specsIn(context: Context, filter: (spec: KeywordSpec) => boolean = () => true): KeywordSpec[] {
   return V0.filter((spec) => spec.contexts.includes(context) && filter(spec));
 }
@@ -112,11 +115,9 @@ function structure(): string {
   const p = DEFAULT_CONFIG.prefix;
   const [theme, policy, defaults, page, target, use] = TOP_KEYWORDS;
   const [part, variant, state, , ensures, raw] = ITEM_KEYWORDS;
-  const [map] = signatures(specsIn('theme-from'));
   const rows: [string, string][] = [
     [`${theme} { … }`, 'create mode: generated theme'],
-    [`${theme} from "tokens.json" format ${alt(TOKEN_FORMATS)} { ${map} }`, 'integrate mode'],
-    [`${policy} { … }`, 'design system rules'],
+    [`${policy} { … }`, 'project rules that no component can weaken'],
     [`${defaults} { ${ensures} { … } }`, 'guarantees of every component'],
     [`${page} { surface base; text m }`, 'body'],
     ['<name> { … }', `component, class .${p}<name>`],
@@ -146,12 +147,9 @@ function guarantees(): string {
   const builtin = Object.values(builtinSet(generateTheme(DEFAULT_THEME).theme)).map((setting) => setting.label);
   const inEnsures = signatures(specsIn('ensures'));
   const project = signatures(specsIn('policy', (spec) => spec.contexts.includes('defaults') && !spec.contexts.includes('ensures')));
-  const policyRules = signatures(specsIn('policy', (spec) => !spec.contexts.includes('defaults') || spec.name in POLICY_SCALES)).filter(
-    (usage) => !inEnsures.includes(usage),
-  );
   return `## Guarantees
 Built in for every component: ${code(builtin.join('; '))}. Other forms: ${codes(otherForms(inEnsures, builtin))}. Project rules (policy, defaults): ${codes(project)}.
-\`defaults\` replaces them rule by rule. A component may strengthen a rule freely; to weaken or drop one (<rule>: ${alt(RELAXABLE_RULES)}), write \`relax <rule> "<real reason>"\`, only when the behaviour is intended. \`policy\` accepts the guarantees plus ${codes(policyRules)}; it is a floor that \`relax\` cannot lower.`;
+\`defaults\` replaces them rule by rule. A component may strengthen a rule freely; to weaken or drop one (<rule>: ${alt(RELAXABLE_RULES)}), write \`relax <rule> "<real reason>"\`, only when the behaviour is intended. \`policy\` accepts them too, as a floor that \`relax\` cannot lower.`;
 }
 
 function example(): string {
@@ -167,23 +165,73 @@ function loop(): string {
   const frequent = FREQUENT.map((c) => `${c.slice('VRN'.length)} ${CATALOG[c].title}`).join(' · ');
   return `## Loop
 1. Run \`vernis check --format json\` (\`vernis build\`: static checks only, no browser).
-2. Exit ${EXIT_OK}: go to 4. Else apply every edit of \`diagnostics[0].fix[0]\` (\`file\`, \`range\` 1-based with end excluded, \`newText\`), rerun, repeat.
+2. Exit ${EXIT_OK}: go to 4. Else rerun with \`--fix\` (safe fixes, .vrn files only). For the rest, apply every edit of \`diagnostics[0].fix[0]\` (\`file\`, \`range\` 1-based with end excluded, \`newText\`), rerun, repeat.
 3. No fix: the \`message\` names the element, the value and the likely cause; edit by hand.
-4. Exit 0 is a floor: look at \`--screenshots shots\` (320, 1440 px) before calling it done.
-Never leave \`"<reason>"\` in a \`relax\`: write the real reason, or fix the cause. \`raw { css }\` is the last resort: plain CSS declarations (\`--v-*\` variables allowed), counted in the report, limited by policy, still verified on the rendering.
+4. Exit 0 is a floor: look at \`--screenshots shots\` (320, 1440 px) too.
+Never leave \`"<reason>"\` in a \`relax\`: write the real reason, or fix the cause. \`raw { css }\` is the last resort: plain CSS declarations (\`--v-*\` variables allowed), counted in the report, still verified on the rendering.
 Exit codes: ${EXIT_OK} ok · ${EXIT_GUARANTEES} guarantee failed · ${EXIT_USAGE} syntax, schema or config error. Frequent codes (VRN…): ${frequent}.
-Config \`"mode"\`: \`create\` (generated theme, standalone CSS) or \`integrate\` (existing site: \`theme from\`, \`policy\`, \`target\`; CSS in \`@layer\`, no reset). \`"pages"\`: the HTML checked; each must link \`"out"\` (\`dist/vernis.css\`).`;
+Config: \`"pages"\`, the HTML checked, each linking \`"out"\` (\`dist/vernis.css\`); \`"waitFor"\`, a selector or ms, for pages rendered by JavaScript. Existing site or design system (\`"mode": "integrate"\`, \`theme from\`, \`policy\`): also read the skill \`${INTEGRATION_NAME}\`.`;
 }
 
-/** The complete SKILL.md, with LF line endings. */
+/** The example of the integration skill: it must build with `EXAMPLE_TOKENS`, without any diagnostic (tested). */
+export const INTEGRATION_EXAMPLE = `theme from "tokens.json" format dtcg {
+  map color.white -> bg
+  map color.ink.900 -> fg
+  map color.ink.600 -> muted
+  map color.brand.600 -> accent
+  map spacing.* -> space
+  map font.size.* -> text
+  map radius.* -> radius
+}
+policy { contrast AA; surface accent only in cta; raw max 0 }
+notice { stack gap s; pad m; surface sunken; radius s; part title { text l strong } }
+cta { pad x l y s; surface accent; radius s; interactive }
+target ".product .price" { text xl strong }`;
+
+function integration(): string {
+  const p = DEFAULT_CONFIG.prefix;
+  const inEnsures = signatures(specsIn('ensures'));
+  const policyRules = signatures(specsIn('policy', (spec) => !spec.contexts.includes('defaults') || spec.name in POLICY_SCALES)).filter((usage) => !inEnsures.includes(usage));
+  const [map] = signatures(specsIn('theme-from'));
+  return `---
+name: ${INTEGRATION_NAME}
+description: Add Vernis (.vrn) styles to an existing site or design system, from its tokens and within its policy, without changing the existing pages. Use when vernis.config.json is in integrate mode, or when .vrn files hold a theme from, policy or target block. Complements ${SKILL_NAME}.
+---
+
+# Vernis in an existing site
+
+Read \`${SKILL_NAME}\` first (vocabulary, guarantees, loop). In \`"mode": "integrate"\`, the CSS sits in \`@layer\`, without reset: the site keeps its look, and its unlayered CSS wins over component classes.
+
+## Tokens and policy
+\`theme from "<file>" format ${alt(TOKEN_FORMATS)} { … }\` replaces \`theme\`: one \`${map}\` per line; \`spacing.*\` maps a whole scale. An unmapped role or step you use fails with the candidate tokens.
+\`policy\` holds the rules of the design system: never edit it to pass. Beyond the guarantees: ${codes(policyRules)}.
+
+## Style
+- New feature: components (\`.${p}<name>\` in the HTML), no literal value, no \`raw\` when \`raw max 0\`.
+- \`target "<selector>" { … }\` restyles existing markup, unlayered, so it wins over the site's CSS: use it sparingly. Each selector needs a class, an id or a \`data-*\` attribute; \`h3\` or \`body\` is refused.
+- No \`page\` block: it is ignored.
+- \`check\` reports Vernis elements only; \`vernis audit --pages <url|glob>\` measures the whole existing page.
+
+## Example
+\`\`\`vrn
+${INTEGRATION_EXAMPLE}
+\`\`\`
+Frequent codes (VRN…): ${INTEGRATION_CODES.map((c) => `${c.slice('VRN'.length)} ${CATALOG[c].title}`).join(' · ')}.
+`;
+}
+
+/** The complete vernis-integration/SKILL.md. */
+export const generateIntegrationSkill = integration;
+
+/** The complete vernis-authoring/SKILL.md, with LF line endings. */
 export function generateSkill(): string {
   return `${[frontMatter(), intro(), structure(), vocabulary(), guarantees(), example(), loop()].join('\n\n')}\n`;
 }
 
-const invokedDirectly = process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
-if (invokedDirectly) {
-  const text = generateSkill();
-  mkdirSync(dirname(SKILL_FILE), { recursive: true });
-  writeFileSync(SKILL_FILE, text);
-  process.stdout.write(`wrote skill/${SKILL_NAME}/SKILL.md (${text.length} characters, about ${Math.ceil(text.length / 2.35)} tokens with the claude-opus-5-5 tokenizer, D-065)\n`);
+if (isMain(import.meta.url)) {
+  for (const [name, text] of [[SKILL_NAME, generateSkill()], [INTEGRATION_NAME, generateIntegrationSkill()]] as const) {
+    mkdirSync(dirname(fileOf(name)), { recursive: true });
+    writeFileSync(fileOf(name), text);
+    process.stdout.write(`wrote skill/${name}/SKILL.md (${text.length} characters, about ${Math.ceil(text.length / 2.35)} tokens with the claude-opus-5-5 tokenizer, D-065)\n`);
+  }
 }

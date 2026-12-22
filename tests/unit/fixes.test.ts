@@ -3,7 +3,7 @@ import { build } from '../../src/build.js';
 import { DEFAULT_CONFIG } from '../../src/config.js';
 import { applyEdits } from '../../src/fix/apply.js';
 import { sortDiagnostics } from '../../src/report/report.js';
-import { identity, position } from '../fixtures.js';
+import { identity, position, withReason } from '../fixtures.js';
 
 /**
  * Closed loop on short sources, for the fixes that no fixture folder exercises: the first fix of
@@ -40,7 +40,7 @@ describe('fixes on short sources', () => {
     const first = before[0]!;
     expect(first.code).toBe(code.replace('VRN202', 'VRN210'));
     expect(first.fix.length, first.message).toBeGreaterThan(0);
-    const fixed = applyEdits(source, first.fix[0]!.edits);
+    const fixed = applyEdits(source, withReason(first.fix[0]!).edits);
     const after = run(fixed);
     expect(after.filter((d) => identity(d) === identity(first)).map(position), fixed).toEqual([]);
     const known = new Set(before.map(identity));

@@ -1,4 +1,4 @@
-import { displayable, wcagContrast, type Oklch } from 'culori';
+import { converter, displayable, formatHex, wcagContrast, type Oklch } from 'culori';
 
 /**
  * A color as emitted in the CSS: OKLCH rounded (L, C to 3 decimals, H to an integer) and inside
@@ -39,6 +39,15 @@ export function color(l: number, c: number, h: number): Color {
   while (chroma > 0 && !displayable(toCulori({ l: lightness, c: chroma, h: hue }))) chroma = round(chroma - 0.001, 3);
   return chroma === 0 ? { l: lightness, c: 0, h: 0 } : { l: lightness, c: chroma, h: hue };
 }
+
+/** A HEX color, precise enough to come back to the same HEX (the brand color of the theme). */
+export function hexColor(hex: string): Color {
+  const { l, c, h } = converter('oklch')(hex)!;
+  return c < 0.0005 ? { l: round(l, 4), c: 0, h: 0 } : { l: round(l, 4), c: round(c, 4), h: round(h ?? 0, 2) };
+}
+
+/** `#rrggbb` of an emitted color. */
+export const hexOf = (value: Color): string => formatHex(toCulori(value));
 
 /** WCAG 2 contrast ratio between two emitted colors. */
 export function contrast(a: Color, b: Color): number {

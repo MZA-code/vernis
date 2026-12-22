@@ -11,6 +11,7 @@ import { diagnostic, replaceFix, type Diagnostic, type Fix, type Pos, type Span 
 import { POLICY_SCALES, SCALES, type ScaleName } from '../schema/scales.js';
 import { css as colorCss } from '../theme/color.js';
 import { TEXT_ROLES, type Theme } from '../theme/generate.js';
+import { rawDeclarations, type RawDeclaration } from './raw.js';
 import type { Guarantees } from './resolve.js';
 import type { GuaranteeSet } from './values.js';
 import { lengthToPx, stepToPx } from './values.js';
@@ -134,72 +135,111 @@ function rawUsage(raw: RawBlock, element: Element): Diagnostic {
   );
 }
 
-const MOTION = /(^|[\s;{])((?:transition|animation)(?:-[a-z-]+)?)\s*:\s*([^;}]*)/g;
-const REDUCED_MOTION_RULE = /@media[^{]*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)/;
+/** Longest duration (ms) that counts as no motion: `0.01ms` is a common way to neutralize it. */
+const NO_MOTION_MS = 1;
 
-/** The raw CSS with every comment replaced by spaces (line breaks kept), so that offsets still map to the source (R-013). */
-function withoutComments(css: string): string {
-  return css.replace(/\/\*[\s\S]*?(?:\*\/|$)/g, (comment) => comment.replace(/[^\r\n]/g, ' '));
+const family = (d: RawDeclaration): 'transition' | 'animation' | undefined => {
+  const name = /^(?:-webkit-|-moz-|-o-)?(transition|animation)(?:-|$)/.exec(d.property)?.[1];
+  return name as 'transition' | 'animation' | undefined;
+};
+
+/** True when a `transition…` or `animation…` declaration moves nothing: `none`, or no duration above 1 ms. */
+function still(d: RawDeclaration): boolean {
+  if (d.value === 'none') return true;
+  // `transition: color` has no duration, hence no motion; the other longhands are judged by `none` only.
+  if (!/^(?:-\w+-)?(?:transition|animation)(?:-duration)?$/.test(d.property) || d.value.includes('var(')) return false;
+  const times = [...d.value.matchAll(/(?<![\w.#-])(\d*\.?\d+)(ms|s)\b/g)].map((m) => Number(m[1]) * (m[2] === 's' ? 1000 : 1));
+  return times.every((ms) => ms <= NO_MOTION_MS);
+}
+
+/** `rest`, under reduced motion, wins over `moving` on the same elements: same rule, later or `!important`. */
+function neutralizes(rest: RawDeclaration, moving: RawDeclaration): boolean {
+  if (!rest.reduced || !still(rest) || family(rest) !== family(moving)) return false;
+  if (!/^(?:-\w+-)?(?:transition|animation)(?:-duration|-name|-property)?$/.test(rest.property)) return false;
+  if (rest.selectors.join('|') !== moving.selectors.join('|') || !rest.conditions.every((c) => moving.conditions.includes(c))) return false;
+  return rest.important === moving.important ? rest.start > moving.start : rest.important;
 }
 
 function motion(raw: RawBlock, element: Element): Diagnostic[] {
-  const css = withoutComments(raw.css);
-  // Only a real `@media (prefers-reduced-motion: reduce)` rule counts, not the words in a comment (R-013).
-  if (REDUCED_MOTION_RULE.test(css)) return [];
-  for (const match of css.matchAll(MOTION)) {
-    const value = match[3]!.trim();
-    if (value === 'none' || value === '0s' || value === '0ms') continue;
-    const offset = match.index + match[1]!.length;
-    const span = rawSpan(raw, offset, offset + match[2]!.length);
-    const fix = reducedMotionFix(raw);
-    return [
-      diagnostic('VRN401', `\`${match[2]}\` in raw CSS of ${ownerName(element)} is not neutralized under prefers-reduced-motion.`, {
-        span,
-        fix: [fix],
-        ...ownerFields(element),
-      }),
-    ];
-  }
-  return [];
+  const all = rawDeclarations(raw);
+  // An empty `@media (prefers-reduced-motion: reduce) { }`, or one for another property, neutralizes nothing (A-007).
+  const moving = all.filter((d) => family(d) && !d.reduced && !d.noPreference && !still(d) && !all.some((rest) => neutralizes(rest, d)));
+  const first = moving[0];
+  if (!first) return [];
+  const written = first.text.slice(0, first.text.indexOf(':')).trim();
+  return [
+    diagnostic('VRN401', `\`${written}\` in raw CSS of ${ownerName(element)} is not neutralized under prefers-reduced-motion.`, {
+      span: rawSpan(raw, first.start, first.start + written.length),
+      fix: [reducedMotionFix(raw, moving)],
+      ...ownerFields(element),
+    }),
+  ];
 }
 
-/** Inserts `@media (prefers-reduced-motion: reduce) { … }` (nested, lowered by Lightning CSS) at the end of the raw block. */
-function reducedMotionFix(raw: RawBlock): Fix {
-  const rule = '@media (prefers-reduced-motion: reduce) { transition: none; animation: none; }';
+/**
+ * Inserts `@media (prefers-reduced-motion: reduce) { … }` (nested, lowered by Lightning CSS) at the
+ * end of the raw block, with the nested rules that hold the motion.
+ */
+function reducedMotionFix(raw: RawBlock, moving: readonly RawDeclaration[]): Fix {
+  const rules = new Map<string, { selectors: string[]; important: boolean }>();
+  for (const d of moving) {
+    const key = d.selectors.join('|');
+    rules.set(key, { selectors: d.selectors, important: (rules.get(key)?.important ?? false) || d.important });
+  }
+  const bodies = [...rules.values()].map(({ selectors, important }) => {
+    const flag = important ? ' !important' : '';
+    return selectors.reduceRight((inner, selector) => `${selector} { ${inner} }`, `transition: none${flag}; animation: none${flag};`);
+  });
+  const rule = `@media (prefers-reduced-motion: reduce) { ${bodies.join(' ')} }`;
+  const label = 'Neutralize motion under prefers-reduced-motion';
   const css = raw.css;
   const lastNewline = css.lastIndexOf('\n');
-  if (lastNewline < 0) {
+  // A last declaration without `;` would swallow the rule inserted after it.
+  const open = /[^;{}\s]\s*$/.test(css) ? ';' : '';
+  if (lastNewline < 0 || open) {
     const at = rawPos(raw, css.trimEnd().length);
-    return { label: 'Neutralize motion under prefers-reduced-motion', edits: [{ file: raw.span.file, range: { start: at, end: at }, newText: ` ${rule}` }] };
+    return { label, edits: [{ file: raw.span.file, range: { start: at, end: at }, newText: `${open} ${rule}` }] };
   }
   const indent = /^[ \t]*/.exec(css.split(/\r?\n/).find((line) => line.trim() !== '') ?? '')?.[0] ?? '  ';
   const at = rawPos(raw, lastNewline + 1);
-  return { label: 'Neutralize motion under prefers-reduced-motion', edits: [{ file: raw.span.file, range: { start: at, end: at }, newText: `${indent}${rule}\n` }] };
+  return { label, edits: [{ file: raw.span.file, range: { start: at, end: at }, newText: `${indent}${rule}\n` }] };
 }
 
-/** An `outline`, `outline-style` or `outline-width` declaration, up to and including its `;`. */
-const OUTLINE = /(^|[\s;{])(outline(?:-style|-width)?)\s*:\s*([^;}]*)(;?)/g;
+/** True when a normalized color value is fully transparent. */
+const invisible = (value: string): boolean => value.split(/\s+(?![^(]*\))/).some((token) => parse(token)?.alpha === 0);
+
+/** The declaration leaves the element without a visible outline. */
+function removesOutline({ property, value }: RawDeclaration): boolean {
+  switch (property) {
+    case 'all':
+      // `revert-layer` gives back the ring of `interactive`; the others leave no outline of the element's own.
+      return value !== 'revert-layer' && value !== 'revert';
+    case 'outline':
+      return value.split(/\s+/).some((w) => /^(none|0|unset|initial|inherit)$/.test(w)) || invisible(value);
+    case 'outline-style':
+      return /^(none|unset|initial|inherit)$/.test(value);
+    case 'outline-width':
+      return value === '0';
+    case 'outline-color':
+      return invisible(value);
+    default:
+      return false;
+  }
+}
 
 function focusRemoved(raw: RawBlock, element: Element): Diagnostic[] {
-  const result: Diagnostic[] = [];
-  for (const match of withoutComments(raw.css).matchAll(OUTLINE)) {
-    const value = match[3]!.replace(/!important/i, '').trim();
-    const words = value.split(/\s+/);
-    const removes = match[2] === 'outline-style' ? value === 'none' : match[2] === 'outline-width' ? /^0(px)?$/.test(value) : words.some((w) => w === 'none' || /^0(px)?$/.test(w));
-    if (!removes) continue;
-    // The fix removes the whole declaration, `outline: 0 solid red;` included (R-011).
-    const offset = match.index + match[1]!.length;
-    const span = rawSpan(raw, offset, match.index + match[0].length);
-    const text = `${match[2]}: ${value}`;
-    result.push(
-      diagnostic('VRN405', `\`${text}\` in raw CSS removes the focus ring that \`interactive\` gives ${ownerName(element)}.`, {
+  return rawDeclarations(raw)
+    .filter(removesOutline)
+    .map((d) => {
+      // The fix removes the whole declaration, `outline: 0 solid red;` included (R-011).
+      const span = rawSpan(raw, d.start, d.end);
+      const text = d.text.replace(/\s*!\s*important$/i, '').replace(/\s*:\s*/, ': ');
+      return diagnostic('VRN405', `\`${text}\` in raw CSS removes the focus ring that \`interactive\` gives ${ownerName(element)}.`, {
         span,
         fix: [replaceFix(`Remove ${text}`, span, '')],
         ...ownerFields(element),
-      }),
-    );
-  }
-  return result;
+      });
+    });
 }
 
 function interactiveComponents(nodes: readonly TopNode[]): Set<string> {

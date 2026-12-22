@@ -576,6 +576,9 @@ function check(type: ValueType, arg: Arg): Accept {
       }
       return { ok: true, value };
     }
+    case 'color':
+      // 3 or 6 digits: a brand color has no transparency.
+      return token.kind === 'HEX' && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(token.text) ? { ok: true, value: token.text } : { ok: false };
     case 'ratio': {
       if (token.kind !== 'RATIO') return { ok: false };
       if (token.text.split('/').some((term) => Number(term) === 0)) return { ok: false, message: `\`${token.text}\`: both terms of a ratio must be above 0.` };
@@ -635,6 +638,8 @@ function describeType(type: ValueType): string {
       return type.units ? `a length in ${type.units.join(' or ')}` : 'a length such as 16rem';
     case 'number':
       return 'a number';
+    case 'color':
+      return 'a color such as #0b6e4f';
     case 'ratio':
       return 'a ratio such as 16/9';
     case 'range':

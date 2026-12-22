@@ -1,0 +1,4 @@
+# A-006: the pale text of the frame matches the selector of a healthy element of the page.
+page { surface base; text m }
+
+card { pad m }

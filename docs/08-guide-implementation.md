@@ -4,7 +4,7 @@ Ce document ne définit pas le langage (docs 02 à 05) : il dit **comment constr
 
 ## 1. Flux de données
 
-Chaque étape est une **fonction pure** qui reçoit des données et renvoie des données plus des diagnostics. Seuls `verify/` (navigateur, serveur) et `cli.ts` (fichiers, processus) ont des effets de bord. Aucune étape ne lance d'exception pour une erreur de l'utilisateur : elle produit un `Diagnostic`.
+Chaque étape est une **fonction pure** qui reçoit des données et renvoie des données plus des diagnostics. Seuls `check/` (navigateur, serveur), `fix/loop.ts` (par les fonctions de lecture et d'écriture qu'on lui donne) et `cli.ts` (fichiers, processus) ont des effets de bord. Aucune étape ne lance d'exception pour une erreur de l'utilisateur : elle produit un `Diagnostic`.
 
 ```text
 lire fichiers ─► parse()   ─► Ast[] + Diagnostic[]
@@ -12,7 +12,7 @@ lire fichiers ─► parse()   ─► Ast[] + Diagnostic[]
               ─► theme()   ─► Theme + Diagnostic[]          (généré ou importé)
               ─► compile() ─► { css, map } + Diagnostic[]
               ─► staticChecks() ─► Diagnostic[]
-              ─► verify()  ─► Diagnostic[]                  (check et audit seulement)
+              ─► runChecks() ─► Diagnostic[]                (check et audit seulement)
               ─► report()  ─► texte | JSON, code de sortie
 ```
 
@@ -78,9 +78,10 @@ interface Fix { label: string; result?: string; edits: { file: string; range: { 
 | Snapshot | CSS et `vernis.map.json` des exemples ; un test compile deux fois et compare les octets | `tests/snapshots/` |
 | Données | chaque dossier de `fixtures/` (doc 06 §6) : code, position, code de sortie | `tests/fixtures.test.ts` |
 | Rendu | vérificateur sur les fixtures de rendu et les exemples (Chromium) | `tests/render/` |
-| Boucle fermée | appliquer la première correction, recompiler, revérifier ; listage des fixtures et outils communs dans `tests/fixtures.ts` | `tests/render/closed-loop` |
+| Boucle fermée | appliquer la première correction (la raison d'un `relax` écrite à la place de `<reason>`), recompiler, revérifier ; listage des fixtures et outils communs dans `tests/fixtures.ts` | `tests/render/closed-loop*` |
+| Processus | le CLI compilé, lancé par un lien comme le fait npm | `tests/unit/bin.test.ts` |
 
-`npm run test:unit` ne lance jamais de navigateur, pour rester sous quelques secondes.
+`npm run test:unit` ne lance jamais de navigateur, pour rester sous quelques secondes. Les tests de rendu passent leur temps à attendre Chromium : un navigateur partagé par fichier (`sharedBrowser`), quatre tests à la fois par fichier, trois fichiers à la fois. Un nouveau fichier de rendu long se découpe, plutôt que d'augmenter ces nombres : au-delà, la machine sature et les délais expirent ([D-072](decisions.md)).
 
 ## 5. Pièges connus
 
@@ -89,6 +90,8 @@ interface Fix { label: string; result?: string; edits: { file: string; range: { 
 - **Déterminisme** : pas de `Date`, pas de `Math.random`, pas d'itération sur un `Set`/`Map` dont l'ordre d'insertion dépend du système de fichiers ; trie les résultats de `fast-glob` ; chemins avec `/` ; sortie en LF ; version figée de Lightning CSS.
 - **Windows** : les fichiers `.vrn` peuvent contenir des CRLF ; les colonnes ne doivent pas en être décalées. N'utilise pas `path.join` pour les chemins écrits dans la map ou le rapport (utilise `path.posix` après normalisation).
 - **`raw`** : le contenu se lit sans interpréter `#` ; garde la position de chaque ligne pour relier une erreur de Lightning CSS à la bonne ligne du `.vrn`.
+- **États et survol** : la souris de Chromium peut survoler un élément au chargement ; `atRest` (`src/check/visit.ts`) la sort de la page avant toute mesure au repos.
+- **Point d'entrée** : compare des chemins réels (`isMain`), sinon le CLI ne fait rien quand npm le lance par un lien.
 - **axe-core** : les résultats `incomplete` sont des avertissements (`VRN501`), jamais des erreurs ; pense à émuler le mode sombre avant d'appeler axe.
 - **Polices** : attends `document.fonts.ready` avant toute mesure, sinon les largeurs varient d'une exécution à l'autre.
 - **Périmètre** : en intégration, un défaut du site existant ne doit pas faire échouer `check` (doc 03 §3.4).

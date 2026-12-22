@@ -39,7 +39,7 @@ export interface Diagnostic {
   component?: string;
   part?: string;
   variant?: string;
-  where?: { pages: string[]; selector: string; viewports: number[]; schemes: string[] };
+  where?: { pages: string[]; selector: string; viewports: number[]; schemes: string[]; state?: string };
   occurrences?: number;
   measured?: number | string;
   expected?: string;
@@ -92,12 +92,14 @@ export const CATALOG = {
   VRN404: { rule: 'known-classes', severity: 'warning', title: 'unused component' },
   VRN405: { rule: 'focus-visible', severity: 'error', title: 'missing visible focus' },
   VRN406: { rule: 'raw', severity: 'warning', title: 'raw CSS used' },
+  VRN407: { rule: 'page-css', severity: 'warning', title: 'page without the compiled CSS' },
   // 5xx — render guarantees
   VRN500: { rule: 'contrast', severity: 'error', title: 'insufficient contrast' },
   VRN501: { rule: 'contrast', severity: 'warning', title: 'contrast could not be verified' },
   VRN502: { rule: 'fits', severity: 'error', title: 'content overflows' },
   VRN503: { rule: 'tap', severity: 'error', title: 'tap target too small' },
   VRN504: { rule: 'text-min', severity: 'error', title: 'text too small' },
+  VRN505: { rule: 'distinct', severity: 'error', title: 'interactive element blends into its background' },
   // 6xx — policies
   VRN600: { rule: 'policy', severity: 'error', title: 'value not allowed by policy' },
   VRN601: { rule: 'policy', severity: 'error', title: 'value reserved to other components' },
@@ -107,6 +109,7 @@ export const CATALOG = {
   VRN901: { rule: 'config', severity: 'error', title: 'page unreachable' },
   VRN902: { rule: 'internal', severity: 'error', title: 'browser failure' },
   VRN903: { rule: 'internal', severity: 'error', title: 'internal error' },
+  VRN904: { rule: 'page', severity: 'warning', title: 'page problem during the check' },
 } as const satisfies Record<string, CatalogEntry>;
 
 export type DiagnosticCode = keyof typeof CATALOG;

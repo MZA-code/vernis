@@ -1,0 +1,7 @@
+# A-007: CSS keywords are not case-sensitive.
+card {
+  pad m
+  raw {
+    TRANSITION: all 9s;
+  }
+}

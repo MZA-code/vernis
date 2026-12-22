@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { isUsageError, type Diagnostic } from '../../src/schema/diagnostics.js';
 import { applyFix, buildFixture, identity, listFixtures, position, type Fixture } from '../fixtures.js';
 import { checkFixture } from './helpers.js';
@@ -11,8 +11,8 @@ import { checkFixture } from './helpers.js';
  * After a usage error (exit 2), the pipeline had stopped: only new errors count, the warnings of the
  * later stages were not computed before.
  */
-const all = listFixtures();
-const cases = all.filter((f) => f.expected.closedLoop);
+export const all = listFixtures();
+export const cases = all.filter((f) => f.expected.closedLoop);
 
 const run = (fixture: Fixture, files: Record<string, string> = {}): Promise<Diagnostic[]> | Diagnostic[] =>
   fixture.kind === 'render' ? checkFixture(fixture.dir, files) : buildFixture(fixture.dir, files);
@@ -24,21 +24,9 @@ function added(before: readonly Diagnostic[], after: readonly Diagnostic[]): Dia
   return after.filter((d) => !known.has(identity(d)) && (d.severity === 'error' || !stopped));
 }
 
-describe('closed loop', { timeout: 180_000 }, () => {
-  it('marks every fixture whose first diagnostic has a fix', async () => {
-    // Static and syntax fixtures here; render fixtures are checked in fixtures.test.ts.
-    for (const fixture of all.filter((f) => f.kind !== 'render')) {
-      const first = buildFixture(fixture.dir)[0];
-      expect(Boolean(fixture.expected.closedLoop), fixture.name).toBe(Boolean(first && first.fix.length > 0));
-    }
-  });
-
-  it('covers every family of fixtures', () => {
-    expect(new Set(cases.map((f) => f.kind))).toEqual(new Set(['syntax', 'static', 'render']));
-    expect(cases.length).toBeGreaterThanOrEqual(25);
-  });
-
-  it.each(cases.map((f) => [f.name, f] as const))('%s', async (_, fixture) => {
+/** Half of the cases per test file: Vitest runs files in parallel. */
+export function closedLoop(part: 0 | 1): void {
+  it.each(cases.filter((_, i) => i % 2 === part).map((f) => [f.name, f] as const))('%s', async (_, fixture) => {
     const before = await run(fixture);
     const first = before[0]!;
     const fix = first.fix[0];
@@ -53,7 +41,9 @@ describe('closed loop', { timeout: 180_000 }, () => {
     // …and no new diagnostic appeared: error, or warning when the pipeline had not stopped.
     expect(added(before, after).map(position), context).toEqual([]);
   });
+}
 
+export function otherFixes(): void {
   // The other suggestions of docs/04 §4 apply too: `switch at …` for a row, another surface for contrast.
   it.each([
     ['fits/row-overflow-320', 1, /^Replace `row gap m` with `switch at \d+rem gap m`$/],
@@ -67,4 +57,4 @@ describe('closed loop', { timeout: 180_000 }, () => {
     expect(after.filter((d) => identity(d) === identity(before[0]!)).map(position)).toEqual([]);
     expect(added(before, after).map(position)).toEqual([]);
   });
-});
+}

@@ -1,0 +1,7 @@
+# A-007: a transparent ring is no ring.
+button {
+  interactive
+  raw {
+    outline: 2px solid transparent !important;
+  }
+}

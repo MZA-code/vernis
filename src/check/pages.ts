@@ -92,6 +92,24 @@ function relativeRefs(page: string): string[] {
   return refs;
 }
 
+/**
+ * Screenshot name of each page, by page name (docs/04 §6). Two pages with the same slug (`a/b.html` and
+ * `a_b.html`, two hosts) get `-2`, `-3`… in page order; case is ignored, as on Windows and macOS (A-012).
+ */
+export function pageSlugs(pages: readonly PageRef[]): Map<string, string> {
+  const own = new Set(pages.map((page) => pageSlug(page.name).toLowerCase()));
+  const used = new Set<string>();
+  const result = new Map<string, string>();
+  for (const { name } of pages) {
+    const base = pageSlug(name);
+    let slug = base;
+    for (let n = 2; used.has(slug.toLowerCase()) || (slug !== base && own.has(slug.toLowerCase())); n++) slug = `${base}-${n}`;
+    used.add(slug.toLowerCase());
+    result.set(name, slug);
+  }
+  return result;
+}
+
 /** `blog/post.html` → `blog_post` (screenshot names, docs/04 §6). */
 export function pageSlug(name: string): string {
   const path = isUrl(name) ? new URL(name).pathname.replace(/^\/+/, '') || 'index' : name;

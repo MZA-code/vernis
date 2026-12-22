@@ -1,0 +1,6 @@
+# A wide table scrolls inside its container: `fits` holds without relax.
+page { surface base; text m }
+schedule {
+  scroll x
+  part table { min 60rem; text m }
+}

@@ -12,6 +12,10 @@ export interface ProbeParams {
   targets: string[];
   /** Classes of elements declared `interactive`. */
   interactive: string[];
+  /** Selectors of the elements declared `scroll x`: their content may be wider (docs/03 §3.1). */
+  scrollers: string[];
+  /** Selectors of the elements declared `interactive`, for `distinct` (docs/03 §3.6). */
+  distinct: string[];
   prefix: string;
   /** Creation mode: the whole page is in scope (docs/03 §3.4). */
   wholePage: boolean;
@@ -22,6 +26,10 @@ export interface ProbeParams {
    * nothing else (the second pass of a visit, R-012).
    */
   selectors?: string[];
+  /** Selectors of the elements forced into a state, with `selectors`: the probe says which one holds each element. */
+  states?: string[];
+  /** Only measure `fits` (the width sweep, docs/03 §3.1). */
+  fitsOnly?: boolean;
 }
 
 /** The source an element belongs to: a generated class or a `target`, on itself or an ancestor. */
@@ -37,6 +45,8 @@ export interface ProbeItem {
   owner?: ProbeOwner;
   inScope: boolean;
   selector: string;
+  /** Inside an element declared `scroll x`: part of it may be scrolled out of view. */
+  scrolled?: boolean;
 }
 
 export interface ProbeResult {
@@ -50,9 +60,13 @@ export interface ProbeResult {
     child?: ProbeItem & { width: number };
     /** The element holds text directly and no child explains the overflow. */
     text: boolean;
+    /** Its text cannot wrap at all (`white-space: nowrap`). */
+    nowrap?: boolean;
   })[];
   tap: (ProbeItem & { width: number; height: number; padding: [number, number, number, number] })[];
   text: (ProbeItem & { fontSize: number })[];
+  /** Interactive elements that paint a background, with the colors around them, nearest first (docs/03 §3.6). */
+  distinct: (ProbeItem & { background: string; around: string[]; borders: string[]; shadow: boolean })[];
   unknown: { cls: string; selector: string }[];
   /** Known classes present in the page. */
   seen: string[];
@@ -60,6 +74,10 @@ export interface ProbeResult {
   owners: (ProbeItem | null)[];
   /** Computed `--v-fg` of each of `params.selectors` (the text role `fg` there), for the contrast fix (R-017). */
   fgs: (string | null)[];
+  /** Index in `params.states` of the nearest forced element around each of `params.selectors`, itself included. */
+  forced: (number | null)[];
+  /** Content that no rule can measure (docs/03 §3.4). */
+  unmeasured: { iframes: number; shadowRoots: number };
 }
 
 export function probe(params: ProbeParams): ProbeResult {
@@ -78,8 +96,10 @@ export function probe(params: ProbeParams): ProbeResult {
     for (let e: Element | null = element; e && e !== document.documentElement; e = e.parentElement) {
       const classes = [...e.classList].filter((c) => known.has(c));
       if (classes.length > 0) {
-        const cls = classes.find((c) => c.includes('__')) ?? classes.find((c) => !c.includes('--')) ?? classes[0]!;
-        const component = cls.split('__')[0]!.split('--')[0]!;
+        // The prefix may itself contain `--` or `__` (`ds--`): only the name after it is split (A-013).
+        const name = (c: string): string => c.slice(params.prefix.length);
+        const cls = classes.find((c) => name(c).includes('__')) ?? classes.find((c) => !name(c).includes('--')) ?? classes[0]!;
+        const component = params.prefix + name(cls).split('__')[0]!.split('--')[0]!;
         const root = e.closest(`.${CSS.escape(component)}`);
         const variant = root ? [...root.classList].find((c) => c.startsWith(`${component}--`) && known.has(c)) : undefined;
         return { cls, ...(variant ? { variant: variant.slice(component.length + 2) } : {}), direct: e === element };
@@ -113,7 +133,14 @@ export function probe(params: ProbeParams): ProbeResult {
 
   const item = (element: Element): ProbeItem => {
     const owner = ownerOf(element);
-    return { ...(owner ? { owner } : {}), inScope: params.wholePage || owner !== undefined, selector: selectorOf(element) };
+    const scrolled = params.scrollers.some((selector) => {
+      try {
+        return element.closest(selector) !== null;
+      } catch {
+        return false;
+      }
+    });
+    return { ...(owner ? { owner } : {}), inScope: params.wholePage || owner !== undefined, selector: selectorOf(element), ...(scrolled ? { scrolled } : {}) };
   };
 
   if (params.selectors) {
@@ -134,7 +161,22 @@ export function probe(params: ProbeParams): ProbeResult {
         return null;
       }
     });
-    return { page: { scrollWidth: 0, clientWidth: 0 }, overflow: [], tap: [], text: [], unknown: [], seen: [], owners, fgs };
+    const states = params.states ?? [];
+    const forced = params.selectors.map((selector) => {
+      let element: Element | null = null;
+      try {
+        element = document.querySelector(selector);
+      } catch {
+        return null;
+      }
+      for (let e = element; e; e = e.parentElement) {
+        // The last one wins on the same element: a variant comes after its component.
+        const index = states.findLastIndex((state) => matches(e!, state));
+        if (index >= 0) return index;
+      }
+      return null;
+    });
+    return { page: { scrollWidth: 0, clientWidth: 0 }, overflow: [], tap: [], text: [], distinct: [], unknown: [], seen: [], owners, fgs, forced, unmeasured: { iframes: 0, shadowRoots: 0 } };
   }
 
   /** A length of a computed `clip-path: inset(…)`, in px against `size` (percentages included). */
@@ -191,6 +233,8 @@ export function probe(params: ProbeParams): ProbeResult {
     if (element.scrollWidth <= element.clientWidth + 1) return false;
     if (visuallyHidden(element)) return false;
     const style = getComputedStyle(element);
+    // Declared `scroll x`, and it does scroll: raw CSS or the page may have changed `overflow`.
+    if ((style.overflowX === 'auto' || style.overflowX === 'scroll') && params.scrollers.some((selector) => matches(element, selector))) return false;
     return !(style.textOverflow === 'ellipsis' || (style.webkitLineClamp !== 'none' && style.webkitLineClamp !== ''));
   });
   const deepest = overflowing.filter((element) => !overflowing.some((other) => other !== element && element.contains(other)));
@@ -212,8 +256,12 @@ export function probe(params: ProbeParams): ProbeResult {
       contentWidth: Math.round(contentWidth * 100) / 100,
       ...(child ? { child } : {}),
       text: hasText && !child,
+      ...(style.whiteSpace === 'nowrap' || style.whiteSpace === 'pre' ? { nowrap: true } : {}),
     };
   });
+
+  const page = { scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth };
+  if (params.fitsOnly) return { page, overflow, tap: [], text: [], distinct: [], unknown: [], seen: [], owners: [], fgs: [], forced: [], unmeasured: { iframes: 0, shadowRoots: 0 } };
 
   // tap: interactive elements, except inline, hidden (§3.5 included) and disabled ones (docs/03 §3.2).
   const tapSelector = 'a[href], button, input:not([type="hidden"]), select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])';
@@ -244,6 +292,28 @@ export function probe(params: ProbeParams): ProbeResult {
     .filter(({ fontSize }) => fontSize < params.textMax)
     .map(({ element, fontSize }) => ({ ...item(element), fontSize }));
 
+  // distinct: interactive elements that paint a plain background, over plain backgrounds.
+  const clear = (background: string): boolean => background === 'transparent' || /(,|\/)\s*0\)$/.test(background);
+  const opaque = (background: string): boolean => !clear(background) && !/^rgba|\//.test(background);
+  const distinct: ProbeResult['distinct'] = [];
+  for (const element of params.distinct.length === 0 ? [] : all) {
+    if (!params.distinct.some((selector) => matches(element, selector)) || !visible(element)) continue;
+    if (element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true') continue;
+    const style = getComputedStyle(element);
+    if (style.backgroundImage !== 'none' || clear(style.backgroundColor)) continue;
+    const around: string[] = [];
+    let plain = true;
+    for (let e = element.parentElement; e; e = e.parentElement) {
+      const under = getComputedStyle(e);
+      if (under.backgroundImage !== 'none') plain = false;
+      if (!clear(under.backgroundColor)) around.push(under.backgroundColor);
+      if (!plain || opaque(under.backgroundColor)) break;
+    }
+    if (!plain) continue; // An image or a gradient: nothing to compare with.
+    const borders = (['Top', 'Right', 'Bottom', 'Left'] as const).flatMap((side) => (parseFloat(style[`border${side}Width`]) > 0 && style[`border${side}Style`] !== 'none' ? [style[`border${side}Color`]] : []));
+    distinct.push({ ...item(element), background: style.backgroundColor, around, borders: [...new Set(borders)], shadow: style.boxShadow !== 'none' });
+  }
+
   // known-classes: every prefixed class of the DOM.
   const unknown: { cls: string; selector: string }[] = [];
   const seen = new Set<string>();
@@ -256,13 +326,16 @@ export function probe(params: ProbeParams): ProbeResult {
   }
 
   return {
-    page: { scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth },
+    page,
     overflow,
     tap,
     text,
+    distinct,
     unknown,
     seen: [...seen].sort(),
     owners: [],
     fgs: [],
+    forced: [],
+    unmeasured: { iframes: all.filter((e) => e.tagName === 'IFRAME' && visible(e)).length, shadowRoots: all.filter((e) => e.shadowRoot).length },
   };
 }

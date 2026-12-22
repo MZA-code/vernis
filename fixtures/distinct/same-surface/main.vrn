@@ -1,0 +1,9 @@
+# A button of the color of its card: its text is readable, but it does not look like a button.
+page { surface base; text m }
+plan { stack gap m align start; pad l; surface accent }
+button {
+  pad x l y s
+  text m medium
+  surface accent
+  interactive
+}

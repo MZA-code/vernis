@@ -26,7 +26,7 @@ Les valeurs ci-dessous sont des **valeurs initiales** : elles peuvent être ajus
 | Échelle | Règle |
 |---|---|
 | Espacements | `unité × multiplicateur`. Unité selon `density` : `compact` 0.75rem · `comfy` 1rem · `airy` 1.25rem. Multiplicateurs : `3xs` 0.125 · `2xs` 0.25 · `xs` 0.5 · `s` 0.75 · `m` 1 · `l` 1.5 · `xl` 2 · `2xl` 3 · `3xl` 4. `0` est émis comme `0`. |
-| Texte | `base × scale^n`, en `rem` (arrondi à 4 décimales), avec n : `xs` −2 · `s` −1 · `m` 0 · `l` 1 · `xl` 2 · `2xl` 3 · `3xl` 4 · `4xl` 5. |
+| Texte | `base × scale^n`, en `rem` (arrondi à 4 décimales), avec n : `xs` −2 · `s` −1 · `m` 0 · `l` 1 · `xl` 2 · `2xl` 3 · `3xl` 4 · `4xl` 5. Plancher de **0.75rem** (12 px) pour tous les crans : avec les valeurs par défaut, `xs` vaut 0.75rem au lieu de 0.64rem ([D-070](decisions.md)). |
 | Hauteur de ligne | 1.5 pour `xs` à `l`, 1.2 pour `xl` à `4xl`. |
 | Graisses | `regular` 400 · `medium` 500 · `strong` 700. |
 | Arrondis | `sharp` : s 0 · m 2px · l 4px ; `soft` : 4px · 8px · 12px ; `round` : 8px · 16px · 24px. `none` = 0, `full` = 9999px. |
@@ -58,6 +58,7 @@ Les valeurs ci-dessous sont des **valeurs initiales** : elles peuvent être ajus
 | `accent` | voir ci-dessous | voir ci-dessous |
 
 - **Fond `accent`** : teinte `hue`, chroma du `mood`, L de départ 0.60 en clair et 0.65 en sombre. Son texte (`fg`) est **blanc** (`oklch(1 0 0)`), et L du fond est abaissé par dichotomie (20 itérations) jusqu'à atteindre la cible + 0.05, marge qui absorbe l'arrondi des couleurs à 8 bits par axe-core ([D-046](decisions.md), point 8). Exception : pour les teintes jaunes (80 à 120), qu'un fond foncé rendrait moutarde ou olive, le texte est quasi noir (L 0.15) et L du fond est relevé si nécessaire ([D-043](decisions.md)).
+- **Couleur de marque** (`accent #0b6e4f`, [D-073](decisions.md)) : elle remplace la teinte et la chroma de l'accent. Le fond `accent` est la couleur **exacte**, dans les deux modes, avec un texte blanc s'il y est lisible (cible + 0.05), sinon quasi noir. Quand aucun des deux ne l'est (une bande étroite en `AA`, plus large en `AAA`), L est déplacé du plus petit écart qui en rend un lisible ; le résumé donne la couleur demandée et la couleur employée (`summary.accent`). Le rôle `accent`, un texte posé sur les autres surfaces, garde la couleur exacte quand elle y est lisible, sinon la luminosité lisible la plus proche. Sans `hue`, les gris prennent la teinte de la marque ; une couleur sans teinte laisse `hue` à sa valeur par défaut.
 
 ### 2.3 Rôles par surface et matrice de contraste
 
@@ -66,7 +67,7 @@ Chaque surface `S` (`base`, `raised`, `sunken`, `accent`, `inverse`) reçoit, **
 | Rôle sur S | Règle de calcul |
 |---|---|
 | `bg` | fond de S (§2.2) |
-| `fg` | gris de L 0.15 sur fond clair, 0.97 sur fond foncé (seuil : L du fond ≥ 0.6) ; blanc, ou quasi-noir pour les jaunes, sur `accent` |
+| `fg` | gris de L 0.15 sur fond clair, 0.97 sur fond foncé (seuil : L du fond ≥ 0.6) ; blanc, ou quasi-noir pour les jaunes et certaines couleurs de marque, sur `accent` |
 | `muted` | gris dont le contraste avec `bg` est le plus faible possible tout en restant ≥ T + 0.5 (dichotomie sur L entre `bg` et `fg`) ; `fg` si c'est impossible |
 | `accent` | teinte `hue`, chroma du `mood`, L de départ 0.50 sur fond clair et 0.75 sur fond foncé, éloigné de `bg` par dichotomie jusqu'à un contraste ≥ T + 0.2 ; `fg` si c'est impossible dans le gamut (cas de la surface `accent`) |
 | `success` `warning` `danger` | même règle que `accent`, avec leur teinte et leur chroma |
@@ -199,8 +200,9 @@ Un lien du texte courant prend le rôle `accent` de sa surface et reste soulign�
 - États : `hover` → `:hover` ; `focus` → `:focus-visible` ; `active` → `:active` ; `disabled` → `:disabled, [aria-disabled="true"]` ; `selected` → `[aria-selected="true"]` ; `expanded` → `[aria-expanded="true"], [open]` (un `<details>` ouvert, [D-061](decisions.md)).
 - `switch at` se compile sans media query, avec la technique du *switcher* : `flex-wrap: wrap` sur l'élément et `flex-basis: calc((SEUIL - 100%) * 999); flex-grow: 1` sur ses enfants (`> *`).
 - `grid min` se compile en `grid-template-columns: repeat(auto-fit, minmax(min(MIN, 100%), 1fr))`.
+- `scroll x` : `overflow-x: auto`. `bullets none` : `list-style: none; padding-inline-start: 0`, ce dernier omis si le bloc a un `pad` sur cet axe. `border … top|bottom|start|end` : `border-block-start`, `border-block-end`, `border-inline-start`, `border-inline-end`. `text … wrap anywhere` : `overflow-wrap: anywhere`.
 - `truncate` (une ligne) : `overflow: hidden; text-overflow: ellipsis; white-space: nowrap` ; `truncate lines N` : `display: -webkit-box; -webkit-line-clamp: N; -webkit-box-orient: vertical; overflow: hidden`.
-- `interactive` : `cursor: pointer`, `transition` sur `background-color, color, box-shadow, transform` avec `var(--v-duration) var(--v-ease)`, et l'anneau de focus sous `:focus-visible` : `outline: 2px solid var(--v-accent); outline-offset: var(--v-ring-offset)`. `--v-ring-offset` est une propriété enregistrée **non héritée** (`@property --v-ring-offset { syntax: '<length>'; inherits: false; initial-value: 2px }`, émise en tête de fichier, hors couche, seulement si un élément est `interactive`) ; `surface S` la pose à `-4px` sur son propre élément, `surface none` la remet à `initial` ([D-053](decisions.md)).
+- `interactive` : `cursor: pointer`, `transition` sur `background-color, color, box-shadow, transform` avec `var(--v-duration) var(--v-ease)`, et l'anneau de focus sous `:focus-visible` : `outline: 2px solid var(--v-accent); outline-offset: var(--v-ring-offset)`. La première règle de `vernis.components`, `:where(<éléments interactive>) { --v-ring-offset: 2px }`, la pose sur chaque élément lui-même, qui n'hérite donc jamais de celle d'un parent, et sans spécificité ; `surface S` la remplace par `-4px` sur son propre élément, `surface none` la remet à `2px` ([D-053](decisions.md)). Cela fonctionne sans `@property`, absent de Firefox 113 à 127, qui sont dans nos cibles ([D-070](decisions.md)).
 - Les transitions générées sont neutralisées par `@media (prefers-reduced-motion: reduce)` : un seul bloc à la fin de `vernis.components`, qui liste les éléments `interactive` (et un autre après les règles `target`, s'il y a lieu).
 - **Ordre de sortie** : couches dans l'ordre ci-dessus ; dans une couche, les composants dans l'ordre de la source après développement des `use` ; dans un composant : racine, parties, variantes (et leurs parties), états. Aucun tri alphabétique, aucun horodatage, fins de ligne LF.
 - **Lightning CSS** : version figée dans `package.json`, cibles fixes Chrome 111, Firefox 113, Safari 16.4 (support d'`oklch`, `color-mix` et `@layer` sans repli). La sortie par défaut est **imprimée par Vernis** dans les formes ci-dessus, car Lightning CSS fusionnerait des règles voisines et réécrirait des valeurs (`calc`, couleurs) ; il valide chaque bloc `raw` et le transpile vers les cibles (imbrication `&`), relit la sortie entière, et la minifie sur `--minify` ([D-044](decisions.md)). Les propriétés émises par Vernis ne demandent aucun préfixe pour ces cibles.
@@ -229,12 +231,14 @@ Les chemins sont relatifs au dossier de la configuration, avec `/` comme sépara
 
 1. Il charge la configuration : pages (fichiers HTML servis par un serveur HTTP local intégré, ou URL d'un serveur de développement), largeurs, modes. Les globs sont résolus puis triés ; un motif qui ne trouve aucun fichier produit `VRN901`.
 2. Il lance Chromium avec Playwright, un contexte par combinaison largeur × mode, six contextes à la fois au plus (moins sur une machine qui a moins de cœurs ; le résultat n'en dépend pas, [D-067](decisions.md)). Si Chromium ne démarre pas : `VRN902`, avec la commande d'installation.
-3. Pour chaque page : si `inject` est vrai, un script d'initialisation de la page ajoute le CSS compilé en fin de `<head>` dès que le document est analysé (`DOMContentLoaded`), **avant le premier rendu**, sauf si la page référence déjà le fichier `out` ; il charge la page (`load`), attend `document.fonts.ready`, puis amène la page à un **état stable** avant toute mesure, que le CSS soit injecté ou lié : transitions et animations finies terminées (état final), animations infinies annulées (état initial), comme `animations: "disabled"` de Playwright. Aucune mesure ne dépend donc d'une transition (celle de `interactive` comprise) ni du moment où le CSS arrive ([D-051](decisions.md)). Le serveur local répond **depuis la mémoire** à l'adresse de `out` (si `out` est sous `root`) : une page qui lie `dist/vernis.css` reçoit le CSS qui vient d'être compilé. Une réponse HTTP d'erreur produit `VRN901`.
-4. Il exécute les mesures de chaque garantie (script injecté et axe-core), dans le périmètre défini au doc 03 §3.4.
+3. Pour chaque page : si `inject` est vrai, un script d'initialisation de la page ajoute le CSS compilé en fin de `<head>` dès que le document est analysé (`DOMContentLoaded`), **avant le premier rendu**, sauf si la page référence déjà le fichier `out` ; il charge la page (`load`), attend `document.fonts.ready`, puis amène la page à un **état stable** avant toute mesure, que le CSS soit injecté ou lié : transitions et animations finies terminées (état final), animations infinies annulées (état initial), comme `animations: "disabled"` de Playwright. Aucune mesure ne dépend donc d'une transition (celle de `interactive` comprise) ni du moment où le CSS arrive ([D-051](decisions.md)). Le serveur local répond **depuis la mémoire** à l'adresse de `out` (si `out` est sous `root`) : une page qui lie `dist/vernis.css` reçoit le CSS qui vient d'être compilé. Une réponse HTTP d'erreur produit `VRN901`. Avec `waitFor` (§7), il attend d'abord le contenu rendu par JavaScript.
+4. Il exécute les mesures de chaque garantie (script injecté, et axe-core appelé directement dans la page, [D-070](decisions.md)), dans le périmètre défini au doc 03 §3.4 ; puis le contraste des états (doc 03 §3.3) et le balayage de `fits` (doc 03 §3.1).
+   - **Page sans le CSS compilé** : si aucune feuille de style de la page ne contient le CSS de Vernis (ni lien vers `out`, ni CSS regroupé par un outil de build), `check` l'injecte pour mesurer, mais la page serait sans style en production. En mode création : avertissement `VRN407`, avec en correction le `<link>` à ajouter dans le `<head>`. En mode intégration, où le CSS peut passer par le site : seulement compté dans `summary.injected` ([D-069](decisions.md)).
+   - **Problèmes de la page** : erreurs JavaScript, requêtes en échec et réponses ≥ 400 sont regroupées en un avertissement `VRN904` par page ([D-070](decisions.md)).
 5. Il relie chaque échec à sa source grâce à `vernis.map.json` : l'élément, ou son plus proche ancêtre, qui porte une classe connue (une classe de partie de préférence, sinon celle du composant ; la variante est lue sur la racine du composant) ou qu'un `target` sélectionne. Les garanties appliquées sont celles de ce composant ou de ce `target` ; sans propriétaire, celles de `page` (`defaults` + `policy`). La position (`source`) du diagnostic est celle de la **déclaration que modifie la première correction** quand elle appartient à cet élément (`pad`, `text`, `row`…), sinon celle de l'élément dans la map ([D-047](decisions.md)).
 6. Il **regroupe** les échecs identiques — même règle, même élément source (même classe ou même `target` ; à défaut, même sélecteur) — entre pages, largeurs, modes et éléments. Le diagnostic garde la mesure la plus défavorable, `where` (pages, sélecteur du pire cas, largeurs, modes) et `occurrences`. L'ordre ne dépend pas de l'ordre de fin des visites.
 7. Il calcule les **suggestions de correction** de chaque groupe, à partir de toutes ses mesures : pour `tap`, la plus petite largeur et la plus petite hauteur ; pour `contrast`, chaque fond mesuré ; pour `fits`, la plus grande largeur de contenu. Sans correction, le message dit où chercher la cause (bloc `raw`, CSS de la page, élément sans classe) ; pour `contrast`, un élément qui a déjà une `surface` n'est pas invité à en ajouter une : le message dit que les couleurs mesurées ne sont pas celles compilées (CSS de la page qui les remplace, ou CSS de Vernis non chargé).
-8. Avec `--screenshots <dossier>`, il enregistre une capture pleine page par page, largeur et mode (`<page>-<largeur>-<mode>.png`, voir §6).
+8. Avec `--screenshots <dossier>`, il enregistre une capture pleine page par page, largeur et mode (`<page>-<largeur>-<mode>.png`, voir §6) ; deux pages qui donneraient le même nom reçoivent un suffixe (`a_b`, `a_b-2`).
 9. Une classe préfixée absente de la map produit `VRN403`, positionné dans le fichier HTML ; un composant dont aucune classe n'apparaît dans les pages vérifiées produit l'avertissement `VRN404`.
 
 `vernis audit` reprend les mêmes mesures sans source compilée : toute la page dans le périmètre, pas d'injection, diagnostics sans `source`. Sans map, `known-classes` ne s'y applique pas : toute classe préfixée y serait inconnue ([D-048](decisions.md)). La configuration y est facultative ; les pages viennent de `--pages` (et des arguments qui suivent) ou de `pages`. **Racine du serveur** ([D-057](decisions.md)) : si une page donnée par `--pages` (ou, sans configuration, une page quelconque) est hors de `root`, le serveur local sert depuis le dossier le plus profond qui contient toutes les pages et les fichiers existants qu'elles citent par un `href` ou un `src` relatif (`../css/site.css`) ; les pages de `pages` d'une configuration restent soumises à `root`. **Garanties appliquées** ([D-050](decisions.md)) : si une configuration est fournie et que son fichier `entry` existe, le programme est lu et résolu (étapes 1 à 4, sans compilation) et chaque élément reçoit le jeu de `page`, c'est-à-dire les `defaults` puis le plancher de la `policy` (`text >= 14px`, `contrast AAA`…, seuils en crans calculés sur le thème du programme) ; une erreur qui arrête la résolution (syntaxe, schéma, thème introuvable) arrête `audit` avec ses diagnostics. Sinon (pas de configuration, ou `entry` encore absent : on audite avant d'écrire le premier `.vrn`), c'est le jeu intégré, avec le thème par défaut pour `text >= xs`. `summary.rules` indique le jeu appliqué : `"built-in"` ou le chemin de `entry`. Les `ensures` des composants ne s'appliquent pas, faute de map pour rattacher les éléments.
@@ -246,9 +250,11 @@ Une correction est une liste de modifications de texte (§5) avec un `label` et,
 | Échec | Suggestions, dans l'ordre |
 |---|---|
 | `contrast` | 1. le rôle `fg` au lieu du rôle déclaré (`muted`, `accent`…), si son contraste, calculé depuis le thème sur **chaque fond mesuré**, atteint le seuil (`result` : `contrast 11.76`, calculé avec le `--v-fg` que la sonde lit sur l'élément, surface d'un parent comprise) ; 2. une `surface` sur l'élément, la plus proche du fond mesuré (distance OKLCH) parmi les surfaces sans ombre (jamais `raised`, dont l'ombre change plus que les couleurs), dont le thème garantit les rôles (`result` : contraste calculé). Pas de surface si l'élément en a déjà une ou si un bloc `raw` fixe ses couleurs, le sien ou celui du composant (ou de la variante) d'une partie : le message désigne alors ce `raw`, ou, pour un élément qui a déjà une `surface`, le CSS de la page qui remplace ses couleurs et le chargement du CSS compilé (lien vers `out` ou `inject`) |
-| `fits` | 1. `row … wrap` ; 2. remplacer `row` par `switch at <largeur du contenu>` (même `gap`) ; pour un enfant trop large à lui seul et qui porte une classe : remplacer son `width L` par `max L`, ou abaisser son `min` à la largeur disponible ; pour un texte qui ne peut pas se couper (mot long, URL) : `truncate`. Relever `switch at`, réduire `grid min` ou ajouter `measure` ne supprime jamais un débordement (un *switcher* passe toujours à la ligne, `grid min` se compile en `min(MIN, 100%)`, `measure` est une largeur maximale) : ces suggestions ne sont pas proposées |
+| `fits` | 1. `row … wrap` ; 2. remplacer `row` par `switch at <largeur du contenu>` (même `gap`) ; pour un enfant trop large à lui seul et qui porte une classe : remplacer son `width L` par `max L`, ou abaisser son `min` à la largeur disponible ; pour un texte trop long d'un seul tenant (mot long, URL) : `text … wrap anywhere`, qui garde tout le texte, puis `truncate`. Relever `switch at`, réduire `grid min` ou ajouter `measure` ne supprime jamais un débordement (un *switcher* passe toujours à la ligne, `grid min` se compile en `min(MIN, 100%)`, `measure` est une largeur maximale) : ces suggestions ne sont pas proposées |
 | `tap` | le plus petit `pad` (ou `pad y`) qui atteint le seuil, calculé à partir de la plus petite largeur et de la plus petite hauteur du groupe (celles qu'annoncent le message et `measured`) ; l'axe déjà assez grand garde sa valeur ; une largeur fixe (`width LENGTH`) ne grandit pas avec le padding (`border-box`) : la correction la porte au seuil. `result` : la taille que donnent les crans retenus ([D-067](decisions.md)) |
 | `text >=` | la plus petite taille de l'échelle qui atteint le seuil ; aucune correction si la taille déclarée l'atteint déjà (la cause est alors un `raw` ou le CSS de la page, et le message le dit) |
+| `distinct` | `border strong` sur l'élément (ou sur sa variante, si c'est elle qui pose la surface), quand son contraste avec les fonds mesurés atteint le seuil ; rien si la bordure vient d'un `raw` |
+| page sans le CSS compilé | ajouter le `<link>` vers `out`, relatif à la page, avant `</head>` |
 | `only-theme-values` | le cran le plus proche en px, ou le rôle de texte le plus proche dans OKLCH (valeurs claires sur `base`) |
 | `known-classes` | la classe connue la plus proche (distance d'édition), remplacée dans le fichier HTML |
 | règles de `policy` | la valeur autorisée la plus proche (`result` : sa valeur en px pour `space`, `text` et `radius`) |
@@ -316,10 +322,10 @@ Les codes sont **stables** : un code publié ne change jamais de sens. Le catalo
 | `VRN1xx` | syntaxe | 100 caractère ou mot invalide · 101 chaîne non fermée · 102 bloc ou `raw` non fermé · 103 lexème inattendu · 104 unité inconnue · 105 fonctionnalité v1 · 107 CSS invalide dans `raw` |
 | `VRN2xx` | résolution et schéma | 200 mot-clé inconnu dans ce contexte (avec le plus proche) · 201 argument invalide · 202 argument requis manquant · 203 définition dupliquée (composant, partie, variante) · 204 nom réservé · 205 fichier `use` introuvable · 206 cycle de `use` · 207 bloc unique en double · 208 partie inconnue surchargée · 209 élément interdit dans ce contexte · 210 `relax` sans raison, ou affaiblissement sans `relax` · 211 `relax` d'une règle de `policy` · 212 bloc `page` ignoré (intégration, avertissement) · 213 chemin de `use` ou de `theme from` hors du dossier de la configuration (avertissement) · 214 sélecteur de `target` global en mode intégration |
 | `VRN3xx` | thème et import | 300 paramètre de thème invalide · 301 cible de contraste inatteignable · 302 fichier de tokens introuvable ou invalide · 303 rôle ou cran non mappé (avec candidats) · 304 contraste insuffisant dans le design system importé (avertissement) · 305 garantie plus stricte que le thème (avertissement) |
-| `VRN4xx` | garanties statiques et de projet | 400 `only-theme-values` · 401 `reduced-motion` · 402 `css-budget` · 403 classe inconnue · 404 composant inutilisé (avertissement) · 405 `focus-visible` · 406 usage de `raw` (avertissement) |
-| `VRN5xx` | garanties de rendu | 500 `contrast` · 501 `contrast-unverified` (avertissement) · 502 `fits` · 503 `tap` · 504 `text >=` |
+| `VRN4xx` | garanties statiques et de projet | 400 `only-theme-values` · 401 `reduced-motion` · 402 `css-budget` · 403 classe inconnue · 404 composant inutilisé (avertissement) · 405 `focus-visible` · 406 usage de `raw` (avertissement) · 407 page qui ne charge pas le CSS compilé (avertissement) |
+| `VRN5xx` | garanties de rendu | 500 `contrast` · 501 `contrast-unverified` (avertissement) · 502 `fits` · 503 `tap` · 504 `text >=` · 505 `distinct` |
 | `VRN6xx` | politiques | 600 restriction d'échelle · 601 réservation · 602 `raw max` |
-| `VRN9xx` | configuration, E/S, interne | 900 configuration invalide · 901 page inaccessible · 902 échec du navigateur · 903 erreur interne |
+| `VRN9xx` | configuration, E/S, interne | 900 configuration invalide · 901 page inaccessible · 902 échec du navigateur · 903 erreur interne · 904 problème d'une page pendant la vérification (avertissement) |
 
 ### Sortie
 
@@ -337,6 +343,7 @@ Les codes sont **stables** : un code publié ne change jamais de sens. Le catalo
       { "rule": "fits", "owner": "carousel", "reason": "intentional horizontal scroll", "source": { "file": "style/main.vrn", "line": 31, "col": 13 } }
     ],
     "outsideScope": 4,
+    "fitsWidths": 24, "injected": 0, "unmeasured": { "iframes": 1, "shadowRoots": 0 },
     "truncated": false
   },
   "diagnostics": [ /* … */ ]
@@ -352,7 +359,7 @@ error VRN500 contrast  card.body (variant featured)  style/main.vrn:17:18
 ✗ 1 error, 0 warnings
 ```
 
-- `summary` compte **tous** les diagnostics (`errors`, `warnings`), même ceux que `--max-errors` ne liste pas. `build` y ajoute `out`, `bytes`, `raw` et `relaxed` ; `check` ajoute `pages`, `viewports`, `schemes` et `outsideScope` ; `audit` ajoute `rules` (jeu de garanties appliqué, §4) puis les mêmes clés que `check`.
+- `summary` compte **tous** les diagnostics (`errors`, `warnings`), même ceux que `--max-errors` ne liste pas. `build` y ajoute `out`, `bytes`, `raw` et `relaxed` ; `accent` (`asked`, `used`) y figure quand la couleur de marque a dû être déplacée ; `check` ajoute `pages`, `viewports`, `schemes`, `outsideScope`, `fitsWidths`, `injected` et `unmeasured`, et `fixes` avec `--fix` (§6) ; `audit` ajoute `rules` (jeu de garanties appliqué, §4) puis les mêmes clés que `check`.
 - `summary.relaxed` liste chaque garantie relâchée par `relax` : règle, propriétaire (`defaults`, composant ou `target "<sélecteur>"`), **raison** et position ; `defaults` d'abord, puis composants et `target` dans l'ordre de la source (doc 03 §1, [D-047](decisions.md)).
 - Format texte, ligne par ligne : (1) gravité, code, règle, propriétaire, position (`fichier:ligne:col` ; pour `audit`, la page et le sélecteur) ; (2) pour une garantie de rendu, `measured …, expected … — <pages si plusieurs>, <modes>, <largeurs>` (`every width` quand toutes échouent), sinon le message ; (3) `fix: <label> (<result>)` pour la première correction ; sans correction, une garantie de rendu y affiche ce que son message ajoute à la mesure (la phrase qui dit où chercher), ou le message entier s'il tient en une phrase ([D-067](decisions.md)). Viennent ensuite `wrote …`, `checked …`, une ligne `relaxed <règle> in <propriétaire>: "<raison>"  <position>` par garantie relâchée, et le décompte (`✓`/`✗`, et le nombre de diagnostics non affichés).
 
@@ -379,6 +386,16 @@ Règles de rédaction :
 Options communes : `--format text|json`, `--strict`, `--max-errors N`, `--config <fichier>`.
 Options de `check` et `audit` : `--pages <url|glob>…` (remplace `pages` de la configuration), `--screenshots <dossier>`.
 Options de `build` et `check` : `--minify`.
+Options de `check` : `--fix`, `--fix-html`.
+
+**`check --fix`** ([D-071](decisions.md)) applique la première correction du premier diagnostic, revérifie, et recommence :
+
+- une correction qui contient `<reason>` n'est jamais appliquée : seul l'auteur connaît la raison ;
+- une correction n'est gardée que si le nombre d'erreurs **diminue** ; sinon les fichiers sont remis dans leur état et la correction n'est plus tentée. La boucle se termine donc toujours, et s'arrête au plus tard après 50 essais ;
+- seuls les fichiers `.vrn` du projet sont modifiés ; `--fix-html` ajoute les pages HTML ; rien n'est écrit hors du dossier de la configuration ;
+- les avertissements ne sont corrigés qu'avec `--strict` ;
+- la boucle épuise d'abord les règles statiques, sans navigateur ; les fins de ligne et le BOM des fichiers sont conservés ;
+- `summary.fixes` liste chaque essai (code, libellé, fichier, ligne, gardé ou non), et le format texte une ligne `fixed …` ou `undone …`. Les diagnostics et le code de sortie décrivent les fichiers tels qu'ils sont laissés.
 
 Sans `--config`, la commande cherche `vernis.config.json` dans le dossier courant.
 
@@ -403,6 +420,8 @@ Fichiers produits, dans le dossier de `out` : le CSS, `vernis.map.json` et, pour
 }
 ```
 
+`waitFor` n'a pas de valeur par défaut.
+
 | Clé | Type | Défaut | Rôle |
 |---|---|---|---|
 | `entry` | chemin | — (requis pour `build` et `check`) | fichier `.vrn` d'entrée |
@@ -415,14 +434,16 @@ Fichiers produits, dans le dossier de `out` : le CSS, `vernis.map.json` et, pour
 | `viewportHeight` | entier | `800` | hauteur de la fenêtre |
 | `schemes` | liste parmi `light`, `dark` | création : selon `scheme` du thème (`auto` → les deux) ; intégration : `["light"]` | modes testés |
 | `inject` | booléen | `true` | injecter le CSS dans les pages qui ne le référencent pas |
+| `waitFor` | sélecteur CSS, ou durée de 1 à 30 000 ms | — | ce qu'il faut attendre avant de mesurer une page rendue par JavaScript ; un sélecteur absent après 10 s produit `VRN901` ([D-070](decisions.md)) |
 
 - Tous les chemins sont **relatifs au dossier du fichier de configuration**.
 - Les globs sont résolus depuis ce dossier ; chaque fichier trouvé doit se trouver sous `root` et il est servi à `http://127.0.0.1:<port>/<chemin relatif à root>` (jamais en `file://`, pour que polices et requêtes se comportent comme en production).
 - Une URL (`"http://localhost:8000/produit/42"`) est chargée telle quelle : c'est le cas courant du mode intégration.
 - Le serveur local répond `400` à une URL mal encodée (`/%E0%A4%A`), `403` à un chemin hors de `root`, `404` à un fichier absent et `500` à toute autre erreur : une requête de la page ne peut jamais arrêter `check` ni `audit` ([D-051](decisions.md)).
+- `out` hors du dossier de la configuration produit l'avertissement `VRN213`, comme `use` et `theme from`. Une erreur de lecture ou d'écriture (dossier au lieu d'un fichier, droits) produit `VRN900` et le code 2, jamais une pile d'appels ([D-070](decisions.md)).
 - Une configuration invalide (clé inconnue, type erroné, fichier hors de `root`) produit `VRN900`, avec la clé fautive.
 
 ## 8. Objectifs de performance (prototype)
 
 - `vernis build` : moins de 200 ms pour 50 composants.
-- `vernis check` : moins de 15 s pour 10 pages × 6 largeurs × 2 modes, sur un portable récent.
+- `vernis check` : moins de 15 s pour 10 pages × 6 largeurs × 2 modes, sur un portable récent. Mesuré le 22 décembre 2026 sur le poste de développement : 11,2 s, états et balayage de `fits` compris.

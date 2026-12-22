@@ -18,6 +18,8 @@ export interface Config {
   /** Undefined: derived from the theme `scheme` (create) or `["light"]` (integrate). */
   schemes: SchemeName[] | undefined;
   inject: boolean;
+  /** CSS selector or delay (ms) awaited before the measures, for a page rendered by JavaScript. */
+  waitFor: string | number | undefined;
 }
 
 export const CONFIG_FILE = 'vernis.config.json';
@@ -33,6 +35,7 @@ export const DEFAULT_CONFIG: Omit<Config, 'entry'> & { entry: string } = {
   viewportHeight: 800,
   schemes: undefined,
   inject: true,
+  waitFor: undefined,
 };
 
 type Check = (value: unknown) => string | undefined;
@@ -56,6 +59,7 @@ const KEYS: Record<keyof Config, Check> = {
       ? undefined
       : 'a list of "light" and/or "dark"',
   inject: (v) => (typeof v === 'boolean' ? undefined : 'true or false'),
+  waitFor: (v) => ((typeof v === 'string' && v.trim().length > 0) || (positiveInt(v) && (v as number) <= 30_000) ? undefined : 'a CSS selector or a delay in ms (1 to 30000)'),
 };
 
 export interface ConfigResult {

@@ -1,0 +1,4 @@
+# A-003: the page overflows from 500 to 700px only, between the configured widths.
+page { surface base; text m }
+
+card { pad m }

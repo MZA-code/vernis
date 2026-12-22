@@ -1,11 +1,5 @@
 @layer vernis.theme, vernis.components, vernis.raw;
 
-@property --v-ring-offset {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 2px;
-}
-
 @layer vernis.theme {
   :root {
     --v-space-xs: 4px;
@@ -88,6 +82,10 @@
 }
 
 @layer vernis.components {
+  :where(.v-compare-table__pick) {
+    --v-ring-offset: 2px;
+  }
+
   .v-compare-table {
     display: flex;
     flex-direction: column;

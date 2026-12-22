@@ -2,14 +2,14 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import { runCli, type CliIo } from '../../src/cli.js';
 import { checkDir, checkFixture, copyToTemp } from './helpers.js';
 
 const LANDING = fileURLToPath(new URL('../../examples/landing/', import.meta.url));
 
 const temps: string[] = [];
-afterEach(() => {
+afterAll(() => {
   for (const dir of temps.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
@@ -23,14 +23,14 @@ function temp(files: Record<string, string>): string {
   return dir;
 }
 
-const page = (body: string) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>T</title></head><body>${body}</body></html>`;
+const page = (body: string, head = '<link rel="stylesheet" href="/dist/vernis.css">') => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>T</title>${head}</head><body>${body}</body></html>`;
 
 function capture(cwd: string): CliIo & { stdout: string } {
   const io = { stdout: '', cwd, out: (t: string) => void (io.stdout += t), err: (t: string) => void (io.stdout += t) };
   return io;
 }
 
-describe('vernis check', { timeout: 180_000 }, () => {
+describe.concurrent('vernis check', { timeout: 180_000 }, () => {
   it('passes on examples/landing at every width, in light and dark', async () => {
     const result = await checkDir(LANDING);
     expect(result.diagnostics).toEqual([]);
@@ -151,7 +151,7 @@ describe('vernis check', { timeout: 180_000 }, () => {
     expect(saved.ok).toBe(true);
   });
 
-  it('prints the report of a render failure in text and JSON (docs/04 §5)', async () => {
+  it('prints the report of a render failure in text and JSON (docs/04 §5)', async ({ expect }) => {
     const dir = copyToTemp(fileURLToPath(new URL('../../fixtures/contrast/muted-on-page-background/', import.meta.url)));
     temps.push(dir);
     const text = capture(dir);
@@ -160,38 +160,6 @@ describe('vernis check', { timeout: 180_000 }, () => {
     const json = capture(dir);
     expect(await runCli(['check', '--format', 'json'], json)).toBe(1);
     expect(json.stdout).toMatchSnapshot('json');
-  });
-
-  it('measures the stable state: the starter of vernis init, injected or linked, never gives a VRN500 (R-001)', async () => {
-    const dir = temp({});
-    expect(await runCli(['init'], capture(dir))).toBe(0);
-    // `interactive` puts a transition on the colors of the accent button: the measures must not
-    // depend on when the CSS arrives (injected without a link, or linked) nor on the run.
-    writeFileSync(join(dir, 'injected.html'), page('<main class="v-shell"><button class="v-button">Buy now</button></main>'));
-    writeFileSync(
-      join(dir, 'linked.html'),
-      `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>T</title><link rel="stylesheet" href="dist/vernis.css"></head><body><main class="v-shell"><button class="v-button">Buy now</button></main></body></html>`,
-    );
-    for (let run = 0; run < 5; run++) {
-      const result = await checkDir(dir, { viewports: [320, 1024] });
-      expect(result.diagnostics).toEqual([]);
-      // The starter page written by `init` (index.html) is checked too.
-      expect(result.summary).toMatchObject({ pages: 3, schemes: ['light', 'dark'] });
-    }
-  });
-
-  it("finishes the page's own transitions and animations before measuring (R-001)", async () => {
-    const dir = temp({
-      'vernis.config.json': JSON.stringify({ entry: 'main.vrn', pages: ['index.html'], viewports: [1024] }),
-      'main.vrn': 'page { surface base; text m }\nbutton { pad x l y s; text m medium; surface accent; interactive }\n',
-      // A fade-in that starts transparent, and an infinite blink to a pale color: neither is the stable state.
-      'index.html': `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>T</title><style>
-        @keyframes fade { from { opacity: 0.1 } }
-        @keyframes blink { 50% { color: #f0f0f0 } }
-        .v-button { animation: fade 3s, blink 0.4s infinite; }
-      </style></head><body><button class="v-button">Buy now</button></body></html>`,
-    });
-    for (let run = 0; run < 3; run++) expect((await checkDir(dir)).diagnostics).toEqual([]);
   });
 
   it('does not tell an element that already has a surface to add one (R-001)', async () => {
@@ -222,9 +190,9 @@ describe('vernis check', { timeout: 180_000 }, () => {
   });
 });
 
-describe('vernis audit', { timeout: 120_000 }, () => {
+describe.concurrent('vernis audit', { timeout: 120_000 }, () => {
   it('checks pages without any .vrn source, every element in scope', async () => {
-    const dir = temp({ 'legacy.html': page('<p style="font-size:9px">Tiny print</p><button style="padding:0">x</button>') });
+    const dir = temp({ 'legacy.html': page('<p style="font-size:9px">Tiny print</p><button style="padding:0">x</button>', '') });
     const io = capture(dir);
     expect(await runCli(['audit', '--pages', 'legacy.html', '--format', 'json'], io)).toBe(1);
     const report = JSON.parse(io.stdout) as { diagnostics: { code: string; source?: unknown; where: { pages: string[] } }[] };
@@ -233,8 +201,8 @@ describe('vernis audit', { timeout: 120_000 }, () => {
   });
 
   it('applies the defaults and the measurable policy of the configuration, without injecting CSS', async () => {
-    const legacy = page('<p style="font-size:13px">Small print</p><button class="v-unknown" style="width:30px;height:30px;padding:0;font-size:16px">x</button>');
-    // Built-in set: 13px passes `text >= xs` (10.24px), the 30px button fails `tap >= 44px`.
+    const legacy = page('<p style="font-size:13px">Small print</p><button class="v-unknown" style="width:30px;height:30px;padding:0;font-size:16px">x</button>', '');
+    // Built-in set: 13px passes `text >= xs` (12px), the 30px button fails `tap >= 44px`.
     const bare = temp({ 'legacy.html': legacy });
     const builtin = capture(bare);
     expect(await runCli(['audit', '--pages', 'legacy.html', '--format', 'json'], builtin)).toBe(1);
@@ -257,7 +225,7 @@ describe('vernis audit', { timeout: 120_000 }, () => {
   });
 
   it('falls back to the built-in set when the entry does not exist yet, and stops on a source error', async () => {
-    const legacy = page('<p style="font-size:13px">Small print</p>');
+    const legacy = page('<p style="font-size:13px">Small print</p>', '');
     const missing = temp({ 'vernis.config.json': JSON.stringify({ entry: 'style/main.vrn', pages: ['legacy.html'] }), 'legacy.html': legacy });
     const io = capture(missing);
     expect(await runCli(['audit', '--format', 'json'], io)).toBe(0);

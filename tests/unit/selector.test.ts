@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { checkSelector, globalSelectors, splitSelectorList } from '../../src/resolve/selector.js';
+import { withSuffix } from '../../src/compile/rules.js';
+import { checkSelector, globalSelectors } from '../../src/resolve/selector.js';
+import { splitSelectorList } from '../../src/util/selector.js';
 
 describe('target selectors (R-003, D-054)', () => {
   it.each([
@@ -25,6 +27,17 @@ describe('target selectors (R-003, D-054)', () => {
 
   it.each(['', '   ', '..bad', '.a,', '/* c */ .a'])('refuses %j', (selector) => {
     expect(checkSelector(selector)).toBeDefined();
+  });
+
+  // A-004: `.a\\,button` is one selector; split at its comma, every button of the site was restyled.
+  it.each([
+    ['.a\\,button', ['.a\\,button']],
+    ['[data-x="a,b"], .c', ['[data-x="a,b"]', '.c']],
+    ['[data-x="a\\",b"], .c', ['[data-x="a\\",b"]', '.c']],
+    ['.x:is(a, b), .c', ['.x:is(a, b)', '.c']],
+  ])('splits %s at its top-level commas only', (selector, parts) => {
+    expect(splitSelectorList(selector)).toEqual(parts);
+    expect(withSuffix(selector, ':hover')).toBe(parts.map((p) => `${p}:hover`).join(', '));
   });
 
   it('offers no prefix when the part before the brace is not a selector', () => {

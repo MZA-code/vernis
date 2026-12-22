@@ -2,6 +2,7 @@ import { displayable } from 'culori';
 import { describe, expect, it } from 'vitest';
 import type { ThemeNode } from '../../src/parser/ast.js';
 import { parse } from '../../src/parser/parser.js';
+import { SIZE } from '../../src/schema/scales.js';
 import { color, contrast, css } from '../../src/theme/color.js';
 import { contrastMatrix, generateTheme, SURFACES, SURFACE_ROLES, matrixFailures } from '../../src/theme/generate.js';
 import { DEFAULT_THEME, themeParams, type Mood, type ThemeParams } from '../../src/theme/params.js';
@@ -104,10 +105,21 @@ describe('color()', () => {
 });
 
 describe('scale tokens (docs/04 §2.1)', () => {
+  it('never goes below 12px, and keeps its order, whatever scale and base (A-008)', () => {
+    for (const scale of [1.1, 1.25, 1.5]) {
+      for (const basePx of [12, 16, 32]) {
+        const { text } = generateTheme({ ...DEFAULT_THEME, scale, basePx }).theme.tokens;
+        const px = SIZE.map((step) => parseFloat(text[step]!) * 16);
+        expect(Math.min(...px), `${scale} ${basePx}`).toBeGreaterThanOrEqual(12);
+        expect([...px].sort((a, b) => a - b), `${scale} ${basePx}`).toEqual(px);
+      }
+    }
+  });
+
   it('uses the defaults: comfy spacing, 1.25 type scale, soft radius', () => {
     const { tokens } = generateTheme(DEFAULT_THEME).theme;
     expect(tokens.space).toMatchObject({ '0': '0', '3xs': '0.125rem', s: '0.75rem', m: '1rem', l: '1.5rem', '3xl': '4rem' });
-    expect(tokens.text).toMatchObject({ xs: '0.64rem', s: '0.8rem', m: '1rem', xl: '1.5625rem', '4xl': '3.0518rem' });
+    expect(tokens.text).toMatchObject({ xs: '0.75rem', s: '0.8rem', m: '1rem', xl: '1.5625rem', '4xl': '3.0518rem' });
     expect(tokens.radius).toEqual({ s: '4px', m: '8px', l: '12px', full: '9999px' });
     expect(tokens.font.body).toBe('system-ui, -apple-system, "Segoe UI", Roboto, sans-serif');
     expect(tokens.font.display).toBe(tokens.font.body);

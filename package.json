@@ -11,14 +11,21 @@
   "bin": {
     "vernis": "dist/cli.js"
   },
+  "files": [
+    "dist",
+    "skill",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests",
+    "test": "npm run test:unit && npm run test:render",
     "test:unit": "vitest run tests/unit/ --passWithNoTests",
-    "test:render": "vitest run tests/render/ --passWithNoTests",
+    "test:render": "vitest run tests/render/ --maxWorkers=3 --passWithNoTests",
     "skill": "npm run build && node dist/skill/generate.js",
-    "skill:tokens": "node scripts/skill-tokens.mjs"
+    "skill:tokens": "node scripts/skill-tokens.mjs",
+    "prepare": "npm run build"
   },
   "devDependencies": {
     "@types/culori": "4.0.1",
@@ -27,7 +34,7 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
-    "@axe-core/playwright": "4.14.1",
+    "axe-core": "4.14.1",
     "cac": "7.1.1",
     "culori": "4.0.2",
     "fast-glob": "3.3.3",

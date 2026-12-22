@@ -1,4 +1,5 @@
 /** A tiny CSS model: enough to build the output in a fixed order, printed with LF line endings. */
+import { splitSelectorList } from '../util/selector.js';
 
 export type Prop = readonly [property: string, value: string];
 
@@ -56,31 +57,6 @@ export function withSuffix(selector: string, suffix: string): string {
   return splitSelectorList(selector)
     .map((part) => `${part}${suffix}`)
     .join(', ');
-}
-
-export function splitSelectorList(selector: string): string[] {
-  const parts: string[] = [];
-  let depth = 0;
-  let quote = '';
-  let current = '';
-  for (const ch of selector) {
-    if (quote) {
-      if (ch === quote) quote = '';
-    } else if (ch === '"' || ch === "'") {
-      quote = ch;
-    } else if (ch === '(' || ch === '[') {
-      depth++;
-    } else if (ch === ')' || ch === ']') {
-      depth--;
-    } else if (ch === ',' && depth === 0) {
-      parts.push(current.trim());
-      current = '';
-      continue;
-    }
-    current += ch;
-  }
-  parts.push(current.trim());
-  return parts.filter((part) => part.length > 0);
 }
 
 /** Non-empty raw CSS lines that are not only comments (docs/02 §7). */

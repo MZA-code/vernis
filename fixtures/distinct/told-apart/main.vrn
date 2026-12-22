@@ -1,0 +1,11 @@
+# A border, a shadow, another surface, or no surface at all.
+page { surface base; text m }
+plan { stack gap m align start; pad l; surface accent }
+button {
+  pad x l y s
+  interactive
+  variant solid { surface accent }
+  variant line { surface base; border strong }
+  variant card { surface raised }
+  variant text { text accent }
+}

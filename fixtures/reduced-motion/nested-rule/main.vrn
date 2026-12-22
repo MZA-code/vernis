@@ -1,0 +1,8 @@
+# A-007: `transition: none` on the element does not win over the more specific `&:hover`.
+card {
+  pad m
+  raw {
+    &:hover { transition: opacity 2s !important; }
+    @media (prefers-reduced-motion: reduce) { transition: none; }
+  }
+}

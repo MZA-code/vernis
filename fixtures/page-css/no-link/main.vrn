@@ -1,0 +1,4 @@
+# A-002: green before, while the page has no style in production.
+page { surface base; text m }
+
+card { pad m }
