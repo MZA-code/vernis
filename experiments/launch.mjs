@@ -22,7 +22,7 @@ export const PROMPT = 'Read PROMPT.md in the current folder and do exactly what 
 /** Tools the agent can use: files of its folder, and Bash for its feedback loop only. */
 export const TOOLS = 'Read,Write,Edit,Glob,Grep,Bash';
 /** Pre-approved: the file tools (in the run folder) and the feedback loop, exactly. */
-export const ALLOWED = 'Read,Write,Edit,Glob,Grep,Bash(node check.mjs)';
+export const ALLOWED = 'Read,Write,Edit,Glob,Grep,Bash(node check.mjs),Bash(node check.mjs --fix)';
 /** The experiment's files: the iteration log, the run metadata and the feedback loop itself. */
 export const DENIED = `Read(./${RUN_DIR}/**),Edit(./${RUN_DIR}/**),Write(./${RUN_DIR}/**),Edit(./check.mjs),Write(./check.mjs)`;
 

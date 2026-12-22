@@ -1,5 +1,5 @@
 // E2: checks the pipeline (prepare → check.mjs → measure → aggregate) on two hand-written sample
-// pages (samples/), in a temporary folder. Launches no agent and costs nothing. The samples are not
+// pages (samples/, the Tailwind one for both Tailwind arms), in a temporary folder. Launches no agent and costs nothing. The samples are not
 // experiment results: they only show that the scripts work.
 // Usage: node experiments/e2-defects/selftest.mjs [--keep]
 import { spawnSync } from 'node:child_process';
@@ -18,7 +18,7 @@ try {
   for (const tech of TECHS) {
     const dir = join(runsDir, `${tech}-1`);
     prepareRun(dir, tech, 1);
-    cpSync(join(here, 'samples', tech), dir, { recursive: true });
+    cpSync(join(here, 'samples', tech === 'vernis' ? 'vernis' : 'tailwind'), dir, { recursive: true });
     const check = spawnSync(process.execPath, ['check.mjs'], { cwd: dir, encoding: 'utf8' });
     console.log(`${tech}: check.mjs exit ${check.status}`);
     const measured = measureRun(dir);

@@ -29,7 +29,7 @@ export function sanitizeAgent(file, runsDir) {
   writeFileSync(file, `${text}\n`);
 }
 
-const mean = (xs) => (xs.length === 0 ? null : Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10);
+const mean = (xs, unit = 10) => (xs.length === 0 ? null : Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * unit) / unit);
 const median = (xs) => {
   if (xs.length === 0) return null;
   const s = [...xs].sort((a, b) => a - b);
@@ -41,39 +41,44 @@ export function aggregate(runsDir) {
   const runs = runFolders(runsDir)
     .filter((name) => existsSync(join(runsDir, name, RUN_DIR, 'measure.json')))
     .map((name) => ({ name, ...JSON.parse(readFileSync(join(runsDir, name, RUN_DIR, 'measure.json'), 'utf8')) }));
-  const byTech = {};
-  for (const tech of TECHS) {
-    const own = runs.filter((r) => r.tech === tech);
-    const violations = own.map((r) => r.audit.violations).filter((v) => typeof v === 'number');
-    const occurrences = own.map((r) => r.audit.occurrences).filter((v) => typeof v === 'number');
-    const iterations = own.map((r) => r.iterations);
-    const rules = {};
-    for (const r of own) for (const [rule, n] of Object.entries(r.audit.byRule ?? {})) rules[rule] = (rules[rule] ?? 0) + n;
-    byTech[tech] = {
-      runs: own.length,
-      delivered: own.filter((r) => r.delivered).length,
-      violations: { total: violations.reduce((a, b) => a + b, 0), mean: mean(violations), median: median(violations), cleanRuns: violations.filter((v) => v === 0).length },
-      occurrences: { total: occurrences.reduce((a, b) => a + b, 0), mean: mean(occurrences), median: median(occurrences) },
-      byRule: rules,
-      iterations: { mean: mean(iterations), median: median(iterations) },
-      turns: mean(own.map((r) => r.agent?.turns).filter((t) => typeof t === 'number')),
-      costUsd: mean(own.map((r) => r.agent?.costUsd).filter((t) => typeof t === 'number')),
-      relax: own.reduce((sum, r) => sum + (r.relax ?? 0), 0),
-      rawLines: own.reduce((sum, r) => sum + (r.rawLines ?? 0), 0),
-    };
+  const byTech = Object.fromEntries(TECHS.map((tech) => [tech, summarize(runs.filter((r) => r.tech === tech))]).filter(([, s]) => s.runs > 0));
+  const byBrief = {};
+  for (const brief of new Set(runs.map((r) => r.brief ?? 'event'))) {
+    byBrief[brief] = Object.fromEntries(TECHS.map((tech) => [tech, summarize(runs.filter((r) => r.tech === tech && (r.brief ?? 'event') === brief))]).filter(([, s]) => s.runs > 0));
   }
-  return { runs, byTech };
+  return { runs, byTech, byBrief };
 }
 
-export function markdown({ runs, byTech }) {
+function summarize(own) {
+  const violations = own.map((r) => r.audit.violations).filter((v) => typeof v === 'number');
+  const occurrences = own.map((r) => r.audit.occurrences).filter((v) => typeof v === 'number');
+  const iterations = own.map((r) => r.iterations);
+  const rules = {};
+  for (const r of own) for (const [rule, n] of Object.entries(r.audit.byRule ?? {})) rules[rule] = (rules[rule] ?? 0) + n;
+  return {
+    runs: own.length,
+    delivered: own.filter((r) => r.delivered).length,
+    violations: { total: violations.reduce((a, b) => a + b, 0), mean: mean(violations), median: median(violations), cleanRuns: violations.filter((v) => v === 0).length },
+    occurrences: { total: occurrences.reduce((a, b) => a + b, 0), mean: mean(occurrences), median: median(occurrences) },
+    byRule: rules,
+    iterations: { mean: mean(iterations), median: median(iterations) },
+    turns: mean(own.map((r) => r.agent?.turns).filter((t) => typeof t === 'number')),
+    costUsd: mean(own.map((r) => r.agent?.costUsd).filter((t) => typeof t === 'number'), 100),
+    relax: own.reduce((sum, r) => sum + (r.relax ?? 0), 0),
+    rawLines: own.reduce((sum, r) => sum + (r.rawLines ?? 0), 0),
+  };
+}
+
+export function markdown({ runs, byTech, byBrief }) {
   const rules = (o) => Object.entries(o ?? {}).map(([k, v]) => `${k} ${v}`).join(', ') || '—';
   const rows = runs.map(
-    (r) => `| ${r.run} | ${r.tech} | ${r.delivered ? (r.audit.violations ?? '?') : 'not delivered'}${r.build.exit === 0 ? '' : ' (build failed: unstyled page)'} | ${r.audit.occurrences ?? '—'} | ${rules(r.audit.byRule)} | ${r.iterations} | ${r.agent?.turns ?? '—'} |`,
+    (r) => `| ${r.brief ?? 'event'} ${r.run} | ${r.tech} | ${r.delivered ? (r.audit.violations ?? '?') : 'not delivered'}${r.build.exit === 0 ? '' : ' (build failed: unstyled page)'} | ${r.audit.occurrences ?? '—'} | ${rules(r.audit.byRule)} | ${r.iterations} | ${r.agent?.turns ?? '—'} |`,
   );
-  const totals = TECHS.map((t) => {
-    const s = byTech[t];
-    return `| **${t}** (${s.runs} runs) | violations: total ${s.violations.total}, mean ${s.violations.mean ?? '—'}, median ${s.violations.median ?? '—'}, clean runs ${s.violations.cleanRuns} | total ${s.occurrences.total}, mean ${s.occurrences.mean ?? '—'}, median ${s.occurrences.median ?? '—'} | ${rules(s.byRule)} | iterations: mean ${s.iterations.mean ?? '—'} | turns: mean ${s.turns ?? '—'} |`;
-  });
+  const total = (t, s) => {
+    return `| **${t}** (${s.runs} runs) | violations: total ${s.violations.total}, mean ${s.violations.mean ?? '—'}, median ${s.violations.median ?? '—'}, clean runs ${s.violations.cleanRuns} | total ${s.occurrences.total}, mean ${s.occurrences.mean ?? '—'}, median ${s.occurrences.median ?? '—'} | ${rules(s.byRule)} | iterations: mean ${s.iterations.mean ?? '—'} | turns: mean ${s.turns ?? '—'}, cost ${s.costUsd ?? '—'} $ |`;
+  };
+  const totals = Object.entries(byTech).map(([t, s]) => total(t, s));
+  const perBrief = Object.entries(byBrief).flatMap(([brief, techs]) => Object.entries(techs).map(([t, s]) => total(`${brief} · ${t}`, s)));
   return [
     '| Run | Tech | Violations (`vernis audit`, grouped) | Occurrences (element × width × scheme) | By rule (grouped) | Iterations (`check.mjs`) | Agent turns |',
     '|---|---|---|---|---|---|---|',
@@ -82,6 +87,7 @@ export function markdown({ runs, byTech }) {
     '| Tech | Violations (grouped) | Occurrences | By rule | Iterations | Turns |',
     '|---|---|---|---|---|---|',
     ...totals,
+    ...(Object.keys(byBrief).length > 1 ? perBrief : []),
     '',
   ].join('\n');
 }

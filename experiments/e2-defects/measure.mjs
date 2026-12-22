@@ -27,11 +27,11 @@ function sources(dir, ext, sub = '') {
 }
 
 export function measureRun(dir) {
-  const { tech, run } = JSON.parse(readFileSync(join(dir, RUN_DIR, 'run.json'), 'utf8'));
-  const result = { tech, run, delivered: existsSync(join(dir, 'index.html')) };
+  const { tech, run, brief = 'event' } = JSON.parse(readFileSync(join(dir, RUN_DIR, 'run.json'), 'utf8'));
+  const result = { brief, tech, run, delivered: existsSync(join(dir, 'index.html')) };
 
   // 1. Rebuild the CSS from the delivered sources.
-  const build = tech === 'tailwind' ? node([TAILWIND, '--input', 'input.css', '--output', 'dist/tailwind.css'], dir) : node([CLI, 'build', '--format', 'json'], dir);
+  const build = tech !== 'vernis' ? node([TAILWIND, '--input', 'input.css', '--output', 'dist/tailwind.css'], dir) : node([CLI, 'build', '--format', 'json'], dir);
   result.build = { exit: build.status };
   if (tech === 'vernis') {
     try {
@@ -85,7 +85,7 @@ function main() {
   const dirs = targets.flatMap((t) => (existsSync(join(t, RUN_DIR, 'run.json')) ? [t] : runFolders(t).map((name) => join(t, name))));
   for (const dir of dirs) {
     const r = measureRun(dir);
-    console.log(`${r.tech}-${r.run}: delivered ${r.delivered}, build exit ${r.build.exit}, violations ${r.audit.violations ?? '?'} (${JSON.stringify(r.audit.byRule ?? {})}), iterations ${r.iterations}`);
+    console.log(`${r.brief} ${r.tech}-${r.run}: delivered ${r.delivered}, build exit ${r.build.exit}, violations ${r.audit.violations ?? '?'} (${JSON.stringify(r.audit.byRule ?? {})}), iterations ${r.iterations}`);
   }
 }
 

@@ -1,5 +1,5 @@
 // Shared by the experiment scripts (docs/06 §8). Nothing here launches an agent.
-import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -8,6 +8,8 @@ export const ROOT = resolve(EXPERIMENTS, '..');
 export const CLI = join(ROOT, 'dist/cli.js');
 export const TAILWIND = join(EXPERIMENTS, 'node_modules/@tailwindcss/cli/dist/index.mjs');
 export const SKILL = join(ROOT, 'skill/vernis-authoring/SKILL.md');
+/** What an existing site or a design system adds (D-073): only for E3. */
+export const INTEGRATION_SKILL = join(ROOT, 'skill/vernis-integration/SKILL.md');
 
 /** Per-run folder written by the scripts: run.json, iterations.jsonl, agent.json, measure.json. */
 export const RUN_DIR = '.exp';
@@ -26,7 +28,7 @@ export function write(path, text) {
   writeFileSync(path, text);
 }
 export const slash = (path) => path.split('\\').join('/');
-export const isMain = (url) => process.argv[1] !== undefined && url === pathToFileURL(process.argv[1]).href;
+export const isMain = (url) => process.argv[1] !== undefined && url === pathToFileURL(realpathSync(process.argv[1])).href;
 
 export function option(args, name, fallback) {
   const i = args.indexOf(name);
@@ -128,10 +130,28 @@ export function agentSummary(dir) {
   }
 }
 
+/** End of the `check.mjs` of `tailwind-audit`: its configuration is written at each call, so the agent cannot relax it. */
+const AUDIT_STEP = `if (result.status !== 0) {
+  log({ tool: 'tailwind build + audit', exit: result.status });
+  process.exit(result.status ?? 1);
+}
+const { writeFileSync } = await import('node:fs');
+writeFileSync('audit.config.json', JSON.stringify({ entry: 'no-source.vrn', pages: ['index.html'], schemes: ['light', 'dark'] }));
+const audit = spawnSync(process.execPath, [fileURLToPath(new URL('../${TOOLS_DIR}/vernis/dist/cli.js', import.meta.url)), 'audit', '--config', 'audit.config.json', '--format', 'json'], { encoding: 'utf8' });
+process.stdout.write(audit.stdout);
+process.stderr.write(audit.stderr);
+let report = {};
+try { report = JSON.parse(audit.stdout); } catch {}
+log({ tool: 'tailwind build + audit', exit: audit.status, errors: report.summary?.errors ?? null, warnings: report.summary?.warnings ?? null, codes: (report.diagnostics ?? []).map((d) => d.code) });
+process.exitCode = audit.status ?? 1;
+`;
+
 /**
  * The `check.mjs` of a run: the agent's only feedback loop, which logs every call in
  * .exp/iterations.jsonl. It only names `../.tools` (relative), never the repository (R-021). `vernis`: `vernis check --format json` (exit code and diagnostic codes
  * logged). `tailwind`: Tailwind build and screenshots at 375 and 1440 px, light and dark.
+ * `tailwind-audit`: the same, then `vernis audit --format json` on the page, with the built-in rules:
+ * the verifier without the language (A-022).
  */
 export function checkScript(kind) {
   const head = `// Feedback loop of this run (Vernis experiments). Every call is logged in ${RUN_DIR}/iterations.jsonl.
@@ -174,7 +194,7 @@ if (result.status === 0) {
   await browser.close();
   console.log(\`built dist/tailwind.css; screenshots: \${shots.join(', ')}\`);
 }
-log({ tool: 'tailwind build + screenshots', exit: result.status });
+${kind === 'tailwind-audit' ? AUDIT_STEP : `log({ tool: 'tailwind build + screenshots', exit: result.status });
 process.exitCode = result.status ?? 1;
-`;
+`}`;
 }

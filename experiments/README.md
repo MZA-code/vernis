@@ -28,27 +28,27 @@ npm run e1:audit --prefix experiments        # vernis audit des versions CSS et 
 - `e1-tokens/vernis/` : la version Vernis, c'est-à-dire `examples/landing` tel que E1 l'a mesuré (commit `8016b5c`), figé là parce que l'exemple a été corrigé ensuite ([D-064](../docs/decisions.md)). Compilé avec le Vernis actuel, son rendu suit les corrections du reset (liens, boutons).
 - `e1:count` compte les tokens avec l'endpoint de comptage de l'API Anthropic (gratuit, sans appel de modèle) : il lit la clé dans le fichier `.env` de la racine (`ANTHROPIC_API_KEY=…`, ignoré par git) et s'arrête sans elle.
 
-## E2 — Défauts (préparée, **payante**)
+## E2 — Défauts (premier passage fait, second préparé, **payante**)
 
-Le même brief, cinq fois en Tailwind et cinq fois en Vernis. Chaque exécution a son dossier, **hors du dépôt** (l'agent ne doit lire ni Vernis, ni les exemples, ni les autres exécutions ; voir « Isolement des exécutions » plus bas), avec :
+Premier passage (19 décembre 2026) : le même brief, cinq fois en Tailwind et cinq fois en Vernis. Second passage ([D-074](../docs/decisions.md)) : trois bras (`tailwind`, `tailwind-audit`, `vernis`), trois briefs (`event`, `shop`, `settings`), trois exécutions, un dossier par modèle. Chaque exécution a son dossier, **hors du dépôt** (l'agent ne doit lire ni Vernis, ni les exemples, ni les autres exécutions ; voir « Isolement des exécutions » plus bas), avec :
 
 | Fichier | Rôle |
 |---|---|
-| `PROMPT.md` | `e2-defects/brief.md` suivi de `e2-defects/tech/<techno>.md` |
-| `check.mjs` | la seule boucle de retour de l'agent ; chaque appel est noté dans `.exp/iterations.jsonl` ; il n'exécute que `../.tools/…` |
+| `PROMPT.md` | le brief (`e2-defects/brief.md` ou `e2-defects/briefs/<brief>.md`) suivi de `e2-defects/tech/<techno>.md` |
+| `check.mjs` | la seule boucle de retour de l'agent ; chaque appel est noté dans `.exp/iterations.jsonl` ; il n'exécute que `../.tools/…` ; pour `tailwind-audit`, il lance aussi `vernis audit` |
 | `input.css`, `node_modules` (lien vers `../.tools/tailwind/node_modules`) | Tailwind : point de départ |
 | `vernis.config.json`, `.claude/skills/vernis-authoring/SKILL.md` | Vernis : configuration prête et *skill* |
 | `.exp/run.json` | techno et numéro |
 
 Étapes :
 
-1. `node experiments/e2-defects/prepare.mjs --out <dossier>` (par défaut `<temp>/vernis-e2` ; un dossier dans le dépôt est refusé). Crée aussi `<dossier>/.tools/`.
-2. `node experiments/launch.mjs <dossier>` : **simulation**, affiche les dix commandes `claude -p …` sans rien lancer.
-3. **Obtenir l'accord de l'humain** (coût : dix sessions d'agent, 40 tours au plus chacune) et noter sa date dans `docs/experiences.md`.
+1. `node experiments/e2-defects/prepare.mjs --out <dossier> [--runs 3] [--techs …] [--briefs …]` (par défaut `<temp>/vernis-e2` ; un dossier dans le dépôt est refusé). Crée aussi `<dossier>/.tools/`.
+2. `node experiments/launch.mjs <dossier>` : **simulation**, affiche les commandes `claude -p …` sans rien lancer.
+3. **Obtenir l'accord de l'humain** (coût : 27 sessions d'agent par modèle, 40 tours au plus chacune) et noter sa date dans `docs/experiences.md`.
 4. Premier essai conseillé sur un seul dossier : `node experiments/launch.mjs <dossier> --approved --only vernis-1 [--model <id>] [--max-budget-usd <montant>]`, puis vérifier dans la transcription que la *skill* a été lue, que `node check.mjs` a été accepté et qu'aucun fichier hors du dossier n'a été lu (doc 07, question 34).
 5. `node experiments/launch.mjs <dossier> --approved [--model <id>]` : lance les agents l'un après l'autre (Claude Code non interactif, dans le dossier de chaque exécution) et enregistre leur résultat JSON dans `.exp/agent.json` (tours, coût, durée). Une exécution déjà faite est sautée.
 6. `node experiments/e2-defects/measure.mjs <dossier>` : recompile le CSS livré, puis `vernis audit` avec les **mêmes** règles pour les deux technos (jeu intégré, 6 largeurs, clair et sombre ; la configuration de l'agent n'est pas lue) ; écrit `.exp/measure.json`.
-7. `node experiments/e2-defects/aggregate.mjs <dossier> --out experiments/e2-defects/results.json --collect experiments/e2-defects/runs` : tableau à reporter dans `docs/experiences.md`, et copie des sources livrées dans le dépôt.
+7. `node experiments/e2-defects/aggregate.mjs <dossier> --out experiments/e2-defects/results-<modèle>.json --collect experiments/e2-defects/runs-<modèle>` (les noms du premier passage, `results.json` et `runs/`, sont à garder) : tableau à reporter dans `docs/experiences.md`, et copie des sources livrées dans le dépôt.
 
 Mesures :
 

@@ -8,7 +8,7 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync 
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertIsolated, checkScript, isMain, option, prepareTools, read, requireBuilt, ROOT, RUN_DIR, SKILL, slash, write } from '../lib.mjs';
+import { assertIsolated, checkScript, isMain, option, prepareTools, read, requireBuilt, ROOT, RUN_DIR, INTEGRATION_SKILL, SKILL, slash, write } from '../lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const DS = join(ROOT, 'examples/ds-integration');
@@ -37,6 +37,8 @@ export function prepareFeature(dir, feature) {
   write(join(dir, 'check.mjs'), checkScript('vernis'));
   mkdirSync(join(dir, '.claude/skills/vernis-authoring'), { recursive: true });
   copyFileSync(SKILL, join(dir, '.claude/skills/vernis-authoring/SKILL.md'));
+  mkdirSync(join(dir, '.claude/skills/vernis-integration'), { recursive: true });
+  copyFileSync(INTEGRATION_SKILL, join(dir, '.claude/skills/vernis-integration/SKILL.md'));
   // Baseline: the existing pages (compared for visual regressions) and the hashes of protected files.
   const pages = readdirSync(join(dir, 'site')).filter((f) => f.endsWith('.html')).sort().map((f) => `site/${f}`);
   const locked = [...PROTECTED, ...pages.filter((p) => !spec.editable.includes(p)), 'style/compare-table.vrn'];

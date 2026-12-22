@@ -94,6 +94,23 @@ Aucune violation de contraste ni de taille de texte dans les dix pages livrées.
 
 - **Verdict H2** : **confirmée au sens strict, mais l'écart réel est faible avec ce modèle.** Avec Vernis, les cinq pages sont livrées sans défaut mesurable (la seule violation est une exception déclarée et justifiée), contre 8 violations par page Tailwind. Mais avec Claude Opus 5.5, la page Tailwind n'a ni défaut de contraste, ni texte trop petit, ni contenu coupé : tout l'écart vient des cibles tactiles sous 44 px, un seuil que le brief ne fixait pas et que le minimum WCAG AA ne demande pas, et de débordements invisibles. Au seuil AA, aucune page Tailwind n'a de défaut visible. Ce que Vernis apporte ici : le seuil choisi est **tenu sans qu'on le demande**, vérifié et non deviné, et la page coûte moins cher à produire. Ce que l'expérience a aussi apporté : un faux positif de la mesure, corrigé ([D-052](decisions.md)). À refaire avec un modèle moins fort et un brief plus chargé, où l'écart de qualité spontanée devrait être plus grand.
 
+### E2, second passage : préparé, pas lancé
+
+E2 compare un agent qui reçoit des mesures à un agent qui ne reçoit que des captures. Elle ne dit donc pas si le gain vient **du langage** ou **du vérificateur**. Le second passage ([D-074](decisions.md)) ajoute un bras :
+
+| Bras | Écrit | Boucle de retour |
+|---|---|---|
+| `tailwind` | Tailwind | compilation et captures |
+| `tailwind-audit` | Tailwind | compilation, captures et `vernis audit` (jeu intégré, clair et sombre) |
+| `vernis` | Vernis | `vernis check`, avec ou sans `--fix` |
+
+- **Briefs** : `event` (celui de E2), `shop` (page produit en allemand, mots longs, tableau, options), `settings` (écran d'application dense, tableau, formulaire, boutons-icônes).
+- **Taille** : 3 exécutions × 3 briefs × 3 bras = **27 sessions par modèle**. Au coût moyen de E2 (0,69 $ par session), environ 19 $ avec Claude Opus 5.5 ; c'est un ordre de grandeur, les nouveaux briefs étant plus longs. Prévoir deux modèles : celui de E2 et un modèle moins fort.
+- **Lecture prévue**, écrite avant les résultats : si `tailwind-audit` égale `vernis` en violations livrées et en coût, la valeur est surtout dans le vérificateur, et `audit` mérite d'être proposé comme outil autonome. Si `vernis` livre moins de violations, ou autant en moins de tours, le langage est justifié.
+- **Limites connues d'avance** : `audit` ne mesure ni `distinct` ni le contraste des états, puisqu'il n'a pas de map ; la mesure finale non plus, ce qui la garde égale pour les trois bras.
+- **Chaîne vérifiée sans agent** le 22 décembre 2026 (`npm run e2:selftest --prefix experiments`).
+- **Accord de l'humain pour l'exécution** : pas encore demandé.
+
 ## E3 — Design system (H3 : intégration)
 
 **Faite le 19 décembre 2026** (accord de l'humain donné le même jour) : trois sessions d'agent, 0,63 $ au total. Résultats bruts : `experiments/e3-design-system/results.json`. Les sources livrées par les agents sont perdues (dossiers d'exécution dans un répertoire temporaire effacé depuis) : seules les mesures restent.

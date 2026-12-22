@@ -4,8 +4,8 @@ You are working on the website of Atelier Nord, a small lamp shop. The site alre
 own stylesheet (`site/site.css`) and its design system (`tokens.json`). New styles are written in
 Vernis (integrate mode): `style/theme.vrn` imports the tokens and sets the design system's `policy`;
 `style/main.vrn` includes the features with `use`; `style/compare-table.vrn` is an existing feature.
-The skill `vernis-authoring` describes the language: read `.claude/skills/vernis-authoring/SKILL.md`
-first, then `style/theme.vrn`, `style/main.vrn` and `site/compare.html`.
+The skills `vernis-authoring` (the language) and `vernis-integration` (existing sites) are in
+`.claude/skills/`: read both `SKILL.md` first, then `style/theme.vrn`, `style/main.vrn` and `site/compare.html`.
 
 ## Rules of the project
 
