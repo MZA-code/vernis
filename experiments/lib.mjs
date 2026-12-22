@@ -104,7 +104,8 @@ export function assertIsolated(dir) {
       if (entry.isDirectory()) walk(join(sub, entry.name));
       else {
         const text = readFileSync(path, 'utf8');
-        const found = needles.find((needle) => text.toLowerCase().includes(needle.toLowerCase()));
+        // The repository itself, not a sibling folder whose name starts with its own (`vernis-runs`).
+        const found = needles.find((needle) => text.toLowerCase().split(needle.toLowerCase()).slice(1).some((rest) => !/^[\w-]/.test(rest)));
         if (found) throw new Error(`${slash(path)} names the repository (${found}): the run would not be isolated`);
       }
     }

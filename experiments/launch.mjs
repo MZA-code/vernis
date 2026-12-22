@@ -69,11 +69,11 @@ function main() {
   if (names.length === 0) throw new Error(`no prepared run folder${only ? ` named ${only}` : ''} in ${slash(runsDir)}`);
   for (const name of names) {
     const dir = join(runsDir, name);
-    assertIsolated(dir);
     if (existsSync(join(dir, RUN_DIR, 'agent.json'))) {
       console.log(`skip ${name}: already run`);
       continue;
     }
+    assertIsolated(dir);
     const argv = claudeArgs({ model, maxTurns, maxBudgetUsd });
     if (!approved) {
       console.log(`[dry run] cd ${JSON.stringify(slash(dir))} && ${claude} ${argv.map(quote).join(' ')}`);
