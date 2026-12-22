@@ -372,12 +372,15 @@
     color: var(--v-muted);
     cursor: pointer;
     transition: background-color var(--v-duration) var(--v-ease), color var(--v-duration) var(--v-ease), box-shadow var(--v-duration) var(--v-ease), transform var(--v-duration) var(--v-ease);
-    min-block-size: 44px;
   }
 
   .v-site-header__link:focus-visible {
     outline: 2px solid var(--v-accent);
     outline-offset: var(--v-ring-offset);
+  }
+
+  .v-site-header__link:where(:not([type="checkbox"], [type="radio"])) {
+    min-block-size: 44px;
   }
 
   .v-site-header__link:where(:not(textarea)) {
@@ -716,12 +719,15 @@
     font-weight: var(--v-weight-strong);
     cursor: pointer;
     transition: background-color var(--v-duration) var(--v-ease), color var(--v-duration) var(--v-ease), box-shadow var(--v-duration) var(--v-ease), transform var(--v-duration) var(--v-ease);
-    min-block-size: 44px;
   }
 
   .v-faq-item__question:focus-visible {
     outline: 2px solid var(--v-accent);
     outline-offset: var(--v-ring-offset);
+  }
+
+  .v-faq-item__question:where(:not([type="checkbox"], [type="radio"])) {
+    min-block-size: 44px;
   }
 
   .v-faq-item__question:where(:not(textarea)) {
@@ -798,12 +804,15 @@
     color: var(--v-muted);
     cursor: pointer;
     transition: background-color var(--v-duration) var(--v-ease), color var(--v-duration) var(--v-ease), box-shadow var(--v-duration) var(--v-ease), transform var(--v-duration) var(--v-ease);
-    min-block-size: 44px;
   }
 
   .v-site-footer__link:focus-visible {
     outline: 2px solid var(--v-accent);
     outline-offset: var(--v-ring-offset);
+  }
+
+  .v-site-footer__link:where(:not([type="checkbox"], [type="radio"])) {
+    min-block-size: 44px;
   }
 
   .v-site-footer__link:where(:not(textarea)) {

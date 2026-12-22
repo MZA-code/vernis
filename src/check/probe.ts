@@ -63,7 +63,15 @@ export interface ProbeResult {
     /** Its text cannot wrap at all (`white-space: nowrap`). */
     nowrap?: boolean;
   })[];
-  tap: (ProbeItem & { width: number; height: number; padding: [number, number, number, number] })[];
+  tap: (ProbeItem & {
+    width: number;
+    height: number;
+    padding: [number, number, number, number];
+    /** A checkbox or a radio button: `width` and `height` include its labels (docs/03 §3.2). */
+    box?: boolean;
+    /** The label to enlarge: the one around the box, or the first one. */
+    label?: ProbeItem & { padding: [number, number, number, number] };
+  })[];
   text: (ProbeItem & { fontSize: number })[];
   /** Interactive elements that paint a background, with the colors around them, nearest first (docs/03 §3.6). */
   distinct: (ProbeItem & { background: string; around: string[]; borders: string[]; shadow: boolean })[];
@@ -265,6 +273,21 @@ export function probe(params: ProbeParams): ProbeResult {
 
   // tap: interactive elements, except inline, hidden (§3.5 included) and disabled ones (docs/03 §3.2).
   const tapSelector = 'a[href], button, input:not([type="hidden"]), select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])';
+  const px = (value: number): number => Math.round(value * 100) / 100;
+  const paddingOf = (element: Element): [number, number, number, number] => {
+    const style = getComputedStyle(element);
+    return [parseFloat(style.paddingTop), parseFloat(style.paddingRight), parseFloat(style.paddingBottom), parseFloat(style.paddingLeft)];
+  };
+  /** Length covered by the intervals: the gap between a box and its label is not part of the target. */
+  const covered = (intervals: [number, number][]): number => {
+    let total = 0;
+    let end = -Infinity;
+    for (const [from, to] of intervals.sort((a, b) => a[0] - b[0])) {
+      total += Math.max(0, to - Math.max(from, end));
+      end = Math.max(end, to);
+    }
+    return total;
+  };
   const tap = all
     .filter((element) => element.matches(tapSelector) || [...element.classList].some((c) => interactive.has(c)))
     .filter((element) => {
@@ -273,15 +296,19 @@ export function probe(params: ProbeParams): ProbeResult {
       return !(element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true');
     })
     .map((element) => {
-      const rect = element.getBoundingClientRect();
-      const style = getComputedStyle(element);
-      const padding: [number, number, number, number] = [
-        parseFloat(style.paddingTop),
-        parseFloat(style.paddingRight),
-        parseFloat(style.paddingBottom),
-        parseFloat(style.paddingLeft),
-      ];
-      return { ...item(element), width: Math.round(rect.width * 100) / 100, height: Math.round(rect.height * 100) / 100, padding };
+      // A click on a label acts on its checkbox or radio button: they are one target.
+      const box = element instanceof HTMLInputElement && (element.type === 'checkbox' || element.type === 'radio');
+      const labels = box ? [...(element.labels ?? [])].filter(visible) : [];
+      const rects = [element, ...labels].map((e) => e.getBoundingClientRect());
+      const label = labels.find((l) => l.contains(element)) ?? labels[0];
+      return {
+        ...item(element),
+        width: px(covered(rects.map((r) => [r.left, r.right]))),
+        height: px(covered(rects.map((r) => [r.top, r.bottom]))),
+        padding: paddingOf(element),
+        ...(box ? { box } : {}),
+        ...(label ? { label: { ...item(label), padding: paddingOf(label) } } : {}),
+      };
     });
 
   // text >=: visible elements that directly contain text.

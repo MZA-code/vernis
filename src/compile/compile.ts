@@ -243,7 +243,7 @@ class Compiler {
     if (owner.tap !== undefined && declarations(body).some((d) => d.keyword === 'interactive')) {
       const minimum = minimumTarget([...(base ? declarations(base) : []), ...declarations(body)], context, owner.tap);
       // Without the reset, the padding would be added to the minimum.
-      if (this.config.mode !== 'create' && minimum.props.length > 0) main.props.push(['box-sizing', 'border-box']);
+      if (this.config.mode !== 'create' && minimum.sized) main.props.push(['box-sizing', 'border-box']);
       main.props.push(...minimum.props);
       for (const child of minimum.children) childRules.push({ selector: withSuffix(selector, child.suffix), props: child.props });
     }

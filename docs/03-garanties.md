@@ -76,7 +76,8 @@ Le `contrast` du thème est la **cible de génération** (doc 04 §2). Le `contr
 - **Éléments mesurés** : `a[href]`, `button`, `input` (sauf `type="hidden"`), `select`, `textarea`, `[role="button"]`, `[tabindex]` (sauf `-1`), et les composants `interactive`.
 - **Exemptions** : les éléments en `display: inline` (liens dans un paragraphe : exception « inline » du critère WCAG 2.5.8), les éléments invisibles (`display: none`, `visibility: hidden`, taille nulle, ou masqués visuellement, §3.5) et les éléments désactivés.
 - **Mesure** : la largeur **et** la hauteur de la boîte englobante sont supérieures ou égales au seuil.
-- **Par construction** ([D-082](decisions.md)) : un élément `interactive` d'un composant reçoit le seuil en vigueur comme taille minimale, sur chaque axe où son contenu reste centré (doc 04 §3.3). `relax tap` la retire. La mesure reste faite partout : elle couvre les autres axes, les éléments sans `interactive` (une case à cocher native, un logo cliquable), les `target` et ce qu'un `raw` réduit.
+- **Cases à cocher et boutons radio** ([D-084](decisions.md)) : un clic sur l'étiquette agit sur la case, elles forment donc une seule cible. La taille mesurée est celle que couvrent ensemble la case et ses `<label>` visibles, autour d'elle ou liés par `for`, sans compter le vide qui les sépare. Le diagnostic et sa correction portent sur l'étiquette ; sans étiquette, `VRN503` en demande une. Un `relax tap` ou un seuil plus bas compte sur la case comme sur l'étiquette.
+- **Par construction** ([D-082](decisions.md)) : un élément `interactive` d'un composant reçoit le seuil en vigueur comme taille minimale, sur chaque axe où son contenu reste centré (doc 04 §3.3). `relax tap` la retire. La mesure reste faite partout : elle couvre les autres axes, les éléments sans `interactive` (un logo cliquable), les cases à cocher et boutons radio, les `target` et ce qu'un `raw` réduit.
 
 ### 3.3 Mesure de `contrast`
 

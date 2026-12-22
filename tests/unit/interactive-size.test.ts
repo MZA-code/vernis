@@ -1,6 +1,7 @@
 /** `interactive` gives the size asked by `tap`, on each axis where the content stays centered (D-082). */
 import { describe, expect, it } from 'vitest';
 import { build } from '../../src/build.js';
+import { NOT_A_BOX } from '../../src/compile/emit.js';
 import { DEFAULT_CONFIG } from '../../src/config.js';
 
 function rules(source: string, mode: 'create' | 'integrate' = 'create'): (selector: string) => string {
@@ -8,7 +9,8 @@ function rules(source: string, mode: 'create' | 'integrate' = 'create'): (select
   expect(result.diagnostics.map((d) => d.message)).toEqual([]);
   return (selector) =>
     [...result.css!.matchAll(/^ *([^{}\n@]+) \{([^{}]*)\}/gm)]
-      .filter((m) => m[1] === selector)
+      // The size is in a rule of its own, which leaves checkboxes and radio buttons out (D-084).
+      .filter((m) => m[1] === selector || m[1] === `${selector}${NOT_A_BOX}`)
       .map((m) => m[2]!.replace(/\s+/g, ' ').trim())
       .join(' ');
 }

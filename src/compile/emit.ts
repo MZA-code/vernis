@@ -183,12 +183,12 @@ export function emit(decl: Declaration, context: Context, level: number): Emitte
  * not see: the size is then left to `pad`, and measured. `decls` are those of the element, base first
  * for a variant.
  */
-export function minimumTarget(decls: readonly Declaration[], context: Context, min: number): Pick<Emitted, 'props' | 'children'> {
+export function minimumTarget(decls: readonly Declaration[], context: Context, min: number): Pick<Emitted, 'props' | 'children'> & { sized: boolean } {
   const last = (...keywords: string[]) => decls.filter((d) => keywords.includes(d.keyword)).at(-1);
   const value = (decl: Declaration | undefined, slot: string) => (decl ? matchDeclaration(decl, context)?.get(slot) : undefined);
   const props: Prop[] = [];
   // A growing side would change a fixed shape.
-  if (last('ratio')) return { props, children: [] };
+  if (last('ratio')) return { props, children: [], sized: false };
   const layout = last('row', 'stack', 'grid', 'switch');
   const centered = (slot: string) => value(layout, slot) === 'center';
   const [block, inline] = !layout
@@ -200,9 +200,15 @@ export function minimumTarget(decls: readonly Declaration[], context: Context, m
   const declared = lengthToPx(String(value(last('min'), 'min')));
   // `min 0` lets a flex item shrink, not its target; a length that is not absolute is kept.
   if (inline && (!last('min') || (declared !== undefined && declared < min))) props.push(['min-inline-size', `${min}px`]);
+  const sized = props.length > 0;
+  // With a layout, the element has children: it cannot be a checkbox.
+  if (layout) return { props, children: [], sized };
   // Buttons and fields center their text themselves. A textarea starts at the top: not touched.
-  return { props, children: layout ? [] : [{ suffix: ':where(:not(textarea))', props: [['align-content', 'center']] }] };
+  return { props: [], children: [{ suffix: NOT_A_BOX, props }, { suffix: ':where(:not(textarea))', props: [['align-content', 'center']] }], sized };
 }
+
+/** A checkbox or a radio button keeps its size: a taller box would leave its text (D-084). Its label is the target. */
+export const NOT_A_BOX = ':where(:not([type="checkbox"], [type="radio"]))';
 
 /** `surface S`: background, text color, local roles and shadow (docs/04 §2.5). */
 export function surfaceProps(surface: string): Prop[] {

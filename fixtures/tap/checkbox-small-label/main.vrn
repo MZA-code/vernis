@@ -1,0 +1,9 @@
+page { surface base; text m }
+
+settings {
+  part option {
+    row align start gap s
+    pad y 2xs
+  }
+  part box { interactive }
+}

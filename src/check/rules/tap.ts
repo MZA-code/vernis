@@ -8,27 +8,36 @@ import { NO_OWN_CLASS, round } from './shared.js';
 const tapSize = (group: readonly Failure[]): string =>
   `${round(Math.min(...group.map((f) => f.tap!.width)))}×${round(Math.min(...group.map((f) => f.tap!.height)))}px`;
 
+const BOX_ALONE = ' A checkbox or a radio button counts with its `<label>`: give it a label at least that large.';
+
 export function tap(obs: Observation, program: Program): Failure[] {
   const failures: Failure[] = [];
   const theme = program.input.compiled?.theme;
   for (const t of obs.probe!.tap) {
-    const owner = program.resolve(t.owner);
-    const min = owner.set.tap?.value;
+    // The label of a checkbox is what can grow; a label of the site, out of scope, is not ours to report.
+    const label = t.label?.inScope ? t.label : undefined;
+    const item = label ?? t;
+    const owner = program.resolve(item.owner);
+    const own = program.resolve(t.owner).set.tap?.value;
+    const its = owner.set.tap?.value;
+    // `relax tap`, or a lower threshold, counts on the box and on its label.
+    const min = own === undefined || its === undefined ? undefined : Math.min(own, its);
     if (min === undefined || (t.width >= min - 0.01 && t.height >= min - 0.01)) continue;
     failures.push({
       ...base(obs),
       code: 'VRN503',
-      item: t,
+      item,
       score: Math.min(t.width, t.height),
       measured: `${round(t.width)}×${round(t.height)}px`,
       expected: `>= ${min}px`,
       // Width and height are each the smallest of the group: the fix is computed from them (R-018).
-      message: (where, group) => `Tap target of ${owner.name} is ${tapSize(group)}, below ${min}px${where}.`,
+      message: (where, group) => `Tap target of ${owner.name}${label ? ' (a label and its box)' : ''} is ${tapSize(group)}, below ${min}px${where}.`,
       measuredOf: tapSize,
-      tap: t,
-      hint: t.owner?.direct ? ' Its size comes from a raw block or the page CSS.' : NO_OWN_CLASS,
+      tap: { width: t.width, height: t.height, padding: item === t ? t.padding : label!.padding },
+      hint: t.box && !label ? BOX_ALONE : item.owner?.direct ? ' Its size comes from a raw block or the page CSS.' : NO_OWN_CLASS,
       fix: (group) => {
-        if (!owner.element || !theme || !t.owner?.direct) return [];
+        // The padding of a native box has no effect.
+        if (!owner.element || !theme || !item.owner?.direct || (t.box && !label)) return [];
         // The smallest width and the smallest height of the group, each with its padding.
         const narrow = group.reduce((a, b) => (b.tap!.width < a.tap!.width ? b : a)).tap!;
         const short = group.reduce((a, b) => (b.tap!.height < a.tap!.height ? b : a)).tap!;

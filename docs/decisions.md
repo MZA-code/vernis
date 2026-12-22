@@ -101,6 +101,7 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - [D-081](#d-081--tous-les-diagnostics-en-une-passe--bras-de-e2-alignés) Tous les diagnostics en une passe ; bras de E2 alignés
 - [D-082](#d-082--interactive-donne-la-taille-tactile-minimale) `interactive` donne la taille tactile minimale
 - [D-083](#d-083--wrap-anywhere-min-0-et-raw-dans-un-state-sont-acceptés) `wrap anywhere`, `min 0` et `raw` dans un `state` sont acceptés
+- [D-084](#d-084--une-case-à-cocher-et-son-étiquette-forment-une-seule-cible) Une case à cocher et son étiquette forment une seule cible
 - [D-085](#d-085--un-th-du-programme-saligne-comme-un-td) Un `th` du programme s'aligne comme un `td`
 
 ---
@@ -757,6 +758,19 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - **Raison** : accord de l'humain, questions 54, 56 et 57. Les neuf sessions Vernis de E2 ont perdu leur première vérification sur des erreurs de langage, presque toujours celles-ci, dont le sens ne fait pas de doute. Refuser une écriture que tous les agents essaient coûte une itération à chaque page. `wrap` reste libre parce que cinq de ces neuf pages ont un composant `wrap`.
 - **Écarté** : un mot-clé pour les liens d'évitement, tant que `raw` suffit ; `align` seul, ambigu entre `stack`, `row` et `text`, que `VRN200` explique ([D-080](decisions.md)).
 - **Docs touchés** : 02 §4 à §7 ; 03 §3.3 ; 04 §3.3 ; 07 ; `experiences.md` ; `README.md` ; *skill* ; `tests/unit/natural-writing.test.ts` ; `fixtures/contrast/raw-hover-state`.
+
+## D-084 — Une case à cocher et son étiquette forment une seule cible
+- **Date** : 2026-12-22
+- **Décision** :
+  1. `interactive` ne donne pas de taille minimale à une case à cocher ni à un bouton radio (corrige [D-082](decisions.md)).
+  2. `tap` mesure ce que la case et ses étiquettes visibles couvrent ensemble, autour d'elle ou liées par `for`. Le vide entre les deux ne compte pas.
+  3. Le diagnostic et sa correction (`pad`) portent sur l'étiquette. Sans étiquette, `VRN503` en demande une et ne propose pas de `pad`, sans effet sur une case native.
+  4. `relax tap` ou un seuil plus bas compte sur la case comme sur l'étiquette.
+- **Raison** : recette n° 3, A-029. D-082 étirait la case à 13 × 44 px et décalait son dessin de 16 px par rapport au texte. La mesure échouait quand même, alors que toute l'étiquette est cliquable : quatre pages Vernis de la série E2 ont écrit le même `relax tap`. Une exception que tout le monde écrit est une règle fausse. L'une de ces exceptions cachait un vrai défaut : une étiquette de 38,7 px, que la mesure trouve maintenant.
+- **Écarté** : le rectangle qui englobe la case et l'étiquette, demandé par la recette : une étiquette éloignée ferait passer deux petites cibles pour une grande ; l'exclusion sur les éléments qui ont une mise en page (`row`, `stack`…) : une case n'a pas d'enfants à disposer, et le CSS de tous les boutons s'allongerait.
+- **Limite** : les mesures publiées de E2 datent d'avant ce changement ; elles comptent encore ces quatre cases.
+- **Docs touchés** : 02 §6 ; 03 §3.2 ; 04 §3.3 ; `tests/render/checkbox.test.ts` ; `fixtures/tap/checkbox-small-label`.
+
 ## D-085 — Un `th` du programme s'aligne comme un `td`
 - **Date** : 2026-12-22
 - **Décision** : en mode création, un `<th>` qui porte une classe du programme reçoit `text-align: inherit`. Il garde son gras.
