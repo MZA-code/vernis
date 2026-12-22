@@ -1,5 +1,6 @@
 /** Data shared by the render checks: input, observations of a page, failures before grouping. */
 import type { Browser } from 'playwright';
+import type { Ignored } from './audit.js';
 import type { SourceMap } from '../compile/compile.js';
 import type { Config } from '../config.js';
 import type { Guarantees } from '../guarantees/resolve.js';
@@ -25,6 +26,10 @@ export interface CheckInput {
   compiled?: { css: string; map: SourceMap; nodes: readonly TopNode[]; theme: Theme; guarantees: Guarantees };
   /** Guarantees used by `vernis audit` for every element. */
   auditSet?: GuaranteeSet;
+  /** `vernis audit`: a tap target below this size is a warning, when it passes the threshold (D-095). */
+  tapAdvised?: number;
+  /** Exceptions of `vernis audit`. */
+  ignore?: readonly Ignored[];
   /** Internal, not a CLI option: the Chromium executable, to test `VRN902` (doc 07, question 20; R-019). */
   executablePath?: string;
   /** Internal: a Chromium already started, left open; several checks in a row (`--fix`, tests) share it. */
@@ -44,6 +49,8 @@ export interface CheckSummary {
   injected: number;
   /** Content of the pages that no rule measures (docs/03 §3.4). */
   unmeasured: { iframes: number; shadowRoots: number };
+  /** Exceptions of `vernis audit`, with the number of elements each one covers. */
+  ignored?: (Ignored & { count: number })[];
 }
 
 export interface CheckResult {
@@ -104,6 +111,8 @@ export interface ContrastNode {
 /** One measured failure, before grouping. */
 export interface Failure {
   code: DiagnosticCode;
+  /** A lighter severity than that of the code. */
+  severity?: 'warning';
   page: string;
   viewport: number;
   scheme: Scheme;

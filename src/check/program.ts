@@ -61,6 +61,8 @@ export class Program {
       interactive,
       scrollers: declaring('scroll'),
       distinct: declaring('interactive'),
+      ignore: (input.ignore ?? []).map((i) => i.selector),
+      audit: !compiled,
       prefix: input.config.prefix,
       wholePage: !compiled || input.config.mode === 'create',
       textMax,
@@ -80,7 +82,7 @@ export class Program {
   /** Guarantees, source and diagnostic fields of an element's owner. */
   resolve(owner: ProbeOwner | undefined): ResolvedOwner {
     const compiled = this.input.compiled;
-    if (!compiled) return { set: this.input.auditSet ?? {}, key: '', fields: {}, name: 'page' };
+    if (!compiled) return { set: this.input.auditSet ?? {}, key: '', fields: {}, name: 'this element' };
     if (owner?.cls) {
       const entry = compiled.map.classes[owner.cls]!;
       const set = compiled.guarantees.components.get(entry.component) ?? compiled.guarantees.base;

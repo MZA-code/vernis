@@ -126,10 +126,12 @@ vernis audit --pages "http://localhost:8000/" "http://localhost:8000/panier" --f
 
 `audit` mesure `contrast`, `fits`, `tap` et `text >=` sur **toute** la page (pas de périmètre), avec le jeu intégré ou, si une configuration est fournie et que son fichier `entry` existe (`style/theme.vrn` inclus par `use`, par exemple), ses `defaults` et les valeurs de sa `policy` : `text >= 14px` y est alors mesuré sur tout le site ([D-050](decisions.md)). `summary.rules` dit quel jeu a servi. Les règles qui portent sur la source (`only-theme-values`, `radius only …`, `raw max`) ne s'appliquent pas, ni les `ensures` des composants. On obtient l'état de référence du site et un argument concret pour adopter l'outil.
 
+Sans fichier `.vrn`, les seuils se donnent en options (`--tap 24 --text 12 --fits 375..1440 --contrast AA`) ou dans une configuration, avec des exceptions motivées (`ignore`, doc 04 §7, [D-095](decisions.md)).
+
 ## 7. Déroulé type : une nouvelle fonctionnalité sur un gros site
 
 1. Le projet contient déjà `style/theme.vrn` (le `theme from` et la `policy`), maintenu par l'humain, et une configuration en `"mode": "integrate"`.
-2. L'agent charge les *skills* `vernis-authoring` et `vernis-integration` (2 565 et 902 tokens), puis lit `theme.vrn` : quelques centaines de tokens.
+2. L'agent charge les *skills* `vernis-authoring` et `vernis-integration` (2 583 et 902 tokens), puis lit `theme.vrn` : quelques centaines de tokens.
 3. Il écrit le composant de la fonctionnalité (`style/compare-table.vrn`, inclus par `use`) et le template qui l'utilise.
 4. Il lance `vernis check --pages <URL de la fonctionnalité> --format json`.
 5. Il corrige à partir des diagnostics, jusqu'au vert.

@@ -18,7 +18,7 @@ export function text(obs: Observation, program: Program): Failure[] {
       score: t.fontSize,
       measured: `${round(t.fontSize)}px`,
       expected: `>= ${round(min.value)}px`,
-      message: (where) => `Text of ${owner.name} is ${round(t.fontSize)}px, below the minimum ${round(min.value)}px (\`${min.label}\`)${where}.`,
+      message: (where) => `Text of ${owner.name} is ${round(t.fontSize)}px, below the minimum ${round(min.value)}px${owner.element || program.input.compiled ? ` (\`${min.label}\`)` : ''}${where}.`,
       fix: () => (owner.element && theme && t.owner?.direct ? textFixes(owner.element, theme, min.value) : []),
       hint:
         owner.element && theme && t.owner?.direct && declaredSizeReaches(owner.element, theme, min.value)

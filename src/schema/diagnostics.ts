@@ -101,6 +101,7 @@ export const CATALOG = {
   VRN503: { rule: 'tap', severity: 'error', title: 'tap target too small' },
   VRN504: { rule: 'text-min', severity: 'error', title: 'text too small' },
   VRN505: { rule: 'distinct', severity: 'error', title: 'interactive element blends into its background' },
+  VRN506: { rule: 'keyboard-scroll', severity: 'warning', title: 'scrolling area out of reach of the keyboard' },
   // 6xx — policies
   VRN600: { rule: 'policy', severity: 'error', title: 'value not allowed by policy' },
   VRN601: { rule: 'policy', severity: 'error', title: 'value reserved to other components' },

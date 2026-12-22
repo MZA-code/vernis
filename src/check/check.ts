@@ -91,6 +91,7 @@ export async function runChecks(input: CheckInput): Promise<CheckResult> {
     const grouped = group(measured, program, { viewports, schemes, stateWidths });
     diagnostics.push(...grouped.diagnostics);
     summary.outsideScope = grouped.outsideScope;
+    if (input.ignore?.length) summary.ignored = input.ignore.map((entry, i) => ({ ...entry, count: grouped.ignored[i]! }));
     summary.fitsWidths = program.fitsRanges.length === 0 ? 0 : new Set(measured.map((r) => r.width)).size;
     summary.unmeasured = unmeasured(measured);
     diagnostics.push(...pageProblems(measured));
@@ -106,7 +107,9 @@ export async function runChecks(input: CheckInput): Promise<CheckResult> {
 }
 
 function defaultSchemes(input: CheckInput): Scheme[] {
-  if (!input.compiled || input.config.mode === 'integrate') return ['light'];
+  // `audit` knows nothing of the page: a dark mode nobody looked at must not pass as verified (A-040, D-095).
+  if (!input.compiled) return ['light', 'dark'];
+  if (input.config.mode === 'integrate') return ['light'];
   const scheme = input.compiled.theme.params.scheme;
   return scheme === 'auto' ? ['light', 'dark'] : [scheme];
 }

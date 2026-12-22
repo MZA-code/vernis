@@ -1,5 +1,6 @@
 /** Groups the failures by rule and source element, and turns each group into a diagnostic (docs/04 §4, points 5 to 7). */
-import { diagnostic, type Diagnostic, type Span } from '../schema/diagnostics.js';
+import { diagnostic, type Diagnostic, type DiagnosticCode, type Span } from '../schema/diagnostics.js';
+import type { AuditRule } from './audit.js';
 import type { Program } from './program.js';
 import { contrast } from './rules/contrast.js';
 import { distinct } from './rules/distinct.js';
@@ -9,11 +10,22 @@ import { tap } from './rules/tap.js';
 import { text } from './rules/text.js';
 import type { Failure, Observation, Scheme } from './types.js';
 
+/** The rule that an exception of `audit` names, per code. */
+const AUDIT_RULE: Partial<Record<DiagnosticCode, AuditRule>> = { VRN500: 'contrast', VRN501: 'contrast', VRN502: 'fits', VRN503: 'tap', VRN504: 'text', VRN506: 'fits' };
+
 /** Every rule measured on the rendering, in report order. */
 const RULES = [fits, tap, text, contrast, knownClasses, distinct];
 
-export function group(observations: readonly Observation[], program: Program, tested: { viewports: readonly number[]; schemes: readonly Scheme[]; stateWidths: readonly number[] }): { diagnostics: Diagnostic[]; outsideScope: number } {
-  const all = observations.flatMap((obs) => RULES.flatMap((rule) => rule(obs, program)));
+export function group(observations: readonly Observation[], program: Program, tested: { viewports: readonly number[]; schemes: readonly Scheme[]; stateWidths: readonly number[] }): { diagnostics: Diagnostic[]; outsideScope: number; ignored: number[] } {
+  // Exceptions of `audit`: counted per element, never silent (D-095).
+  const exceptions = (program.input.ignore ?? []).map(({ rule }) => ({ rule, elements: new Set<string>() }));
+  const accepted = (f: Failure): boolean => {
+    const index = f.item.ignored?.find((i) => exceptions[i]!.rule === AUDIT_RULE[f.code]);
+    if (index === undefined) return false;
+    exceptions[index]!.elements.add(`${f.page} ${f.item.selector}`);
+    return true;
+  };
+  const all = observations.flatMap((obs) => RULES.flatMap((rule) => rule(obs, program))).filter((f) => !accepted(f));
 
   // A failure of the width sweep, or in a state, is reported only when the same element does not already
   // fail at rest at a configured width: fixing that one comes first, and often fixes both.
@@ -38,7 +50,10 @@ export function group(observations: readonly Observation[], program: Program, te
   }
 
   const diagnostics: Diagnostic[] = [];
-  for (const list of groups.values()) {
+  for (const members of groups.values()) {
+    // An error hides the warnings of the same element: its widths are those of the error.
+    const errors = members.filter((f) => !f.severity);
+    const list = errors.length > 0 ? errors : members;
     const worst = list.reduce((a, b) => (b.score < a.score ? b : a));
     const owner = program.resolve(worst.item.owner);
     const pages = unique(list.map((f) => f.page));
@@ -65,6 +80,7 @@ export function group(observations: readonly Observation[], program: Program, te
     const hint = fixes.length === 0 && program.input.compiled ? (worst.hint ?? '') : '';
     const d = diagnostic(worst.code, `${worst.message(where, list)}${hint}`, {
       ...(span ? { span } : {}),
+      ...(worst.severity ? { severity: worst.severity } : {}),
       fix: fixes.map((f) => f.fix),
       ...(cls ? {} : owner.fields),
     });
@@ -74,7 +90,7 @@ export function group(observations: readonly Observation[], program: Program, te
     d.expected = worst.expected;
     diagnostics.push(d);
   }
-  return { diagnostics, outsideScope };
+  return { diagnostics, outsideScope, ignored: exceptions.map((e) => e.elements.size) };
 }
 
 function unique<T>(values: T[]): T[] {

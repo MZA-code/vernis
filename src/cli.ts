@@ -7,8 +7,9 @@ import type { Theme } from './theme/generate.js';
 import { chromium, type Browser } from 'playwright';
 import { build, prepare, type BuildResult } from './build.js';
 import { runChecks } from './check/check.js';
+import { AUDIT_RULES, readThreshold, TAP_AA, TAP_ADVISED, thresholds } from './check/audit.js';
 import { auditRoot } from './check/pages.js';
-import { CONFIG_FILE, DEFAULT_CONFIG, outputDir, parseConfig, type Config } from './config.js';
+import { CONFIG_FILE, DEFAULT_CONFIG, outputDir, parseConfig, type Config, type SchemeName } from './config.js';
 import { fixLoop, type FixAttempt } from './fix/loop.js';
 import { builtinSet } from './guarantees/values.js';
 import { generateTheme } from './theme/generate.js';
@@ -43,6 +44,13 @@ Commands:
   check    compile, render and verify guarantees           [--minify] [--pages …] [--screenshots <dir>] [--fix]
   audit    verify existing pages without .vrn source       --pages <url|glob>… [--screenshots <dir>]
 
+Options of audit (no .vrn file needed):
+  --contrast AA|AAA|N   contrast of the text (default: AA)
+  --fits <min>..<max>   widths without horizontal overflow (default: 320..1920)
+  --tap <px>            smallest tap target (default: error below 24, warning below 44)
+  --text <px>           smallest text (default: 12)
+  --schemes <list>      light, dark or light,dark (default: both)
+
 Options:
   --config <file>       configuration file (default: ./vernis.config.json)
   --format text|json    report format (default: text)
@@ -67,16 +75,21 @@ interface Options {
   screenshots?: string;
   fix?: boolean;
   fixHtml?: boolean;
+  contrast?: string | number;
+  fits?: string;
+  tap?: string | number;
+  text?: string | number;
+  schemes?: string;
 }
 
 const MOODS = ['neutral', 'warm', 'cool', 'vivid', 'muted'];
 
-const KNOWN_OPTIONS = new Set(['config', 'format', 'strict', 'maxErrors', 'max-errors', 'minify', 'hue', 'mood', 'pages', 'screenshots', 'fix', 'fixHtml', 'fix-html', 'help', 'h', 'version', 'v']);
+const KNOWN_OPTIONS = new Set(['config', 'format', 'strict', 'maxErrors', 'max-errors', 'minify', 'hue', 'mood', 'pages', 'screenshots', 'fix', 'fixHtml', 'fix-html', ...AUDIT_RULES, 'schemes', 'help', 'h', 'version', 'v']);
 
 /** Runs the CLI with the given arguments (without `node` and the script path) and returns the exit code. */
 export async function runCli(args: readonly string[], io: CliIo): Promise<number> {
   const cli = cac('vernis');
-  for (const option of ['--config <file>', '--format <format>', '--strict', '--max-errors <n>', '--minify', '--hue <n>', '--mood <mood>', '--pages <pages>', '--screenshots <dir>', '--fix', '--fix-html']) {
+  for (const option of ['--config <file>', '--format <format>', '--strict', '--max-errors <n>', '--minify', '--hue <n>', '--mood <mood>', '--pages <pages>', '--screenshots <dir>', '--fix', '--fix-html', '--contrast <level>', '--fits <range>', '--tap <px>', '--text <px>', '--schemes <list>']) {
     cli.option(option, '');
   }
   for (const name of ['init', 'build', 'check', 'audit']) cli.command(name, '');
@@ -107,6 +120,10 @@ export async function runCli(args: readonly string[], io: CliIo): Promise<number
     io.out(USAGE);
     return EXIT_OK;
   }
+  if (options['help' as keyof Options]) {
+    io.out(USAGE);
+    return EXIT_OK;
+  }
   if (options.format !== undefined && options.format !== 'text' && options.format !== 'json') {
     io.err(`error: --format must be "text" or "json".\n`);
     return EXIT_USAGE;
@@ -118,6 +135,11 @@ export async function runCli(args: readonly string[], io: CliIo): Promise<number
   if (options.fixHtml) options.fix = true;
   if (options.fix && command !== 'check') {
     io.err(`error: --fix only works with "vernis check".\n`);
+    return EXIT_USAGE;
+  }
+  const auditOnly = [...AUDIT_RULES, 'schemes' as const].find((name) => options[name] !== undefined);
+  if (auditOnly && command !== 'audit') {
+    io.err(`error: --${auditOnly} only works with "vernis audit". With .vrn sources, thresholds go in \`defaults { ensures { … } }\`.\n`);
     return EXIT_USAGE;
   }
   try {
@@ -165,7 +187,7 @@ function report(diagnostics: Diagnostic[], options: Options, io: CliIo, extra: R
   return exitCode(diagnostics, options.strict ?? false);
 }
 
-function loadConfig(options: Options, io: CliIo): { config?: Config; dir: string; diagnostics: Diagnostic[] } {
+function loadConfig(options: Options, io: CliIo, forAudit = false): { config?: Config; dir: string; diagnostics: Diagnostic[] } {
   const path = resolve(io.cwd, options.config ?? CONFIG_FILE);
   const dir = dirname(path);
   // The report never depends on the machine: the path is relative to the current directory, with '/' (R-015).
@@ -173,7 +195,7 @@ function loadConfig(options: Options, io: CliIo): { config?: Config; dir: string
   if (!existsSync(path)) {
     return { dir, diagnostics: [diagnostic('VRN900', `Configuration file not found: ${shown}. Run "vernis init" or pass --config <file>.`)] };
   }
-  const { config, diagnostics } = parseConfig(readText(path)!, shown);
+  const { config, diagnostics } = parseConfig(readText(path)!, shown, forAudit);
   return config ? { config, dir, diagnostics } : { dir, diagnostics };
 }
 
@@ -278,7 +300,7 @@ async function runAudit(options: Options, pages: string[] | undefined, io: CliIo
   let config: Config = { ...DEFAULT_CONFIG };
   let dir = io.cwd;
   if (explicit) {
-    const loaded = loadConfig(options, io);
+    const loaded = loadConfig(options, io, true);
     if (!loaded.config) return report(loaded.diagnostics, options, io);
     config = loaded.config;
     dir = loaded.dir;
@@ -294,14 +316,34 @@ async function runAudit(options: Options, pages: string[] | undefined, io: CliIo
   }
   const rules = auditRules(explicit ? config : undefined, dir);
   if ('stopped' in rules) return report(rules.stopped, options, io);
+  // Options win over the keys of the configuration, which win over the `.vrn` rules.
+  const chosen = { ...config.audit?.set };
+  for (const rule of AUDIT_RULES) {
+    if (options[rule] === undefined) continue;
+    const read = readThreshold(rule, options[rule]);
+    if (typeof read === 'string') return report([diagnostic('VRN900', `--${rule} must be ${read}.`)], options, io);
+    Object.assign(chosen, read);
+  }
+  if (options.schemes !== undefined) {
+    const schemes = String(options.schemes).split(',').map((s) => s.trim());
+    if (!schemes.every((s): s is SchemeName => s === 'light' || s === 'dark') || new Set(schemes).size !== schemes.length) {
+      return report([diagnostic('VRN900', '--schemes must be light, dark or light,dark.')], options, io);
+    }
+    config = { ...config, schemes };
+  }
+  // Nobody asked for a tap size: WCAG AA is required, and the comfortable size advised.
+  const advises = !chosen.tap && !rules.set.tap?.span;
+  const set: GuaranteeSet = { ...rules.set, ...(advises ? { tap: { value: TAP_AA, label: `tap >= ${TAP_AA}px` } } : {}), ...chosen };
   const checked = await runChecks({
     config,
     configDir: dir,
     ...(pages ? { pages } : {}),
     ...screenshotDir(options, io),
-    auditSet: rules.set,
+    auditSet: set,
+    ...(advises ? { tapAdvised: TAP_ADVISED } : {}),
+    ...(config.audit ? { ignore: config.audit.ignore } : {}),
   });
-  return report(checked.diagnostics, options, io, { rules: rules.from, ...checked.summary });
+  return report(checked.diagnostics, options, io, { rules: rules.from, thresholds: thresholds(set, advises ? TAP_ADVISED : undefined), ...checked.summary });
 }
 
 /**
@@ -310,7 +352,7 @@ async function runAudit(options: Options, pages: string[] | undefined, io: CliIo
  * injected); otherwise the built-in set with the default theme. `from` is reported in the summary.
  */
 function auditRules(config: Config | undefined, dir: string): { set: GuaranteeSet; from: string } | { stopped: Diagnostic[] } {
-  if (config && existsSync(join(dir, config.entry))) {
+  if (config?.entry && existsSync(join(dir, config.entry))) {
     const prepared = prepare(config, { readFile: (path) => readText(join(dir, path)) });
     // Source-only diagnostics (warnings, static rules) do not apply to an audit; errors that stop the pipeline do.
     if (prepared.stopped || !prepared.guarantees) return { stopped: prepared.diagnostics.filter((d) => d.severity === 'error') };

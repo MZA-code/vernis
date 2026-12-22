@@ -112,6 +112,8 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - [D-092](#d-092--des-titres-qui-ont-plus-de-caractère) Des titres qui ont plus de caractère : tailles, lettres, `serif`
 - [D-093](#d-093--les-résultats-de-la-série-sur-des-briefs-nouveaux-sont-publiés) Les résultats de la série sur des briefs nouveaux sont publiés
 - [D-094](#d-094--vernis-audit-est-présenté-en-premier) `vernis audit` est présenté en premier
+- [D-095](#d-095--audit-se-règle-sans-fichier-vrn) `audit` se règle sans fichier `.vrn`
+- [D-096](#d-096--audit-ne-signale-que-ce-qui-gêne) `audit` ne signale que ce qui gêne
 
 ---
 
@@ -876,3 +878,20 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - **Décision** : le README commence par `vernis audit`, avec un exemple réel et une consigne pour agent. Le langage vient ensuite, présenté comme une piste de recherche dont l'avantage n'est pas établi. Aucun code ne change.
 - **Raison** : accord de l'humain, d'après les résultats publiés ([D-093](#d-093--les-résultats-de-la-série-sur-des-briefs-nouveaux-sont-publiés)) et la recette n° 4 (§5). Les défauts mesurés disparaissent grâce au vérificateur, avec ou sans le langage.
 - **Docs touchés** : `README.md` ; 07 (question 52).
+
+## D-095 — `audit` se règle sans fichier `.vrn`
+- **Date** : 2026-12-22
+- **Décision** : `audit` mesure le clair et le sombre par défaut. Les options `--contrast`, `--fits`, `--tap`, `--text` et `--schemes`, ou les mêmes clés de configuration, changent les seuils ; `entry` devient facultatif pour lui. `ignore` accepte une exception par sélecteur et par règle, avec une raison obligatoire, comptée dans le rapport. Une cible tactile est une erreur sous 24 px et un avertissement sous 44 px. Une zone qui défile exprès est acceptée, avec un avertissement si le clavier ne peut pas l'atteindre (`VRN506`). `--help` marche après une commande. `check` ne change pas.
+- **Raison** : accord de l'humain, recette n° 5 (A-040 à A-044). Une page illisible en sombre passait au vert, une zone défilante correcte était une erreur, et changer un seuil demandait d'écrire du Vernis.
+- **Corrigé au passage** : un élément trop large pour la page n'était pas signalé quand un autre débordait déjà.
+- **Conséquence** : les violations mesurées par `experiments/` après ce changement ne se comparent plus aux séries publiées, faites avec `v0.1.0`.
+- **Docs touchés** : 03 §3.1 et §3.2 ; 04 §4, §5 et §7 ; 05 §6 ; 07 (question 52) ; `README.md` ; `experiments/e2-defects/tech/tailwind-audit.md`.
+
+## D-096 — `audit` ne signale que ce qui gêne
+- **Date** : 2026-12-22
+- **Décision** : dans `audit`, `fits` ne signale plus que ce qui se voit : la page qui défile, un contenu coupé, un texte qui sort d'une boîte peinte. Un carrousel ne donne qu'un avertissement. `tap` applique l'exception d'espacement de WCAG 2.5.8. Une page sans fond est mesurée sur celui que le navigateur peint. Un texte entièrement masqué n'est plus mesuré par `text >=`.
+- **Raison** : un essai sur 12 sites publics donnait surtout de fausses alertes, dont 81 erreurs `fits` (5 après correction), presque toutes sans effet visible, et 209 erreurs de contraste sur une page sombre lisible.
+- **Mesuré** : sur 12 autres sites, une fois le code figé, 65 types d'alertes justes sur 68, 3 douteuses ([`experiences.md`](experiences.md)). `fits` n'y compte que 3 alertes, dont 2 douteuses : trop peu pour juger cette règle.
+- **Écarté** : garder l'ancien `fits` en avertissement, qui noierait les vrais défauts ; changer `check`, qui connaît l'intention par la source.
+- **Limites** : un contenu entièrement masqué, ou un texte qui déborde d'une boîte sans fond ni bordure, passe inaperçu.
+- **Docs touchés** : 03 §3.1 à §3.3 ; `experiences.md` ; 07 (question 52) ; `tests/render/audit.test.ts`.

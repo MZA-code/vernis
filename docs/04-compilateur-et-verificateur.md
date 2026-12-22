@@ -266,6 +266,14 @@ Les chemins sont relatifs au dossier de la configuration, avec `/` comme sépara
 
 `vernis audit` reprend les mêmes mesures sans source compilée : toute la page dans le périmètre, pas d'injection, diagnostics sans `source`. Sans map, `known-classes` ne s'y applique pas : toute classe préfixée y serait inconnue ([D-048](decisions.md)). La configuration y est facultative ; les pages viennent de `--pages` (et des arguments qui suivent) ou de `pages`. **Racine du serveur** ([D-057](decisions.md)) : si une page donnée par `--pages` (ou, sans configuration, une page quelconque) est hors de `root`, le serveur local sert depuis le dossier le plus profond qui contient toutes les pages et les fichiers existants qu'elles citent par un `href` ou un `src` relatif (`../css/site.css`) ; les pages de `pages` d'une configuration restent soumises à `root`. **Garanties appliquées** ([D-050](decisions.md)) : si une configuration est fournie et que son fichier `entry` existe, le programme est lu et résolu (étapes 1 à 4, sans compilation) et chaque élément reçoit le jeu de `page`, c'est-à-dire les `defaults` puis le plancher de la `policy` (`text >= 14px`, `contrast AAA`…, seuils en crans calculés sur le thème du programme) ; une erreur qui arrête la résolution (syntaxe, schéma, thème introuvable) arrête `audit` avec ses diagnostics. Sinon (pas de configuration, ou `entry` encore absent : on audite avant d'écrire le premier `.vrn`), c'est le jeu intégré, avec le thème par défaut pour `text >= xs`. `summary.rules` indique le jeu appliqué : `"built-in"` ou le chemin de `entry`. Les `ensures` des composants ne s'appliquent pas, faute de map pour rattacher les éléments.
 
+**Réglages propres à `audit`** ([D-095](decisions.md)) :
+
+- **Modes** : clair **et** sombre, quelle que soit la page. `--schemes light` n'en garde qu'un.
+- **Seuils** : `--contrast AA|AAA|N`, `--fits <min>..<max>`, `--tap <px>`, `--text <px>`, ou les mêmes clés dans la configuration (§7). Ordre : options, puis clés de la configuration, puis `defaults` et `policy` de `entry`, puis jeu intégré. `summary.thresholds` donne les seuils appliqués.
+- **Taille tactile** : sans seuil demandé, une erreur sous 24 px (WCAG AA) et un avertissement sous 44 px. Un seuil demandé est appliqué tel quel.
+- **Exceptions** : `ignore`, avec une raison obligatoire. Une exception vaut pour les éléments que désigne le sélecteur et leur contenu, et pour une seule règle. `summary.ignored` et une ligne `ignored …` les comptent, même celles qui ne servent plus.
+- **Fausses alertes** : sur une page dont l'intention est inconnue, `fits` et `tap` ne signalent que ce qui gêne (doc 03 §3.1 et §3.2). `check` reste strict.
+
 ### Suggestions de correction (v0)
 
 Une correction est une liste de modifications de texte (§5) avec un `label` et, quand on sait le calculer, un `result`. Les suggestions sont classées : **la première s'applique telle quelle** et fait disparaître le diagnostic (test en boucle fermée de J6, doc 06 §6.1) ; les suivantes sont des variantes ([D-047](decisions.md)).
@@ -346,7 +354,7 @@ Les codes sont **stables** : un code publié ne change jamais de sens. `VRN406` 
 | `VRN2xx` | résolution et schéma | 200 mot-clé inconnu dans ce contexte (avec le plus proche) · 201 argument invalide · 202 argument requis manquant · 203 définition dupliquée (composant, partie, variante) · 204 nom réservé · 205 fichier `use` introuvable · 206 cycle de `use` · 207 bloc unique en double · 208 partie inconnue surchargée · 209 élément interdit dans ce contexte · 210 `relax` sans raison, ou affaiblissement sans `relax` · 211 `relax` d'une règle de `policy` · 212 bloc `page` ignoré (intégration, avertissement) · 213 chemin de `use` ou de `theme from` hors du dossier de la configuration (avertissement) · 214 sélecteur de `target` global en mode intégration |
 | `VRN3xx` | thème et import | 300 paramètre de thème invalide · 301 cible de contraste inatteignable · 302 fichier de tokens introuvable ou invalide · 303 rôle ou cran non mappé (avec candidats) · 304 contraste insuffisant dans le design system importé (avertissement) · 305 garantie plus stricte que le thème (avertissement) |
 | `VRN4xx` | garanties statiques et de projet | 400 `only-theme-values` · 401 `reduced-motion` · 402 `css-budget` · 403 classe inconnue · 404 composant inutilisé (avertissement) · 405 `focus-visible` · 406 usage de `raw` (avertissement) · 407 page qui ne charge pas le CSS compilé (avertissement) · 408 anneau de focus qui dépend d'une variable (avertissement) |
-| `VRN5xx` | garanties de rendu | 500 `contrast` · 501 `contrast-unverified` (avertissement) · 502 `fits` · 503 `tap` · 504 `text >=` · 505 `distinct` |
+| `VRN5xx` | garanties de rendu | 500 `contrast` · 501 `contrast-unverified` (avertissement) · 502 `fits` · 503 `tap` · 504 `text >=` · 505 `distinct` · 506 `keyboard-scroll` (avertissement, `audit` seul) |
 | `VRN6xx` | politiques | 600 restriction d'échelle · 601 réservation · 602 `raw max` |
 | `VRN9xx` | configuration, E/S, interne | 900 configuration invalide · 901 page inaccessible · 902 échec du navigateur · 903 erreur interne · 904 problème d'une page pendant la vérification (avertissement) |
 
@@ -448,7 +456,7 @@ Fichiers produits, dans le dossier de `out` : le CSS, `vernis.map.json` et, pour
 
 | Clé | Type | Défaut | Rôle |
 |---|---|---|---|
-| `entry` | chemin | — (requis pour `build` et `check`) | fichier `.vrn` d'entrée |
+| `entry` | chemin | — (requis pour `build` et `check`, facultatif pour `audit`) | fichier `.vrn` d'entrée |
 | `out` | chemin | `dist/vernis.css` | CSS produit |
 | `mode` | `"create"` \| `"integrate"` | `"create"` | mode création ou intégration |
 | `prefix` | chaîne | `"v-"` | préfixe des classes |
@@ -456,10 +464,13 @@ Fichiers produits, dans le dossier de `out` : le CSS, `vernis.map.json` et, pour
 | `pages` | liste de globs ou d'URL | `[]` | pages vérifiées |
 | `viewports` | liste d'entiers | `[320, 375, 768, 1024, 1440, 1920]` | largeurs testées |
 | `viewportHeight` | entier | `800` | hauteur de la fenêtre |
-| `schemes` | liste parmi `light`, `dark` | création : selon `scheme` du thème (`auto` → les deux) ; intégration : `["light"]` | modes testés |
+| `schemes` | liste parmi `light`, `dark` | création : selon `scheme` du thème (`auto` → les deux) ; intégration : `["light"]` ; `audit` : les deux | modes testés |
 | `inject` | booléen | `true` | injecter le CSS dans les pages qui ne le référencent pas |
 | `waitFor` | sélecteur CSS, ou durée de 1 à 30 000 ms | — | ce qu'il faut attendre avant de mesurer une page rendue par JavaScript ; un sélecteur absent après 10 s produit `VRN901` ([D-070](decisions.md)) |
+| `contrast`, `fits`, `tap`, `text` | `"AA"`, `"375..1440"`, `24`, `12` | jeu intégré | seuils, **pour `audit` seulement** ([D-095](decisions.md)) |
+| `ignore` | liste de `{ "selector", "rule", "reason" }` | `[]` | exceptions, **pour `audit` seulement** ; `rule` : `contrast`, `fits`, `tap` ou `text` |
 
+- Les clés propres à `audit` sont refusées par `build` et `check` (`VRN900`), au lieu d'être ignorées en silence : avec des sources `.vrn`, un seuil s'écrit dans `defaults` et une exception avec `relax`.
 - Tous les chemins sont **relatifs au dossier du fichier de configuration**.
 - Les globs sont résolus depuis ce dossier ; chaque fichier trouvé doit se trouver sous `root` et il est servi à `http://127.0.0.1:<port>/<chemin relatif à root>` (jamais en `file://`, pour que polices et requêtes se comportent comme en production).
 - Une URL (`"http://localhost:8000/produit/42"`) est chargée telle quelle : c'est le cas courant du mode intégration.

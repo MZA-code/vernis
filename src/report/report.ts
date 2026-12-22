@@ -1,4 +1,5 @@
 /** Text and JSON reports (docs/04 §5). Messages are in English (D-001). */
+import type { Ignored } from '../check/audit.js';
 import type { FixAttempt } from '../fix/loop.js';
 import { isUsageError, type Diagnostic } from '../schema/diagnostics.js';
 import { compareText } from '../util/text.js';
@@ -146,6 +147,9 @@ export function formatText(report: Report): string {
   }
   for (const f of (report.summary['fixes'] as FixAttempt[] | undefined) ?? []) lines.push(`${f.kept ? 'fixed' : 'undone'} ${f.code}: ${f.label}  ${f.file}:${f.line}`);
   for (const r of relaxed ?? []) lines.push(`relaxed ${r.rule} in ${r.owner}: "${r.reason}"  ${r.source.file}:${r.source.line}:${r.source.col}`);
+  for (const i of (report.summary['ignored'] as (Ignored & { count: number })[] | undefined) ?? []) {
+    lines.push(`ignored ${i.rule} in ${i.selector}: "${i.reason}" (${i.count > 0 ? count(i.count, 'element') : 'nothing to ignore: remove it'})`);
+  }
   const counts = `${errors} error${errors === 1 ? '' : 's'}, ${warnings} warning${warnings === 1 ? '' : 's'}`;
   const more = truncated ? ` (${errors + warnings - report.diagnostics.length} not shown: raise --max-errors)` : '';
   lines.push(`${report.ok ? '✓' : '✗'} ${counts}${more}`);

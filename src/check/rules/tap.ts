@@ -22,7 +22,27 @@ export function tap(obs: Observation, program: Program): Failure[] {
     const its = owner.set.tap?.value;
     // `relax tap`, or a lower threshold, counts on the box and on its label.
     const min = own === undefined || its === undefined ? undefined : Math.min(own, its);
-    if (min === undefined || (t.width >= min - 0.01 && t.height >= min - 0.01)) continue;
+    if (min === undefined) continue;
+    const reaches = (size: number): boolean => t.width >= size - 0.01 && t.height >= size - 0.01;
+    const advised = program.input.tapAdvised ?? min;
+    if (reaches(Math.max(min, advised))) continue;
+    // The spacing exception belongs to WCAG AA, not to a size that someone asked for.
+    const spaced = program.input.tapAdvised !== undefined && t.spaced === true;
+    if (reaches(min) || spaced) {
+      failures.push({
+        ...base(obs),
+        code: 'VRN503',
+        severity: 'warning',
+        item,
+        score: Math.min(t.width, t.height),
+        measured: `${round(t.width)}×${round(t.height)}px`,
+        expected: `>= ${advised}px`,
+        message: (where, group) => `Tap target of ${owner.name} is ${tapSize(group)}${where}: ${reaches(min) ? `enough for WCAG AA (${min}px)` : 'accepted by WCAG AA because nothing else is close'}, below the recommended ${advised}px.`,
+        measuredOf: tapSize,
+        tap: { width: t.width, height: t.height, padding: t.padding },
+      });
+      continue;
+    }
     failures.push({
       ...base(obs),
       code: 'VRN503',

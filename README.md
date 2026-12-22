@@ -34,17 +34,17 @@ node dist/cli.js audit --pages "site/*.html"               # des fichiers
 node dist/cli.js audit --pages "http://localhost:8000/"    # une page servie par une application
 ```
 
-`audit` ne modifie rien. Il ouvre chaque page à six largeurs, de 320 à 1920 px, et cherche les débordements à d'autres largeurs entre elles. Par exemple, sur le site d'exemple du dépôt :
+`audit` ne modifie rien. Il ouvre chaque page à six largeurs, de 320 à 1920 px, en clair et en sombre, et cherche les débordements à d'autres largeurs entre elles. Par exemple, sur le site d'exemple du dépôt :
 
 ```text
 $ node dist/cli.js audit --pages "examples/ds-integration/site/index.html"
 
 error VRN500 contrast  examples/ds-integration/site/index.html body > footer.site-footer > p.legal
-  measured 2.36, expected >= 4.5 (AA, 3 for large text) — light, every width
-error VRN503 tap  examples/ds-integration/site/index.html body > header.site-header > a.logo
-  measured 118×30px, expected >= 44px — light, every width
+  measured 2.36, expected >= 4.5 (AA, 3 for large text) — light and dark, every width
 error VRN504 text-min  examples/ds-integration/site/index.html body > footer.site-footer > p.legal
-  measured 11px, expected >= 12px — light, every width
+  measured 11px, expected >= 12px — light and dark, every width
+warning VRN503 tap  examples/ds-integration/site/index.html body > header.site-header > a.logo
+  measured 118×30px, expected >= 44px — light and dark, every width
 ```
 
 (sortie abrégée)
@@ -54,8 +54,8 @@ error VRN504 text-min  examples/ds-integration/site/index.html body > footer.sit
 | Garantie | Seuil par défaut | Mesure |
 |---|---|---|
 | Contraste | WCAG AA | axe-core sur le rendu, page au repos (pas au survol) |
-| Pas de débordement | de 320 à 1920 px | contenu plus large que son conteneur ou que la page |
-| Zones tactiles | 44 px | taille des liens, boutons et champs ; WCAG AA ne demande que 24 px |
+| Pas de débordement | de 320 à 1920 px | page qui défile en largeur, contenu coupé, texte qui sort de sa boîte |
+| Zones tactiles | erreur sous 24 px, avertissement sous 44 px | taille des liens, boutons et champs ; 24 px est le seuil WCAG AA, avec son exception d'espacement |
 | Taille de texte | 12 px | taille calculée de chaque texte visible |
 
 ### Dans la boucle d'un agent
@@ -66,32 +66,28 @@ Avec `--format json`, chaque défaut donne l'élément, la mesure, la valeur att
 Après chaque modification, lance :
   node <dossier de vernis>/dist/cli.js audit --pages <page> --format json --screenshots shots
 Corrige tous les défauts signalés, relance, et recommence jusqu'à ce qu'il n'y en ait plus.
-Regarde aussi les captures dans shots/. Un large tableau qui défile dans son
-propre conteneur est signalé comme `fits` : laisse-le tel quel.
+Regarde aussi les captures dans shots/.
 ```
 
 En CI, le code de sortie suffit : `0` si tout passe, `1` si une garantie échoue, `2` si la commande ou la configuration est fausse.
 
-### Changer les seuils, ou mesurer le mode sombre
+### Changer les seuils, accepter une exception
 
-Sans configuration, `audit` ne mesure que le mode clair, avec les seuils ci-dessus. Pour les changer, il faut deux petits fichiers :
-
-```json
-{ "entry": "audit.vrn", "pages": ["index.html"], "schemes": ["light", "dark"] }
+```bash
+node dist/cli.js audit --pages index.html --tap 44 --text 14 --fits 375..1440 --contrast AAA --schemes light
 ```
 
-```vrn
-# audit.vrn : des seuils seulement, aucun style
-defaults {
-  ensures { contrast AA; tap >= 24px; text >= 12px; fits 375..1440 }
+Les mêmes réglages s'écrivent dans un fichier, à donner avec `--config`. Une exception demande une raison, et le rapport la compte :
+
+```json
+{
+  "pages": ["index.html"],
+  "tap": 44,
+  "ignore": [{ "selector": ".legal", "rule": "text", "reason": "taille imposée par la charte" }]
 }
 ```
 
-```bash
-node dist/cli.js audit --config audit.config.json
-```
-
-Les seuils valent pour toute la page : `audit` n'a pas encore d'exception pour un seul élément. Le détail est dans le [doc 05](docs/05-sites-existants-et-design-systems.md) §6.
+Le détail est dans le [doc 05](docs/05-sites-existants-et-design-systems.md) §6.
 
 ## Ce que le vert ne garantit pas
 

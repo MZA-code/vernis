@@ -89,6 +89,8 @@ export async function visit(options: VisitOptions, browserContext: BrowserContex
     observation.probe = await tab.evaluate(probe, program.params);
     if (program.input.compiled) observation.loadsCss = await tab.evaluate(loadsVernis, program.input.config.out.split('/').at(-1)!);
 
+    // axe-core takes a page without a background for white; in dark mode, the browser paints it dark.
+    if (!program.input.compiled) await tab.evaluate(paintCanvas);
     const measured = await contrastOf(tab, program);
     observation.contrast = measured.nodes;
     observation.incomplete = measured.incomplete;
@@ -113,6 +115,15 @@ export async function visit(options: VisitOptions, browserContext: BrowserContex
     await tab.close();
   }
   return observation;
+}
+
+/** Writes down the background that the browser already paints behind a page that sets none. */
+function paintCanvas(): void {
+  const plain = [document.documentElement, document.body].every((e) => {
+    const { backgroundColor, backgroundImage } = getComputedStyle(e);
+    return backgroundImage === 'none' && /(,|\/)\s*0\)$/.test(backgroundColor);
+  });
+  if (plain) document.documentElement.style.setProperty('background-color', 'Canvas', 'important');
 }
 
 /** JavaScript errors, failed requests and HTTP errors of the page, without the port of the local server. */

@@ -192,20 +192,20 @@ describe.concurrent('vernis check', { timeout: 180_000 }, () => {
 
 describe.concurrent('vernis audit', { timeout: 120_000 }, () => {
   it('checks pages without any .vrn source, every element in scope', async () => {
-    const dir = temp({ 'legacy.html': page('<p style="font-size:9px">Tiny print</p><button style="padding:0">x</button>', '') });
+    const dir = temp({ 'legacy.html': page('<p style="font-size:9px">Tiny print</p><button style="padding:0">x</button><button style="padding:0">y</button>', '') });
     const io = capture(dir);
     expect(await runCli(['audit', '--pages', 'legacy.html', '--format', 'json'], io)).toBe(1);
     const report = JSON.parse(io.stdout) as { diagnostics: { code: string; source?: unknown; where: { pages: string[] } }[] };
-    expect(report.diagnostics.map((d) => d.code).sort()).toEqual(['VRN503', 'VRN504']);
+    expect(report.diagnostics.map((d) => d.code).sort()).toEqual(['VRN503', 'VRN503', 'VRN504']);
     expect(report.diagnostics.every((d) => d.source === undefined && d.where.pages[0] === 'legacy.html')).toBe(true);
   });
 
   it('applies the defaults and the measurable policy of the configuration, without injecting CSS', async () => {
     const legacy = page('<p style="font-size:13px">Small print</p><button class="v-unknown" style="width:30px;height:30px;padding:0;font-size:16px">x</button>', '');
-    // Built-in set: 13px passes `text >= xs` (12px), the 30px button fails `tap >= 44px`.
+    // Built-in set: 13px passes `text >= xs` (12px), the 30px button is below the recommended 44px.
     const bare = temp({ 'legacy.html': legacy });
     const builtin = capture(bare);
-    expect(await runCli(['audit', '--pages', 'legacy.html', '--format', 'json'], builtin)).toBe(1);
+    expect(await runCli(['audit', '--pages', 'legacy.html', '--format', 'json'], builtin)).toBe(0);
     const before = JSON.parse(builtin.stdout) as { summary: { rules: string }; diagnostics: { code: string }[] };
     expect(before.summary.rules).toBe('built-in');
     expect(before.diagnostics.map((d) => d.code)).toEqual(['VRN503']);
@@ -219,7 +219,7 @@ describe.concurrent('vernis audit', { timeout: 120_000 }, () => {
     expect(await runCli(['audit', '--format', 'json'], io)).toBe(1);
     const report = JSON.parse(io.stdout) as { summary: { rules: string }; diagnostics: { code: string; expected: string; source?: unknown }[] };
     expect(report.summary.rules).toBe('style/main.vrn');
-    // Policy floor `text >= 14px` applies; `tap >= 24px` from defaults replaces the built-in 44px; no VRN403 (no map).
+    // Policy floor `text >= 14px` applies; `tap >= 24px` from defaults replaces the built-in one, warning included; no VRN403 (no map).
     expect(report.diagnostics.map((d) => [d.code, d.expected])).toEqual([['VRN504', '>= 14px']]);
     expect(report.diagnostics[0]!.source).toBeUndefined();
   });
