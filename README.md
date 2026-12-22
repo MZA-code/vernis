@@ -2,7 +2,7 @@
 
 <p align="center"><img src="vernis.webp" alt="Vernis : un agent IA écrit un fichier .vrn, le compilateur produit du CSS, le rendu est vérifié dans le navigateur et les erreurs reviennent à l'agent" width="800"></p>
 
-> **Nom de code provisoire.** Extension de fichier : `.vrn` · Commande : `vernis` · Statut : spécification v0.2, **prototype v0** (jalons J0 à J9), expériences E1 à E3 et comparaison avec un vérificateur seul ([résultats](docs/experiences.md)). Prototype de recherche : ni publié sur npm, ni stable.
+> **Nom de code provisoire.** Extension de fichier : `.vrn` · Commande : `vernis` · Statut : spécification v0.2, **prototype v0** (jalons J0 à J9), version `0.1.0` **gelée** le temps d'une comparaison sur des pages nouvelles ([D-087](docs/decisions.md)), expériences E1 à E3 et comparaison avec un vérificateur seul ([résultats](docs/experiences.md)). Prototype de recherche : ni publié sur npm, ni stable.
 
 Vernis est un langage de style front **écrit par des agents IA et vérifié par une machine**, plutôt que relu ligne à ligne par un humain.
 

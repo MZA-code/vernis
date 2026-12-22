@@ -1,6 +1,6 @@
 {
   "name": "vernis",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "license": "MIT",
   "description": "A style language for AI agents that compiles to standard CSS and verifies guarantees on the real rendering.",

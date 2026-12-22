@@ -104,6 +104,7 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - [D-084](#d-084--une-case-à-cocher-et-son-étiquette-forment-une-seule-cible) Une case à cocher et son étiquette forment une seule cible
 - [D-085](#d-085--un-th-du-programme-saligne-comme-un-td) Un `th` du programme s'aligne comme un `td`
 - [D-086](#d-086--vrn406-est-émis-une-fois-par-fichier) `VRN406` est émis une fois par fichier
+- [D-087](#d-087--le-langage-est-gelé-en-version-010) Le langage est gelé en version `0.1.0`
 
 ---
 
@@ -783,3 +784,14 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - **Décision** : un seul avertissement par fichier source, placé au premier bloc `raw`, avec le nombre de blocs et de lignes et la position de chacun. Avec un seul bloc, le message ne change pas. `raw max`, la map et `summary.raw` ne changent pas.
 - **Raison** : recette n° 3, A-034 ; question 53. Un écran dense donnait 20 avertissements identiques, relus par l'agent à chaque itération.
 - **Docs touchés** : 04 §5 ; 07 (question 53) ; `tests/unit/guarantees.test.ts`.
+
+## D-087 — Le langage est gelé en version `0.1.0`
+- **Date** : 2026-12-22
+- **Décision** : l'étiquette git `v0.1.0` fixe `src/`, `skill/` et les dépendances (`package.json`, `package-lock.json`) jusqu'à la fin de la série E2 sur des briefs nouveaux.
+  1. Restent libres : la documentation, les tests, les exemples, les expériences et la CI.
+  2. Un défaut trouvé pendant le gel est noté dans `docs/07-questions-ouvertes.md`, pas corrigé.
+  3. Seule exception, avec l'accord de l'humain : un défaut qui fausse les mesures. La correction reçoit une nouvelle étiquette, et les sessions Vernis déjà faites avec l'ancienne ne sont pas mélangées aux nouvelles.
+  4. Contrôle avant chaque lancement : `git diff --stat v0.1.0 -- src skill package.json package-lock.json` est vide.
+- **Raison** : accord de l'humain, recette n° 3. Vernis a été corrigé d'après les trois briefs qui servent à le mesurer (question 58). Un résultat sur des pages nouvelles n'a de sens que si le langage ne bouge plus entre l'écriture des briefs et la fin des sessions.
+- **Limite** : le gel n'est ni une publication sur npm, ni une promesse de compatibilité.
+- **Docs touchés** : `CLAUDE.md` ; `README.md` ; 07 (question 58) ; `experiments/README.md`.
