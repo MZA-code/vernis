@@ -94,7 +94,7 @@ Aucune violation de contraste ni de taille de texte dans les dix pages livrées.
 
 - **Verdict H2** : **confirmée au sens strict, mais l'écart réel est faible avec ce modèle.** Avec Vernis, les cinq pages sont livrées sans défaut mesurable (la seule violation est une exception déclarée et justifiée), contre 8 violations par page Tailwind. Mais avec Claude Opus 5.5, la page Tailwind n'a ni défaut de contraste, ni texte trop petit, ni contenu coupé : tout l'écart vient des cibles tactiles sous 44 px, un seuil que le brief ne fixait pas et que le minimum WCAG AA ne demande pas, et de débordements invisibles. Au seuil AA, aucune page Tailwind n'a de défaut visible. Ce que Vernis apporte ici : le seuil choisi est **tenu sans qu'on le demande**, vérifié et non deviné, et la page coûte moins cher à produire. Ce que l'expérience a aussi apporté : un faux positif de la mesure, corrigé ([D-052](decisions.md)). À refaire avec un modèle moins fort et un brief plus chargé, où l'écart de qualité spontanée devrait être plus grand.
 
-### E2, second passage : préparé, pas lancé
+### E2, second passage : pilote fait, série complète pas lancée
 
 E2 compare un agent qui reçoit des mesures à un agent qui ne reçoit que des captures. Elle ne dit donc pas si le gain vient **du langage** ou **du vérificateur**. Le second passage ([D-074](decisions.md)) ajoute un bras :
 
@@ -109,7 +109,38 @@ E2 compare un agent qui reçoit des mesures à un agent qui ne reçoit que des c
 - **Lecture prévue**, écrite avant les résultats : si `tailwind-audit` égale `vernis` en violations livrées et en coût, la valeur est surtout dans le vérificateur, et `audit` mérite d'être proposé comme outil autonome. Si `vernis` livre moins de violations, ou autant en moins de tours, le langage est justifié.
 - **Limites connues d'avance** : `audit` ne mesure ni `distinct` ni le contraste des états, puisqu'il n'a pas de map ; la mesure finale non plus, ce qui la garde égale pour les trois bras.
 - **Chaîne vérifiée sans agent** le 22 décembre 2026 (`npm run e2:selftest --prefix experiments`).
-- **Accord de l'humain pour l'exécution** : pas encore demandé.
+- **Accord de l'humain** : donné le 22 décembre 2026 pour un **pilote de 9 sessions** (une par bras et par brief). La série complète demande un nouvel accord.
+
+#### Pilote du 22 décembre 2026
+
+Claude Opus 5.5, Claude Code 2.1.355, sessions lancées l'une après l'autre, 7,54 $ au total. Résultats : `experiments/e2-defects/results-pilot.json` ; sources livrées : `experiments/e2-defects/runs-pilot/`.
+
+| Brief | Bras | Violations livrées | Itérations | Tours | Coût |
+|---|---|---:|---:|---:|---:|
+| `event` | `tailwind` | 8 | 1 | 13 | 0,71 $ |
+| `event` | `tailwind-audit` | 1 (tableau défilant) | 2 | 19 | 0,73 $ |
+| `event` | `vernis` | 1 (tableau défilant) | 3 | 15 | **0,39 $** |
+| `shop` | `tailwind` | 18 | 3 | 26 | 0,94 $ |
+| `shop` | `tailwind-audit` | 1 (tableau défilant) | 3 | 21 | **0,77 $** |
+| `shop` | `vernis` | 1 (tableau défilant) | 14 | 48 | 1,12 $ |
+| `settings` | `tailwind` | 27 | 2 | 18 | 0,87 $ |
+| `settings` | `tailwind-audit` | 1 (tableau défilant) | 4 | 21 | **0,81 $** |
+| `settings` | `vernis` | 3 (tableau et onglets défilants, une case à cocher en `relax`) | 8 | 48 | 1,20 $ |
+| **Total** | `tailwind` | 53 | 6 | 57 | 2,52 $ |
+| | `tailwind-audit` | 3, toutes acceptées | 9 | 61 | **2,31 $** |
+| | `vernis` | 5, toutes acceptées ou déclarées | 25 | 111 | 2,71 $ |
+
+- **Le vérificateur suffit à supprimer les défauts mesurés.** Hors exceptions acceptées, les deux bras qui ont une mesure livrent 0 violation. Selon la lecture écrite d'avance, cela penche vers « la valeur est surtout dans le vérificateur ». Une seule exécution par case : c'est une indication, pas une preuve.
+- **Le langage n'est avantageux que sur la page simple.** Vernis coûte 47 % de moins que `tailwind-audit` sur `event`, mais 45 à 48 % de plus sur `shop` et `settings`. Ses agents écrivent pourtant moins (55 000 tokens produits contre 64 000) : c'est le nombre de tours qui coûte.
+- **Une part de ces tours vient de notre consigne.** `tech/vernis.md` et la *skill* disent de corriger le premier diagnostic, puis de relancer ; le bras audité reçoit « corrige la page ». Dans `shop`, neuf cibles tactiles ont été corrigées une par une. `--fix`, mentionné dans la consigne, n'a **jamais** été utilisé. La comparaison du coût est donc biaisée contre Vernis.
+- **Le vocabulaire reste court pour un écran dense** : 37 lignes de `raw` dans `settings`, 11 dans `shop`, 0 dans `event`. Surtout `flex`, `min-width: 0`, `min-height` et `white-space: nowrap`.
+- **Les pages Vernis sont plus pauvres et ont des défauts visibles que `check` ne voit pas** (jugement sur captures, 1 280 px, clair ; fait par l'agent qui développe Vernis, pas en aveugle) :
+  - styles du navigateur laissés par le reset : cadre des `fieldset`, retrait des `dd` et des `ul`, italique de `address` ;
+  - page courante sans mise en valeur : l'agent écrit `state selected` et `aria-current="page"`, que `selected` ne reconnaît pas ;
+  - lien d'évitement toujours affiché ; tableau qui n'occupe pas la largeur ; illustrations plus sommaires.
+- **Messages à améliorer** : deux agents sur trois ont écrit `wrap anywhere` comme un mot-clé, et `VRN200` leur a répondu « Did you mean `raw`? ».
+- **Protocole** : aucune lecture hors des dossiers constatée dans la transcription vérifiée (`vernis-1`) ; les commandes hors liste ont été refusées. `--max-turns 40` n'a pas arrêté deux sessions à 48 tours, à comprendre avant la suite. Le lanceur prenait `vernis-runs` pour le dépôt `vernis` au moment de sauter une exécution déjà faite : corrigé.
+- **Avant la série complète** : aligner les consignes des deux bras mesurés, corriger les défauts ci-dessus, puis refaire les trois sessions Vernis. Lancer les 18 autres maintenant mesurerait surtout ces défauts, déjà connus.
 
 ## E3 — Design system (H3 : intégration)
 

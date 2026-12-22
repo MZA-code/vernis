@@ -1,0 +1,182 @@
+{
+  "brief": "event",
+  "tech": "tailwind",
+  "run": 1,
+  "delivered": true,
+  "build": {
+    "exit": 0
+  },
+  "audit": {
+    "exit": 1,
+    "rules": "built-in",
+    "violations": 8,
+    "occurrences": 132,
+    "warnings": 4,
+    "byRule": {
+      "tap": 6,
+      "fits": 2
+    },
+    "diagnostics": [
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(1) > a.inline-block.rounded-md.px-2",
+        "measured": "78×38.8px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(2) > a.inline-block.rounded-md.px-2",
+        "measured": "67×38.8px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(3) > a.inline-block.rounded-md.px-2",
+        "measured": "62×38.8px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN502",
+        "rule": "fits",
+        "selector": "#top > header.border-b.border-slate-200.bg-white\\/90 > div.mx-auto.flex.max-w-6xl > nav",
+        "measured": "8px overflow",
+        "expected": "no overflow",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN502",
+        "rule": "fits",
+        "selector": "#top > footer.border-t.border-slate-200.bg-slate-50 > div.mx-auto.flex.max-w-6xl > nav",
+        "measured": "8px overflow",
+        "expected": "no overflow",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "#top > header.border-b.border-slate-200.bg-white\\/90 > div.mx-auto.flex.max-w-6xl > a.inline-flex.items-center.gap-2",
+        "measured": "173.27×36px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(4) > a.inline-block.rounded-md.px-2",
+        "measured": "59×38.8px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(5) > a.inline-block.rounded-md.px-2",
+        "measured": "78×38.8px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      }
+    ]
+  },
+  "iterations": 1,
+  "lastCheckExit": 0,
+  "agent": {
+    "turns": 13,
+    "costUsd": 0.7138240000000001,
+    "durationMs": 162893,
+    "isError": false
+  }
+}

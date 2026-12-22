@@ -1,0 +1,85 @@
+{
+  "brief": "settings",
+  "tech": "vernis",
+  "run": 1,
+  "delivered": true,
+  "build": {
+    "exit": 0,
+    "errors": 0,
+    "codes": []
+  },
+  "relax": 1,
+  "rawLines": 37,
+  "audit": {
+    "exit": 1,
+    "rules": "built-in",
+    "violations": 3,
+    "occurrences": 24,
+    "warnings": 11,
+    "byRule": {
+      "tap": 1,
+      "fits": 2
+    },
+    "diagnostics": [
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "#pause-deploys",
+        "measured": "20×20px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN502",
+        "rule": "fits",
+        "selector": "#api-keys > div.v-tablewrap",
+        "measured": "566px overflow",
+        "expected": "no overflow",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024
+        ]
+      },
+      {
+        "code": "VRN502",
+        "rule": "fits",
+        "selector": "#main > nav.v-tabbar",
+        "measured": "74px overflow",
+        "expected": "no overflow",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375
+        ]
+      }
+    ]
+  },
+  "iterations": 8,
+  "lastCheckExit": 0,
+  "agent": {
+    "turns": 48,
+    "costUsd": 1.1977987999999997,
+    "durationMs": 256238,
+    "isError": false
+  }
+}

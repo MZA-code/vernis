@@ -1,0 +1,264 @@
+# Quayside Cloud — project settings
+theme { hue 205; mood cool; contrast AA; density comfy; radius soft; scheme auto }
+
+page { surface base; text m }
+
+# ---------- Top bar ----------
+topbar {
+  row gap s align center justify between
+  pad x m y xs
+  surface raised
+  border subtle bottom
+  part start { row gap xs align center wrap; raw { flex: 1 1 auto; min-width: 0 } }
+  part end { row gap xs align center }
+  part brand { row gap xs align center; text m strong font display; raw { white-space: nowrap } }
+  part sep { text l muted }
+}
+
+project {
+  row gap 2xs align center
+  pad x s y xs
+  radius m
+  border subtle
+  surface none
+  text s medium font mono
+  interactive
+  raw { min-height: 2.75rem; max-width: 100%; min-width: 0 }
+  part label { truncate }
+  state hover { surface sunken }
+}
+
+iconbtn {
+  row align center justify center
+  width 2.75rem
+  ratio 1/1
+  radius full
+  surface none
+  text muted
+  interactive
+  raw { position: relative; flex: none; padding: 0; border: 0 }
+  part dot {
+    text danger
+    radius full
+    raw { position: absolute; top: 0.55rem; inset-inline-end: 0.6rem; width: 0.55rem; height: 0.55rem; background: currentColor; box-shadow: 0 0 0 2px var(--v-surface-raised, Canvas) }
+  }
+  state hover { surface sunken; text fg }
+  state disabled { surface none; text muted }
+}
+
+avatar {
+  row align center justify center
+  width 2.5rem
+  ratio 1/1
+  radius full
+  surface accent
+  text s strong
+  raw { flex: none }
+  variant large { width 2.75rem }
+}
+
+# ---------- Shell ----------
+shell {
+  center max 90rem pad m
+}
+
+layout {
+  row gap l align start wrap
+  pad y m
+  raw { min-width: 0 }
+}
+
+sidenav {
+  stack gap xs
+  raw { flex: 1 1 13rem }
+  part heading { text xs strong muted; pad x s }
+  part list { grid min 9rem gap 3xs; bullets none }
+}
+
+navlink {
+  row gap s align center
+  pad x s y xs
+  radius m
+  text s medium muted
+  interactive
+  raw { min-height: 2.75rem; text-decoration: none }
+  state hover { surface sunken; text fg }
+  state selected { surface sunken; text strong accent }
+}
+
+main {
+  stack gap l
+  raw { flex: 999 1 32rem; min-width: 0 }
+  part header { stack gap 2xs }
+  part title { text 2xl strong font display }
+  part lead { text s muted; measure }
+}
+
+# ---------- Tabs ----------
+tabbar {
+  border subtle bottom
+  scroll x
+  raw { min-width: 0 }
+}
+
+tabs {
+  row gap 2xs
+  bullets none
+  raw { width: max-content; min-width: 100% }
+}
+
+tab {
+  row align center
+  pad x m y xs
+  text s medium muted
+  interactive
+  raw { min-height: 2.75rem; white-space: nowrap; text-decoration: none }
+  state hover { text fg }
+  state selected { text strong accent; border strong bottom }
+}
+
+# ---------- Cards ----------
+card {
+  stack gap m
+  pad m
+  surface raised
+  radius m
+  border subtle
+  raw { min-width: 0 }
+  part header { stack gap 3xs }
+  part title { text l strong font display }
+  part desc { text s muted; measure }
+  part footer { row gap s align center justify end wrap; pad y s; border subtle top; raw { padding-bottom: 0 } }
+  variant danger { raw { border-color: var(--v-danger, #c62828) } }
+}
+
+# ---------- Form ----------
+form { stack gap m; max 40rem }
+
+field {
+  stack gap 2xs
+  part label { text s strong }
+  part hint { text s muted }
+  part error { row gap 2xs align center; text s medium danger }
+}
+
+input {
+  pad x s y xs
+  radius s
+  border strong
+  surface base
+  text m
+  width fill
+  interactive
+  raw { min-height: 2.75rem; font: inherit; box-sizing: border-box; min-width: 0; max-width: 100% }
+  variant multiline { raw { min-height: 6rem; resize: vertical } }
+  variant invalid { raw { border-color: var(--v-danger, #c62828); border-width: 2px } }
+}
+
+check {
+  row gap s align start
+  part body { stack gap 3xs }
+  part label { text s strong; raw { min-height: 2.75rem; display: flex; align-items: center } }
+  part hint { text s muted }
+}
+
+checkbox {
+  interactive
+  raw { width: 1.25rem; height: 1.25rem; margin: 0.75rem 0 0; flex: none; accent-color: var(--v-accent, Highlight) }
+  ensures { relax tap "the associated label, at least 44px tall and as wide as the form, also toggles the checkbox" }
+}
+
+button {
+  row gap xs align center justify center
+  pad x m y xs
+  radius m
+  text s medium
+  surface accent
+  interactive
+  raw { min-height: 2.75rem; border: 1px solid transparent; font: inherit; white-space: nowrap }
+  variant secondary { surface none; border strong; text fg }
+  variant danger-outline { surface none; border strong; text danger }
+  variant danger { surface none; text danger; raw { border: 2px solid currentColor; font-weight: 700 } }
+  state hover { lift }
+  state disabled { surface sunken; text muted; border subtle }
+}
+
+# ---------- Usage ----------
+tiles { grid min 13rem gap m; bullets none }
+
+tile {
+  stack gap 2xs
+  pad m
+  surface sunken
+  radius m
+  part label { text s medium muted }
+  part value { text 2xl strong font display; raw { font-variant-numeric: tabular-nums } }
+  part unit { text m medium muted }
+  part trend { row gap 3xs align center; text s medium }
+  part track { surface base; border subtle; radius full; raw { overflow: hidden } }
+  part fill { surface accent; pad y 2xs; radius full; width 40% }
+  variant good { }
+}
+
+trend {
+  row gap 3xs align center
+  text s medium
+  variant up { text success }
+  variant down { text muted }
+  variant bad { text danger }
+}
+
+# ---------- Table ----------
+tablewrap { scroll x; raw { min-width: 0; position: relative } }
+
+datatable {
+  width fill
+  text s
+  raw { border-collapse: collapse }
+  part th { pad x s y xs; text xs strong muted align start; border subtle bottom; raw { white-space: nowrap } }
+  part td { pad x s y xs; border subtle bottom; raw { vertical-align: middle } }
+  part name { text s strong; raw { white-space: nowrap } }
+  part key { text xs font mono; raw { white-space: nowrap } }
+  part muted { text s muted; raw { white-space: nowrap } }
+  part actions { row gap 3xs align center justify end }
+}
+
+chips { row gap 3xs wrap; bullets none }
+
+badge {
+  row gap 3xs align center
+  pad x xs y 3xs
+  radius full
+  border subtle
+  text xs medium
+  raw { white-space: nowrap }
+  variant success { text success }
+  variant warning { text warning }
+  variant muted { text muted }
+  variant neutral { surface sunken }
+}
+
+# ---------- Members ----------
+members { stack gap 0; bullets none }
+
+member {
+  row gap s align center wrap
+  pad y s
+  border subtle bottom
+  part info { stack gap 3xs; raw { flex: 1 1 12rem; min-width: 0 } }
+  part name { text m medium }
+  part email { text s muted wrap anywhere }
+  part role { text s medium muted; raw { min-width: 5.5rem } }
+}
+
+# ---------- Danger zone ----------
+danger {
+  stack gap 0
+  part item { switch at 34rem gap m; pad y m; border subtle bottom; raw { align-items: center } }
+  part text { stack gap 3xs }
+  part name { text m strong }
+  part desc { text s muted }
+  part action { row justify end }
+}
+
+srh { raw { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap } }

@@ -1,0 +1,140 @@
+{
+  "duration_api_ms": 169371,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 1.116796,
+  "usage": {
+    "input_tokens": 58,
+    "cache_creation_input_tokens": 70362,
+    "cache_read_input_tokens": 927940,
+    "output_tokens": 18404,
+    "output_tokens_details": {
+      "thinking_tokens": 3280
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 70362,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 172,
+        "cache_read_input_tokens": 74078,
+        "cache_creation_input_tokens": 3734,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3734
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 58,
+      "outputTokens": 18404,
+      "cacheReadInputTokens": 927940,
+      "cacheCreationInputTokens": 70362,
+      "webSearchRequests": 0,
+      "costUSD": 1.116796,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 3280,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 70362,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01K4qvQtP4WZxRdV9wec5U7E",
+      "tool_input": {
+        "command": "cd \"<runs>/shop-vernis-1\" && cat check.mjs vernis.config.json && find .claude .exp -type f | head -50"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01VPhc32WmpDGVYCDUdJQSFu",
+      "tool_input": {
+        "command": "cd \"<runs>/shop-vernis-1\" && node check.mjs 2>&1 | head -c 3000"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01HjBqtDbGG2gXKGUACb4TT9",
+      "tool_input": {
+        "command": "sed -i 's/text s fg; wrap anywhere/text s fg wrap anywhere/; s/text 3xl strong font display; wrap anywhere/text 3xl strong font display wrap anywhere/; s/text m medium; wrap anywhere/text m medium wrap anywhere/; s/text m; wrap anywhere/text m wrap anywhere/' style/main.vrn && node check.mjs"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01To9WC3UGYvtpypbEBbmote",
+      "tool_input": {
+        "command": "node check.mjs > out.json; node -e \"const r=require('./out.json');console.log(JSON.stringify(r.summary.errors),r.summary.warnings);for(const d of r.diagnostics.slice(0,8))console.log(d.severity,d.code,d.message,JSON.stringify(d.source||''),JSON.stringify((d.fix||[]).map(f=>f.label)))\""
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 48,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "DONE",
+  "ttft_ms": 1652,
+  "type": "result",
+  "duration_ms": 199445,
+  "tool_calls": {
+    "refused": {
+      "read_only": 1,
+      "sent": 0,
+      "may_change": 3
+    },
+    "not_refused": {
+      "read_only": 6,
+      "sent": 0,
+      "may_change": 37
+    }
+  },
+  "ttft_stream_ms": 1056,
+  "time_to_request_ms": 217,
+  "first_content_frame_ms": 1056,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

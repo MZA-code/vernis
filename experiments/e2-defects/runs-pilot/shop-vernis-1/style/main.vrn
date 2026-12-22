@@ -1,0 +1,230 @@
+# Nordlicht – Produktseite
+theme { hue 160; mood cool; contrast AA; density comfy; radius soft; scheme auto; fonts { body system; display system; mono system } }
+
+policy { focus-visible }
+
+page { surface base; text m }
+
+# ---------- Layout ----------
+shell { center max 80rem pad m }
+
+skip {
+  pad m
+  surface inverse
+  radius s
+  text s strong
+  interactive
+  # Hidden above the viewport until it receives keyboard focus.
+  raw { position: absolute; inset-inline-start: 0.5rem; inset-block-start: 0.5rem; z-index: 10; transform: translateY(-300%) }
+}
+target ".v-skip:focus" { raw { transform: none } }
+
+header {
+  surface raised
+  border subtle bottom
+  part inner { row gap m align center justify between wrap; pad y s }
+  part brand { text xl strong font display; pad y xs }
+  part nav { row gap s wrap; bullets none }
+  part tools { row gap s align center wrap }
+}
+
+navlink {
+  row align center
+  pad s
+  radius s
+  text m medium fg
+  interactive
+  state hover { surface sunken }
+}
+
+search {
+  row gap xs align center
+  part field { pad s; radius s; border strong; surface base; text m; width fill; min 6rem; interactive }
+  part label { text s muted }
+}
+
+button {
+  row gap xs align center justify center
+  pad x l y s
+  radius full
+  text m medium
+  surface accent
+  interactive
+  state hover { lift }
+  variant ghost { surface none; border strong; text accent }
+  variant small { pad x m y s }
+}
+
+cart {
+  row align center justify center
+  pad xs
+  radius full
+  text fg
+  interactive
+  state hover { surface sunken }
+  part badge { pad x 2xs; radius full; surface accent; text xs strong }
+}
+
+crumbs {
+  pad y s
+  part list { row gap xs wrap; bullets none; text s muted }
+  part current { text s fg wrap anywhere }
+}
+
+# ---------- Product ----------
+product {
+  switch at 52rem gap xl
+  pad y l
+  part gallery { stack gap s; width fill }
+  part info { stack gap m; width fill }
+  part title { text 3xl strong font display wrap anywhere }
+  part lead { text m muted; measure }
+}
+
+photo {
+  ratio 4/5
+  radius m
+  surface sunken
+  width fill
+  variant card { ratio 1/1 }
+}
+
+thumbs {
+  grid min 3rem gap xs
+  bullets none
+  part item { ratio 1/1; radius s; surface sunken; border subtle }
+  part active { border strong }
+}
+
+price {
+  row gap s align center wrap
+  part now { text 2xl strong }
+  part old { text m muted }
+  part badge { pad x xs y 3xs; radius s; surface accent; text s strong }
+}
+
+rating {
+  row gap xs align center wrap
+  text s muted
+  part stars { text m accent }
+}
+
+field {
+  stack gap xs
+  part legend { text s strong }
+  part options { row gap xs wrap }
+  part hint { text s muted }
+}
+
+swatch {
+  row align center justify center
+  pad xs
+  radius full
+  border subtle
+  interactive
+  part dot {
+    pad m
+    radius full
+  }
+  # Swatch colors show the real fabric colors, which the theme cannot know.
+  variant gruen { part dot { raw { background: #2f5a43 } } }
+  variant blau { part dot { raw { background: #1f2f52 } } }
+  variant gelb { part dot { raw { background: #e2c23a } } }
+  variant grau { part dot { raw { background: #8a8d8f } } }
+}
+
+size {
+  row align center justify center
+  pad x m y s
+  min 3.25rem
+  radius s
+  border strong
+  text m medium
+  interactive
+}
+
+# Native radio inputs stay in the accessibility tree, visually hidden inside their label.
+radio { raw { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0 } }
+
+target ".v-thumbs__item svg" { width fill }
+target ".v-swatch:has(:focus-visible)" { raw { outline: 2px solid var(--v-accent); outline-offset: 2px } }
+target ".v-size:has(:focus-visible)" { raw { outline: 2px solid var(--v-accent); outline-offset: 2px } }
+target ".v-swatch:has(:checked)" { raw { box-shadow: 0 0 0 2px var(--v-fg) } }
+target ".v-size:has(:checked)" { surface inverse }
+target ".v-size:has(:disabled)" { text muted; raw { cursor: not-allowed; text-decoration: line-through } }
+
+qty {
+  part input { pad s; radius s; border strong; surface base; text m; width 6rem; interactive }
+}
+
+actions { row gap s wrap }
+
+notice {
+  pad m
+  radius m
+  surface accent
+  text m
+  measure
+}
+
+# ---------- Sections ----------
+section {
+  stack gap m
+  pad y xl
+  border subtle top
+  part title { text 2xl strong font display }
+}
+
+specs {
+  grid min 18rem gap s
+  part term { text s muted }
+  part value { text m medium wrap anywhere }
+  part item { stack gap 3xs; pad s; radius s; surface raised }
+}
+
+table {
+  scroll x
+  radius m
+  border subtle
+  part cell { pad x m y s; border subtle bottom; text m align start }
+  part head { pad x m y s; border subtle bottom; text s strong align start; surface sunken }
+}
+
+reviews { grid min 18rem gap m; bullets none }
+
+review {
+  stack gap s
+  pad l
+  radius m
+  surface raised
+  part name { text m strong }
+  part date { text s muted }
+  part stars { text m accent }
+  part body { text m wrap anywhere }
+}
+
+cards { grid min 14rem gap m; bullets none }
+
+card {
+  stack gap s
+  pad m
+  radius m
+  surface raised
+  part name { text m strong }
+  part price { text m }
+}
+
+footer {
+  surface sunken
+  border subtle top
+  part inner { stack gap m; pad y xl }
+  part links { row gap s wrap; bullets none }
+  part small { text s muted }
+}
+
+footlink {
+  row align center
+  pad x xs y m
+  text s fg
+  interactive
+}

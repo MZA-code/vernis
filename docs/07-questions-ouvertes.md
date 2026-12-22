@@ -63,3 +63,10 @@ Un agent Claude Code a écrit une landing page avec la *skill* (prompt de la rec
 46. **`distinct` et `audit`.** `audit` ne sait pas quels éléments sont interactifs au sens de Vernis et ne mesure pas `distinct`. Faut-il l'étendre aux `button` et aux `[role="button"]` d'un site existant, au risque de nombreux signalements ?
 47. **Linter et couverture.** L'audit propose ESLint (`no-floating-promises`) et une mesure de couverture. Deux dépendances de développement de plus : à décider par l'humain ([D-072](decisions.md)).
 48. **Anneau de focus dans Firefox.** La correction de [D-070](decisions.md) évite `@property` par construction, mais aucun test ne tourne dans Firefox. Faut-il ajouter Firefox aux tests de rendu ?
+
+## Ajoutées par le pilote de E2 du 22 décembre 2026
+
+49. **Une correction à la fois.** La *skill* demande d'appliquer la première correction, puis de relancer. Sur une page dense, cela donne 14 itérations. Faut-il plutôt demander de traiter tous les diagnostics d'un rapport, ou de commencer par `check --fix`, que les agents n'utilisent pas d'eux-mêmes ?
+50. **Reset incomplet.** `fieldset`, `dd`, `address` et les listes gardent l'aspect du navigateur. Le reset doit-il les neutraliser quand ils portent une classe Vernis, comme les boutons ([D-063](decisions.md)) ?
+51. **Page courante.** `state selected` ne reconnaît pas `aria-current="page"`, l'attribut correct d'un lien de navigation : le style écrit ne s'applique jamais, sans diagnostic. Faut-il l'ajouter à `selected`, et avertir quand le sélecteur d'un `state` ne correspond à rien ?
+52. **`audit` comme outil autonome.** Si la série complète confirme le pilote, `vernis audit` mérite-t-il d'être proposé seul, pour du Tailwind ou du CSS existant, avant le langage ?

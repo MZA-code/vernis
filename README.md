@@ -227,7 +227,7 @@ La documentation est en français ; le code, les messages et la *skill* sont en 
 ## Limites connues
 
 - Prototype v0 : le vocabulaire ne couvre pas encore les tableaux eux-mêmes (`border-collapse`, `vertical-align` : CSS brut `raw` nécessaire, [question 38](docs/07-questions-ouvertes.md)).
-- E2 ne dit pas si le gain vient du langage ou du vérificateur. Un second passage, avec un bras « Tailwind + `vernis audit` », est préparé mais pas lancé ([`docs/experiences.md`](docs/experiences.md)).
+- **Le gain vient peut-être surtout du vérificateur.** Dans un pilote de 9 sessions, un agent en Tailwind qui dispose de `vernis audit` livre aussi peu de défauts mesurés qu'un agent Vernis, pour moins cher sur les deux pages denses ; Vernis n'est moins cher que sur la page simple. Une seule session par cas : c'est une indication, pas une preuve ([`docs/experiences.md`](docs/experiences.md)).
 - L'anneau de focus n'a pas été testé dans Firefox ([question 48](docs/07-questions-ouvertes.md)).
 - Les constats de la [revue du prototype](docs/retour-revue-v0.md) sont tous traités.
 

@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en" class="scheme-light dark:scheme-dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>General settings · harbor-api-production-eu-west · Quayside Cloud</title>
+  <link rel="stylesheet" href="dist/tailwind.css">
+</head>
+<body class="min-h-screen bg-zinc-50 font-sans text-sm text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100">
+  <a href="#main" class="sr-only rounded-md bg-indigo-600 px-3 py-2 font-medium text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:outline-2 focus:outline-offset-2 focus:outline-indigo-600">Skip to content</a>
+
+  <!-- Top bar -->
+  <header class="sticky top-0 z-30 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/90">
+    <div class="mx-auto flex h-14 max-w-screen-2xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
+      <a href="#" class="flex shrink-0 items-center gap-2 rounded-md font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400">
+        <svg class="size-7 text-indigo-600 dark:text-indigo-400" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="currentColor"/>
+          <path d="M7 19c3 0 3-2 6-2s3 2 6 2 3-2 6-2M7 24c3 0 3-2 6-2s3 2 6 2 3-2 6-2" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          <path d="M16 6v9M12 10h8" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="text-[0.9375rem]">Quayside Cloud</span>
+      </a>
+      <span class="shrink-0 text-zinc-300 dark:text-zinc-700" aria-hidden="true">/</span>
+      <button type="button" aria-label="Current project: harbor-api-production-eu-west. Switch project" class="flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1.5 font-medium text-zinc-700 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:focus-visible:outline-indigo-400">
+        <span class="truncate">harbor-api-production-eu-west</span>
+        <svg class="size-4 shrink-0 text-zinc-500 dark:text-zinc-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg>
+      </button>
+      <div class="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+        <button type="button" aria-label="Notifications, 3 unread" class="relative grid size-10 place-items-center rounded-full text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white dark:focus-visible:outline-indigo-400">
+          <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span class="absolute right-2 top-2 size-2.5 rounded-full bg-red-600 ring-2 ring-white dark:bg-red-500 dark:ring-zinc-900" aria-hidden="true"></span>
+        </button>
+        <button type="button" aria-label="Account menu for ML" class="grid size-8 place-items-center rounded-full bg-gradient-to-br from-teal-500 to-indigo-600 text-xs font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400">ML</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mx-auto flex max-w-screen-2xl flex-col lg:flex-row">
+    <!-- Side navigation -->
+    <nav aria-label="Project" class="border-b border-zinc-200 bg-white lg:w-60 lg:shrink-0 lg:border-b-0 lg:border-r lg:bg-transparent dark:border-zinc-800 dark:bg-zinc-900 lg:dark:bg-transparent">
+      <ul class="flex gap-1 overflow-x-auto px-3 py-2 sm:px-6 lg:sticky lg:top-14 lg:flex-col lg:overflow-visible lg:px-4 lg:py-6">
+        <li><a href="#" class="flex items-center gap-3 whitespace-nowrap rounded-md px-3 py-2 font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white dark:focus-visible:outline-indigo-400">
+          <svg class="hidden size-5 shrink-0 lg:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</a></li>
+        <li><a href="#" class="flex items-center gap-3 whitespace-nowrap rounded-md px-3 py-2 font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white dark:focus-visible:outline-indigo-400">
+          <svg class="hidden size-5 shrink-0 lg:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7l9 5 9-5-9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>Deployments</a></li>
+        <li><a href="#" class="flex items-center gap-3 whitespace-nowrap rounded-md px-3 py-2 font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white dark:focus-visible:outline-indigo-400">
+          <svg class="hidden size-5 shrink-0 lg:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Domains</a></li>
+        <li><a href="#" class="flex items-center gap-3 whitespace-nowrap rounded-md px-3 py-2 font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white dark:focus-visible:outline-indigo-400">
+          <svg class="hidden size-5 shrink-0 lg:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Usage</a></li>
+        <li><a href="#" class="flex items-center gap-3 whitespace-nowrap rounded-md px-3 py-2 font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white dark:focus-visible:outline-indigo-400">
+          <svg class="hidden size-5 shrink-0 lg:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>Members</a></li>
+        <li><a href="#" aria-current="page" class="flex items-center gap-3 whitespace-nowrap rounded-md bg-indigo-50 px-3 py-2 font-semibold text-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300 dark:focus-visible:outline-indigo-400">
+          <svg class="hidden size-5 shrink-0 lg:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>Settings</a></li>
+        <li><a href="#" class="flex items-center gap-3 whitespace-nowrap rounded-md px-3 py-2 font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white dark:focus-visible:outline-indigo-400">
+          <svg class="hidden size-5 shrink-0 lg:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6.5 15h4"/></svg>Billing</a></li>
+      </ul>
+    </nav>
+
+    <main id="main" class="min-w-0 flex-1 px-4 pb-16 pt-6 sm:px-6 lg:px-10 lg:pt-8">
+      <div class="mx-auto max-w-5xl">
+        <h1 class="text-2xl font-semibold tracking-tight">Settings</h1>
+        <p class="mt-1 text-zinc-600 dark:text-zinc-400">Manage how <span class="font-medium text-zinc-800 dark:text-zinc-200">harbor-api-production-eu-west</span> is built, deployed and accessed.</p>
+
+        <!-- Tabs -->
+        <nav aria-label="Settings sections" class="mt-6 border-b border-zinc-200 dark:border-zinc-800">
+          <ul class="-mb-px flex gap-1 overflow-x-auto">
+            <li><a href="#" aria-current="page" class="inline-block whitespace-nowrap border-b-2 border-indigo-600 px-3 py-2.5 font-semibold text-indigo-700 focus-visible:rounded-t-md focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600 dark:border-indigo-400 dark:text-indigo-300 dark:focus-visible:outline-indigo-400">General</a></li>
+            <li><a href="#" class="inline-block whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 font-medium text-zinc-600 hover:border-zinc-300 hover:text-zinc-900 focus-visible:rounded-t-md focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-white dark:focus-visible:outline-indigo-400">Security</a></li>
+            <li><a href="#" class="inline-block whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 font-medium text-zinc-600 hover:border-zinc-300 hover:text-zinc-900 focus-visible:rounded-t-md focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-white dark:focus-visible:outline-indigo-400">API keys</a></li>
+            <li><a href="#" class="inline-block whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 font-medium text-zinc-600 hover:border-zinc-300 hover:text-zinc-900 focus-visible:rounded-t-md focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-white dark:focus-visible:outline-indigo-400">Notifications</a></li>
+          </ul>
+        </nav>
+
+        <div class="mt-8 space-y-8">
+          <!-- Project form -->
+          <section aria-labelledby="general-title" class="rounded-xl border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+            <form action="#" method="post">
+              <div class="border-b border-zinc-200 px-4 py-4 sm:px-6 dark:border-zinc-800">
+                <h2 id="general-title" class="text-base font-semibold">General</h2>
+                <p class="mt-0.5 text-zinc-600 dark:text-zinc-400">Basic information about this project.</p>
+              </div>
+              <div class="grid gap-6 px-4 py-6 sm:px-6 md:grid-cols-2">
+                <div>
+                  <label for="project-name" class="block font-medium">Project name</label>
+                  <input id="project-name" name="project-name" type="text" value="harbor-api-production-eu-west" aria-describedby="project-name-hint" autocomplete="off" spellcheck="false"
+                    class="mt-1.5 block w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 shadow-xs placeholder:text-zinc-400 focus:border-indigo-600 focus:outline-2 focus:-outline-offset-1 focus:outline-indigo-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-indigo-400 dark:focus:outline-indigo-400">
+                  <p id="project-name-hint" class="mt-1.5 text-zinc-600 dark:text-zinc-400">Lowercase letters, numbers and hyphens only.</p>
+                </div>
+                <div>
+                  <label for="region" class="block font-medium">Region</label>
+                  <div class="relative mt-1.5">
+                    <select id="region" name="region" aria-invalid="true" aria-describedby="region-error region-hint"
+                      class="block w-full appearance-none rounded-md border border-red-600 bg-white py-2 pl-3 pr-10 text-zinc-900 shadow-xs focus:outline-2 focus:-outline-offset-1 focus:outline-red-600 dark:border-red-500 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:outline-red-500">
+                      <option>Frankfurt (eu-central-1)</option>
+                      <option selected>Dublin (eu-west-1)</option>
+                      <option>Paris (eu-west-3)</option>
+                      <option>Virginia (us-east-1)</option>
+                      <option>Oregon (us-west-2)</option>
+                      <option>Singapore (ap-southeast-1)</option>
+                    </select>
+                    <svg class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500 dark:text-zinc-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg>
+                  </div>
+                  <p id="region-error" class="mt-1.5 flex items-start gap-1.5 font-medium text-red-700 dark:text-red-400">
+                    <svg class="mt-px size-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-8-5a.75.75 0 0 1 .75.75v4.5a.75.75 0 0 1-1.5 0v-4.5A.75.75 0 0 1 10 5Zm0 10a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" clip-rule="evenodd"/></svg>
+                    This region is at capacity. Choose another one.
+                  </p>
+                  <p id="region-hint" class="mt-1 text-zinc-600 dark:text-zinc-400">Where your deployments run and data is stored.</p>
+                </div>
+                <div class="md:col-span-2">
+                  <label for="description" class="block font-medium">Description</label>
+                  <textarea id="description" name="description" rows="3" aria-describedby="description-hint"
+                    class="mt-1.5 block w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 shadow-xs focus:border-indigo-600 focus:outline-2 focus:-outline-offset-1 focus:outline-indigo-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-indigo-400 dark:focus:outline-indigo-400">Public REST API for the Harbor mobile and web apps, serving EU customers.</textarea>
+                  <p id="description-hint" class="mt-1.5 text-zinc-600 dark:text-zinc-400">Shown to project members only. Up to 280 characters.</p>
+                </div>
+                <div class="md:col-span-2">
+                  <div class="flex gap-3">
+                    <div class="flex h-5 items-center">
+                      <input id="pause-deploys" name="pause-deploys" type="checkbox" checked aria-describedby="pause-deploys-hint"
+                        class="size-4 rounded accent-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:accent-indigo-400 dark:focus-visible:outline-indigo-400">
+                    </div>
+                    <div>
+                      <label for="pause-deploys" class="font-medium">Pause deployments on failed checks</label>
+                      <p id="pause-deploys-hint" class="mt-0.5 text-zinc-600 dark:text-zinc-400">New deployments wait until all required checks pass.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="flex flex-col-reverse gap-3 rounded-b-xl border-t border-zinc-200 bg-zinc-50 px-4 py-3 sm:flex-row sm:justify-end sm:px-6 dark:border-zinc-800 dark:bg-zinc-900/60">
+                <button type="reset" class="rounded-md border border-zinc-300 bg-white px-4 py-2 font-medium text-zinc-800 shadow-xs hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700 dark:focus-visible:outline-indigo-400">Cancel</button>
+                <button type="submit" class="rounded-md bg-indigo-600 px-4 py-2 font-semibold text-white shadow-xs hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:bg-indigo-500 dark:hover:bg-indigo-400 dark:focus-visible:outline-indigo-400">Save changes</button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Usage -->
+          <section aria-labelledby="usage-title">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h2 id="usage-title" class="text-base font-semibold">Usage this month</h2>
+              <p class="text-zinc-600 dark:text-zinc-400">Dec 1 – Dec 22 · compared with November</p>
+            </div>
+            <ul class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <li class="rounded-xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+                <p class="font-medium text-zinc-600 dark:text-zinc-400">Requests</p>
+                <p class="mt-2 text-3xl font-semibold tabular-nums tracking-tight">12.4 M</p>
+                <p class="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
+                  <svg class="size-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 17a.75.75 0 0 1-.75-.75V5.6L5.3 9.7a.75.75 0 1 1-1.1-1.04l5.25-5.5a.75.75 0 0 1 1.1 0l5.25 5.5a.75.75 0 1 1-1.1 1.04L10.75 5.6v10.65A.75.75 0 0 1 10 17Z" clip-rule="evenodd"/></svg>
+                  <span class="sr-only">Up</span>+8 %<span class="sr-only"> versus last month</span>
+                </p>
+              </li>
+              <li class="rounded-xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+                <p class="font-medium text-zinc-600 dark:text-zinc-400">Bandwidth</p>
+                <p class="mt-2 text-3xl font-semibold tabular-nums tracking-tight">812 GB</p>
+                <p class="mt-2 inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                  <svg class="size-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 3a.75.75 0 0 1 .75.75V14.4l3.95-4.1a.75.75 0 1 1 1.1 1.04l-5.25 5.5a.75.75 0 0 1-1.1 0l-5.25-5.5a.75.75 0 1 1 1.1-1.04l3.95 4.1V3.75A.75.75 0 0 1 10 3Z" clip-rule="evenodd"/></svg>
+                  <span class="sr-only">Down</span>−3 %<span class="sr-only"> versus last month</span>
+                </p>
+              </li>
+              <li class="rounded-xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+                <p id="build-label" class="font-medium text-zinc-600 dark:text-zinc-400">Build minutes</p>
+                <p class="mt-2 text-3xl font-semibold tabular-nums tracking-tight">1,204 <span class="text-base font-medium text-zinc-500 dark:text-zinc-400">of 3,000</span></p>
+                <div class="mt-3 h-2 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800" role="progressbar" aria-labelledby="build-label" aria-valuemin="0" aria-valuemax="3000" aria-valuenow="1204" aria-valuetext="1,204 of 3,000 minutes (40 %)">
+                  <div class="h-full w-[40%] rounded-full bg-indigo-600 dark:bg-indigo-400"></div>
+                </div>
+                <p class="mt-1.5 text-xs text-zinc-600 dark:text-zinc-400">40 % used · resets Jan 1</p>
+              </li>
+              <li class="rounded-xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+                <p class="font-medium text-zinc-600 dark:text-zinc-400">Errors</p>
+                <p class="mt-2 text-3xl font-semibold tabular-nums tracking-tight">0.42 %</p>
+                <p class="mt-2 inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-800 dark:bg-red-500/15 dark:text-red-300">
+                  <svg class="size-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 17a.75.75 0 0 1-.75-.75V5.6L5.3 9.7a.75.75 0 1 1-1.1-1.04l5.25-5.5a.75.75 0 0 1 1.1 0l5.25 5.5a.75.75 0 1 1-1.1 1.04L10.75 5.6v10.65A.75.75 0 0 1 10 17Z" clip-rule="evenodd"/></svg>
+                  <span class="sr-only">Worse, up</span>+0.1<span class="sr-only"> points versus last month</span>
+                </p>
+              </li>
+            </ul>
+          </section>
+
+          <!-- API keys -->
+          <section aria-labelledby="keys-title" class="rounded-xl border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 px-4 py-4 sm:px-6 dark:border-zinc-800">
+              <div>
+                <h2 id="keys-title" class="text-base font-semibold">API keys</h2>
+                <p class="mt-0.5 text-zinc-600 dark:text-zinc-400">Keys authenticate the CLI and CI pipelines against this project.</p>
+              </div>
+              <button type="button" class="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 bg-white px-3 py-2 font-medium text-zinc-800 shadow-xs hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700 dark:focus-visible:outline-indigo-400">
+                <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z"/></svg>
+                New key
+              </button>
+            </div>
+            <table class="block w-full text-left lg:table">
+              <caption class="sr-only">API keys of this project</caption>
+              <thead class="hidden bg-zinc-50 text-xs font-semibold uppercase tracking-wide text-zinc-600 lg:table-header-group dark:bg-zinc-900/60 dark:text-zinc-400">
+                <tr>
+                  <th scope="col" class="px-6 py-2.5">Name</th>
+                  <th scope="col" class="px-3 py-2.5">Key</th>
+                  <th scope="col" class="px-3 py-2.5">Scopes</th>
+                  <th scope="col" class="px-3 py-2.5">Last used</th>
+                  <th scope="col" class="px-3 py-2.5">Status</th>
+                  <th scope="col" class="px-6 py-2.5 text-right"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody class="block divide-y divide-zinc-200 lg:table-row-group dark:divide-zinc-800">
+                <!-- Row 1 -->
+                <tr class="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-2 px-4 py-4 sm:px-6 lg:table-row lg:p-0">
+                  <th scope="row" class="col-span-2 font-semibold lg:px-6 lg:py-3.5">ci-deploy</th>
+                  <td class="contents lg:table-cell lg:px-3 lg:py-3.5"><span class="text-xs font-medium text-zinc-600 lg:hidden dark:text-zinc-400" aria-hidden="true">Key</span><code class="break-all font-mono text-xs text-zinc-700 xl:whitespace-nowrap dark:text-zinc-300">qc_live_9f27c1d84be34a51b0c7e6d2f8a913bc</code></td>
+                  <td class="contents lg:table-cell lg:px-3 lg:py-3.5"><span class="text-xs font-medium text-zinc-600 lg:hidden dark:text-zinc-400" aria-hidden="true">Scopes</span><span class="flex flex-wrap gap-1"><span class="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">deploy</span><span class="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">read</span></span></td>
+                  <td class="contents lg:table-cell lg:whitespace-nowrap lg:px-3 lg:py-3.5"><span class="text-xs font-medium text-zinc-600 lg:hidden dark:text-zinc-400" aria-hidden="true">Last used</span><span class="text-zinc-700 dark:text-zinc-300">2 minutes ago</span></td>
+                  <td class="contents lg:table-cell lg:px-3 lg:py-3.5"><span class="text-xs font-medium text-zinc-600 lg:hidden dark:text-zinc-400" aria-hidden="true">Status</span><span><span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-600/20 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-400/25"><span class="size-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" aria-hidden="true"></span>Active</span></span></td>
+                  <td class="col-span-2 lg:table-cell lg:px-6 lg:py-3.5">
+                    <div class="flex gap-1 lg:justify-end">
+                      <button type="button" aria-label="Copy key ci-deploy" title="Copy key" class="grid size-9 place-items-center rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white dark:focus-visible:outline-indigo-400">
+                        <svg class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                      </button>
+                      <button type="button" aria-label="Revoke key ci-deploy" title="Revoke key" class="grid size-9 place-items-center rounded-md text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 dark:text-red-400 dark:hover:bg-red-500/15 dark:focus-visible:outline-red-400">
+                        <svg class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <!-- Row 2 -->
+                <tr class="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-2 px-4 py-4 sm:px-6 lg:table-row lg:p-0">
+                  <th scope="row" class="col-span-2 font-semibold lg:px-6 lg:py-3.5">analytics-export</th>
+                  <td class="contents lg:table-cell lg:px-3 lg:py-3.5"><span class="text-xs font-medium text-zinc-600 lg:hidden dark:text-zinc-400" aria-hidden="true">Key</span><code class="break-all font-mono text-xs text-zinc-700 xl:whitespace-nowrap dark:text-zinc-300">qc_live_41be0a7793d14c6fa2f5c8e09b67d352</code></td>
+                  <td class="contents lg:table-cell lg:px-3 lg:py-3.5"><span class="text-xs font-medium text-zinc-600 lg:hidden dark:text-zinc-400" aria-hidden="true">Scopes</span><span class="flex flex-wrap gap-1"><span class="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">read</span></span></td>
+                  <td class="contents lg:table-cell lg:whitespace-nowrap lg:px-3 lg:py-3.5"><span class="text-xs font-medium text-zinc-600 lg:hidden dark:text-zinc-400" aria-hidden="true">Last used</span><span class="text-zinc-700 dark:text-zinc-300">3 days ago</span></td>
+                  <td class="contents lg:table-cell lg:px-3 lg:py-3.5"><span class="text-xs font-medium text-zinc-600 lg:hidden dark:text-zinc-400" aria-hidden="true">Status</span><span><span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-inset ring-amber-600/25 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-400/25"><span class="size-1.5 rounded-full bg-amber-500 dark:bg-amber-400" aria-hidden="true"></span>Expiring</span></span></td>
+                  <td class="col-span-2 lg:table-cell lg:px-6 lg:py-3.5">
+                    <div class="flex gap-1 lg:justify-end">
+                      <button type="button" aria-label="Copy key analytics-export" title="Copy key" class="grid size-9 place-items-center rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white dark:focus-visible:outline-indigo-400">
+                        <svg class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                      </button>
+                      <button type="button" aria-label="Revoke key analytics-export" title="Revoke key" class="grid size-9 place-items-center rounded-md text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 dark:text-red-400 dark:hover:bg-red-500/15 dark:focus-visible:outline-red-400">
+                        <svg class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <!-- Row 3 -->
+                <tr class="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-2 px-4 py-4 sm:px-6 lg:table-row lg:p-0">
+                  <th scope="row" class="col-span-2 font-semibold text-zinc-600 lg:px-6 lg:py-3.5 dark:text-zinc-400">old-laptop</th>
+                  <td class="contents lg:table-cell lg:px-3 lg:py-3.5"><span class="text-xs font-medium text-zinc-600 lg:hidden dark:text-zinc-400" aria-hidden="true">Key</span><code class="break-all font-mono text-xs text-zinc-600 line-through decoration-zinc-400 xl:whitespace-nowrap dark:text-zinc-400 dark:decoration-zinc-500">qc_live_c05d2e6f8a1b47399e40b7d1f6a8c243</code></td>
+                  <td class="contents lg:table-cell lg:px-3 lg:py-3.5"><span class="text-xs font-medium text-zinc-600 lg:hidden dark:text-zinc-400" aria-hidden="true">Scopes</span><span class="flex flex-wrap gap-1"><span class="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">deploy</span><span class="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">read</span><span class="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">admin</span></span></td>
+                  <td class="contents lg:table-cell lg:whitespace-nowrap lg:px-3 lg:py-3.5"><span class="text-xs font-medium text-zinc-600 lg:hidden dark:text-zinc-400" aria-hidden="true">Last used</span><span class="text-zinc-700 dark:text-zinc-300">11 months ago</span></td>
+                  <td class="contents lg:table-cell lg:px-3 lg:py-3.5"><span class="text-xs font-medium text-zinc-600 lg:hidden dark:text-zinc-400" aria-hidden="true">Status</span><span><span class="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-semibold text-zinc-700 ring-1 ring-inset ring-zinc-500/20 dark:bg-zinc-800 dark:text-zinc-300 dark:ring-zinc-400/20"><span class="size-1.5 rounded-full bg-zinc-500 dark:bg-zinc-400" aria-hidden="true"></span>Revoked</span></span></td>
+                  <td class="col-span-2 lg:table-cell lg:px-6 lg:py-3.5">
+                    <div class="flex gap-1 lg:justify-end">
+                      <button type="button" disabled aria-label="Copy key old-laptop (revoked)" title="Revoked keys cannot be copied" class="grid size-9 cursor-not-allowed place-items-center rounded-md text-zinc-400 dark:text-zinc-600">
+                        <svg class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                      </button>
+                      <button type="button" disabled aria-label="Revoke key old-laptop (already revoked)" title="Already revoked" class="grid size-9 cursor-not-allowed place-items-center rounded-md text-zinc-400 dark:text-zinc-600">
+                        <svg class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <!-- Members -->
+          <section aria-labelledby="members-title" class="rounded-xl border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 px-4 py-4 sm:px-6 dark:border-zinc-800">
+              <div>
+                <h2 id="members-title" class="text-base font-semibold">Members</h2>
+                <p class="mt-0.5 text-zinc-600 dark:text-zinc-400">People with access to this project.</p>
+              </div>
+              <button type="button" class="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 bg-white px-3 py-2 font-medium text-zinc-800 shadow-xs hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700 dark:focus-visible:outline-indigo-400">
+                <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z"/></svg>
+                Invite
+              </button>
+            </div>
+            <ul class="divide-y divide-zinc-200 dark:divide-zinc-800">
+              <li class="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 sm:flex-nowrap sm:px-6">
+                <div class="flex min-w-0 flex-1 items-center gap-3">
+                  <span class="grid size-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-teal-500 to-indigo-600 text-sm font-semibold text-white" aria-hidden="true">ML</span>
+                  <div class="min-w-0">
+                    <p class="truncate font-semibold">Maya Laurent <span class="font-normal text-zinc-500 dark:text-zinc-400">(you)</span></p>
+                    <p class="truncate text-zinc-600 dark:text-zinc-400">maya.laurent@harbor.example</p>
+                  </div>
+                </div>
+                <div class="flex w-full items-center justify-between gap-4 pl-13 sm:w-auto sm:justify-end sm:pl-0">
+                  <span class="inline-flex justify-center rounded-full sm:w-24 bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">Owner</span>
+                  <button type="button" disabled title="The owner cannot be removed" aria-label="Remove Maya Laurent (the owner cannot be removed)" class="cursor-not-allowed rounded-md border border-zinc-200 px-3 py-1.5 font-medium text-zinc-400 dark:border-zinc-800 dark:text-zinc-600">Remove</button>
+                </div>
+              </li>
+              <li class="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 sm:flex-nowrap sm:px-6">
+                <div class="flex min-w-0 flex-1 items-center gap-3">
+                  <span class="grid size-10 shrink-0 place-items-center rounded-full bg-amber-100 text-sm font-semibold text-amber-900 dark:bg-amber-500/20 dark:text-amber-200" aria-hidden="true">JO</span>
+                  <div class="min-w-0">
+                    <p class="truncate font-semibold">Jonas Okafor</p>
+                    <p class="truncate text-zinc-600 dark:text-zinc-400">jonas.okafor@harbor.example</p>
+                  </div>
+                </div>
+                <div class="flex w-full items-center justify-between gap-4 pl-13 sm:w-auto sm:justify-end sm:pl-0">
+                  <span class="inline-flex justify-center rounded-full sm:w-24 bg-zinc-100 px-2 py-0.5 text-xs font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">Admin</span>
+                  <button type="button" aria-label="Remove Jonas Okafor" class="rounded-md border border-zinc-300 bg-white px-3 py-1.5 font-medium text-zinc-800 shadow-xs hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:border-red-500/40 dark:hover:bg-red-500/15 dark:hover:text-red-300 dark:focus-visible:outline-indigo-400">Remove</button>
+                </div>
+              </li>
+              <li class="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 sm:flex-nowrap sm:px-6">
+                <div class="flex min-w-0 flex-1 items-center gap-3">
+                  <span class="grid size-10 shrink-0 place-items-center rounded-full bg-sky-100 text-sm font-semibold text-sky-900 dark:bg-sky-500/20 dark:text-sky-200" aria-hidden="true">PS</span>
+                  <div class="min-w-0">
+                    <p class="truncate font-semibold">Priya Shah</p>
+                    <p class="truncate text-zinc-600 dark:text-zinc-400">priya.shah@harbor.example</p>
+                  </div>
+                </div>
+                <div class="flex w-full items-center justify-between gap-4 pl-13 sm:w-auto sm:justify-end sm:pl-0">
+                  <span class="inline-flex justify-center rounded-full sm:w-24 bg-zinc-100 px-2 py-0.5 text-xs font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">Developer</span>
+                  <button type="button" aria-label="Remove Priya Shah" class="rounded-md border border-zinc-300 bg-white px-3 py-1.5 font-medium text-zinc-800 shadow-xs hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:border-red-500/40 dark:hover:bg-red-500/15 dark:hover:text-red-300 dark:focus-visible:outline-indigo-400">Remove</button>
+                </div>
+              </li>
+              <li class="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 sm:flex-nowrap sm:px-6">
+                <div class="flex min-w-0 flex-1 items-center gap-3">
+                  <span class="grid size-10 shrink-0 place-items-center rounded-full bg-rose-100 text-sm font-semibold text-rose-900 dark:bg-rose-500/20 dark:text-rose-200" aria-hidden="true">TB</span>
+                  <div class="min-w-0">
+                    <p class="truncate font-semibold">Tomás Berg</p>
+                    <p class="truncate text-zinc-600 dark:text-zinc-400">tomas.berg@contractor.example</p>
+                  </div>
+                </div>
+                <div class="flex w-full items-center justify-between gap-4 pl-13 sm:w-auto sm:justify-end sm:pl-0">
+                  <span class="inline-flex justify-center rounded-full sm:w-24 bg-zinc-100 px-2 py-0.5 text-xs font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">Viewer</span>
+                  <button type="button" aria-label="Remove Tomás Berg" class="rounded-md border border-zinc-300 bg-white px-3 py-1.5 font-medium text-zinc-800 shadow-xs hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:border-red-500/40 dark:hover:bg-red-500/15 dark:hover:text-red-300 dark:focus-visible:outline-indigo-400">Remove</button>
+                </div>
+              </li>
+            </ul>
+          </section>
+
+          <!-- Danger zone -->
+          <section aria-labelledby="danger-title">
+            <h2 id="danger-title" class="text-base font-semibold text-red-700 dark:text-red-400">Danger zone</h2>
+            <div class="mt-3 divide-y divide-red-200 rounded-xl border border-red-300 bg-white shadow-xs dark:divide-red-500/25 dark:border-red-500/40 dark:bg-zinc-900">
+              <div class="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6">
+                <div>
+                  <h3 class="font-semibold">Transfer project</h3>
+                  <p class="mt-0.5 text-zinc-600 dark:text-zinc-400">Move this project, its deployments and domains to another team you belong to.</p>
+                </div>
+                <button type="button" class="shrink-0 self-start rounded-md border border-zinc-300 bg-white px-4 py-2 font-medium text-zinc-800 shadow-xs hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:self-auto dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700 dark:focus-visible:outline-indigo-400">Transfer project</button>
+              </div>
+              <div class="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6">
+                <div>
+                  <h3 class="font-semibold">Delete project</h3>
+                  <p class="mt-0.5 text-zinc-600 dark:text-zinc-400">Permanently delete this project, all deployments, domains and API keys; this cannot be undone.</p>
+                </div>
+                <button type="button" class="inline-flex shrink-0 items-center gap-1.5 self-start rounded-md bg-red-600 px-4 py-2 font-semibold text-white shadow-xs hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 sm:self-auto dark:bg-red-600 dark:hover:bg-red-500 dark:focus-visible:outline-red-400">
+                  <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></svg>
+                  Delete project
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{"tool":"vernis check","exit":2,"errors":10,"warnings":0,"codes":["VRN201","VRN201","VRN209","VRN201","VRN209","VRN201","VRN209","VRN201","VRN201","VRN200"]}
+{"tool":"vernis check","exit":1,"errors":5,"warnings":34,"codes":["VRN503","VRN502","VRN502","VRN503","VRN502","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406"]}
+{"tool":"vernis check","exit":1,"errors":3,"warnings":34,"codes":["VRN503","VRN502","VRN502","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406"]}
+{"tool":"vernis check","exit":1,"errors":2,"warnings":34,"codes":["VRN503","VRN502","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406"]}
+{"tool":"vernis check","exit":2,"errors":1,"warnings":0,"codes":["VRN209"]}
+{"tool":"vernis check","exit":2,"errors":1,"warnings":0,"codes":["VRN209"]}
+{"tool":"vernis check","exit":1,"errors":2,"warnings":36,"codes":["VRN502","VRN502","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406"]}
+{"tool":"vernis check","exit":0,"errors":0,"warnings":37,"codes":["VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406","VRN406"]}

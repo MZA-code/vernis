@@ -1,0 +1,134 @@
+{
+  "duration_api_ms": 158351,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.8115458000000003,
+  "usage": {
+    "input_tokens": 22,
+    "cache_creation_input_tokens": 38034,
+    "cache_read_input_tokens": 285229,
+    "output_tokens": 22507,
+    "output_tokens_details": {
+      "thinking_tokens": 1004
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 38034,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5,
+        "cache_read_input_tokens": 44503,
+        "cache_creation_input_tokens": 734,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 734
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 22507,
+      "cacheReadInputTokens": 285229,
+      "cacheCreationInputTokens": 38034,
+      "webSearchRequests": 0,
+      "costUSD": 0.8115458000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1004,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 38034,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01F4kurHziGJTJZcALADhqTj",
+      "tool_input": {
+        "command": "cd \"<runs>/settings-tailwind-audit-1\" && node check.mjs 2>&1 | head -c 8000"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01LBsUGyhSCysoqTGDatSoSW",
+      "tool_input": {
+        "command": "python - <<'EOF'\np='index.html'\ns=open(p,encoding='utf-8').read()\ns=s.replace('<a href=\"#\" class=\"flex shrink-0 items-center gap-2 rounded-md font-semibold','<a href=\"#\" class=\"flex min-h-11 shrink-0 items-center gap-2 rounded-md font-semibold')\ns=s.replace('<ul class=\"flex gap-1 overflow-x-auto px-4 py-2 sm:px-6 lg:flex-col lg:overflow-visible lg:px-3 lg:py-6\">','<ul class=\"flex flex-wrap gap-1 px-2 py-2 sm:px-4 lg:flex-col lg:flex-nowrap lg:px-3 lg:py-6\">')\ns=s.replace('<ul class=\"-mb-px flex gap-1 overflow-x-auto\">','<ul class=\"-mb-px flex flex-wrap gap-x-1\">')\nold='''<input id=\"pause-deploys\" name=\"pause\" type=\"checkbox\" checked aria-describedby=\"pause-hint\" class=\"mt-0.5 size-5 shrink-0 rounded accent-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:accent-blue-400 dark:focus-visible:outline-blue-400\">'''\nnew='''<span class=\"relative -m-3 grid size-11 shrink-0 place-items-center\">\n                      <input id=\"pause-deploys\" name=\"pause\" type=\"checkbox\" checked aria-describedby=\"pause-hint\" class=\"peer absolute inset-0 z-10 size-11 cursor-pointer appearance-none rounded-md bg-transparent\">\n                      <span class=\"grid size-5 place-items-center rounded border-2 border-slate-500 bg-white text-transparent peer-checked:border-blue-700 peer-checked:bg-blue-700 peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue-600 dark:border-slate-400 dark:bg-slate-950 dark:peer-checked:border-blue-400 dark:peer-checked:bg-blue-400 dark:peer-checked:text-slate-950 dark:peer-focus-visible:outline-blue-400\" aria-hidden=\"true\">\n                        <svg class=\"size-3.5\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 8.5l3 3 6-7\"/></svg>\n                      </span>\n                    </span>'''\nassert old in s\ns=s.replace(old,new)\ns=s.replace('<div class=\"flex items-start gap-3\">\\n                    <span class=\"relative -m-3','<div class=\"flex items-start gap-3 pl-3 pt-3\">\\n                    <span class=\"relative -m-3')\nopen(p,'w',encoding='utf-8').write(s)\nEOF\ngrep -n \"pl-3 pt-3\" index.html"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01DrF5WKyvtJRbqVrw9xTxtb",
+      "tool_input": {
+        "command": "node check.mjs > audit-out.json 2>&1; node -e \"const t=require('fs').readFileSync('audit-out.json','utf8');const j=JSON.parse(t.slice(t.indexOf('{')));console.log(j.summary.errors,j.summary.warnings);for(const d of j.diagnostics)console.log(d.severity,d.code,d.message,d.where.selector)\"",
+        "timeout": 300000
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 21,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "DONE",
+  "ttft_ms": 1303,
+  "type": "result",
+  "duration_ms": 175471,
+  "tool_calls": {
+    "refused": {
+      "read_only": 0,
+      "sent": 0,
+      "may_change": 3
+    },
+    "not_refused": {
+      "read_only": 4,
+      "sent": 0,
+      "may_change": 12
+    }
+  },
+  "ttft_stream_ms": 761,
+  "time_to_request_ms": 124,
+  "first_content_frame_ms": 761,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

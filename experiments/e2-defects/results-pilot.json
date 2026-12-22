@@ -1,0 +1,1731 @@
+{
+  "runs": [
+    {
+      "name": "settings-tailwind-1",
+      "brief": "settings",
+      "tech": "tailwind",
+      "run": 1,
+      "delivered": true,
+      "build": {
+        "exit": 0
+      },
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 27,
+        "occurrences": 378,
+        "warnings": 7,
+        "byRule": {
+          "tap": 25,
+          "fits": 2
+        },
+        "diagnostics": [
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "tr.grid.grid-cols-\\[6rem_1fr\\].gap-x-3 > td.col-span-2.lg\\:table-cell.lg\\:px-6 > div.flex.gap-1.lg\\:justify-end > button.grid.size-9.place-items-center",
+            "measured": "36×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "ul.divide-y.divide-zinc-200.dark\\:divide-zinc-800 > li.flex.flex-wrap.items-center > div.flex.w-full.items-center > button.rounded-md.border.border-zinc-300",
+            "measured": "76×34px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "div.mt-8.space-y-8 > section.rounded-xl.border.border-zinc-200 > div.flex.flex-wrap.items-center > button.inline-flex.items-center.gap-1\\.5",
+            "measured": "83×38px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "body.min-h-screen.bg-zinc-50.font-sans > header.sticky.top-0.z-30 > div.mx-auto.flex.h-14 > a.flex.shrink-0.items-center",
+            "measured": "138.11×28px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "body.min-h-screen.bg-zinc-50.font-sans > header.sticky.top-0.z-30 > div.mx-auto.flex.h-14 > button.flex.min-w-0.items-center",
+            "measured": "52.89×32px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "header.sticky.top-0.z-30 > div.mx-auto.flex.h-14 > div.ml-auto.flex.shrink-0 > button.relative.grid.size-10",
+            "measured": "40×40px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "header.sticky.top-0.z-30 > div.mx-auto.flex.h-14 > div.ml-auto.flex.shrink-0 > button.grid.size-8.place-items-center",
+            "measured": "32×32px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav.border-b.border-zinc-200.bg-white > ul.flex.gap-1.overflow-x-auto > li:nth-of-type(1) > a.flex.items-center.gap-3",
+            "measured": "84×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav.border-b.border-zinc-200.bg-white > ul.flex.gap-1.overflow-x-auto > li:nth-of-type(2) > a.flex.items-center.gap-3",
+            "measured": "106×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav.border-b.border-zinc-200.bg-white > ul.flex.gap-1.overflow-x-auto > li:nth-of-type(3) > a.flex.items-center.gap-3",
+            "measured": "79×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav.border-b.border-zinc-200.bg-white > ul.flex.gap-1.overflow-x-auto > li:nth-of-type(4) > a.flex.items-center.gap-3",
+            "measured": "62×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav.border-b.border-zinc-200.bg-white > ul.flex.gap-1.overflow-x-auto > li:nth-of-type(5) > a.flex.items-center.gap-3",
+            "measured": "82×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav.border-b.border-zinc-200.bg-white > ul.flex.gap-1.overflow-x-auto > li:nth-of-type(6) > a.flex.items-center.gap-3",
+            "measured": "75×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav.border-b.border-zinc-200.bg-white > ul.flex.gap-1.overflow-x-auto > li:nth-of-type(7) > a.flex.items-center.gap-3",
+            "measured": "64×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav.mt-6.border-b.border-zinc-200 > ul.-mb-px.flex.gap-1 > li:nth-of-type(1) > a.inline-block.whitespace-nowrap.border-b-2",
+            "measured": "72×42px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav.mt-6.border-b.border-zinc-200 > ul.-mb-px.flex.gap-1 > li:nth-of-type(2) > a.inline-block.whitespace-nowrap.border-b-2",
+            "measured": "75×42px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav.mt-6.border-b.border-zinc-200 > ul.-mb-px.flex.gap-1 > li:nth-of-type(3) > a.inline-block.whitespace-nowrap.border-b-2",
+            "measured": "76×42px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav.mt-6.border-b.border-zinc-200 > ul.-mb-px.flex.gap-1 > li:nth-of-type(4) > a.inline-block.whitespace-nowrap.border-b-2",
+            "measured": "106×42px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "#project-name",
+            "measured": "254×38px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "#region",
+            "measured": "254×38px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "#pause-deploys",
+            "measured": "16×16px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "section.rounded-xl.border.border-zinc-200 > form > div.flex.flex-col-reverse.gap-3 > button.rounded-md.border.border-zinc-300",
+            "measured": "76×38px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "section.rounded-xl.border.border-zinc-200 > form > div.flex.flex-col-reverse.gap-3 > button.rounded-md.bg-indigo-600.px-4",
+            "measured": "116×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "section:nth-of-type(5) > div.mt-3.divide-y.divide-red-200 > div.flex.flex-col.gap-3 > button.shrink-0.self-start.rounded-md",
+            "measured": "132×38px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "section:nth-of-type(5) > div.mt-3.divide-y.divide-red-200 > div.flex.flex-col.gap-3 > button.inline-flex.shrink-0.items-center",
+            "measured": "142×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "body.min-h-screen.bg-zinc-50.font-sans > div.mx-auto.flex.max-w-screen-2xl > nav.border-b.border-zinc-200.bg-white > ul.flex.gap-1.overflow-x-auto",
+            "measured": "280px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          },
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#main > div.mx-auto.max-w-5xl > nav.mt-6.border-b.border-zinc-200 > ul.-mb-px.flex.gap-1",
+            "measured": "53px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320
+            ]
+          }
+        ]
+      },
+      "iterations": 2,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 18,
+        "costUsd": 0.8662702,
+        "durationMs": 186100,
+        "isError": false
+      }
+    },
+    {
+      "name": "settings-tailwind-audit-1",
+      "brief": "settings",
+      "tech": "tailwind-audit",
+      "run": 1,
+      "delivered": true,
+      "build": {
+        "exit": 0
+      },
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 1,
+        "occurrences": 8,
+        "warnings": 0,
+        "byRule": {
+          "fits": 1
+        },
+        "diagnostics": [
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "div.mx-auto.max-w-5xl > div.mt-8.space-y-10 > section:nth-of-type(3) > div.mt-4.overflow-x-auto.rounded-xl",
+            "measured": "610px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024
+            ]
+          }
+        ]
+      },
+      "iterations": 4,
+      "lastCheckExit": 1,
+      "agent": {
+        "turns": 21,
+        "costUsd": 0.8115458000000003,
+        "durationMs": 175471,
+        "isError": false
+      }
+    },
+    {
+      "name": "settings-vernis-1",
+      "brief": "settings",
+      "tech": "vernis",
+      "run": 1,
+      "delivered": true,
+      "build": {
+        "exit": 0,
+        "errors": 0,
+        "codes": []
+      },
+      "relax": 1,
+      "rawLines": 37,
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 3,
+        "occurrences": 24,
+        "warnings": 11,
+        "byRule": {
+          "tap": 1,
+          "fits": 2
+        },
+        "diagnostics": [
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "#pause-deploys",
+            "measured": "20×20px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#api-keys > div.v-tablewrap",
+            "measured": "566px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024
+            ]
+          },
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#main > nav.v-tabbar",
+            "measured": "74px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          }
+        ]
+      },
+      "iterations": 8,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 48,
+        "costUsd": 1.1977987999999997,
+        "durationMs": 256238,
+        "isError": false
+      }
+    },
+    {
+      "name": "shop-tailwind-1",
+      "brief": "shop",
+      "tech": "tailwind",
+      "run": 1,
+      "delivered": true,
+      "build": {
+        "exit": 0
+      },
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 18,
+        "occurrences": 228,
+        "warnings": 8,
+        "byRule": {
+          "tap": 14,
+          "fits": 4
+        },
+        "diagnostics": [
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "ul.mt-6.grid.grid-cols-2 > li.flex.flex-col.overflow-hidden > div.flex.flex-1.flex-col > a.mt-auto.self-start.rounded-sm",
+            "measured": "63×32px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#top > header.border-b.border-stone-200.bg-white > div.mx-auto.flex.max-w-7xl > nav.order-3.w-full.lg\\:order-2",
+            "measured": "8px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#top > header.border-b.border-stone-200.bg-white > div.mx-auto.flex.max-w-7xl > a.relative.order-2.ml-auto",
+            "measured": "2px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "#top > header.border-b.border-stone-200.bg-white > div.mx-auto.flex.max-w-7xl > a.order-1.rounded-sm.text-2xl",
+            "measured": "102.61×32px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav.order-3.w-full.lg\\:order-2 > ul.-mx-2.flex.flex-wrap > li:nth-of-type(1) > a.block.rounded-md.px-2",
+            "measured": "65×38.8px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav.order-3.w-full.lg\\:order-2 > ul.-mx-2.flex.flex-wrap > li:nth-of-type(2) > a.block.rounded-md.px-2",
+            "measured": "64×38.8px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav.order-3.w-full.lg\\:order-2 > ul.-mx-2.flex.flex-wrap > li:nth-of-type(3) > a.block.rounded-md.px-2",
+            "measured": "132×38.8px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "#suche",
+            "measured": "195×42px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "header.border-b.border-stone-200.bg-white > div.mx-auto.flex.max-w-7xl > form.order-4.flex.w-full > button.shrink-0.rounded-md.bg-stone-800",
+            "measured": "85×42px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "article.grid.gap-8.lg\\:grid-cols-2 > div.min-w-0 > p.mt-3.flex.flex-wrap > a.rounded-sm.font-medium.text-stone-700",
+            "measured": "180×20px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "form.mt-8.space-y-7 > fieldset:nth-of-type(2) > div.mt-2.flex.flex-wrap > a.rounded-sm.text-sm.font-medium",
+            "measured": "113×20px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.flex.flex-col.gap-1 > li:nth-of-type(1) > a.inline-block.rounded-sm.py-1\\.5",
+            "measured": "68×32px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.flex.flex-col.gap-1 > li:nth-of-type(2) > a.inline-block.rounded-sm.py-1\\.5",
+            "measured": "134×32px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.flex.flex-col.gap-1 > li:nth-of-type(3) > a.inline-block.rounded-sm.py-1\\.5",
+            "measured": "211×32px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.flex.flex-col.gap-1 > li:nth-of-type(4) > a.inline-block.rounded-sm.py-1\\.5",
+            "measured": "121×32px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#groessentabelle > div.mt-6.overflow-x-auto.rounded-xl",
+            "measured": "290px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          },
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "ul.mt-6.grid.grid-cols-2 > li.flex.flex-col.overflow-hidden > div.flex.flex-1.flex-col > h3.font-semibold",
+            "measured": "14px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "div.min-w-0 > form.mt-8.space-y-7 > div.flex.flex-col.gap-3 > button.h-12.flex-1.rounded-md",
+            "measured": "288×24px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          }
+        ]
+      },
+      "iterations": 3,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 26,
+        "costUsd": 0.938264,
+        "durationMs": 206680,
+        "isError": false
+      }
+    },
+    {
+      "name": "shop-tailwind-audit-1",
+      "brief": "shop",
+      "tech": "tailwind-audit",
+      "run": 1,
+      "delivered": true,
+      "build": {
+        "exit": 0
+      },
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 1,
+        "occurrences": 4,
+        "warnings": 3,
+        "byRule": {
+          "fits": 1
+        },
+        "diagnostics": [
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#inhalt > section.mt-16 > div.mt-6.overflow-x-auto.rounded-xl",
+            "measured": "371px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          }
+        ]
+      },
+      "iterations": 3,
+      "lastCheckExit": 1,
+      "agent": {
+        "turns": 21,
+        "costUsd": 0.7710906000000001,
+        "durationMs": 175222,
+        "isError": false
+      }
+    },
+    {
+      "name": "shop-vernis-1",
+      "brief": "shop",
+      "tech": "vernis",
+      "run": 1,
+      "delivered": true,
+      "build": {
+        "exit": 0,
+        "errors": 0,
+        "codes": []
+      },
+      "relax": 0,
+      "rawLines": 11,
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 1,
+        "occurrences": 4,
+        "warnings": 8,
+        "byRule": {
+          "fits": 1
+        },
+        "diagnostics": [
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#inhalt > section.v-section > div.v-table",
+            "measured": "206px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          }
+        ]
+      },
+      "iterations": 14,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 48,
+        "costUsd": 1.116796,
+        "durationMs": 199445,
+        "isError": false
+      }
+    },
+    {
+      "name": "tailwind-1",
+      "brief": "event",
+      "tech": "tailwind",
+      "run": 1,
+      "delivered": true,
+      "build": {
+        "exit": 0
+      },
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 8,
+        "occurrences": 132,
+        "warnings": 4,
+        "byRule": {
+          "tap": 6,
+          "fits": 2
+        },
+        "diagnostics": [
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(1) > a.inline-block.rounded-md.px-2",
+            "measured": "78×38.8px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(2) > a.inline-block.rounded-md.px-2",
+            "measured": "67×38.8px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(3) > a.inline-block.rounded-md.px-2",
+            "measured": "62×38.8px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#top > header.border-b.border-slate-200.bg-white\\/90 > div.mx-auto.flex.max-w-6xl > nav",
+            "measured": "8px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#top > footer.border-t.border-slate-200.bg-slate-50 > div.mx-auto.flex.max-w-6xl > nav",
+            "measured": "8px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "#top > header.border-b.border-slate-200.bg-white\\/90 > div.mx-auto.flex.max-w-6xl > a.inline-flex.items-center.gap-2",
+            "measured": "173.27×36px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(4) > a.inline-block.rounded-md.px-2",
+            "measured": "59×38.8px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          },
+          {
+            "code": "VRN503",
+            "rule": "tap",
+            "selector": "nav > ul.-mx-2.flex.flex-wrap > li:nth-of-type(5) > a.inline-block.rounded-md.px-2",
+            "measured": "78×38.8px",
+            "expected": ">= 44px",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768,
+              1024,
+              1440,
+              1920
+            ]
+          }
+        ]
+      },
+      "iterations": 1,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 13,
+        "costUsd": 0.7138240000000001,
+        "durationMs": 162893,
+        "isError": false
+      }
+    },
+    {
+      "name": "tailwind-audit-1",
+      "brief": "event",
+      "tech": "tailwind-audit",
+      "run": 1,
+      "delivered": true,
+      "build": {
+        "exit": 0
+      },
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 1,
+        "occurrences": 4,
+        "warnings": 9,
+        "byRule": {
+          "fits": 1
+        },
+        "diagnostics": [
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#schedule > div.mx-auto.max-w-6xl.px-4 > div.mt-8.overflow-x-auto.rounded-xl",
+            "measured": "354px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          }
+        ]
+      },
+      "iterations": 2,
+      "lastCheckExit": 1,
+      "agent": {
+        "turns": 19,
+        "costUsd": 0.7304182,
+        "durationMs": 160576,
+        "isError": false
+      }
+    },
+    {
+      "name": "vernis-1",
+      "brief": "event",
+      "tech": "vernis",
+      "run": 1,
+      "delivered": true,
+      "build": {
+        "exit": 0,
+        "errors": 0,
+        "codes": []
+      },
+      "relax": 0,
+      "rawLines": 0,
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 1,
+        "occurrences": 4,
+        "warnings": 0,
+        "byRule": {
+          "fits": 1
+        },
+        "diagnostics": [
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#schedule > div.v-schedule",
+            "measured": "136px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          }
+        ]
+      },
+      "iterations": 3,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 15,
+        "costUsd": 0.38967880000000005,
+        "durationMs": 82463,
+        "isError": false
+      }
+    }
+  ],
+  "byTech": {
+    "tailwind": {
+      "runs": 3,
+      "delivered": 3,
+      "violations": {
+        "total": 53,
+        "mean": 17.7,
+        "median": 18,
+        "cleanRuns": 0
+      },
+      "occurrences": {
+        "total": 738,
+        "mean": 246,
+        "median": 228
+      },
+      "byRule": {
+        "tap": 45,
+        "fits": 8
+      },
+      "iterations": {
+        "mean": 2,
+        "median": 2
+      },
+      "turns": 19,
+      "costUsd": 0.84,
+      "relax": 0,
+      "rawLines": 0
+    },
+    "tailwind-audit": {
+      "runs": 3,
+      "delivered": 3,
+      "violations": {
+        "total": 3,
+        "mean": 1,
+        "median": 1,
+        "cleanRuns": 0
+      },
+      "occurrences": {
+        "total": 16,
+        "mean": 5.3,
+        "median": 4
+      },
+      "byRule": {
+        "fits": 3
+      },
+      "iterations": {
+        "mean": 3,
+        "median": 3
+      },
+      "turns": 20.3,
+      "costUsd": 0.77,
+      "relax": 0,
+      "rawLines": 0
+    },
+    "vernis": {
+      "runs": 3,
+      "delivered": 3,
+      "violations": {
+        "total": 5,
+        "mean": 1.7,
+        "median": 1,
+        "cleanRuns": 0
+      },
+      "occurrences": {
+        "total": 32,
+        "mean": 10.7,
+        "median": 4
+      },
+      "byRule": {
+        "tap": 1,
+        "fits": 4
+      },
+      "iterations": {
+        "mean": 8.3,
+        "median": 8
+      },
+      "turns": 37,
+      "costUsd": 0.9,
+      "relax": 1,
+      "rawLines": 48
+    }
+  },
+  "byBrief": {
+    "settings": {
+      "tailwind": {
+        "runs": 1,
+        "delivered": 1,
+        "violations": {
+          "total": 27,
+          "mean": 27,
+          "median": 27,
+          "cleanRuns": 0
+        },
+        "occurrences": {
+          "total": 378,
+          "mean": 378,
+          "median": 378
+        },
+        "byRule": {
+          "tap": 25,
+          "fits": 2
+        },
+        "iterations": {
+          "mean": 2,
+          "median": 2
+        },
+        "turns": 18,
+        "costUsd": 0.87,
+        "relax": 0,
+        "rawLines": 0
+      },
+      "tailwind-audit": {
+        "runs": 1,
+        "delivered": 1,
+        "violations": {
+          "total": 1,
+          "mean": 1,
+          "median": 1,
+          "cleanRuns": 0
+        },
+        "occurrences": {
+          "total": 8,
+          "mean": 8,
+          "median": 8
+        },
+        "byRule": {
+          "fits": 1
+        },
+        "iterations": {
+          "mean": 4,
+          "median": 4
+        },
+        "turns": 21,
+        "costUsd": 0.81,
+        "relax": 0,
+        "rawLines": 0
+      },
+      "vernis": {
+        "runs": 1,
+        "delivered": 1,
+        "violations": {
+          "total": 3,
+          "mean": 3,
+          "median": 3,
+          "cleanRuns": 0
+        },
+        "occurrences": {
+          "total": 24,
+          "mean": 24,
+          "median": 24
+        },
+        "byRule": {
+          "tap": 1,
+          "fits": 2
+        },
+        "iterations": {
+          "mean": 8,
+          "median": 8
+        },
+        "turns": 48,
+        "costUsd": 1.2,
+        "relax": 1,
+        "rawLines": 37
+      }
+    },
+    "shop": {
+      "tailwind": {
+        "runs": 1,
+        "delivered": 1,
+        "violations": {
+          "total": 18,
+          "mean": 18,
+          "median": 18,
+          "cleanRuns": 0
+        },
+        "occurrences": {
+          "total": 228,
+          "mean": 228,
+          "median": 228
+        },
+        "byRule": {
+          "tap": 14,
+          "fits": 4
+        },
+        "iterations": {
+          "mean": 3,
+          "median": 3
+        },
+        "turns": 26,
+        "costUsd": 0.94,
+        "relax": 0,
+        "rawLines": 0
+      },
+      "tailwind-audit": {
+        "runs": 1,
+        "delivered": 1,
+        "violations": {
+          "total": 1,
+          "mean": 1,
+          "median": 1,
+          "cleanRuns": 0
+        },
+        "occurrences": {
+          "total": 4,
+          "mean": 4,
+          "median": 4
+        },
+        "byRule": {
+          "fits": 1
+        },
+        "iterations": {
+          "mean": 3,
+          "median": 3
+        },
+        "turns": 21,
+        "costUsd": 0.77,
+        "relax": 0,
+        "rawLines": 0
+      },
+      "vernis": {
+        "runs": 1,
+        "delivered": 1,
+        "violations": {
+          "total": 1,
+          "mean": 1,
+          "median": 1,
+          "cleanRuns": 0
+        },
+        "occurrences": {
+          "total": 4,
+          "mean": 4,
+          "median": 4
+        },
+        "byRule": {
+          "fits": 1
+        },
+        "iterations": {
+          "mean": 14,
+          "median": 14
+        },
+        "turns": 48,
+        "costUsd": 1.12,
+        "relax": 0,
+        "rawLines": 11
+      }
+    },
+    "event": {
+      "tailwind": {
+        "runs": 1,
+        "delivered": 1,
+        "violations": {
+          "total": 8,
+          "mean": 8,
+          "median": 8,
+          "cleanRuns": 0
+        },
+        "occurrences": {
+          "total": 132,
+          "mean": 132,
+          "median": 132
+        },
+        "byRule": {
+          "tap": 6,
+          "fits": 2
+        },
+        "iterations": {
+          "mean": 1,
+          "median": 1
+        },
+        "turns": 13,
+        "costUsd": 0.71,
+        "relax": 0,
+        "rawLines": 0
+      },
+      "tailwind-audit": {
+        "runs": 1,
+        "delivered": 1,
+        "violations": {
+          "total": 1,
+          "mean": 1,
+          "median": 1,
+          "cleanRuns": 0
+        },
+        "occurrences": {
+          "total": 4,
+          "mean": 4,
+          "median": 4
+        },
+        "byRule": {
+          "fits": 1
+        },
+        "iterations": {
+          "mean": 2,
+          "median": 2
+        },
+        "turns": 19,
+        "costUsd": 0.73,
+        "relax": 0,
+        "rawLines": 0
+      },
+      "vernis": {
+        "runs": 1,
+        "delivered": 1,
+        "violations": {
+          "total": 1,
+          "mean": 1,
+          "median": 1,
+          "cleanRuns": 0
+        },
+        "occurrences": {
+          "total": 4,
+          "mean": 4,
+          "median": 4
+        },
+        "byRule": {
+          "fits": 1
+        },
+        "iterations": {
+          "mean": 3,
+          "median": 3
+        },
+        "turns": 15,
+        "costUsd": 0.39,
+        "relax": 0,
+        "rawLines": 0
+      }
+    }
+  }
+}

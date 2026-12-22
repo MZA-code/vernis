@@ -1,0 +1,359 @@
+{
+  "brief": "shop",
+  "tech": "tailwind",
+  "run": 1,
+  "delivered": true,
+  "build": {
+    "exit": 0
+  },
+  "audit": {
+    "exit": 1,
+    "rules": "built-in",
+    "violations": 18,
+    "occurrences": 228,
+    "warnings": 8,
+    "byRule": {
+      "tap": 14,
+      "fits": 4
+    },
+    "diagnostics": [
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "ul.mt-6.grid.grid-cols-2 > li.flex.flex-col.overflow-hidden > div.flex.flex-1.flex-col > a.mt-auto.self-start.rounded-sm",
+        "measured": "63×32px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN502",
+        "rule": "fits",
+        "selector": "#top > header.border-b.border-stone-200.bg-white > div.mx-auto.flex.max-w-7xl > nav.order-3.w-full.lg\\:order-2",
+        "measured": "8px overflow",
+        "expected": "no overflow",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN502",
+        "rule": "fits",
+        "selector": "#top > header.border-b.border-stone-200.bg-white > div.mx-auto.flex.max-w-7xl > a.relative.order-2.ml-auto",
+        "measured": "2px overflow",
+        "expected": "no overflow",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "#top > header.border-b.border-stone-200.bg-white > div.mx-auto.flex.max-w-7xl > a.order-1.rounded-sm.text-2xl",
+        "measured": "102.61×32px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "nav.order-3.w-full.lg\\:order-2 > ul.-mx-2.flex.flex-wrap > li:nth-of-type(1) > a.block.rounded-md.px-2",
+        "measured": "65×38.8px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "nav.order-3.w-full.lg\\:order-2 > ul.-mx-2.flex.flex-wrap > li:nth-of-type(2) > a.block.rounded-md.px-2",
+        "measured": "64×38.8px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "nav.order-3.w-full.lg\\:order-2 > ul.-mx-2.flex.flex-wrap > li:nth-of-type(3) > a.block.rounded-md.px-2",
+        "measured": "132×38.8px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "#suche",
+        "measured": "195×42px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "header.border-b.border-stone-200.bg-white > div.mx-auto.flex.max-w-7xl > form.order-4.flex.w-full > button.shrink-0.rounded-md.bg-stone-800",
+        "measured": "85×42px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "article.grid.gap-8.lg\\:grid-cols-2 > div.min-w-0 > p.mt-3.flex.flex-wrap > a.rounded-sm.font-medium.text-stone-700",
+        "measured": "180×20px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "form.mt-8.space-y-7 > fieldset:nth-of-type(2) > div.mt-2.flex.flex-wrap > a.rounded-sm.text-sm.font-medium",
+        "measured": "113×20px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "nav > ul.flex.flex-col.gap-1 > li:nth-of-type(1) > a.inline-block.rounded-sm.py-1\\.5",
+        "measured": "68×32px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "nav > ul.flex.flex-col.gap-1 > li:nth-of-type(2) > a.inline-block.rounded-sm.py-1\\.5",
+        "measured": "134×32px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "nav > ul.flex.flex-col.gap-1 > li:nth-of-type(3) > a.inline-block.rounded-sm.py-1\\.5",
+        "measured": "211×32px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "nav > ul.flex.flex-col.gap-1 > li:nth-of-type(4) > a.inline-block.rounded-sm.py-1\\.5",
+        "measured": "121×32px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375,
+          768,
+          1024,
+          1440,
+          1920
+        ]
+      },
+      {
+        "code": "VRN502",
+        "rule": "fits",
+        "selector": "#groessentabelle > div.mt-6.overflow-x-auto.rounded-xl",
+        "measured": "290px overflow",
+        "expected": "no overflow",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375
+        ]
+      },
+      {
+        "code": "VRN502",
+        "rule": "fits",
+        "selector": "ul.mt-6.grid.grid-cols-2 > li.flex.flex-col.overflow-hidden > div.flex.flex-1.flex-col > h3.font-semibold",
+        "measured": "14px overflow",
+        "expected": "no overflow",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320
+        ]
+      },
+      {
+        "code": "VRN503",
+        "rule": "tap",
+        "selector": "div.min-w-0 > form.mt-8.space-y-7 > div.flex.flex-col.gap-3 > button.h-12.flex-1.rounded-md",
+        "measured": "288×24px",
+        "expected": ">= 44px",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375
+        ]
+      }
+    ]
+  },
+  "iterations": 3,
+  "lastCheckExit": 0,
+  "agent": {
+    "turns": 26,
+    "costUsd": 0.938264,
+    "durationMs": 206680,
+    "isError": false
+  }
+}
