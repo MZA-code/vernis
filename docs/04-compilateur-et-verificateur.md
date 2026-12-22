@@ -25,7 +25,7 @@ Les valeurs ci-dessous sont des **valeurs initiales** : elles peuvent être ajus
 
 | Échelle | Règle |
 |---|---|
-| Espacements | `unité × multiplicateur`. Unité selon `density` : `compact` 0.75rem · `comfy` 1rem · `airy` 1.25rem. Multiplicateurs : `3xs` 0.125 · `2xs` 0.25 · `xs` 0.5 · `s` 0.75 · `m` 1 · `l` 1.5 · `xl` 2 · `2xl` 3 · `3xl` 4. `0` est émis comme `0`. |
+| Espacements | `unité × multiplicateur`. Unité selon `density` : `compact` 0.75rem · `comfy` 1rem · `airy` 1.25rem. Multiplicateurs : `3xs` 0.125 · `2xs` 0.25 · `xs` 0.5 · `s` 0.75 · `m` 1 · `l` 1.5 · `xl` 2 · `2xl` 3 · `3xl` 4. `0` est émis comme `0`. **`xl`, `2xl` et `3xl` grandissent avec la fenêtre** : ces valeurs jusqu'à 375 px de large, puis une ligne droite jusqu'à 2.5, 4.5 et 6.5 à partir de 1280 px, émise en `clamp(min, a rem + b vw, max)`. Une correction ou une suggestion compte un tel cran pour sa plus petite valeur, la seule qu'il a toujours ([D-091](decisions.md)). |
 | Texte | `base × scale^n`, en `rem` (arrondi à 4 décimales), avec n : `xs` −2 · `s` −1 · `m` 0 · `l` 1 · `xl` 2 · `2xl` 3 · `3xl` 4 · `4xl` 5. Plancher de **0.75rem** (12 px) pour tous les crans : avec les valeurs par défaut, `xs` vaut 0.75rem au lieu de 0.64rem ([D-070](decisions.md)). |
 | Hauteur de ligne | 1.5 pour `xs` à `l`, 1.2 pour `xl` à `4xl`. |
 | Graisses | `regular` 400 · `medium` 500 · `strong` 700. |

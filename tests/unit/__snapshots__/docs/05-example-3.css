@@ -79,9 +79,9 @@
     --v-space-s: 0.75rem;
     --v-space-m: 1rem;
     --v-space-l: 1.5rem;
-    --v-space-xl: 2rem;
-    --v-space-2xl: 3rem;
-    --v-space-3xl: 4rem;
+    --v-space-xl: clamp(2rem, 1.7928rem + 0.884vw, 2.5rem);
+    --v-space-2xl: clamp(3rem, 2.3785rem + 2.6519vw, 4.5rem);
+    --v-space-3xl: clamp(4rem, 2.9641rem + 4.4199vw, 6.5rem);
     --v-text-xs: 0.75rem;
     --v-text-s: 0.8rem;
     --v-text-m: 1rem;

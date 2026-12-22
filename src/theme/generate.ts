@@ -120,6 +120,10 @@ const BORDER_STRONG = 3;
 
 const SPACE_UNIT_REM = { compact: 0.75, comfy: 1, airy: 1.25 } as const;
 const SPACE_MULTIPLIERS: Record<string, number> = { '3xs': 0.125, '2xs': 0.25, xs: 0.5, s: 0.75, m: 1, l: 1.5, xl: 2, '2xl': 3, '3xl': 4 };
+/** The largest spaces grow with the window, from the multiplier above to this one (D-091). */
+const SPACE_WIDE: Record<string, number> = { xl: 2.5, '2xl': 4.5, '3xl': 6.5 };
+/** Window widths between which a fluid value grows, in rem: 375px and 1280px. */
+const FLUID = { from: 375 / 16, to: 1280 / 16 } as const;
 const SIZE_EXPONENTS: Record<string, number> = { xs: -2, s: -1, m: 0, l: 1, xl: 2, '2xl': 3, '3xl': 4, '4xl': 5 };
 const RADII = { sharp: [0, 2, 4], soft: [4, 8, 12], round: [8, 16, 24] } as const;
 
@@ -259,7 +263,7 @@ export function shadows(scheme: Scheme): SchemeColors['shadows'] {
 export function tokens(params: ThemeParams): ThemeTokens {
   const unit = SPACE_UNIT_REM[params.density];
   const space: Record<string, string> = {};
-  for (const step of SPACE) space[step] = step === '0' ? '0' : `${num(unit * SPACE_MULTIPLIERS[step]!, 4)}rem`;
+  for (const step of SPACE) space[step] = step === '0' ? '0' : fluid(unit * SPACE_MULTIPLIERS[step]!, unit * (SPACE_WIDE[step] ?? SPACE_MULTIPLIERS[step]!));
 
   const base = params.basePx / 16;
   const text: Record<string, string> = {};
@@ -287,6 +291,13 @@ export function tokens(params: ThemeParams): ThemeTokens {
 function fontStack(choice: FontChoice, fallback: string): string {
   // Backslash first, then quote: `"Evil\\"` must stay one closed CSS string (R-006).
   return 'system' in choice ? fallback : `"${choice.name.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}", ${fallback}`;
+}
+
+/** A length in rem that grows with the window: `min` up to 375px, `max` from 1280px. The minimum comes first (`stepToPx`). */
+function fluid(min: number, max: number): string {
+  if (min === max) return `${num(min, 4)}rem`;
+  const slope = (max - min) / (FLUID.to - FLUID.from);
+  return `clamp(${num(min, 4)}rem, ${num(min - slope * FLUID.from, 4)}rem + ${num(slope * 100, 4)}vw, ${num(max, 4)}rem)`;
 }
 
 /** Number text without trailing zeros: 1.5625, 0.8, 1. */

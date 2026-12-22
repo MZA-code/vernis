@@ -29,7 +29,7 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - [D-009](#d-009--when-et-explore-en-v0) `when` et `explore` en v0
 - [D-010](#d-010--précisions-du-vocabulaire) Précisions du vocabulaire
 - [D-011](#d-011--valeurs-par-défaut-du-thème) Valeurs par défaut du thème
-- [D-012](#d-012--échelles-chiffrées) Échelles chiffrées — *tailles de texte complétées par D-070 (plancher de 12 px)*
+- [D-012](#d-012--échelles-chiffrées) Échelles chiffrées — *tailles de texte complétées par D-070 (plancher de 12 px), espaces par D-091*
 - [D-013](#d-013--effet-chiffré-de-mood) Effet chiffré de `mood`
 - [D-014](#d-014--variables---v--normatives) Variables `--v-*` normatives
 - [D-015](#d-015--surfaces-rôles-locaux-et-matrice-de-contraste) Surfaces, rôles locaux et matrice de contraste
@@ -108,6 +108,7 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - [D-088](#d-088--le-gel-de-la-version-010-est-levé) Le gel de la version `0.1.0` est levé
 - [D-089](#d-089--les-tons-sur-les-surfaces-et-les-bordures) Les tons sur les surfaces et les bordures
 - [D-090](#d-090--quatre-accents-supplémentaires) Quatre accents supplémentaires
+- [D-091](#d-091--les-grands-espaces-grandissent-avec-la-fenêtre) Les grands espaces grandissent avec la fenêtre
 
 ---
 
@@ -834,3 +835,16 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - **Vérifié** : matrice de contraste sur les 240 thèmes ; les cinq accents se distinguent pour 24 teintes et 5 ambiances ; tous les rôles dans Chromium, en `AA`, en `AAA` et avec un thème importé ; deux pages déjà livrées, réécrites à la main, passent `check`. **Non mesuré** : que des agents les emploient d'eux-mêmes, et que les pages plaisent davantage.
 - **Écarté** : des teintes nommées (`surface blue`), contraires au principe 4 ; une palette pour les dessins. Ces fonds, assez foncés pour porter du texte, y sont ternes : le jaune d'une flamme vire à l'olive (question 63).
 - **Docs touchés** : 02 §5 ; 03 §5 ; 04 §2.2 à §2.4 ; 05 §2.1 ; 07 (questions 59 et 63) ; la *skill* `vernis-authoring` ; `tests/unit/accents.test.ts`, `tests/render/tones.test.ts`.
+
+## D-091 — Les grands espaces grandissent avec la fenêtre
+- **Date** : 2026-12-22
+- **Décision** : dans le thème généré, `xl`, `2xl` et `3xl` valent, en densité `comfy`, 32, 48 et 64 px jusqu'à 375 px de large, et 40, 72 et 104 px à partir de 1280 px.
+  1. Entre les deux, la valeur suit une ligne droite (`clamp()`), sans palier ni media query.
+  2. Les autres crans ne changent pas, ni les espaces d'un design system importé.
+  3. Une correction compte un cran qui grandit pour sa plus petite valeur ; le message donne les deux (`2xl = 48px to 72px`).
+  4. Ni le vocabulaire ni la *skill* ne changent.
+- **Raison** : accord de l'humain, après une mesure des 30 pages `catalogue`, `inscription` et `menu`. À 1440 px, l'espace au-dessus d'un titre de partie est de 73 px côté Vernis et de 99 px côté Tailwind (à 375 px : 71 et 82). Les agents Tailwind écrivent deux valeurs (`py-14 md:py-20`) ; un cran de Vernis n'en a qu'une, et l'échelle s'arrêtait à 64 px.
+- **Mesuré** : sur les 15 pages Vernis, sans les modifier, l'espace passe de 73 à 87 px à 1440 px et ne change pas à 375 px. **Non mesuré** : que les pages plaisent davantage.
+- **Conséquence** : le CSS de tous les programmes à thème généré change (trois variables). Une carte en `pad xl` gagne 8 px de chaque côté sur un grand écran.
+- **Écarté** : deux valeurs écrites par l'agent (`pad y 2xl wide 3xl`), un vocabulaire de plus ; un conseil dans la *skill*, qui n'a presque plus de place.
+- **Docs touchés** : 04 §2.1 ; 07 (question 59) ; `tests/unit/theme.test.ts`, `tests/unit/guarantees.test.ts`, `tests/render/fluid-space.test.ts` ; instantanés.

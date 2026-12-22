@@ -58,11 +58,24 @@ export function lengthToPx(length: string): number | undefined {
   return match[2] === 'px' ? value : value * ROOT_PX;
 }
 
-/** A theme step (`m`, `xs`) or a literal length, in px. */
+/** A theme step (`m`, `xs`), in px. A step that grows with the window counts for its smallest size, the only one it always has. */
 export function stepToPx(theme: Theme, scale: 'space' | 'text' | 'radius', step: string): number | undefined {
   const token = (theme.tokens[scale] as Record<string, string>)[step];
   if (token === undefined) return step === '0' || step === 'none' ? 0 : undefined;
-  return token === '0' ? 0 : lengthToPx(token);
+  return token === '0' ? 0 : lengthToPx(bounds(token)[0]);
+}
+
+/** Smallest and largest lengths of `clamp(MIN, …, MAX)` (D-091); a fixed length is both. */
+function bounds(token: string): [string, string] {
+  const match = /^clamp\(([^,]+),.*,\s*([^,]+)\)$/.exec(token);
+  return match ? [match[1]!, match[2]!] : [token, token];
+}
+
+/** What a step is worth, for messages: `m = 16px`, `2xl = 48px to 72px`. */
+export function stepText(theme: Theme, scale: 'space' | 'text' | 'radius', step: string): string {
+  const px = (length: string) => `${Math.round((lengthToPx(length) ?? 0) * 100) / 100}px`;
+  const [min, max] = bounds((theme.tokens[scale] as Record<string, string>)[step] ?? '0px');
+  return `${step} = ${min === max ? px(min) : `${px(min)} to ${px(max)}`}`;
 }
 
 /**

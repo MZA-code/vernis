@@ -118,11 +118,29 @@ describe('scale tokens (docs/04 §2.1)', () => {
 
   it('uses the defaults: comfy spacing, 1.25 type scale, soft radius', () => {
     const { tokens } = generateTheme(DEFAULT_THEME).theme;
-    expect(tokens.space).toMatchObject({ '0': '0', '3xs': '0.125rem', s: '0.75rem', m: '1rem', l: '1.5rem', '3xl': '4rem' });
+    expect(tokens.space).toMatchObject({ '0': '0', '3xs': '0.125rem', s: '0.75rem', m: '1rem', l: '1.5rem', '3xl': 'clamp(4rem, 2.9641rem + 4.4199vw, 6.5rem)' });
     expect(tokens.text).toMatchObject({ xs: '0.75rem', s: '0.8rem', m: '1rem', xl: '1.5625rem', '4xl': '3.0518rem' });
     expect(tokens.radius).toEqual({ s: '4px', m: '8px', l: '12px', full: '9999px' });
     expect(tokens.font.body).toBe('system-ui, -apple-system, "Segoe UI", Roboto, sans-serif');
     expect(tokens.font.display).toBe(tokens.font.body);
+  });
+
+  it('makes the three largest spaces grow with the window, in proportion to the density (D-091)', () => {
+    const at = (length: string, width: number) => {
+      const [, min, base, slope, max] = /^clamp\((.+)rem, (.+)rem \+ (.+)vw, (.+)rem\)$/.exec(length)!.map(Number);
+      return Math.min(Math.max(min! * 16, base! * 16 + (slope! * width) / 100), max! * 16);
+    };
+    for (const [density, unit] of [['compact', 0.75], ['comfy', 1], ['airy', 1.25]] as const) {
+      const { space } = generateTheme(params({ density })).theme.tokens;
+      for (const [step, narrow, wide] of [['xl', 32, 40], ['2xl', 48, 72], ['3xl', 64, 104]] as const) {
+        for (const width of [320, 375]) expect(at(space[step]!, width), `${density} ${step} ${width}`).toBeCloseTo(narrow * unit, 1);
+        for (const width of [1280, 1920]) expect(at(space[step]!, width), `${density} ${step} ${width}`).toBeCloseTo(wide * unit, 1);
+        expect(at(space[step]!, 800)).toBeGreaterThan(narrow * unit);
+      }
+      // The scale keeps its order at both ends.
+      expect(at(space['xl']!, 320)).toBeGreaterThan(parseFloat(space['l']!) * 16);
+      expect(Object.values(space).filter((v) => v.startsWith('clamp'))).toHaveLength(3);
+    }
   });
 
   it('follows density, base, scale, radius and fonts', () => {

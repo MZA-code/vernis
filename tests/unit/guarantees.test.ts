@@ -92,6 +92,14 @@ describe('guarantee precedence (docs/03 §1)', () => {
 });
 
 describe('static guarantees', () => {
+  it('count a space that grows with the window for its smallest size, and give both sizes (D-091)', () => {
+    const [d] = run('card { pad 60px }').diagnostics;
+    expect(d!.code).toBe('VRN400');
+    expect(d!.fix[0]!.edits[0]!.newText).toBe('3xl');
+    expect(d!.fix[0]!.result).toBe('3xl = 64px to 104px');
+    expect(run('card { pad 25px }').diagnostics[0]!.fix[0]!.result).toBe('l = 24px');
+  });
+
   it('does not report lengths in LENGTH positions (principle 5)', () => {
     expect(run('card { max 40rem; min 10rem; width 20rem; measure 60ch; grid min 12rem; switch at 40rem }').codes).toEqual([]);
   });

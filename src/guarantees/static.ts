@@ -14,7 +14,7 @@ import { TEXT_ROLES, type Theme } from '../theme/generate.js';
 import { rawDeclarations, type RawDeclaration } from './raw.js';
 import type { Guarantees } from './resolve.js';
 import type { GuaranteeSet } from './values.js';
-import { lengthToPx, stepToPx } from './values.js';
+import { lengthToPx, stepText, stepToPx } from './values.js';
 import { compareText } from '../util/text.js';
 import { declarations, elements, ownerFields, ownerName, rawBlocks, type Element } from './walk.js';
 
@@ -103,7 +103,7 @@ function nearestStep(arg: MatchedArg, literal: string, theme: Theme, allowed: Al
     if (value === undefined) continue;
     if (!best || Math.abs(value - px) < Math.abs(best.px - px)) best = { step, px: value };
   }
-  return best && { step: best.step, result: `${best.step} = ${round(best.px)}px` };
+  return best && { step: best.step, result: stepText(theme, tokens, best.step) };
 }
 
 /** The text role whose light value (on `base`) is closest to the literal color, in OKLCH. */
@@ -120,10 +120,6 @@ export function nearestRole(literal: string, theme: Theme, allowed: (role: strin
     if (!best || d < best.d) best = { role, d, value };
   }
   return best && { step: best.role, result: `${best.role} = ${best.value}` };
-}
-
-function round(value: number): number {
-  return Math.round(value * 100) / 100;
 }
 
 // ------------------------------------------------------------ raw blocks (VRN406, VRN401, VRN405, VRN408)
@@ -405,7 +401,7 @@ function policyValue(arg: MatchedArg, scale: ScaleName, element: Element, policy
   if (replacement) {
     const tokens = SCALE_TOKENS[scale];
     const px = tokens ? stepToPx(theme, tokens, replacement) : undefined;
-    fix.push({ ...replaceFix(`Replace ${value} with ${replacement}`, arg.span, replacement), ...(px !== undefined ? { result: `${replacement} = ${round(px)}px` } : {}) });
+    fix.push({ ...replaceFix(`Replace ${value} with ${replacement}`, arg.span, replacement), ...(px !== undefined ? { result: stepText(theme, tokens!, replacement) } : {}) });
   }
   const hint = replacement ? ` Nearest allowed value: \`${replacement}\`.` : ' No other value of this scale is allowed here: change the policy, or remove the declaration.';
   return [diagnostic(code, `${message}${hint}`, { span: arg.span, fix, ...ownerFields(element) })];
