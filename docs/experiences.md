@@ -301,6 +301,35 @@ Protocole et règle de lecture : [`protocole-e2-briefs-nouveaux.md`](protocole-e
   Aucune page existante n'a changé hors des éléments ajoutés. La comparaison est à corriger (masquer la boîte de bordure **et** le débordement visuel, ombre comprise, et comparer avec les mêmes styles de base) : doc 07, question 36.
 - **Verdict H3** : **plutôt confirmée, sur un petit échantillon**. Trois fonctionnalités sur trois livrées dans la `policy`, sans `raw`, sans toucher au design system ni aux pages existantes, en 11 à 16 tours. Deux limites : la fonctionnalité piège n'a pas mis `check` à l'épreuve (l'agent a respecté la règle d'emblée), et la mesure de régression doit être corrigée avant de conclure sur l'absence de régression autrement qu'à l'œil sur les différences relevées.
 
+## `vernis audit` sur des sites publics, le 22 décembre 2026
+
+**Question** : une erreur d'`audit` sur une page quelconque est-elle un vrai défaut ? Objectif : au moins 9 sur 10. Aucun appel d'API, une page par site.
+
+**Méthode** : un premier lot de 12 sites, puis un deuxième, ont servi à corriger les fausses alertes ([D-096](decisions.md)). Le code a ensuite été figé et mesuré sur un **troisième lot jamais vu**. Les erreurs qui se répètent (mêmes balises et mêmes classes) comptent pour un seul type. Chaque type a été jugé sur une image de la page, en retirant au besoin le bandeau de cookies.
+
+| Lot | Erreurs avant correction | Après |
+|---|---|---|
+| 1er, 12 sites | 907, dont 81 `fits` | 385, dont 5 `fits` |
+
+| 3e lot, code figé | Types d'erreurs | Justes | Douteux |
+|---|---|---|---|
+| `contrast` | 41 | 41 | 0 |
+| `tap` | 21 | 20 | 1 |
+| `text >=` | 3 | 3 | 0 |
+| `fits` | 3 | 1 | 2 |
+| **Total** | **68** | **65 (96 %)** | **3** |
+
+**Conclusion** : l'objectif est atteint au total, **pas pour `fits`**, trop peu représenté pour être jugé. Le deuxième lot en montre de vrais (un titre qui sort de sa carte, une page de 1 024 px dans une fenêtre de 769 px).
+
+**Limites** :
+
+- Le juge est l'agent qui a écrit le code. Un second avis humain manque.
+- Les 68 types viennent de six sites. Quatre n'ont aucune erreur, deux ont refusé la visite, et un des six n'a été mesuré qu'en partie (délai dépassé). Beaucoup de types d'un même site ont la même cause, par exemple une seule couleur.
+- « Juste » veut dire que le seuil est bien enfreint et que cela se voit. 12 px est un choix de Vernis, pas une règle WCAG.
+- Les défauts **manqués** ne sont pas mesurés, ni les avertissements, très nombreux (995 sur le premier lot).
+
+Sites du 3e lot : ameli.fr, getbootstrap.com, gnu.org (refus), liberation.fr (refus), lyon.fr, marmiton.org (en partie), mozilla.org, postgresql.org, sqlite.org, theguardian.com, unicef.org, vite.dev.
+
 ## Défauts de Vernis observés pendant les expériences
 
 - **`vernis audit` ignorait la configuration** : il appliquait toujours le jeu intégré, alors que le doc 05 §6 promettait les valeurs de la `policy`. Corrigé : avec une configuration dont l'`entry` existe, `audit` applique les `defaults` et le plancher de la `policy` ; `summary.rules` dit quel jeu a servi ([D-050](decisions.md)).
