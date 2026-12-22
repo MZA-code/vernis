@@ -185,6 +185,19 @@ Avec l'accord de l'humain : mêmes briefs, mêmes consignes, même modèle, 2,47
   **Corrigé depuis** ([D-083](decisions.md)) : les trois écritures sont acceptées. La première soumission des neuf sessions Vernis, reconstituée et recompilée, passe de 43 erreurs de langage à 4 ; sept sur neuf compilent du premier coup, contre aucune. Restent `align` seul, ambigu entre `stack`, `row` et `text`, un `relax` hors de `ensures` et un `;` oublié. Comme pour D-082, ce rejeu ne mesure pas le coût d'une session.
 - **Limite** : une session par case, et des bras Tailwind non refaits. Conclure sur le coût demande plusieurs sessions par case, avec une version figée de Vernis.
 
+#### Série répétée : Vernis contre Tailwind audité (protocole écrit avant le lancement, le 22 décembre 2026)
+
+- **Question** : à qualité mesurée égale, un agent dépense-t-il moins avec Vernis qu'avec Tailwind et `vernis audit` ?
+- **Accord de l'humain** : donné le 22 décembre 2026 pour environ 15 sessions et 12 $. Arrêt automatique si la dépense dépasse 15 $.
+- **Plan** : 3 briefs × 2 bras × 3 sessions. Vernis : 9 sessions neuves, sur une version figée (commit `172f7ba`). `tailwind-audit` : 6 sessions neuves, plus les 3 du pilote, dont les consignes et l'outil n'ont pas changé. Même modèle (Claude Opus 5.5), même Claude Code (2.1.355), sessions l'une après l'autre, bras alternés. Le bras `tailwind` seul n'est pas refait.
+- **Mesure principale** : le coût d'une session (`total_cost_usd`).
+- **Lecture, fixée d'avance** :
+  - au total, test de permutation exact, bilatéral, stratifié par brief, sur la différence des coûts moyens ; on conclut à une différence si p < 0,05 ;
+  - par brief, on ne parle d'écart que si les trois coûts d'un bras sont tous au-dessus des trois de l'autre ;
+  - sinon : pas de différence démontrée, quel que soit le sens des moyennes.
+- **Mesures secondaires**, descriptives : violations ni acceptées ni déclarées, itérations, tokens produits, erreurs à la première vérification, et une sélection de captures.
+- **Aucune session n'est écartée ni relancée** à cause de son résultat ; une session interrompue par une panne est signalée.
+
 ## E3 — Design system (H3 : intégration)
 
 **Faite le 19 décembre 2026** (accord de l'humain donné le même jour) : trois sessions d'agent, 0,63 $ au total. Résultats bruts : `experiments/e3-design-system/results.json`. Les sources livrées par les agents sont perdues (dossiers d'exécution dans un répertoire temporaire effacé depuis) : seules les mesures restent.
