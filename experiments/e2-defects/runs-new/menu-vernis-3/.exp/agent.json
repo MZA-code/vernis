@@ -1,0 +1,140 @@
+{
+  "duration_api_ms": 133730,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.7184094000000001,
+  "usage": {
+    "input_tokens": 30,
+    "cache_creation_input_tokens": 36587,
+    "cache_read_input_tokens": 341467,
+    "output_tokens": 17865,
+    "output_tokens_details": {
+      "thinking_tokens": 1482
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 36587,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 222,
+        "cache_read_input_tokens": 38999,
+        "cache_creation_input_tokens": 4791,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4791
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 30,
+      "outputTokens": 17865,
+      "cacheReadInputTokens": 341467,
+      "cacheCreationInputTokens": 36587,
+      "webSearchRequests": 0,
+      "costUSD": 0.7184094000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1482,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 36587,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_013bbcv9AdVbcchkutDzSAPj",
+      "tool_input": {
+        "command": "cd \"<runs>/menu-vernis-3\"; cat check.mjs vernis.config.json; find .claude .exp -maxdepth 3 | head -50"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_018yzH2WnpxoyTFmJKt3AifK",
+      "tool_input": {
+        "command": "cd \"<runs>/menu-vernis-3\"; cat check.mjs vernis.config.json; ls -R .claude"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01EWDU2tVrVL2mb5aRg39d7e",
+      "tool_input": {
+        "command": "cd \"<runs>/menu-vernis-3\" && python - <<'EOF'\nicons = {\n 'vg': ('Vegetarian', '<path d=\"M5 19c0-8 5-14 15-14-1 9-6 14-13 14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M5 19 13 11\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/>'),\n 'vn': ('Vegan', '<path d=\"M12 21v-9\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M12 12C12 7 9 4 4 4c0 5 3 8 8 8Z\" fill=\"currentColor\"/><path d=\"M12 14c0-5 3-8 8-8 0 5-3 8-8 8Z\" fill=\"currentColor\"/>'),\n 'gf': ('Gluten-free', '<circle cx=\"12\" cy=\"12\" r=\"9.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"M12 19V7\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M12 10 9 8M12 10l3-2M12 14l-3-2M12 14l3-2\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M5.5 18.5l13-13\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/>'),\n 'nu': ('Contains nuts', '<path d=\"M5 10h14c0 6-3 11-7 11S5 16 5 10Z\" fill=\"currentColor\"/><path d=\"M4 10c0-3 4-5 8-5s8 2 8 5Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M12 5V2\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/>'),\n}\ndef ico(k, labelled):\n    label, body = icons[k]\n    if labelled:\n        return f'<svg class=\"v-icon\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" role=\"img\" aria-label=\"{label}\" focusable=\"false\"><title>{label}</title>{body}</svg>'\n    return f'<svg class=\"v-icon\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\" focusable=\"false\">{body}</svg>'\n\ngroups = [\n (\"To share\", \"share\", [\n  (\"Charred leeks\",\"Romesco, toasted hazelnuts, parsley oil\",\"11 €\",[\"vn\",\"gf\",\"nu\"],False),\n  (\"Ember bread\",\"Cultured butter, smoked salt\",\"6 €\",[\"vg\"],False),\n  (\"Oysters under coals\",\"Six, with seaweed butter\",\"18 €\",[\"gf\"],False),\n  (\"Burnt aubergine\",\"Tahini, pomegranate, mint\",\"12 €\",[\"vn\",\"gf\"],False)]),\n (\"From the fire\", \"fire\", [\n  (\"Whole sea bream\",\"Fennel, lemon leaves, new potatoes\",\"27 €\",[\"gf\"],False),\n  (\"Slow-roasted shoulder of salt-marsh lamb with juniper, blackcurrant and buttermilk potatoes\",\"For two, please allow forty minutes\",\"58 €\",[\"gf\"],False),\n  (\"Hispi cabbage\",\"Miso, brown butter, crisp buckwheat\",\"19 €\",[\"vg\"],False),\n  (\"Dry-aged rib of beef\",\"Bone marrow, watercress\",\"34 €\",[\"gf\"],True)]),\n (\"To finish\", \"finish\", [\n  (\"Smoked milk ice cream\",\"Burnt honey, rye crumbs\",\"9 €\",[\"vg\"],False),\n  (\"Pears in the ashes\",\"Walnuts, bay leaf syrup\",\"10 €\",[\"vn\",\"gf\",\"nu\"],False),\n  (\"Two cheeses\",\"Quince, seeded crackers\",\"13 €\",[\"vg\"],False)]),\n]\ng_html = \"\"\nfor title, gid, dishes in groups:\n    items = \"\"\n    for n,d,p,tags,sold in dishes:\n        cls = \"v-dish v-dish--unavailable\" if sold else \"v-dish\"\n        so = '\\n              <span class=\"v-dish__soldout\">Sold out tonight</span>' if sold else \"\"\n        tg = \"\".join(ico(t, True) for t in tags)\n        items += f'''\n          <li class=\"{cls}\">\n            <div class=\"v-dish__head\">\n              <h4 class=\"v-dish__name\">{n}</h4>\n              <p class=\"v-dish__price\">{p}</p>\n            </div>\n            <p class=\"v-dish__desc\">{d}</p>\n            <div class=\"v-dish__tags\">{tg}{so}\n            </div>\n          </li>'''\n    g_html += f'''\n        <section class=\"v-group\" aria-labelledby=\"g-{gid}\">\n          <h3 class=\"v-section__subtitle\" id=\"g-{gid}\">{title}</h3>\n          <ul class=\"v-group__list\">{items}\n          </ul>\n        </section>'''\n\nrows = [(\"Charred leeks\",\"No No No No Yes Traces No\"),(\"Ember bread\",\"Yes Yes No No Traces No No\"),\n (\"Whole sea bream\",\"No No No Yes No Yes No\"),(\"Hispi cabbage\",\"Traces Yes No No No No Yes\"),\n (\"Smoked milk ice cream\",\"Yes Yes Yes No Traces No No\")]\nt_rows = \"\"\nfor n, vals in rows:\n    cells = \"\".join(f'<td class=\"v-allergens__cell v-allergens__{v.lower()}\">{v}</td>' for v in vals.split())\n    t_rows += f'\\n              <tr><th scope=\"row\" class=\"v-allergens__rowhead\">{n}</th>{cells}</tr>'\nheads = \"\".join(f'<th scope=\"col\" class=\"v-allergens__head\">{h}</th>' for h in \"Dish Gluten Milk Eggs Fish Nuts Celery Mustard\".split())\n\nkey = \"\".join(f'\\n          <li class=\"v-key__item\">{ico(k, False)}<span>{icons[k][0]}</span></li>' for k in [\"vg\",\"vn\",\"gf\",\"nu\"])\n\nhtml = f'''<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"color-scheme\" content=\"light dark\">\n  <title>Menu · Oat &amp; Ember</title>\n  <link rel=\"stylesheet\" href=\"dist/vernis.css\">\n</head>\n<body id=\"top\">\n  <header class=\"v-header\">\n    <div class=\"v-shell v-header__inner\">\n      <a class=\"v-header__brand\" href=\"#top\">Oat &amp; Ember</a>\n      <nav aria-label=\"Main\">\n        <ul class=\"v-header__nav\">\n          <li><a class=\"v-header__link\" href=\"#top\" aria-current=\"page\">Menu</a></li>\n          <li><a class=\"v-header__link\" href=\"#story\">Our story</a></li>\n          <li><a class=\"v-header__link\" href=\"#private-dining\">Private dining</a></li>\n          <li><a class=\"v-header__link\" href=\"#gift-cards\">Gift cards</a></li>\n        </ul>\n      </nav>\n      <a class=\"v-button\" href=\"#book\">Book a table</a>\n    </div>\n  </header>\n\n  <main>\n    <div class=\"v-shell v-hero\">\n      <div class=\"v-hero__copy\">\n        <h1 class=\"v-hero__title\">Dinner, cooked over embers</h1>\n        <p class=\"v-hero__lead\">A short menu that follows the market. Everything passes through the fire, even dessert.</p>\n        <p class=\"v-hero__open\"><span class=\"v-hero__dot\" aria-hidden=\"true\"></span>Open tonight until 22:30</p>\n      </div>\n      <svg class=\"v-hero__art\" viewBox=\"0 0 200 200\" width=\"192\" height=\"192\" aria-hidden=\"true\" focusable=\"false\">\n        <path d=\"M100 18c10 26 38 42 38 76a38 38 0 0 1-76 0c0-20 12-30 18-44 4 12 10 18 16 20-4-20 0-38 4-52Z\" fill=\"currentColor\"/>\n        <path d=\"M100 80c6 14 18 22 18 38a18 18 0 0 1-36 0c0-12 10-18 12-26 2 6 6 8 6 8Z\" fill=\"Canvas\" opacity=\".55\"/>\n        <rect x=\"28\" y=\"140\" width=\"144\" height=\"16\" rx=\"8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"6\" transform=\"rotate(-8 100 148)\"/>\n        <rect x=\"28\" y=\"140\" width=\"144\" height=\"16\" rx=\"8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"6\" transform=\"rotate(8 100 148)\"/>\n        <rect x=\"36\" y=\"168\" width=\"128\" height=\"16\" rx=\"8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"6\"/>\n      </svg>\n    </div>\n\n    <section class=\"v-shell v-section\" aria-labelledby=\"key-title\">\n      <h2 class=\"v-section__title\" id=\"key-title\">How to read the menu</h2>\n      <ul class=\"v-key\">{key}\n      </ul>\n    </section>\n\n    <section class=\"v-shell v-section\" aria-labelledby=\"menu-title\">\n      <h2 class=\"v-section__title\" id=\"menu-title\">On the menu tonight</h2>\n      <div class=\"v-groups\">{g_html}\n      </div>\n    </section>\n\n    <section class=\"v-shell v-section\" aria-labelledby=\"sets-title\" id=\"book\">\n      <h2 class=\"v-section__title\" id=\"sets-title\">Let the kitchen decide</h2>\n      <div class=\"v-sets\">\n        <article class=\"v-setmenu\">\n          <h3 class=\"v-setmenu__title\">The short table</h3>\n          <p class=\"v-setmenu__body\">Four plates, chosen each morning.</p>\n          <p class=\"v-setmenu__price\">42 € per person</p>\n          <a class=\"v-button\" href=\"#book\">Book the short table</a>\n        </article>\n        <article class=\"v-setmenu\">\n          <h3 class=\"v-setmenu__title\">The long table</h3>\n          <p class=\"v-setmenu__body\">Seven plates and a glass from the cellar with every one of them, for the whole table.</p>\n          <p class=\"v-setmenu__price\">88 € per person</p>\n          <a class=\"v-button\" href=\"#book\">Book the long table</a>\n        </article>\n      </div>\n    </section>\n\n    <section class=\"v-shell v-section\" aria-labelledby=\"allergens-title\">\n      <h2 class=\"v-section__title\" id=\"allergens-title\">Allergens by dish</h2>\n      <div class=\"v-tablewrap\" role=\"region\" aria-labelledby=\"allergens-title\" tabindex=\"0\">\n        <table class=\"v-allergens\">\n          <thead>\n            <tr>{heads}</tr>\n          </thead>\n          <tbody>{t_rows}\n          </tbody>\n        </table>\n      </div>\n      <aside class=\"v-notice\" aria-label=\"Allergy notice\">\n        <svg class=\"v-notice__icon\" viewBox=\"0 0 24 24\" width=\"28\" height=\"28\" aria-hidden=\"true\" focusable=\"false\">\n          <path d=\"M12 3 2 21h20Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\"/>\n          <path d=\"M12 10v5\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n          <circle cx=\"12\" cy=\"18\" r=\"1.2\" fill=\"currentColor\"/>\n        </svg>\n        <p class=\"v-notice__text\">Tell us about allergies when you book. Our kitchen handles nuts, gluten and shellfish every day.</p>\n      </aside>\n    </section>\n\n    <section class=\"v-shell v-section\" aria-labelledby=\"visit-title\">\n      <h2 class=\"v-section__title\" id=\"visit-title\">Find us</h2>\n      <div class=\"v-visit\">\n        <address class=\"v-visit__block\">\n          <span class=\"v-visit__address\">14 Tannery Lane, Millbrook</span>\n          <a class=\"v-visit__phone\" href=\"tel:+441632960184\">+44 1632 960 184</a>\n        </address>\n        <ul class=\"v-visit__hours\">\n          <li class=\"v-visit__line\"><span class=\"v-visit__day\">Monday</span><span class=\"v-visit__time\">Closed</span></li>\n          <li class=\"v-visit__line v-visit--current\"><span class=\"v-visit__day\">Tuesday to Thursday</span><span class=\"v-visit__time\"><span class=\"v-visit__today\">Today</span>18:00 to 22:30</span></li>\n          <li class=\"v-visit__line\"><span class=\"v-visit__day\">Friday and Saturday</span><span class=\"v-visit__time\">18:00 to 23:30</span></li>\n          <li class=\"v-visit__line\"><span class=\"v-visit__day\">Sunday</span><span class=\"v-visit__time\">12:00 to 16:00</span></li>\n        </ul>\n      </div>\n    </section>\n  </main>\n\n  <footer class=\"v-footer\">\n    <div class=\"v-shell v-footer__inner\">\n      <ul class=\"v-footer__links\">\n        <li><a class=\"v-footer__link\" href=\"#privacy\">Privacy</a></li>\n        <li><a class=\"v-footer__link\" href=\"#accessibility\">Accessibility</a></li>\n        <li><a class=\"v-footer__link\" href=\"#work\">Work with us</a></li>\n      </ul>\n      <p class=\"v-footer__small\">Prices include tax. Service is not included.</p>\n    </div>\n  </footer>\n</body>\n</html>\n'''\nopen(\"index.html\",\"w\",encoding=\"utf-8\").write(html)\nEOF\nnode check.mjs 2>&1 | head -c 6000"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01D7fhwSGibiHK3csu6oGma3",
+      "tool_input": {
+        "command": "cd \"<runs>/menu-vernis-3\" && node check.mjs > out.json; node -e \"const r=require('./out.json');console.log(r.summary);for(const d of r.diagnostics)console.log(d.code,d.rule,d.message.slice(0,300),JSON.stringify(d.fix?.[0]?.edits?.map(e=>e.newText)))\""
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 25,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "DONE",
+  "ttft_ms": 1331,
+  "type": "result",
+  "duration_ms": 141017,
+  "tool_calls": {
+    "refused": {
+      "read_only": 2,
+      "sent": 0,
+      "may_change": 2
+    },
+    "not_refused": {
+      "read_only": 9,
+      "sent": 0,
+      "may_change": 8
+    }
+  },
+  "ttft_stream_ms": 741,
+  "time_to_request_ms": 232,
+  "first_content_frame_ms": 741,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

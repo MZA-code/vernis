@@ -1,0 +1,26 @@
+{
+  "brief": "catalogue",
+  "tech": "tailwind-audit",
+  "run": 3,
+  "delivered": true,
+  "build": {
+    "exit": 0
+  },
+  "audit": {
+    "exit": 0,
+    "rules": "built-in",
+    "violations": 0,
+    "occurrences": 0,
+    "warnings": 0,
+    "byRule": {},
+    "diagnostics": []
+  },
+  "iterations": 2,
+  "lastCheckExit": 0,
+  "agent": {
+    "turns": 21,
+    "costUsd": 0.8181172,
+    "durationMs": 167926,
+    "isError": false
+  }
+}

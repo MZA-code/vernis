@@ -1,0 +1,135 @@
+{
+  "duration_api_ms": 116501,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.6778082000000001,
+  "usage": {
+    "input_tokens": 34,
+    "cache_creation_input_tokens": 38897,
+    "cache_read_input_tokens": 398081,
+    "output_tokens": 14344,
+    "output_tokens_details": {
+      "thinking_tokens": 2860
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 38897,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 117,
+        "cache_read_input_tokens": 44875,
+        "cache_creation_input_tokens": 1225,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1225
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 34,
+      "outputTokens": 14344,
+      "cacheReadInputTokens": 398081,
+      "cacheCreationInputTokens": 38897,
+      "webSearchRequests": 0,
+      "costUSD": 0.6778082000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2860,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 38897,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01665rzbcqsbBJ2mhS8AY72r",
+      "tool_input": {
+        "command": "cd \"<runs>/inscription-vernis-4\" && ls -la && ls -R .claude | head -50 && cat vernis.config.json && ls style 2>/dev/null"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01AqY6ZRzBUGMYzgtjxyqJTK",
+      "tool_input": {
+        "command": "node <runs>/inscription-vernis-4/check.mjs 2>&1 | head -c 6000",
+        "timeout": 300000
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01TLwPBMXgZJCLeTEjaWzs38",
+      "tool_input": {
+        "command": "python - style/main.vrn <<'EOF'\nimport sys\np=sys.argv[1]; s=open(p,encoding='utf-8').read()\ndef r(a,b):\n    global s\n    assert a in s, a\n    s=s.replace(a,b,1)\nr(\"\"\"  surface raised\n  border subtle bottom\n  part inner {\"\"\",\"\"\"  surface raised\n  border subtle bottom\n  pad y xs\n  part inner {\"\"\")\nr(\"shell { center max 72rem pad m; stack gap xl }\",\"shell { center max 72rem pad m; pad y xl; stack gap xl }\")\nr(\"\"\"  part title { text xl strong font display }\n  part text { text m muted; measure }\"\"\",\"\"\"  part title {\n    text xl strong font display\n    # Legend laid out as a normal heading inside the box, not on its border\n    raw { float: inline-start; inline-size: 100%; padding: 0; }\n  }\n  part text { text m muted; measure }\"\"\")\nr(\"\"\"  state hover { border strong }\n  state selected { surface sunken; border strong }\n  state disabled { surface sunken; text muted }\n}\"\"\",\"\"\"  state hover { border strong }\n}\"\"\")\nr(\"\"\"slots { grid min 9rem gap s; bullets none }\"\"\",\"\"\"slots { grid min 10rem gap s; bullets none }\"\"\")\nr(\"\"\"  state hover { border strong }\n  state disabled { surface sunken; text muted }\n}\n\nerrormsg\"\"\",\"\"\"  state hover { border strong }\n}\n\ntarget \".v-option:has(input:checked)\" {\n  surface sunken\n  raw { border-color: var(--v-accent); box-shadow: inset 0 0 0 1px var(--v-accent); }\n}\n\ntarget \".v-option:has(input:disabled), .v-slot:has(input:disabled)\" {\n  surface sunken\n  text muted\n  raw { cursor: not-allowed; border-style: dashed; }\n}\n\ntarget \".v-slot:has(input:disabled)\" {\n  raw { text-decoration: line-through; }\n}\n\ntarget \".v-option:has(input:focus-visible), .v-slot:has(input:focus-visible), .v-check:has(input:focus-visible)\" {\n  raw { outline: 3px solid var(--v-accent); outline-offset: 2px; }\n}\n\ntarget \".v-option input, .v-slot input, .v-check input\" {\n  raw { inline-size: 1.25rem; block-size: 1.25rem; margin: 0; flex-shrink: 0; accent-color: var(--v-accent); }\n}\n\nerrormsg\"\"\")\nr(\"\"\"  part inner { center max 72rem pad m; stack gap m }\n  part links\"\"\",\"\"\"  part inner { center max 72rem pad m; pad y l; stack gap m }\n  part links\"\"\")\nopen(p,'w',encoding='utf-8').write(s)\nEOF\nnode check.mjs",
+        "timeout": 300000
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 34,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "DONE",
+  "ttft_ms": 1144,
+  "type": "result",
+  "duration_ms": 125428,
+  "tool_calls": {
+    "refused": {
+      "read_only": 1,
+      "sent": 0,
+      "may_change": 2
+    },
+    "not_refused": {
+      "read_only": 13,
+      "sent": 0,
+      "may_change": 13
+    }
+  },
+  "ttft_stream_ms": 647,
+  "time_to_request_ms": 204,
+  "first_content_frame_ms": 647,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

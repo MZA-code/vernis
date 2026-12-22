@@ -1,0 +1,126 @@
+{
+  "duration_api_ms": 102096,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.6390828000000002,
+  "usage": {
+    "input_tokens": 32,
+    "cache_creation_input_tokens": 38157,
+    "cache_read_input_tokens": 358594,
+    "output_tokens": 13099,
+    "output_tokens_details": {
+      "thinking_tokens": 1487
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 38157,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 462,
+        "cache_read_input_tokens": 39646,
+        "cache_creation_input_tokens": 5714,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 5714
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 32,
+      "outputTokens": 13099,
+      "cacheReadInputTokens": 358594,
+      "cacheCreationInputTokens": 38157,
+      "webSearchRequests": 0,
+      "costUSD": 0.6390828000000002,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1487,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 38157,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01SBdd94bmNgRt5CXux2ZKxW",
+      "tool_input": {
+        "command": "cd \"<runs>/inscription-vernis-1\"; ls -la; ls -R .claude style 2>/dev/null; cat vernis.config.json"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_012QYRbueGJUpVSGtZNRtp5p",
+      "tool_input": {
+        "command": "sed -i 's/v-steps__step--/v-step--/g; s/v-steps__step/v-step/g' index.html"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 37,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "DONE\n\nThe checker passes with no errors in light or dark mode at every width from 320 to 1920 px. I also looked at the 375 px and 1440 px screenshots, and they look right. The page is in `index.html` and the styles are in `style/main.vrn`.\n\nThere is one warning left. The checker flags 10 lines of plain CSS, which it can't check against the theme. The styling language has no way to do these things:\n- outline the selected workshop and the focused option;\n- strike through and dash the two time slots that can't be chosen;\n- show a focus ring on \"Choisir un autre fichier\";\n- hide the real file input visually while keeping it usable.\n\nA few more things you should know:\n- **Hidden file input:** \"Choisir un autre fichier\" is a working file picker with the real input hidden behind it, because the page has no JavaScript. The \"Retirer le fichier\" button does nothing for the same reason.\n- **Non-breaking spaces:** I put them inside the slot and price labels (\"Mercredi 18 h\", \"180 € par trimestre\") so they don't split across lines. The visible text is unchanged.\n- **Blocked commands:** a few shell commands that needed approval were refused. One was a folder listing and one was a find-and-replace in the HTML. I made the same changes with the file tools instead, so nothing was skipped.",
+  "ttft_ms": 1583,
+  "type": "result",
+  "duration_ms": 112007,
+  "tool_calls": {
+    "refused": {
+      "read_only": 1,
+      "sent": 0,
+      "may_change": 1
+    },
+    "not_refused": {
+      "read_only": 11,
+      "sent": 0,
+      "may_change": 18
+    }
+  },
+  "ttft_stream_ms": 1089,
+  "time_to_request_ms": 317,
+  "first_content_frame_ms": 1089,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

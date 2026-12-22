@@ -1,0 +1,30 @@
+{
+  "brief": "inscription",
+  "tech": "vernis",
+  "run": 4,
+  "delivered": true,
+  "build": {
+    "exit": 0,
+    "errors": 0,
+    "codes": []
+  },
+  "relax": 0,
+  "rawLines": 7,
+  "audit": {
+    "exit": 0,
+    "rules": "built-in",
+    "violations": 0,
+    "occurrences": 0,
+    "warnings": 0,
+    "byRule": {},
+    "diagnostics": []
+  },
+  "iterations": 3,
+  "lastCheckExit": 0,
+  "agent": {
+    "turns": 34,
+    "costUsd": 0.6778082000000001,
+    "durationMs": 125428,
+    "isError": false
+  }
+}

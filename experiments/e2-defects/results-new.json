@@ -1,0 +1,1265 @@
+{
+  "runs": [
+    {
+      "name": "catalogue-tailwind-audit-1",
+      "brief": "catalogue",
+      "tech": "tailwind-audit",
+      "run": 1,
+      "delivered": true,
+      "build": {
+        "exit": 0
+      },
+      "audit": {
+        "exit": 0,
+        "rules": "built-in",
+        "violations": 0,
+        "occurrences": 0,
+        "warnings": 0,
+        "byRule": {},
+        "diagnostics": []
+      },
+      "iterations": 2,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 21,
+        "costUsd": 0.8605948,
+        "durationMs": 165706,
+        "isError": false
+      }
+    },
+    {
+      "name": "catalogue-tailwind-audit-2",
+      "brief": "catalogue",
+      "tech": "tailwind-audit",
+      "run": 2,
+      "delivered": true,
+      "build": {
+        "exit": 0
+      },
+      "audit": {
+        "exit": 0,
+        "rules": "built-in",
+        "violations": 0,
+        "occurrences": 0,
+        "warnings": 0,
+        "byRule": {},
+        "diagnostics": []
+      },
+      "iterations": 2,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 17,
+        "costUsd": 0.7540852000000001,
+        "durationMs": 152589,
+        "isError": false
+      }
+    },
+    {
+      "name": "catalogue-tailwind-audit-3",
+      "brief": "catalogue",
+      "tech": "tailwind-audit",
+      "run": 3,
+      "delivered": true,
+      "build": {
+        "exit": 0
+      },
+      "audit": {
+        "exit": 0,
+        "rules": "built-in",
+        "violations": 0,
+        "occurrences": 0,
+        "warnings": 0,
+        "byRule": {},
+        "diagnostics": []
+      },
+      "iterations": 2,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 21,
+        "costUsd": 0.8181172,
+        "durationMs": 167926,
+        "isError": false
+      }
+    },
+    {
+      "name": "catalogue-tailwind-audit-4",
+      "brief": "catalogue",
+      "tech": "tailwind-audit",
+      "run": 4,
+      "delivered": true,
+      "build": {
+        "exit": 0
+      },
+      "audit": {
+        "exit": 0,
+        "rules": "built-in",
+        "violations": 0,
+        "occurrences": 0,
+        "warnings": 0,
+        "byRule": {},
+        "diagnostics": []
+      },
+      "iterations": 4,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 34,
+        "costUsd": 1.0206874000000001,
+        "durationMs": 212700,
+        "isError": false
+      }
+    },
+    {
+      "name": "catalogue-tailwind-audit-5",
+      "brief": "catalogue",
+      "tech": "tailwind-audit",
+      "run": 5,
+      "delivered": true,
+      "build": {
+        "exit": 0
+      },
+      "audit": {
+        "exit": 0,
+        "rules": "built-in",
+        "violations": 0,
+        "occurrences": 0,
+        "warnings": 0,
+        "byRule": {},
+        "diagnostics": []
+      },
+      "iterations": 3,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 25,
+        "costUsd": 0.9264094,
+        "durationMs": 192746,
+        "isError": false
+      }
+    },
+    {
+      "name": "catalogue-vernis-1",
+      "brief": "catalogue",
+      "tech": "vernis",
+      "run": 1,
+      "delivered": true,
+      "build": {
+        "exit": 0,
+        "errors": 0,
+        "codes": []
+      },
+      "relax": 0,
+      "rawLines": 4,
+      "audit": {
+        "exit": 0,
+        "rules": "built-in",
+        "violations": 0,
+        "occurrences": 0,
+        "warnings": 0,
+        "byRule": {},
+        "diagnostics": []
+      },
+      "iterations": 5,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 40,
+        "costUsd": 0.7474078,
+        "durationMs": 133606,
+        "isError": false
+      }
+    },
+    {
+      "name": "catalogue-vernis-2",
+      "brief": "catalogue",
+      "tech": "vernis",
+      "run": 2,
+      "delivered": true,
+      "build": {
+        "exit": 0,
+        "errors": 0,
+        "codes": []
+      },
+      "relax": 0,
+      "rawLines": 0,
+      "audit": {
+        "exit": 0,
+        "rules": "built-in",
+        "violations": 0,
+        "occurrences": 0,
+        "warnings": 0,
+        "byRule": {},
+        "diagnostics": []
+      },
+      "iterations": 2,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 29,
+        "costUsd": 0.7124384,
+        "durationMs": 135520,
+        "isError": false
+      }
+    },
+    {
+      "name": "catalogue-vernis-3",
+      "brief": "catalogue",
+      "tech": "vernis",
+      "run": 3,
+      "delivered": true,
+      "build": {
+        "exit": 0,
+        "errors": 0,
+        "codes": []
+      },
+      "relax": 0,
+      "rawLines": 17,
+      "audit": {
+        "exit": 0,
+        "rules": "built-in",
+        "violations": 0,
+        "occurrences": 0,
+        "warnings": 0,
+        "byRule": {},
+        "diagnostics": []
+      },
+      "iterations": 3,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 33,
+        "costUsd": 0.8605136000000001,
+        "durationMs": 171824,
+        "isError": false
+      }
+    },
+    {
+      "name": "catalogue-vernis-4",
+      "brief": "catalogue",
+      "tech": "vernis",
+      "run": 4,
+      "delivered": true,
+      "build": {
+        "exit": 0,
+        "errors": 0,
+        "codes": []
+      },
+      "relax": 0,
+      "rawLines": 6,
+      "audit": {
+        "exit": 0,
+        "rules": "built-in",
+        "violations": 0,
+        "occurrences": 0,
+        "warnings": 0,
+        "byRule": {},
+        "diagnostics": []
+      },
+      "iterations": 3,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 37,
+        "costUsd": 0.8964058000000001,
+        "durationMs": 172960,
+        "isError": false
+      }
+    },
+    {
+      "name": "catalogue-vernis-5",
+      "brief": "catalogue",
+      "tech": "vernis",
+      "run": 5,
+      "delivered": true,
+      "build": {
+        "exit": 0,
+        "errors": 0,
+        "codes": []
+      },
+      "relax": 0,
+      "rawLines": 4,
+      "audit": {
+        "exit": 0,
+        "rules": "built-in",
+        "violations": 0,
+        "occurrences": 0,
+        "warnings": 0,
+        "byRule": {},
+        "diagnostics": []
+      },
+      "iterations": 3,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 26,
+        "costUsd": 0.6706753999999999,
+        "durationMs": 126716,
+        "isError": false
+      }
+    },
+    {
+      "name": "inscription-tailwind-audit-1",
+      "brief": "inscription",
+      "tech": "tailwind-audit",
+      "run": 1,
+      "delivered": true,
+      "build": {
+        "exit": 0
+      },
+      "audit": {
+        "exit": 0,
+        "rules": "built-in",
+        "violations": 0,
+        "occurrences": 0,
+        "warnings": 0,
+        "byRule": {},
+        "diagnostics": []
+      },
+      "iterations": 3,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 20,
+        "costUsd": 0.6605884,
+        "durationMs": 144960,
+        "isError": false
+      }
+    },
+    {
+      "name": "inscription-tailwind-audit-2",
+      "brief": "inscription",
+      "tech": "tailwind-audit",
+      "run": 2,
+      "delivered": true,
+      "build": {
+        "exit": 0
+      },
+      "audit": {
+        "exit": 0,
+        "rules": "built-in",
+        "violations": 0,
+        "occurrences": 0,
+        "warnings": 0,
+        "byRule": {},
+        "diagnostics": []
+      },
+      "iterations": 4,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 22,
+        "costUsd": 0.7483154000000001,
+        "durationMs": 163577,
+        "isError": false
+      }
+    },
+    {
+      "name": "inscription-tailwind-audit-3",
+      "brief": "inscription",
+      "tech": "tailwind-audit",
+      "run": 3,
+      "delivered": true,
+      "build": {
+        "exit": 0
+      },
+      "audit": {
+        "exit": 0,
+        "rules": "built-in",
+        "violations": 0,
+        "occurrences": 0,
+        "warnings": 0,
+        "byRule": {},
+        "diagnostics": []
+      },
+      "iterations": 5,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 29,
+        "costUsd": 0.6718940000000002,
+        "durationMs": 149100,
+        "isError": false
+      }
+    },
+    {
+      "name": "inscription-tailwind-audit-4",
+      "brief": "inscription",
+      "tech": "tailwind-audit",
+      "run": 4,
+      "delivered": true,
+      "build": {
+        "exit": 0
+      },
+      "audit": {
+        "exit": 0,
+        "rules": "built-in",
+        "violations": 0,
+        "occurrences": 0,
+        "warnings": 0,
+        "byRule": {},
+        "diagnostics": []
+      },
+      "iterations": 4,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 31,
+        "costUsd": 0.7924012,
+        "durationMs": 164050,
+        "isError": false
+      }
+    },
+    {
+      "name": "inscription-tailwind-audit-5",
+      "brief": "inscription",
+      "tech": "tailwind-audit",
+      "run": 5,
+      "delivered": true,
+      "build": {
+        "exit": 0
+      },
+      "audit": {
+        "exit": 0,
+        "rules": "built-in",
+        "violations": 0,
+        "occurrences": 0,
+        "warnings": 0,
+        "byRule": {},
+        "diagnostics": []
+      },
+      "iterations": 3,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 17,
+        "costUsd": 0.6607904,
+        "durationMs": 145328,
+        "isError": false
+      }
+    },
+    {
+      "name": "inscription-vernis-1",
+      "brief": "inscription",
+      "tech": "vernis",
+      "run": 1,
+      "delivered": true,
+      "build": {
+        "exit": 0,
+        "errors": 0,
+        "codes": []
+      },
+      "relax": 0,
+      "rawLines": 10,
+      "audit": {
+        "exit": 0,
+        "rules": "built-in",
+        "violations": 0,
+        "occurrences": 0,
+        "warnings": 0,
+        "byRule": {},
+        "diagnostics": []
+      },
+      "iterations": 4,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 37,
+        "costUsd": 0.6390828000000002,
+        "durationMs": 112007,
+        "isError": false
+      }
+    },
+    {
+      "name": "inscription-vernis-2",
+      "brief": "inscription",
+      "tech": "vernis",
+      "run": 2,
+      "delivered": true,
+      "build": {
+        "exit": 0,
+        "errors": 0,
+        "codes": []
+      },
+      "relax": 0,
+      "rawLines": 2,
+      "audit": {
+        "exit": 0,
+        "rules": "built-in",
+        "violations": 0,
+        "occurrences": 0,
+        "warnings": 0,
+        "byRule": {},
+        "diagnostics": []
+      },
+      "iterations": 4,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 36,
+        "costUsd": 0.61545,
+        "durationMs": 113639,
+        "isError": false
+      }
+    },
+    {
+      "name": "inscription-vernis-3",
+      "brief": "inscription",
+      "tech": "vernis",
+      "run": 3,
+      "delivered": true,
+      "build": {
+        "exit": 0,
+        "errors": 0,
+        "codes": []
+      },
+      "relax": 0,
+      "rawLines": 3,
+      "audit": {
+        "exit": 0,
+        "rules": "built-in",
+        "violations": 0,
+        "occurrences": 0,
+        "warnings": 0,
+        "byRule": {},
+        "diagnostics": []
+      },
+      "iterations": 4,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 40,
+        "costUsd": 0.7091992,
+        "durationMs": 126935,
+        "isError": false
+      }
+    },
+    {
+      "name": "inscription-vernis-4",
+      "brief": "inscription",
+      "tech": "vernis",
+      "run": 4,
+      "delivered": true,
+      "build": {
+        "exit": 0,
+        "errors": 0,
+        "codes": []
+      },
+      "relax": 0,
+      "rawLines": 7,
+      "audit": {
+        "exit": 0,
+        "rules": "built-in",
+        "violations": 0,
+        "occurrences": 0,
+        "warnings": 0,
+        "byRule": {},
+        "diagnostics": []
+      },
+      "iterations": 3,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 34,
+        "costUsd": 0.6778082000000001,
+        "durationMs": 125428,
+        "isError": false
+      }
+    },
+    {
+      "name": "inscription-vernis-5",
+      "brief": "inscription",
+      "tech": "vernis",
+      "run": 5,
+      "delivered": true,
+      "build": {
+        "exit": 0,
+        "errors": 0,
+        "codes": []
+      },
+      "relax": 0,
+      "rawLines": 6,
+      "audit": {
+        "exit": 0,
+        "rules": "built-in",
+        "violations": 0,
+        "occurrences": 0,
+        "warnings": 0,
+        "byRule": {},
+        "diagnostics": []
+      },
+      "iterations": 4,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 39,
+        "costUsd": 0.6651204000000001,
+        "durationMs": 127542,
+        "isError": false
+      }
+    },
+    {
+      "name": "menu-tailwind-audit-1",
+      "brief": "menu",
+      "tech": "tailwind-audit",
+      "run": 1,
+      "delivered": true,
+      "build": {
+        "exit": 0
+      },
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 1,
+        "occurrences": 4,
+        "warnings": 0,
+        "byRule": {
+          "fits": 1
+        },
+        "diagnostics": [
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#main > section.border-t.border-line.py-14 > div.mt-8.overflow-x-auto.rounded-2xl",
+            "measured": "394px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          }
+        ]
+      },
+      "iterations": 2,
+      "lastCheckExit": 1,
+      "agent": {
+        "turns": 19,
+        "costUsd": 0.5563024000000001,
+        "durationMs": 122967,
+        "isError": false
+      }
+    },
+    {
+      "name": "menu-tailwind-audit-2",
+      "brief": "menu",
+      "tech": "tailwind-audit",
+      "run": 2,
+      "delivered": true,
+      "build": {
+        "exit": 0
+      },
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 1,
+        "occurrences": 6,
+        "warnings": 13,
+        "byRule": {
+          "fits": 1
+        },
+        "diagnostics": [
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#main > section.mx-auto.max-w-6xl.px-5 > div.mt-8.overflow-x-auto.rounded-xl",
+            "measured": "440px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375,
+              768
+            ]
+          }
+        ]
+      },
+      "iterations": 2,
+      "lastCheckExit": 1,
+      "agent": {
+        "turns": 18,
+        "costUsd": 0.6490214000000001,
+        "durationMs": 131350,
+        "isError": false
+      }
+    },
+    {
+      "name": "menu-tailwind-audit-3",
+      "brief": "menu",
+      "tech": "tailwind-audit",
+      "run": 3,
+      "delivered": true,
+      "build": {
+        "exit": 0
+      },
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 1,
+        "occurrences": 4,
+        "warnings": 12,
+        "byRule": {
+          "fits": 1
+        },
+        "diagnostics": [
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "body.bg-paper.text-ink.dark\\:bg-night > main > section.mx-auto.max-w-6xl.px-4 > div.mt-8.overflow-x-auto.rounded-xl",
+            "measured": "354px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          }
+        ]
+      },
+      "iterations": 2,
+      "lastCheckExit": 1,
+      "agent": {
+        "turns": 18,
+        "costUsd": 0.6604939999999999,
+        "durationMs": 132241,
+        "isError": false
+      }
+    },
+    {
+      "name": "menu-tailwind-audit-4",
+      "brief": "menu",
+      "tech": "tailwind-audit",
+      "run": 4,
+      "delivered": true,
+      "build": {
+        "exit": 0
+      },
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 1,
+        "occurrences": 4,
+        "warnings": 12,
+        "byRule": {
+          "fits": 1
+        },
+        "diagnostics": [
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "body.bg-stone-50.text-stone-900.antialiased > main > section.mx-auto.max-w-6xl.px-4 > div.mt-6.overflow-x-auto.rounded-xl",
+            "measured": "354px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          }
+        ]
+      },
+      "iterations": 3,
+      "lastCheckExit": 1,
+      "agent": {
+        "turns": 19,
+        "costUsd": 0.7131031999999999,
+        "durationMs": 139588,
+        "isError": false
+      }
+    },
+    {
+      "name": "menu-tailwind-audit-5",
+      "brief": "menu",
+      "tech": "tailwind-audit",
+      "run": 5,
+      "delivered": true,
+      "build": {
+        "exit": 0
+      },
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 1,
+        "occurrences": 4,
+        "warnings": 0,
+        "byRule": {
+          "fits": 1
+        },
+        "diagnostics": [
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#main > section.pb-10 > div.mt-8.overflow-x-auto.rounded-2xl",
+            "measured": "362px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          }
+        ]
+      },
+      "iterations": 2,
+      "lastCheckExit": 1,
+      "agent": {
+        "turns": 16,
+        "costUsd": 0.5714592,
+        "durationMs": 124490,
+        "isError": false
+      }
+    },
+    {
+      "name": "menu-vernis-1",
+      "brief": "menu",
+      "tech": "vernis",
+      "run": 1,
+      "delivered": true,
+      "build": {
+        "exit": 0,
+        "errors": 0,
+        "codes": []
+      },
+      "relax": 0,
+      "rawLines": 1,
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 1,
+        "occurrences": 4,
+        "warnings": 15,
+        "byRule": {
+          "fits": 1
+        },
+        "diagnostics": [
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "main > div.v-shell > section.v-section > div.v-tablewrap",
+            "measured": "206px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          }
+        ]
+      },
+      "iterations": 3,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 27,
+        "costUsd": 0.6089585999999999,
+        "durationMs": 131443,
+        "isError": false
+      }
+    },
+    {
+      "name": "menu-vernis-2",
+      "brief": "menu",
+      "tech": "vernis",
+      "run": 2,
+      "delivered": true,
+      "build": {
+        "exit": 0,
+        "errors": 0,
+        "codes": []
+      },
+      "relax": 0,
+      "rawLines": 4,
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 1,
+        "occurrences": 4,
+        "warnings": 8,
+        "byRule": {
+          "fits": 1
+        },
+        "diagnostics": [
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "div.v-shell > main > section.v-section > div.v-tablewrap",
+            "measured": "294px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          }
+        ]
+      },
+      "iterations": 2,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 26,
+        "costUsd": 0.5510086,
+        "durationMs": 108710,
+        "isError": false
+      }
+    },
+    {
+      "name": "menu-vernis-3",
+      "brief": "menu",
+      "tech": "vernis",
+      "run": 3,
+      "delivered": true,
+      "build": {
+        "exit": 0,
+        "errors": 0,
+        "codes": []
+      },
+      "relax": 0,
+      "rawLines": 0,
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 1,
+        "occurrences": 4,
+        "warnings": 11,
+        "byRule": {
+          "fits": 1
+        },
+        "diagnostics": [
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#top > main > section.v-shell.v-section > div.v-tablewrap",
+            "measured": "239px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          }
+        ]
+      },
+      "iterations": 3,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 25,
+        "costUsd": 0.7184094000000001,
+        "durationMs": 141017,
+        "isError": false
+      }
+    },
+    {
+      "name": "menu-vernis-4",
+      "brief": "menu",
+      "tech": "vernis",
+      "run": 4,
+      "delivered": true,
+      "build": {
+        "exit": 0,
+        "errors": 0,
+        "codes": []
+      },
+      "relax": 0,
+      "rawLines": 1,
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 1,
+        "occurrences": 4,
+        "warnings": 5,
+        "byRule": {
+          "fits": 1
+        },
+        "diagnostics": [
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "div.v-shell > main.v-content > section.v-section > div.v-tablewrap",
+            "measured": "225px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          }
+        ]
+      },
+      "iterations": 2,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 25,
+        "costUsd": 0.530349,
+        "durationMs": 102031,
+        "isError": false
+      }
+    },
+    {
+      "name": "menu-vernis-5",
+      "brief": "menu",
+      "tech": "vernis",
+      "run": 5,
+      "delivered": true,
+      "build": {
+        "exit": 0,
+        "errors": 0,
+        "codes": []
+      },
+      "relax": 0,
+      "rawLines": 0,
+      "audit": {
+        "exit": 1,
+        "rules": "built-in",
+        "violations": 1,
+        "occurrences": 4,
+        "warnings": 10,
+        "byRule": {
+          "fits": 1
+        },
+        "diagnostics": [
+          {
+            "code": "VRN502",
+            "rule": "fits",
+            "selector": "#top > main.v-main > section.v-section > div.v-tablewrap",
+            "measured": "207px overflow",
+            "expected": "no overflow",
+            "schemes": [
+              "light",
+              "dark"
+            ],
+            "viewports": [
+              320,
+              375
+            ]
+          }
+        ]
+      },
+      "iterations": 2,
+      "lastCheckExit": 0,
+      "agent": {
+        "turns": 19,
+        "costUsd": 0.49299119999999996,
+        "durationMs": 99997,
+        "isError": false
+      }
+    }
+  ],
+  "byTech": {
+    "tailwind-audit": {
+      "runs": 15,
+      "delivered": 15,
+      "violations": {
+        "total": 5,
+        "mean": 0.3,
+        "median": 0,
+        "cleanRuns": 10
+      },
+      "occurrences": {
+        "total": 22,
+        "mean": 1.5,
+        "median": 0
+      },
+      "byRule": {
+        "fits": 5
+      },
+      "iterations": {
+        "mean": 2.9,
+        "median": 3
+      },
+      "turns": 21.8,
+      "costUsd": 0.74,
+      "relax": 0,
+      "rawLines": 0
+    },
+    "vernis": {
+      "runs": 15,
+      "delivered": 15,
+      "violations": {
+        "total": 5,
+        "mean": 0.3,
+        "median": 0,
+        "cleanRuns": 10
+      },
+      "occurrences": {
+        "total": 20,
+        "mean": 1.3,
+        "median": 0
+      },
+      "byRule": {
+        "fits": 5
+      },
+      "iterations": {
+        "mean": 3.1,
+        "median": 3
+      },
+      "turns": 31.5,
+      "costUsd": 0.67,
+      "relax": 0,
+      "rawLines": 65
+    }
+  },
+  "byBrief": {
+    "catalogue": {
+      "tailwind-audit": {
+        "runs": 5,
+        "delivered": 5,
+        "violations": {
+          "total": 0,
+          "mean": 0,
+          "median": 0,
+          "cleanRuns": 5
+        },
+        "occurrences": {
+          "total": 0,
+          "mean": 0,
+          "median": 0
+        },
+        "byRule": {},
+        "iterations": {
+          "mean": 2.6,
+          "median": 2
+        },
+        "turns": 23.6,
+        "costUsd": 0.88,
+        "relax": 0,
+        "rawLines": 0
+      },
+      "vernis": {
+        "runs": 5,
+        "delivered": 5,
+        "violations": {
+          "total": 0,
+          "mean": 0,
+          "median": 0,
+          "cleanRuns": 5
+        },
+        "occurrences": {
+          "total": 0,
+          "mean": 0,
+          "median": 0
+        },
+        "byRule": {},
+        "iterations": {
+          "mean": 3.2,
+          "median": 3
+        },
+        "turns": 33,
+        "costUsd": 0.78,
+        "relax": 0,
+        "rawLines": 31
+      }
+    },
+    "inscription": {
+      "tailwind-audit": {
+        "runs": 5,
+        "delivered": 5,
+        "violations": {
+          "total": 0,
+          "mean": 0,
+          "median": 0,
+          "cleanRuns": 5
+        },
+        "occurrences": {
+          "total": 0,
+          "mean": 0,
+          "median": 0
+        },
+        "byRule": {},
+        "iterations": {
+          "mean": 3.8,
+          "median": 4
+        },
+        "turns": 23.8,
+        "costUsd": 0.71,
+        "relax": 0,
+        "rawLines": 0
+      },
+      "vernis": {
+        "runs": 5,
+        "delivered": 5,
+        "violations": {
+          "total": 0,
+          "mean": 0,
+          "median": 0,
+          "cleanRuns": 5
+        },
+        "occurrences": {
+          "total": 0,
+          "mean": 0,
+          "median": 0
+        },
+        "byRule": {},
+        "iterations": {
+          "mean": 3.8,
+          "median": 4
+        },
+        "turns": 37.2,
+        "costUsd": 0.66,
+        "relax": 0,
+        "rawLines": 28
+      }
+    },
+    "menu": {
+      "tailwind-audit": {
+        "runs": 5,
+        "delivered": 5,
+        "violations": {
+          "total": 5,
+          "mean": 1,
+          "median": 1,
+          "cleanRuns": 0
+        },
+        "occurrences": {
+          "total": 22,
+          "mean": 4.4,
+          "median": 4
+        },
+        "byRule": {
+          "fits": 5
+        },
+        "iterations": {
+          "mean": 2.2,
+          "median": 2
+        },
+        "turns": 18,
+        "costUsd": 0.63,
+        "relax": 0,
+        "rawLines": 0
+      },
+      "vernis": {
+        "runs": 5,
+        "delivered": 5,
+        "violations": {
+          "total": 5,
+          "mean": 1,
+          "median": 1,
+          "cleanRuns": 0
+        },
+        "occurrences": {
+          "total": 20,
+          "mean": 4,
+          "median": 4
+        },
+        "byRule": {
+          "fits": 5
+        },
+        "iterations": {
+          "mean": 2.4,
+          "median": 2
+        },
+        "turns": 24.4,
+        "costUsd": 0.58,
+        "relax": 0,
+        "rawLines": 6
+      }
+    }
+  }
+}

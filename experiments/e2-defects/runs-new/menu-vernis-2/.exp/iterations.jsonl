@@ -1,0 +1,2 @@
+{"tool":"vernis check","exit":0,"errors":0,"warnings":0,"codes":[]}
+{"tool":"vernis check","exit":0,"errors":0,"warnings":1,"codes":["VRN406"]}

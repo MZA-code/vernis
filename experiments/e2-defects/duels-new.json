@@ -1,0 +1,50 @@
+{
+  "series": "cc942f6b",
+  "answers": {
+    "10": {
+      "choice": "left"
+    },
+    "11": {
+      "choice": "left"
+    },
+    "12": {
+      "choice": "right"
+    },
+    "13": {
+      "choice": "right"
+    },
+    "14": {
+      "choice": "left"
+    },
+    "15": {
+      "choice": "same"
+    },
+    "01": {
+      "choice": "left"
+    },
+    "02": {
+      "choice": "right"
+    },
+    "03": {
+      "choice": "right"
+    },
+    "04": {
+      "choice": "right"
+    },
+    "05": {
+      "choice": "same"
+    },
+    "06": {
+      "choice": "same"
+    },
+    "07": {
+      "choice": "left"
+    },
+    "08": {
+      "choice": "right"
+    },
+    "09": {
+      "choice": "same"
+    }
+  }
+}

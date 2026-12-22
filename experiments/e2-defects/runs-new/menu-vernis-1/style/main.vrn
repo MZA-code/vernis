@@ -1,0 +1,141 @@
+# Oat & Ember — evening menu
+theme {
+  hue 22
+  mood warm
+  contrast AA
+  scale 1.25
+  density comfy
+  radius soft
+  scheme auto
+  fonts { body system; display "Georgia" }
+}
+
+policy { focus-visible }
+
+page { surface base; text m }
+
+shell { center max 72rem pad m }
+
+# The SVG sprite that holds the icon symbols must never take space.
+target "svg[hidden]" { raw { display: none } }
+
+# Header
+site-header { border subtle bottom }
+bar { row gap m align center justify between wrap; pad y xs }
+brand { text xl strong font display; interactive }
+nav { row gap 2xs wrap; bullets none }
+navlink {
+  pad x s y xs
+  radius full
+  text s medium muted
+  interactive
+  state hover { text fg }
+  state selected { text strong fg; surface sunken }
+}
+
+button {
+  row gap xs align center justify center
+  pad x l y s
+  radius full
+  text m medium
+  surface accent
+  interactive
+  state hover { lift }
+}
+
+# Introduction
+hero {
+  switch at 44rem gap xl
+  pad y 2xl
+  part copy { stack gap m align start }
+  part title { text 4xl strong font display; measure 14ch }
+  part lede { text l muted; measure 40ch }
+  part open { row gap xs align center; text s medium }
+  part dot { width 0.625rem; min 0.625rem; ratio 1/1; radius full; surface accent }
+  part art { width fill; max 18rem; text accent }
+}
+
+# Sections
+section { stack gap l; pad y xl; border subtle top }
+heading { text 2xl strong font display }
+subheading { text l strong accent; pad y xs; border subtle bottom }
+
+# Key
+key { row gap s wrap; bullets none }
+key-item { row gap xs align center; pad x s y 2xs; radius full; border subtle; text s medium }
+icon { width 1.25rem; min 1.25rem; text accent }
+
+# Dishes
+groups { stack gap xl }
+group { stack gap s }
+dishes { stack gap 0; bullets none }
+dish {
+  row gap m justify between align start
+  pad y m
+  border subtle bottom
+  part main { stack gap 2xs align start }
+  part name { text l strong font display }
+  part desc { text s muted }
+  part tags { row gap xs wrap }
+  part price { text l strong; width fit }
+  variant soldout { text muted }
+}
+badge { text xs strong; pad x xs y 3xs; radius full; border strong; text muted }
+
+target ".v-dish--soldout .v-dish__name" { text muted }
+target ".v-dish--soldout .v-dish__price" { text muted }
+target ".v-dish--soldout .v-icon" { text muted }
+
+# Set menus
+plans { grid min 18rem gap m }
+plan {
+  stack gap s align start
+  pad l
+  surface raised
+  radius m
+  border subtle
+  part name { text xl strong font display }
+  part text { text m muted; measure 40ch }
+  part price { text l strong accent }
+}
+
+# Allergens
+tablewrap { scroll x; border subtle; radius m }
+datatable { width fill; text s }
+target ".v-datatable th, .v-datatable td" { pad x s y xs; border subtle bottom; text align start }
+target ".v-datatable thead th" { surface sunken; text strong }
+target ".v-datatable tbody th" { text medium }
+yes { text strong }
+traces { text medium warning }
+
+# Notice
+notice {
+  row gap s align start
+  pad m
+  surface sunken
+  radius m
+  border strong start
+  text m medium
+}
+warn-icon { width 1.5rem; min 1.5rem; text warning }
+
+# Visit
+visit { switch at 40rem gap xl }
+visit-info { stack gap s align start }
+address { text l medium }
+phone { text l medium accent; interactive }
+hours { stack gap 0; width fill; max 32rem }
+hours-row {
+  row gap m justify between
+  pad y xs
+  border subtle bottom
+  variant today { text strong }
+}
+today { row gap xs align center }
+
+# Footer
+site-footer { border subtle top; pad y l }
+footer-inner { stack gap s }
+footer-links { row gap m wrap; bullets none }
+footer-link { text s medium; interactive }
+smallprint { text xs muted }

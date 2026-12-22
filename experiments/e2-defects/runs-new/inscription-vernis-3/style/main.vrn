@@ -1,0 +1,240 @@
+theme { hue 200; mood warm; contrast AA; density comfy; radius soft; scheme auto }
+
+defaults { ensures { focus-visible } }
+
+page { surface base; text m }
+
+# Header
+header {
+  row gap m align center justify between wrap
+  pad x l y s
+  surface raised
+  border subtle bottom
+}
+brand {
+  text l strong font display
+  interactive
+}
+nav {
+  row gap xs wrap
+  bullets none
+}
+navlink {
+  row align center
+  pad x s y xs
+  radius s
+  text m medium
+  interactive
+  state hover { surface sunken }
+  state selected { text strong accent; border strong bottom }
+}
+account {
+  row gap xs align center
+  pad x s y xs
+  radius s
+  text m medium
+  border subtle
+  interactive
+  state hover { surface sunken }
+}
+icon {
+  width 1.25em
+  min 1.25em
+  max 1.25em
+}
+
+# Layout
+shell {
+  center max 76rem pad m
+  stack gap xl
+  pad x m y xl
+}
+intro {
+  stack gap s
+  part title { text 3xl strong font display }
+  part lead { text m muted; measure }
+}
+layout {
+  switch at 56rem gap xl
+}
+form {
+  stack gap xl
+  raw { flex-grow: 2; }
+}
+
+# Steps
+steps {
+  grid min 9rem gap xs
+  bullets none
+}
+step {
+  row gap xs align center
+  pad x s y xs
+  radius s
+  border subtle
+  text s muted
+  part num { text s strong }
+  variant done { text s success; border subtle }
+  variant current { surface accent; text s strong }
+}
+
+# Error summary
+alert {
+  stack gap s
+  pad l
+  radius m
+  surface raised
+  border strong
+  part head { row gap s align center }
+  part title { text xl strong danger }
+  part list { stack gap xs }
+  part link { text m medium danger; interactive }
+}
+
+# Sections
+section {
+  pad m
+  radius m
+  surface raised
+  border subtle
+  variant error { border strong }
+}
+group {
+  stack gap m
+  min 0px
+  part title { text xl strong font display; pad x 0 y xs }
+  part lead { text m muted; measure }
+}
+
+choices {
+  stack gap s
+  bullets none
+}
+choice {
+  row gap m align center
+  pad m
+  radius m
+  border subtle
+  surface base
+  interactive
+  part body { stack gap 3xs; width fill }
+  part name { text l strong; wrap anywhere }
+  part teacher { text m muted }
+  part price { text m medium }
+  part badge { pad x s y 3xs; radius full; surface sunken; text s strong }
+  state hover { border strong }
+  variant selected { border strong; surface sunken }
+  variant disabled { text muted; surface sunken }
+}
+
+slots {
+  grid min 10rem gap s
+}
+slot {
+  row gap xs align center
+  pad x m y s
+  radius m
+  border subtle
+  surface base
+  text m medium
+  interactive
+  state hover { border strong }
+  variant disabled { text muted; surface sunken }
+}
+
+error {
+  row gap xs align center
+  text m strong danger
+}
+
+# Fields
+field {
+  stack gap xs
+  part label { text m strong }
+  part hint { text s muted }
+}
+control {
+  pad x m y s
+  radius s
+  border strong
+  surface base
+  text m
+  width fill
+  interactive
+  variant area { measure }
+}
+checks {
+  stack gap xs
+}
+check {
+  row gap s align center
+  pad y xs
+  text m
+  interactive
+}
+
+# File
+file {
+  row gap s align center
+  pad m
+  radius m
+  border strong
+  surface sunken
+  part name { text m medium; wrap anywhere; width fill }
+  part size { text s muted; raw { white-space: nowrap; } }
+}
+iconbutton {
+  row align center justify center
+  pad xs
+  radius full
+  surface none
+  text m danger
+  interactive
+  state hover { surface raised }
+}
+
+# Buttons
+button {
+  row gap xs align center justify center
+  pad x l y s
+  radius m
+  text m strong
+  surface accent
+  border strong
+  interactive
+  state hover { lift }
+  variant secondary { surface base; text accent }
+}
+actions {
+  row gap m align center wrap
+}
+textlink {
+  text m medium accent
+  interactive
+}
+
+# Summary
+summary {
+  stack gap m
+  max 26rem
+  raw { align-self: start; }
+  pad l
+  radius m
+  surface raised
+  border subtle
+  part title { text xl strong font display }
+  part list { stack gap s }
+  part line { row justify between gap s; pad y xs; border subtle bottom; text m }
+  part total { row justify between gap s; pad m; radius s; surface accent; text l strong }
+}
+
+# Footer
+footer {
+  stack gap s
+  pad x l y l
+  surface sunken
+  border subtle top
+  part links { row gap m wrap; bullets none }
+  part link { text m; interactive }
+  part small { text s muted }
+}

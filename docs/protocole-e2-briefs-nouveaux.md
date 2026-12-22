@@ -1,6 +1,6 @@
 # Protocole : E2 sur des briefs nouveaux
 
-**État : définitif**, commité le 22 décembre 2026 avant la première session. La règle de lecture ne change plus.
+**État : définitif**, commité le 22 décembre 2026 avant la première session. La règle de lecture ne change plus. **Série faite le même jour** : [résultats](experiences.md).
 
 - **Taille** : 5 sessions par case, 30 au total (§3), décision de l'humain du 22 décembre 2026.
 - **Briefs** : `catalogue`, `inscription`, `menu`, rédigés par une IA et fournis par l'humain. L'agent qui développe Vernis ne les a pas lus : il n'a vu que leurs noms, leur taille et le résultat du contrôle.

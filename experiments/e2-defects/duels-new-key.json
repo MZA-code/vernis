@@ -1,0 +1,170 @@
+{
+  "series": "cc942f6b",
+  "duels": {
+    "10": {
+      "brief": "catalogue",
+      "left": {
+        "name": "catalogue-tailwind-audit-5",
+        "tech": "tailwind-audit"
+      },
+      "right": {
+        "name": "catalogue-vernis-1",
+        "tech": "vernis"
+      }
+    },
+    "11": {
+      "brief": "menu",
+      "left": {
+        "name": "menu-tailwind-audit-3",
+        "tech": "tailwind-audit"
+      },
+      "right": {
+        "name": "menu-vernis-4",
+        "tech": "vernis"
+      }
+    },
+    "12": {
+      "brief": "menu",
+      "left": {
+        "name": "menu-vernis-5",
+        "tech": "vernis"
+      },
+      "right": {
+        "name": "menu-tailwind-audit-1",
+        "tech": "tailwind-audit"
+      }
+    },
+    "13": {
+      "brief": "menu",
+      "left": {
+        "name": "menu-vernis-1",
+        "tech": "vernis"
+      },
+      "right": {
+        "name": "menu-tailwind-audit-4",
+        "tech": "tailwind-audit"
+      }
+    },
+    "14": {
+      "brief": "menu",
+      "left": {
+        "name": "menu-tailwind-audit-5",
+        "tech": "tailwind-audit"
+      },
+      "right": {
+        "name": "menu-vernis-3",
+        "tech": "vernis"
+      }
+    },
+    "15": {
+      "brief": "menu",
+      "left": {
+        "name": "menu-tailwind-audit-2",
+        "tech": "tailwind-audit"
+      },
+      "right": {
+        "name": "menu-vernis-2",
+        "tech": "vernis"
+      }
+    },
+    "01": {
+      "brief": "inscription",
+      "left": {
+        "name": "inscription-vernis-2",
+        "tech": "vernis"
+      },
+      "right": {
+        "name": "inscription-tailwind-audit-1",
+        "tech": "tailwind-audit"
+      }
+    },
+    "02": {
+      "brief": "inscription",
+      "left": {
+        "name": "inscription-vernis-1",
+        "tech": "vernis"
+      },
+      "right": {
+        "name": "inscription-tailwind-audit-3",
+        "tech": "tailwind-audit"
+      }
+    },
+    "03": {
+      "brief": "inscription",
+      "left": {
+        "name": "inscription-vernis-4",
+        "tech": "vernis"
+      },
+      "right": {
+        "name": "inscription-tailwind-audit-2",
+        "tech": "tailwind-audit"
+      }
+    },
+    "04": {
+      "brief": "inscription",
+      "left": {
+        "name": "inscription-tailwind-audit-4",
+        "tech": "tailwind-audit"
+      },
+      "right": {
+        "name": "inscription-vernis-5",
+        "tech": "vernis"
+      }
+    },
+    "05": {
+      "brief": "inscription",
+      "left": {
+        "name": "inscription-vernis-3",
+        "tech": "vernis"
+      },
+      "right": {
+        "name": "inscription-tailwind-audit-5",
+        "tech": "tailwind-audit"
+      }
+    },
+    "06": {
+      "brief": "catalogue",
+      "left": {
+        "name": "catalogue-tailwind-audit-1",
+        "tech": "tailwind-audit"
+      },
+      "right": {
+        "name": "catalogue-vernis-2",
+        "tech": "vernis"
+      }
+    },
+    "07": {
+      "brief": "catalogue",
+      "left": {
+        "name": "catalogue-tailwind-audit-2",
+        "tech": "tailwind-audit"
+      },
+      "right": {
+        "name": "catalogue-vernis-4",
+        "tech": "vernis"
+      }
+    },
+    "08": {
+      "brief": "catalogue",
+      "left": {
+        "name": "catalogue-vernis-5",
+        "tech": "vernis"
+      },
+      "right": {
+        "name": "catalogue-tailwind-audit-3",
+        "tech": "tailwind-audit"
+      }
+    },
+    "09": {
+      "brief": "catalogue",
+      "left": {
+        "name": "catalogue-vernis-3",
+        "tech": "vernis"
+      },
+      "right": {
+        "name": "catalogue-tailwind-audit-4",
+        "tech": "tailwind-audit"
+      }
+    }
+  }
+}

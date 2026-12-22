@@ -1,0 +1,44 @@
+{
+  "brief": "menu",
+  "tech": "tailwind-audit",
+  "run": 4,
+  "delivered": true,
+  "build": {
+    "exit": 0
+  },
+  "audit": {
+    "exit": 1,
+    "rules": "built-in",
+    "violations": 1,
+    "occurrences": 4,
+    "warnings": 12,
+    "byRule": {
+      "fits": 1
+    },
+    "diagnostics": [
+      {
+        "code": "VRN502",
+        "rule": "fits",
+        "selector": "body.bg-stone-50.text-stone-900.antialiased > main > section.mx-auto.max-w-6xl.px-4 > div.mt-6.overflow-x-auto.rounded-xl",
+        "measured": "354px overflow",
+        "expected": "no overflow",
+        "schemes": [
+          "light",
+          "dark"
+        ],
+        "viewports": [
+          320,
+          375
+        ]
+      }
+    ]
+  },
+  "iterations": 3,
+  "lastCheckExit": 1,
+  "agent": {
+    "turns": 19,
+    "costUsd": 0.7131031999999999,
+    "durationMs": 139588,
+    "isError": false
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "duration_api_ms": 113826,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.5563024000000001,
+  "usage": {
+    "input_tokens": 20,
+    "cache_creation_input_tokens": 26965,
+    "cache_read_input_tokens": 185212,
+    "output_tokens": 15173,
+    "output_tokens_details": {
+      "thinking_tokens": 2075
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 26965,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 193,
+        "cache_read_input_tokens": 29256,
+        "cache_creation_input_tokens": 4912,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4912
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 15173,
+      "cacheReadInputTokens": 185212,
+      "cacheCreationInputTokens": 26965,
+      "webSearchRequests": 0,
+      "costUSD": 0.5563024000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2075,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 26965,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_018ERGhTp5zXCzYx7GPRxgdg",
+      "tool_input": {
+        "command": "cd \"<runs>/menu-tailwind-audit-1\" && sed -i '/Skip to content/d; s/ uppercase//g; s/ tracking-widest/ tracking-wide/g; s/text-sm font-bold tracking-wide text-ember/text-base font-bold tracking-wide text-ember/g' index.html && grep -c uppercase index.html; node check.mjs",
+        "timeout": 300000,
+        "description": "Tweak markup and run build + audit"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 19,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "DONE",
+  "ttft_ms": 1249,
+  "type": "result",
+  "duration_ms": 122967,
+  "tool_calls": {
+    "refused": {
+      "read_only": 0,
+      "sent": 0,
+      "may_change": 1
+    },
+    "not_refused": {
+      "read_only": 5,
+      "sent": 0,
+      "may_change": 10
+    }
+  },
+  "ttft_stream_ms": 653,
+  "time_to_request_ms": 145,
+  "first_content_frame_ms": 653,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

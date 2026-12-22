@@ -1,0 +1,133 @@
+{
+  "duration_api_ms": 118193,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.6651204000000001,
+  "usage": {
+    "input_tokens": 40,
+    "cache_creation_input_tokens": 35532,
+    "cache_read_input_tokens": 458822,
+    "output_tokens": 14447,
+    "output_tokens_details": {
+      "thinking_tokens": 2198
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 35532,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 409,
+        "cache_read_input_tokens": 37297,
+        "cache_creation_input_tokens": 5438,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 5438
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 40,
+      "outputTokens": 14447,
+      "cacheReadInputTokens": 458822,
+      "cacheCreationInputTokens": 35532,
+      "webSearchRequests": 0,
+      "costUSD": 0.6651204000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2198,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 35532,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01JmiQNHZyFT6riy6H2c3Pp6",
+      "tool_input": {
+        "command": "cd \"<runs>/inscription-vernis-5\"; ls -la; ls -R .claude style 2>/dev/null; cat vernis.config.json; wc -l .claude/skills/vernis-authoring/*"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01HvRVhjCKpgEnUW95EkmJjD",
+      "tool_input": {
+        "command": "node ../.tools/vernis/dist/cli.js build"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01LRQsRrSpKBaEmoRiwWWmxK",
+      "tool_input": {
+        "command": "sed -i 's#<legend class=\"v-panel__title\"><h2#<legend><h2#; s#class=\"v-steps__step v-steps--done\"#class=\"v-step v-step--done\"#; s#class=\"v-steps__step v-steps--current\"#class=\"v-step\"#; s#class=\"v-steps__step\"#class=\"v-step\"#; s#v-steps__num#v-step__num#; s#v-steps__label#v-step__label#' index.html"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 39,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "DONE\n\nI built `index.html` and `style/main.vrn`. The last `node check.mjs` run reported 0 errors. Its one warning says I used plain CSS (`raw`) in 6 small places where Vernis has no built-in setting:\n- hiding the real file input behind the \"Choisir un autre fichier\" button;\n- showing a focus ring on that button;\n- making the form column wider than the summary, and keeping the summary in view while scrolling;\n- keeping the group titles inside their boxes;\n- sizing the radio buttons and checkboxes.\n\nI looked at the 375 px and 1440 px screenshots in light and dark mode, and they look right. On desktop the summary sits beside the form; on phones it comes after it.\n\nSome commands were blocked because no one could approve them: listing the folder, building with the Vernis tool directly, and editing files with `sed`. I used the file tools and `node check.mjs` instead, so nothing was skipped.",
+  "ttft_ms": 1482,
+  "type": "result",
+  "duration_ms": 127542,
+  "tool_calls": {
+    "refused": {
+      "read_only": 0,
+      "sent": 0,
+      "may_change": 3
+    },
+    "not_refused": {
+      "read_only": 12,
+      "sent": 0,
+      "may_change": 19
+    }
+  },
+  "ttft_stream_ms": 992,
+  "time_to_request_ms": 136,
+  "first_content_frame_ms": 993,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

@@ -94,7 +94,7 @@ Aucune violation de contraste ni de taille de texte dans les dix pages livrées.
 
 - **Verdict H2** : **confirmée au sens strict, mais l'écart réel est faible avec ce modèle.** Avec Vernis, les cinq pages sont livrées sans défaut mesurable (la seule violation est une exception déclarée et justifiée), contre 8 violations par page Tailwind. Mais avec Claude Opus 5.5, la page Tailwind n'a ni défaut de contraste, ni texte trop petit, ni contenu coupé : tout l'écart vient des cibles tactiles sous 44 px, un seuil que le brief ne fixait pas et que le minimum WCAG AA ne demande pas, et de débordements invisibles. Au seuil AA, aucune page Tailwind n'a de défaut visible. Ce que Vernis apporte ici : le seuil choisi est **tenu sans qu'on le demande**, vérifié et non deviné, et la page coûte moins cher à produire. Ce que l'expérience a aussi apporté : un faux positif de la mesure, corrigé ([D-052](decisions.md)). À refaire avec un modèle moins fort et un brief plus chargé, où l'écart de qualité spontanée devrait être plus grand.
 
-### E2, second passage : pilote et série répétée
+### E2, second passage : pilote et séries répétées
 
 E2 compare un agent qui reçoit des mesures à un agent qui ne reçoit que des captures. Elle ne dit donc pas si le gain vient **du langage** ou **du vérificateur**. Le second passage ([D-074](decisions.md)) ajoute un bras :
 
@@ -240,6 +240,42 @@ Selon la règle fixée d'avance, **Vernis coûte moins cher que Tailwind audité
 | **Coût pour 1 000 caractères** | 0,344 $ | 0,386 $ | **−10,8 %** | **0,052** |
 
 Le gain à contenu égal serait donc plutôt de 7 à 11 % que de 16 %, et **il n'est pas démontré**. Le nombre d'éléments dépend aussi de la technologie : aucune des deux unités n'est neutre. La prochaine série doit fixer ce critère d'avance et imposer la liste des contenus dans chaque brief : [protocole](protocole-e2-briefs-nouveaux.md).
+
+#### Série sur des briefs nouveaux, le 22 décembre 2026
+
+Protocole et règle de lecture : [`protocole-e2-briefs-nouveaux.md`](protocole-e2-briefs-nouveaux.md), commité avant la première session. Vernis gelé en `0.1.0`, trois briefs qu'il n'avait jamais vus (`catalogue`, `inscription`, `menu`), deux bras, cinq sessions par case. Les 30 sessions ont abouti, pour 21,16 $ ; aucune n'a été écartée ni relancée. L'humain a répondu aux duels avant de connaître les coûts.
+
+**Conclusion, selon la règle fixée d'avance : Vernis coûte moins cher à contenu égal, mais ses pages plaisent moins. L'avantage n'est donc pas établi.**
+
+| Critère | Vernis | `tailwind-audit` | Écart | p |
+|---|---:|---:|---:|---:|
+| **Principal : coût pour 1 000 caractères** | 0,383 $ | 0,420 $ | **−8,8 %** | **0,018** |
+| **Duels à l'aveugle (15)** | **4** | 11 | seuil d'alerte : moins de 5 | |
+| Coût par session | 0,67 $ | 0,74 $ | −8,8 % | 0,029 |
+| Coût pour 100 éléments HTML | 0,257 $ | 0,281 $ | −8,3 % | 0,026 |
+| Caractères de texte | 1 766 | 1 758 | +0,5 % | 0,59 |
+| Éléments HTML | 273 | 272 | +0,3 % | 0,81 |
+| Tokens produits par session | 15 353 | 19 557 | −21 % | < 0,001 |
+| Durée par session | 2,1 min | 2,6 min | | < 0,001 |
+| Tours d'agent | 31,5 | 21,8 | +44 % | < 0,001 |
+| Itérations | 3,1 | 2,9 | | 0,47 |
+| Erreurs à la première vérification | 0,9 | 6,4 | | < 0,001 |
+| Violations livrées, dont ni acceptées ni déclarées | 5, dont 0 | 5, dont 0 | | |
+| Textes obligatoires manquants | 0 | 0 | | |
+
+- **Le gain de coût tient sur des pages nouvelles**, mais il est plus petit que les 16 % de la série précédente. L'écart d'alors venait pour une bonne part de pages plus légères : avec des contenus imposés, les deux bras livrent autant de texte et d'éléments. Par brief, les coûts se recouvrent : aucun écart n'est établi page par page.
+- **Duels** : Vernis en gagne 2, en perd 9, et 4 sont nuls. Par brief : `inscription` 2,5 sur 5, `catalogue` 1, `menu` 0,5. Le seuil est une alerte et non une preuve : hors duels nuls, 2 contre 9 donne p = 0,065 (test du signe). Un seul évaluateur, qui connaît Vernis, et qui n'a pas laissé de commentaire.
+- **Ce qui distingue les pages, à l'œil** (examen fait après les duels par l'agent qui développe Vernis ; ce sont des hypothèses, pas les raisons de l'évaluateur) :
+  - **une seule teinte** : couvertures de livres en vert, noir ou bleu pâle, contre cinq ou six couleurs côté Tailwind ; flamme d'une seule couleur, contre orange et jaune ;
+  - **des erreurs peu visibles** : l'encadré d'erreur d'`inscription` reste beige, blanc ou bleu avec un texte rouge, alors que Tailwind lui donne un fond et un cadre rouges ;
+  - **des pages plus serrées** : moins d'espace entre les parties, surtout dans `menu` ;
+  - **des titres moins travaillés** : trois pages `menu` sur cinq gardent la police du système, contre aucune côté Tailwind.
+- **Les défauts mesurés sont à égalité**, comme avant : les cinq violations de chaque bras sont le tableau défilant de `menu`.
+- **Limites** : un seul modèle ; trois briefs écrits par une IA ; un seul évaluateur ; des pages écrites de zéro.
+- **Version mesurée** : ces résultats valent pour `v0.1.0`, pas pour la version actuelle. Le langage a changé depuis, d'après ces mêmes pages ([D-089](decisions.md) à [D-092](decisions.md)), et l'effet de ces changements n'est pas mesuré.
+- **Ordre de publication** : les résultats ont été publiés après ces changements, et non avant comme il aurait fallu ([D-093](decisions.md)). Le protocole et sa règle de lecture, eux, étaient commités avant la première session (`e10799c`).
+- **Recalculer** : `content.mjs` et `rating.mjs --score`, selon le §7 du protocole, redonnent le coût et le score à partir des données ci-dessous.
+- **Données** : `results-new.json`, `runs-new/`, `duels-new.json` et `duels-new-key.json`, dans `experiments/e2-defects/`.
 
 ## E3 — Design system (H3 : intégration)
 

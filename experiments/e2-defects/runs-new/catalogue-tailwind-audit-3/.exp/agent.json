@@ -1,0 +1,128 @@
+{
+  "duration_api_ms": 158852,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.8181172,
+  "usage": {
+    "input_tokens": 22,
+    "cache_creation_input_tokens": 38001,
+    "cache_read_input_tokens": 264506,
+    "output_tokens": 23056,
+    "output_tokens_details": {
+      "thinking_tokens": 1074
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 38001,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 238,
+        "cache_read_input_tokens": 40018,
+        "cache_creation_input_tokens": 5186,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 5186
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 23056,
+      "cacheReadInputTokens": 264506,
+      "cacheCreationInputTokens": 38001,
+      "webSearchRequests": 0,
+      "costUSD": 0.8181172,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1074,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 38001,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01NjcUJMo1h9AouY6nBQep44",
+      "tool_input": {
+        "command": "cd \"<runs>/catalogue-tailwind-audit-3\" && node check.mjs 2>&1 | head -c 6000",
+        "timeout": 300000
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01MGYrsV7TaLviwDkGdJub6v",
+      "tool_input": {
+        "command": "f=index.html\nsed -i \\\n -e 's/inline-flex min-h-6 items-center rounded-sm/inline-flex min-h-11 min-w-11 items-center rounded-sm/g' \\\n -e 's/inline-flex size-8 items-center justify-center rounded-full/-my-px inline-flex size-11 items-center justify-center rounded-full/g' \\\n -e 's/rounded-full border border-teal-200 bg-teal-50 py-0.5 pl-3 pr-0.5/rounded-full border border-teal-200 bg-teal-50 pl-3.5/g' \\\n -e 's/-mx-2 flex flex-wrap gap-1/flex flex-wrap gap-1/' \\\n -e 's/href=\"#top\" class=\"rounded-sm text-lg/href=\"#top\" class=\"inline-flex min-h-11 items-center rounded-sm text-lg/' \\\n -e 's/ml-1 inline-flex min-h-9 items-center/ml-1 inline-flex min-h-11 items-center/' \\\n -e 's/flex min-h-9 cursor-pointer/flex min-h-11 cursor-pointer/g' \\\n -e 's/inline-flex min-h-11 items-center rounded-sm text-stone-700 underline/inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm text-stone-700 underline/g' \\\n $f\nnode check.mjs > out.json 2>&1; echo exit $?; grep -E '\"(message|selector)\"' out.json",
+        "timeout": 300000
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 21,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "DONE",
+  "ttft_ms": 1332,
+  "type": "result",
+  "duration_ms": 167926,
+  "tool_calls": {
+    "refused": {
+      "read_only": 0,
+      "sent": 0,
+      "may_change": 2
+    },
+    "not_refused": {
+      "read_only": 5,
+      "sent": 0,
+      "may_change": 12
+    }
+  },
+  "ttft_stream_ms": 735,
+  "time_to_request_ms": 256,
+  "first_content_frame_ms": 735,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

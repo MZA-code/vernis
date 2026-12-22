@@ -101,7 +101,7 @@ node dist/cli.js check --config examples/ds-integration/vernis.config.json     #
 
 ### Pour les agents
 
-La *skill* [`skill/vernis-authoring/SKILL.md`](skill/vernis-authoring/SKILL.md) (2 565 tokens mesurés avec le tokenizer de Claude Opus 5.5) donne à un agent le vocabulaire, les signatures et la boucle de travail. Sur un site existant ou un design system, il lit aussi [`skill/vernis-integration/SKILL.md`](skill/vernis-integration/SKILL.md) (902 tokens). Les deux sont générées depuis `src/schema/` (`npm run skill`), source unique des mots-clés et des codes de diagnostic.
+La *skill* [`skill/vernis-authoring/SKILL.md`](skill/vernis-authoring/SKILL.md) (2 583 tokens mesurés avec le tokenizer de Claude Opus 5.5) donne à un agent le vocabulaire, les signatures et la boucle de travail. Sur un site existant ou un design system, il lit aussi [`skill/vernis-integration/SKILL.md`](skill/vernis-integration/SKILL.md) (902 tokens). Les deux sont générées depuis `src/schema/` (`npm run skill`), source unique des mots-clés et des codes de diagnostic.
 
 ## Garanties vérifiées en v0
 
@@ -145,7 +145,7 @@ Détails, protocoles et limites : [`docs/experiences.md`](docs/experiences.md).
 | dont la part style seule | 2 775 | 2 607 | **1 495** | −46 % et −43 % |
 | *Skill*, lue une fois par session | — | — | 2 543 | coût fixe |
 
-La *skill* est comptée dans sa version du jour de la mesure (20 décembre 2026) ; elle en fait 2 565 aujourd'hui, ce qui ne change les écarts ci-dessous que d'un point environ.
+La *skill* est comptée dans sa version du jour de la mesure (20 décembre 2026) ; elle en fait 2 583 aujourd'hui, ce qui ne change les écarts ci-dessous que d'un point environ.
 
 **Une session de plusieurs pages de cette taille**, *skill* comprise (lue une fois) :
 
@@ -157,22 +157,23 @@ La *skill* est comptée dans sa version du jour de la mesure (20 décembre 2026)
 | 5 | 22 670 | 21 490 | 18 838 | **−17 %** | **−12 %** |
 | 10 | 45 340 | 42 980 | 35 133 | **−22 %** | **−18 %** |
 
-**Coût réel d'un agent qui écrit une page et la corrige** (E2, série répétée du 22 décembre 2026). Claude Opus 5.5, trois pages, trois sessions par page et par bras. Les deux agents reçoivent des mesures du rendu : Vernis avec `check`, Tailwind avec `vernis audit`. Lecture de la *skill* et corrections comprises, règle de lecture écrite avant le lancement :
+**Coût réel d'un agent qui écrit une page et la corrige** (E2, série du 22 décembre 2026 sur des pages nouvelles). Claude Opus 5.5, trois briefs que Vernis n'avait jamais vus, contenus imposés, cinq sessions par page et par bras. Les deux agents reçoivent des mesures du rendu : Vernis avec `check`, Tailwind avec `vernis audit`. Règle de lecture [écrite avant le lancement](docs/protocole-e2-briefs-nouveaux.md) :
 
 | Moyenne par session | Tailwind + `vernis audit` | Vernis | Écart |
 |---|---:|---:|---|
-| Coût | 0,78 $ | **0,65 $** | −16 % (p = 0,008) |
-| Tokens produits | 21 962 | **15 223** | −31 % |
-| Durée | 2,9 min | **2,3 min** | −22 % |
-| Tours de l'agent | **22** | 31 | +42 % |
+| Coût pour 1 000 caractères de texte | 0,420 $ | **0,383 $** | −9 % (p = 0,018) |
+| Coût | 0,74 $ | **0,67 $** | −9 % (p = 0,029) |
+| Tokens produits | 19 557 | **15 353** | −21 % |
+| Tours de l'agent | **21,8** | 31,5 | +44 % |
 | Violations ni acceptées ni déclarées | 0 | 0 | |
+| **Duels à l'aveugle, sur 15** | **11** | 4 | |
 
-**Une partie de ce gain vient de pages plus légères** : 11 % d'éléments HTML en moins. Rapporté au contenu, l'écart serait de 7 à 11 %, et il n'est pas démontré (p = 0,22 et 0,052, analyse faite après coup). De plus, Vernis a été mis au point sur ces trois mêmes pages : le résultat reste à confirmer sur des pages nouvelles ([détail](docs/experiences.md)).
+**Vernis coûte un peu moins cher, mais ses pages plaisent moins** : l'avantage n'est donc pas établi. Ces chiffres valent pour la version `0.1.0` ; le langage a changé depuis, sans nouvelle mesure. Une personne a comparé les pages deux à deux sans savoir laquelle venait de Vernis, et a le plus souvent préféré l'autre. Une série précédente, sur les trois pages qui ont servi à mettre Vernis au point, donnait −16 % ; une bonne part de cet écart venait de pages plus légères ([détail](docs/experiences.md)).
 
 À lire avec leurs limites :
 - **La *skill* se paie une fois par session.** Pour une seule page, Vernis consomme plus de tokens bruts que le CSS ou Tailwind. Il rejoint le CSS à la deuxième page, et fait mieux que les deux à partir de la troisième.
 - **En coût réel, l'écart est plus favorable qu'en tokens bruts.** Les tokens de la *skill* sont lus, et peuvent être mis en cache ; ceux des sources sont écrits, plus chers et plus lents. C'est ce que montre la série ci-dessus, avec les réserves indiquées.
-- **Échantillons réduits.** E1 porte sur un seul exemple, dont les versions CSS et Tailwind ont été écrites par l'agent qui développe Vernis. E2 porte sur un seul modèle et trois pages. Les nombres de tokens dépendent du tokenizer ; les écarts relatifs sont ce qui compte.
+- **Échantillons réduits.** E1 porte sur un seul exemple, dont les versions CSS et Tailwind ont été écrites par l'agent qui développe Vernis. E2 porte sur un seul modèle, trois pages et un seul évaluateur. Les nombres de tokens dépendent du tokenizer ; les écarts relatifs sont ce qui compte.
 
 ### Fiabilité et design system
 
@@ -241,8 +242,8 @@ La documentation est en français ; le code, les messages et la *skill* sont en 
 ## Limites connues
 
 - **Le vocabulaire est court pour un écran dense** : selon l'agent, une même page dense demande de 0 à 37 lignes de CSS brut (`raw`). L'alignement vertical des cellules d'un tableau en demande aussi ([question 38](docs/07-questions-ouvertes.md)).
-- **Les défauts en moins viennent du vérificateur, pas du langage** : Tailwind + `vernis audit` en livre aussi peu. Le langage réduit le coût, mais le gain à contenu égal n'est pas démontré, et il n'est mesuré qu'avec un seul modèle, sur trois pages qui ont servi à le mettre au point ([`docs/experiences.md`](docs/experiences.md)).
-- **Les pages Vernis sont plus sobres que celles en Tailwind**, parfois trop : des photos d'intervenants sont restées des disques vides. `check` ne mesure pas cela.
+- **Les défauts en moins viennent du vérificateur, pas du langage** : Tailwind + `vernis audit` en livre aussi peu. Le langage réduit le coût d'environ 9 % à contenu égal, mesuré avec un seul modèle ([`docs/experiences.md`](docs/experiences.md)).
+- **Les pages Vernis plaisent moins que celles en Tailwind** : 4 duels à l'aveugle sur 15. Elles sont plus sobres, souvent d'une seule teinte, et `check` ne mesure pas cela ([question 59](docs/07-questions-ouvertes.md)).
 - L'anneau de focus n'a pas été testé dans Firefox ([question 48](docs/07-questions-ouvertes.md)).
 - Les constats de la [revue du prototype](docs/retour-revue-v0.md) sont tous traités.
 

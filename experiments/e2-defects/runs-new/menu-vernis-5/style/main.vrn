@@ -1,0 +1,177 @@
+# Oat & Ember — evening menu
+theme { hue 22; mood warm; contrast AA; scale 1.25; density comfy; radius soft; scheme auto }
+
+policy { focus-visible }
+
+page { surface base; text m }
+
+header {
+  pad x m y s
+  surface raised
+  border subtle bottom
+  part inner { row gap m align center justify between wrap; center max 72rem }
+  part nav { row gap 3xs align center wrap }
+  part list { row gap 3xs align center wrap; bullets none }
+}
+
+brand {
+  row align center
+  pad x 2xs y xs
+  text l strong font display
+  interactive
+}
+
+navlink {
+  row align center
+  pad x s y xs
+  radius s
+  text s medium muted
+  interactive
+  state hover { surface sunken }
+  state selected { text s strong accent; border strong bottom }
+}
+
+button {
+  row gap xs align center justify center
+  pad x l y s
+  radius full
+  text m medium
+  surface accent
+  interactive
+  state hover { lift }
+  variant ghost { surface none; border strong; text accent }
+}
+
+main {
+  stack gap 3xl
+  center max 72rem pad m
+  pad y xl
+}
+
+section {
+  stack gap l
+  part title { text 2xl strong font display }
+  part lead { text m muted; measure }
+}
+
+hero {
+  switch at 40rem gap xl
+  part copy { stack gap m align start }
+  part title { text 4xl strong font display }
+  part text { text l muted; measure 40ch }
+  part open { row gap xs align center; text s medium }
+  part art { row align center justify center; width fill; max 18rem; text accent }
+  part logs { text muted }
+}
+
+dot { width 0.625rem; ratio 1/1; radius full; surface accent }
+
+key {
+  row gap m wrap
+  bullets none
+  part item { row gap xs align center; pad x s y xs; surface sunken; radius full; text s medium }
+}
+
+icon {
+  width 1.25rem
+  min 1.25rem
+  text accent
+}
+
+menu {
+  grid min 19rem gap xl
+}
+
+group {
+  stack gap s
+  part title { text xl strong font display; border subtle bottom; pad y xs }
+  part list { stack gap 0; bullets none }
+}
+
+dish {
+  stack gap 2xs
+  pad y s
+  border subtle bottom
+  part head { row gap s align start justify between }
+  part name { text m strong; wrap anywhere; width fill }
+  part price { text m strong; min 3rem; text align end }
+  part desc { text s muted }
+  part icons { row gap 2xs align center wrap }
+  part badge { pad x xs y 3xs; radius s; surface sunken; text xs strong fg }
+  variant out { text muted }
+}
+
+dimmed { text muted }
+
+sets {
+  grid min 18rem gap l
+}
+
+panel {
+  stack gap s align start
+  pad l
+  surface raised
+  radius m
+  border subtle
+  part title { text xl strong font display }
+  part text { text m muted; measure }
+  part price { text l strong }
+}
+
+tablewrap {
+  scroll x
+  border subtle
+  radius m
+}
+
+table {
+  width fill
+  text s
+  part head { surface sunken; text s strong; pad x s y xs; text align start }
+  part rowhead { text s strong; pad x s y xs; text align start; border subtle top }
+  part cell { pad x s y xs; border subtle top; text muted }
+  part yes { pad x s y xs; border subtle top; text strong fg }
+}
+
+notice {
+  row gap m align start
+  pad l
+  surface sunken
+  border strong
+  radius m
+  text m medium
+  part icon { width 1.75rem; min 1.75rem; text warning }
+}
+
+visit {
+  switch at 40rem gap xl
+  part block { stack gap s align start }
+  part label { text s strong muted }
+}
+
+link {
+  row align center
+  pad y xs
+  text m medium accent
+  interactive
+}
+
+hours {
+  stack gap 0
+  width fill
+  max 30rem
+  part row { row gap s justify between wrap; pad y xs; border subtle bottom }
+  part day { text m }
+  part time { text m medium }
+  part today { text strong }
+  part tag { pad x xs y 3xs; radius s; surface accent; text xs strong }
+}
+
+footer {
+  pad x m y l
+  surface sunken
+  border subtle top
+  part inner { stack gap s; center max 72rem }
+  part list { row gap m wrap; bullets none }
+  part small { text xs muted }
+}

@@ -1,0 +1,215 @@
+# Maison des arts de Rocheval — inscription, étape 2
+theme { hue 200; mood warm; contrast AA; scale 1.2; density comfy; radius soft; scheme auto; fonts { body system; display system; mono system } }
+
+policy { focus-visible }
+
+page { surface base; text m }
+
+# ---------- Header ----------
+masthead {
+  surface raised
+  border subtle bottom
+  pad y xs
+  part inner { center max 72rem pad m; row gap m align center justify between wrap }
+  part brand { text l strong font display; interactive }
+  part nav { row gap 2xs align center wrap }
+  part links { row gap 2xs align center wrap; bullets none }
+  part link {
+    row align center
+    pad x s y xs
+    radius m
+    text m medium
+    interactive
+    state hover { surface sunken }
+    state selected { surface accent }
+  }
+  part account {
+    row gap xs align center
+    pad x s y xs
+    radius m
+    border subtle
+    text m medium
+    interactive
+    state hover { surface sunken }
+  }
+}
+
+# ---------- Main layout ----------
+shell { center max 72rem pad m; pad y xl; stack gap xl }
+
+intro {
+  stack gap m
+  part title { text 3xl strong font display; measure 24ch }
+  part lead { text m muted; measure }
+}
+
+steps {
+  bullets none
+  grid min 9rem gap xs
+  part item { row gap xs align center; pad x s y s; radius m; border subtle; text s medium muted }
+  part num { row align center justify center; width 2rem; ratio 1/1; radius full; border strong; text s strong }
+  variant done { text s medium success }
+  variant current { surface accent; text s strong }
+}
+
+layout {
+  switch at 60rem gap xl
+  part main { stack gap xl }
+  part aside { stack gap m }
+}
+
+alert {
+  stack gap s
+  pad l
+  radius m
+  surface sunken
+  border strong
+  part head { row gap s align center }
+  part icon { text 2xl danger }
+  part title { text l strong danger }
+  part list { stack gap xs; bullets none }
+  part link { text m medium danger; interactive }
+}
+
+section {
+  stack gap m
+  pad l
+  radius l
+  surface raised
+  border subtle
+  part title {
+    text xl strong font display
+    # Legend laid out as a normal heading inside the box, not on its border
+    raw { float: inline-start; inline-size: 100%; padding: 0; }
+  }
+  part text { text m muted; measure }
+  variant error {
+    border strong
+    # Groups in error are outlined in the danger color, as the error summary
+    raw { border-color: var(--v-danger); border-width: 2px; }
+  }
+}
+
+choices { stack gap s; bullets none }
+
+option {
+  row gap m align center
+  pad m
+  radius m
+  border subtle
+  surface base
+  interactive
+  part body { stack gap 3xs; width fill }
+  part name { text l strong; wrap anywhere }
+  part meta { text m muted }
+  part price { text m strong }
+  part tag { pad x s y 3xs; radius full; surface sunken; border strong; text s strong }
+  state hover { border strong }
+}
+
+slots { grid min 10rem gap s; bullets none }
+
+slot {
+  row gap s align center
+  pad x m y s
+  radius m
+  border subtle
+  surface base
+  text m medium
+  interactive
+  state hover { border strong }
+}
+
+target ".v-option:has(input:checked)" {
+  surface sunken
+  raw { border-color: var(--v-accent); box-shadow: inset 0 0 0 1px var(--v-accent); }
+}
+
+target ".v-option:has(input:disabled), .v-slot:has(input:disabled)" {
+  surface sunken
+  text muted
+  raw { cursor: not-allowed; border-style: dashed; }
+}
+
+target ".v-slot:has(input:disabled)" {
+  raw { text-decoration: line-through; }
+}
+
+target ".v-option:has(input:focus-visible), .v-slot:has(input:focus-visible), .v-check:has(input:focus-visible)" {
+  raw { outline: 3px solid var(--v-accent); outline-offset: 2px; }
+}
+
+target ".v-option input, .v-slot input, .v-check input" {
+  raw { inline-size: 1.25rem; block-size: 1.25rem; margin: 0; flex-shrink: 0; accent-color: var(--v-accent); }
+}
+
+errormsg { row gap xs align center; text m strong danger }
+
+field {
+  stack gap xs
+  part label { text m strong }
+  part hint { text s muted }
+  part control { width fill; pad x m y s; radius m; border strong; surface base; text m }
+}
+
+checks { stack gap 2xs; bullets none }
+
+check {
+  row gap s align center
+  pad x s y xs
+  radius m
+  text m
+  interactive
+  state hover { surface sunken }
+}
+
+file {
+  row gap m align center
+  pad m
+  radius m
+  surface sunken
+  border strong
+  part icon { text 2xl muted }
+  part body { stack gap 3xs; width fill; min 0 }
+  part name { text m medium; wrap anywhere }
+  part size { text s strong danger }
+  part remove { row align center justify center; radius full; text l; interactive; state hover { surface raised } }
+}
+
+button {
+  row gap xs align center justify center
+  pad x l y s
+  radius m
+  text m strong
+  surface accent
+  interactive
+  variant secondary { surface raised; border strong; text accent }
+  state hover { lift }
+}
+
+actions {
+  row gap m align center wrap
+  part link { text m medium accent; interactive }
+}
+
+summary {
+  stack gap m
+  pad l
+  radius l
+  surface raised
+  border subtle
+  part title { text xl strong font display }
+  part list { stack gap s }
+  part line { row gap m justify between; text m; border subtle bottom; pad y xs }
+  part total { row gap m justify between align center; pad m; radius m; surface accent; text xl strong }
+  part pending { text m medium warning }
+}
+
+footer {
+  surface sunken
+  border subtle top
+  part inner { center max 72rem pad m; pad y l; stack gap m }
+  part links { row gap s wrap; bullets none }
+  part link { row align center; pad x 2xs y xs; text m accent; interactive }
+  part small { text s muted }
+}

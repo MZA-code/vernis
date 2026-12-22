@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+
+  --color-paper: #fbf6ee;
+  --color-card: #ffffff;
+  --color-ink: #24190f;
+  --color-muted: #5f4b3a;
+  --color-line: #e3d6c3;
+  --color-ember: #a8360f;
+  --color-ember-dark: #8a2b0a;
+  --color-flame: #e8762c;
+  --color-sage: #3f6b3a;
+
+  --color-night: #17110c;
+  --color-night-card: #231a13;
+  --color-night-ink: #f6ece0;
+  --color-night-muted: #cdb9a5;
+  --color-night-line: #3d2f24;
+  --color-night-ember: #f59a5f;
+  --color-night-sage: #9cc98f;
+}

@@ -1,0 +1,4 @@
+{"tool":"tailwind build + audit","exit":1,"errors":10,"warnings":0,"codes":["VRN503","VRN503","VRN503","VRN503","VRN503","VRN503","VRN503","VRN503","VRN503","VRN503"]}
+{"tool":"tailwind build + audit","exit":1,"errors":1,"warnings":0,"codes":["VRN502"]}
+{"tool":"tailwind build + audit","exit":0,"errors":0,"warnings":0,"codes":[]}
+{"tool":"tailwind build + audit","exit":0,"errors":0,"warnings":0,"codes":[]}

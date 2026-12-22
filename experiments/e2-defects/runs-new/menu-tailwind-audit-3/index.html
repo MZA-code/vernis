@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en" id="top">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Menu · Oat &amp; Ember</title>
+  <link rel="stylesheet" href="dist/tailwind.css">
+</head>
+<body class="bg-paper text-ink dark:bg-night dark:text-night-ink font-sans antialiased leading-relaxed">
+
+  <!-- Icon sprite (decorative definitions only) -->
+  <svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-veg" viewBox="0 0 24 24"><path d="M5 19C5 10.5 10 5 19 5c0 9-5.5 14-14 14Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 19 14 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-vegan" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8.5 12 16.5 16 8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-gf" viewBox="0 0 24 24"><path d="M12 21V9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 9c-2.5-.5-3.5-2.5-3.5-5 2.5.5 3.5 2.5 3.5 5Zm0 0c2.5-.5 3.5-2.5 3.5-5-2.5.5-3.5 2.5-3.5 5Zm0 5c-2.5-.5-3.5-2.5-3.5-5 2.5.5 3.5 2.5 3.5 5Zm0 0c2.5-.5 3.5-2.5 3.5-5-2.5.5-3.5 2.5-3.5 5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 4 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-nut" viewBox="0 0 24 24"><path d="M12 3v2.5M5.5 10.5h13M5.5 10.5C5.5 7.5 8.5 5.5 12 5.5s6.5 2 6.5 5M7 10.5c0 5 2 9 5 10.5 3-1.5 5-5.5 5-10.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="border-b border-line dark:border-night-line bg-paper/95 dark:bg-night/95">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <a href="#top" class="inline-flex min-h-11 items-center font-serif text-2xl font-bold tracking-tight text-ink dark:text-night-ink rounded-sm focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ember dark:focus-visible:outline-night-ember">Oat &amp; Ember</a>
+      <a href="#visit" class="ml-auto lg:order-last inline-flex min-h-11 items-center rounded-full bg-ember px-5 text-base font-semibold text-white hover:bg-ember-dark dark:bg-night-ember dark:text-night dark:hover:bg-flame focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ember dark:focus-visible:outline-night-ember">Book a table</a>
+      <nav aria-label="Main" class="w-full lg:w-auto lg:ml-auto">
+        <ul class="flex flex-wrap gap-x-1 gap-y-1 text-base">
+          <li><a href="#top" aria-current="page" class="inline-flex min-h-11 items-center rounded-md px-3 font-semibold text-ember dark:text-night-ember underline decoration-2 underline-offset-8 focus-visible:outline-3 focus-visible:outline-offset-0 focus-visible:outline-ember dark:focus-visible:outline-night-ember">Menu</a></li>
+          <li><a href="#" class="inline-flex min-h-11 items-center rounded-md px-3 text-ink dark:text-night-ink hover:text-ember dark:hover:text-night-ember focus-visible:outline-3 focus-visible:outline-offset-0 focus-visible:outline-ember dark:focus-visible:outline-night-ember">Our story</a></li>
+          <li><a href="#" class="inline-flex min-h-11 items-center rounded-md px-3 text-ink dark:text-night-ink hover:text-ember dark:hover:text-night-ember focus-visible:outline-3 focus-visible:outline-offset-0 focus-visible:outline-ember dark:focus-visible:outline-night-ember">Private dining</a></li>
+          <li><a href="#" class="inline-flex min-h-11 items-center rounded-md px-3 text-ink dark:text-night-ink hover:text-ember dark:hover:text-night-ember focus-visible:outline-3 focus-visible:outline-offset-0 focus-visible:outline-ember dark:focus-visible:outline-night-ember">Gift cards</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Introduction -->
+    <section aria-labelledby="intro-title" class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16 grid gap-10 md:grid-cols-[1fr_auto] md:items-center">
+      <div class="max-w-2xl">
+        <h1 id="intro-title" class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight tracking-tight text-balance">Dinner, cooked over embers</h1>
+        <p class="mt-5 text-lg sm:text-xl text-muted dark:text-night-muted text-pretty">A short menu that follows the market. Everything passes through the fire, even dessert.</p>
+        <p class="mt-6 inline-flex items-center gap-3 rounded-full border border-line dark:border-night-line bg-card dark:bg-night-card px-4 py-2 text-base font-medium">
+          <span class="size-2.5 shrink-0 rounded-full bg-sage dark:bg-night-sage" aria-hidden="true"></span>
+          Open tonight until 22:30
+        </p>
+      </div>
+      <div class="mx-auto md:mx-0" aria-hidden="true">
+        <svg viewBox="0 0 200 200" class="w-44 sm:w-56 lg:w-64 h-auto" focusable="false">
+          <circle cx="100" cy="100" r="96" class="fill-card dark:fill-night-card"/>
+          <path d="M100 28c10 22 34 36 34 66a34 34 0 0 1-68 0c0-14 8-24 14-30 0 12 6 20 12 22-4-22 2-40 8-58Z" class="fill-flame"/>
+          <path d="M101 72c6 12 17 19 17 34a18 18 0 0 1-36 0c0-9 5-15 9-18 1 7 4 11 7 12-2-11 0-20 3-28Z" class="fill-[#f8c45c]"/>
+          <g class="fill-[#7a4a2a] dark:fill-[#9a6440]">
+            <rect x="40" y="134" width="120" height="16" rx="8" transform="rotate(-12 100 142)"/>
+            <rect x="40" y="134" width="120" height="16" rx="8" transform="rotate(12 100 142)"/>
+            <rect x="46" y="152" width="108" height="16" rx="8"/>
+          </g>
+          <g class="fill-[#c9935f]">
+            <circle cx="52" cy="160" r="5"/>
+            <circle cx="148" cy="160" r="5"/>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Key -->
+    <section aria-labelledby="key-title" class="border-y border-line dark:border-night-line bg-card dark:bg-night-card">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-4 md:flex-row md:items-center md:gap-8">
+        <h2 id="key-title" class="font-serif text-xl font-bold shrink-0">How to read the menu</h2>
+        <ul class="grid grid-cols-2 gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-8 text-base">
+          <li class="flex items-center gap-2"><svg class="size-6 shrink-0 text-sage dark:text-night-sage" aria-hidden="true" focusable="false"><use href="#i-veg"/></svg>Vegetarian</li>
+          <li class="flex items-center gap-2"><svg class="size-6 shrink-0 text-sage dark:text-night-sage" aria-hidden="true" focusable="false"><use href="#i-vegan"/></svg>Vegan</li>
+          <li class="flex items-center gap-2"><svg class="size-6 shrink-0 text-ember dark:text-night-ember" aria-hidden="true" focusable="false"><use href="#i-gf"/></svg>Gluten-free</li>
+          <li class="flex items-center gap-2"><svg class="size-6 shrink-0 text-ember dark:text-night-ember" aria-hidden="true" focusable="false"><use href="#i-nut"/></svg>Contains nuts</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Dishes -->
+    <section aria-labelledby="dishes-title" class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-14">
+      <h2 id="dishes-title" class="font-serif text-3xl sm:text-4xl font-bold tracking-tight">On the menu tonight</h2>
+
+      <!-- To share -->
+      <section aria-labelledby="g-share" class="mt-10">
+        <h3 id="g-share" class="font-serif text-2xl font-bold text-ember dark:text-night-ember border-b border-line dark:border-night-line pb-2">To share</h3>
+        <ul class="mt-2 grid md:grid-cols-2 md:gap-x-12">
+          <li class="flex gap-4 border-b border-line dark:border-night-line py-5">
+            <div class="min-w-0 flex-1">
+              <h4 class="text-lg font-semibold">Charred leeks</h4>
+              <p class="mt-1 text-muted dark:text-night-muted">Romesco, toasted hazelnuts, parsley oil</p>
+              <p class="mt-2 flex gap-2">
+                <svg role="img" aria-label="Vegan" class="size-6 text-sage dark:text-night-sage"><use href="#i-vegan"/></svg>
+                <svg role="img" aria-label="Gluten-free" class="size-6 text-ember dark:text-night-ember"><use href="#i-gf"/></svg>
+                <svg role="img" aria-label="Contains nuts" class="size-6 text-ember dark:text-night-ember"><use href="#i-nut"/></svg>
+              </p>
+            </div>
+            <p class="shrink-0 text-lg font-semibold tabular-nums whitespace-nowrap">11 €</p>
+          </li>
+          <li class="flex gap-4 border-b border-line dark:border-night-line py-5">
+            <div class="min-w-0 flex-1">
+              <h4 class="text-lg font-semibold">Ember bread</h4>
+              <p class="mt-1 text-muted dark:text-night-muted">Cultured butter, smoked salt</p>
+              <p class="mt-2 flex gap-2">
+                <svg role="img" aria-label="Vegetarian" class="size-6 text-sage dark:text-night-sage"><use href="#i-veg"/></svg>
+              </p>
+            </div>
+            <p class="shrink-0 text-lg font-semibold tabular-nums whitespace-nowrap">6 €</p>
+          </li>
+          <li class="flex gap-4 border-b border-line dark:border-night-line py-5">
+            <div class="min-w-0 flex-1">
+              <h4 class="text-lg font-semibold">Oysters under coals</h4>
+              <p class="mt-1 text-muted dark:text-night-muted">Six, with seaweed butter</p>
+              <p class="mt-2 flex gap-2">
+                <svg role="img" aria-label="Gluten-free" class="size-6 text-ember dark:text-night-ember"><use href="#i-gf"/></svg>
+              </p>
+            </div>
+            <p class="shrink-0 text-lg font-semibold tabular-nums whitespace-nowrap">18 €</p>
+          </li>
+          <li class="flex gap-4 border-b border-line dark:border-night-line py-5">
+            <div class="min-w-0 flex-1">
+              <h4 class="text-lg font-semibold">Burnt aubergine</h4>
+              <p class="mt-1 text-muted dark:text-night-muted">Tahini, pomegranate, mint</p>
+              <p class="mt-2 flex gap-2">
+                <svg role="img" aria-label="Vegan" class="size-6 text-sage dark:text-night-sage"><use href="#i-vegan"/></svg>
+                <svg role="img" aria-label="Gluten-free" class="size-6 text-ember dark:text-night-ember"><use href="#i-gf"/></svg>
+              </p>
+            </div>
+            <p class="shrink-0 text-lg font-semibold tabular-nums whitespace-nowrap">12 €</p>
+          </li>
+        </ul>
+      </section>
+
+      <!-- From the fire -->
+      <section aria-labelledby="g-fire" class="mt-12">
+        <h3 id="g-fire" class="font-serif text-2xl font-bold text-ember dark:text-night-ember border-b border-line dark:border-night-line pb-2">From the fire</h3>
+        <ul class="mt-2 grid md:grid-cols-2 md:gap-x-12">
+          <li class="flex gap-4 border-b border-line dark:border-night-line py-5">
+            <div class="min-w-0 flex-1">
+              <h4 class="text-lg font-semibold">Whole sea bream</h4>
+              <p class="mt-1 text-muted dark:text-night-muted">Fennel, lemon leaves, new potatoes</p>
+              <p class="mt-2 flex gap-2">
+                <svg role="img" aria-label="Gluten-free" class="size-6 text-ember dark:text-night-ember"><use href="#i-gf"/></svg>
+              </p>
+            </div>
+            <p class="shrink-0 text-lg font-semibold tabular-nums whitespace-nowrap">27 €</p>
+          </li>
+          <li class="flex gap-4 border-b border-line dark:border-night-line py-5">
+            <div class="min-w-0 flex-1">
+              <h4 class="text-lg font-semibold text-pretty">Slow-roasted shoulder of salt-marsh lamb with juniper, blackcurrant and buttermilk potatoes</h4>
+              <p class="mt-1 text-muted dark:text-night-muted">For two, please allow forty minutes</p>
+              <p class="mt-2 flex gap-2">
+                <svg role="img" aria-label="Gluten-free" class="size-6 text-ember dark:text-night-ember"><use href="#i-gf"/></svg>
+              </p>
+            </div>
+            <p class="shrink-0 text-lg font-semibold tabular-nums whitespace-nowrap">58 €</p>
+          </li>
+          <li class="flex gap-4 border-b border-line dark:border-night-line py-5">
+            <div class="min-w-0 flex-1">
+              <h4 class="text-lg font-semibold">Hispi cabbage</h4>
+              <p class="mt-1 text-muted dark:text-night-muted">Miso, brown butter, crisp buckwheat</p>
+              <p class="mt-2 flex gap-2">
+                <svg role="img" aria-label="Vegetarian" class="size-6 text-sage dark:text-night-sage"><use href="#i-veg"/></svg>
+              </p>
+            </div>
+            <p class="shrink-0 text-lg font-semibold tabular-nums whitespace-nowrap">19 €</p>
+          </li>
+          <li class="my-3 flex gap-4 rounded-lg border border-dashed border-muted/60 dark:border-night-muted/60 bg-line/40 dark:bg-night-line/50 px-4 py-4">
+            <div class="min-w-0 flex-1">
+              <p class="mb-2"><span class="inline-block rounded-full bg-ink dark:bg-night-ink px-3 py-0.5 text-sm font-semibold text-paper dark:text-night">Sold out tonight</span></p>
+              <h4 class="text-lg font-semibold text-muted dark:text-night-muted line-through decoration-1">Dry-aged rib of beef</h4>
+              <p class="mt-1 text-muted dark:text-night-muted">Bone marrow, watercress</p>
+              <p class="mt-2 flex gap-2">
+                <svg role="img" aria-label="Gluten-free" class="size-6 text-muted dark:text-night-muted"><use href="#i-gf"/></svg>
+              </p>
+            </div>
+            <p class="shrink-0 text-lg font-semibold tabular-nums whitespace-nowrap text-muted dark:text-night-muted line-through decoration-1">34 €</p>
+          </li>
+        </ul>
+      </section>
+
+      <!-- To finish -->
+      <section aria-labelledby="g-finish" class="mt-12">
+        <h3 id="g-finish" class="font-serif text-2xl font-bold text-ember dark:text-night-ember border-b border-line dark:border-night-line pb-2">To finish</h3>
+        <ul class="mt-2 grid md:grid-cols-2 md:gap-x-12">
+          <li class="flex gap-4 border-b border-line dark:border-night-line py-5">
+            <div class="min-w-0 flex-1">
+              <h4 class="text-lg font-semibold">Smoked milk ice cream</h4>
+              <p class="mt-1 text-muted dark:text-night-muted">Burnt honey, rye crumbs</p>
+              <p class="mt-2 flex gap-2">
+                <svg role="img" aria-label="Vegetarian" class="size-6 text-sage dark:text-night-sage"><use href="#i-veg"/></svg>
+              </p>
+            </div>
+            <p class="shrink-0 text-lg font-semibold tabular-nums whitespace-nowrap">9 €</p>
+          </li>
+          <li class="flex gap-4 border-b border-line dark:border-night-line py-5">
+            <div class="min-w-0 flex-1">
+              <h4 class="text-lg font-semibold">Pears in the ashes</h4>
+              <p class="mt-1 text-muted dark:text-night-muted">Walnuts, bay leaf syrup</p>
+              <p class="mt-2 flex gap-2">
+                <svg role="img" aria-label="Vegan" class="size-6 text-sage dark:text-night-sage"><use href="#i-vegan"/></svg>
+                <svg role="img" aria-label="Gluten-free" class="size-6 text-ember dark:text-night-ember"><use href="#i-gf"/></svg>
+                <svg role="img" aria-label="Contains nuts" class="size-6 text-ember dark:text-night-ember"><use href="#i-nut"/></svg>
+              </p>
+            </div>
+            <p class="shrink-0 text-lg font-semibold tabular-nums whitespace-nowrap">10 €</p>
+          </li>
+          <li class="flex gap-4 border-b border-line dark:border-night-line py-5">
+            <div class="min-w-0 flex-1">
+              <h4 class="text-lg font-semibold">Two cheeses</h4>
+              <p class="mt-1 text-muted dark:text-night-muted">Quince, seeded crackers</p>
+              <p class="mt-2 flex gap-2">
+                <svg role="img" aria-label="Vegetarian" class="size-6 text-sage dark:text-night-sage"><use href="#i-veg"/></svg>
+              </p>
+            </div>
+            <p class="shrink-0 text-lg font-semibold tabular-nums whitespace-nowrap">13 €</p>
+          </li>
+        </ul>
+      </section>
+    </section>
+
+    <!-- Set menus -->
+    <section aria-labelledby="set-title" class="bg-card dark:bg-night-card border-y border-line dark:border-night-line">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-14">
+        <h2 id="set-title" class="font-serif text-3xl sm:text-4xl font-bold tracking-tight">Let the kitchen decide</h2>
+        <div class="mt-8 grid gap-6 md:grid-cols-2">
+          <article aria-labelledby="set-short" class="flex flex-col rounded-2xl border border-line dark:border-night-line bg-paper dark:bg-night p-6 sm:p-8">
+            <h3 id="set-short" class="font-serif text-2xl font-bold">The short table</h3>
+            <p class="mt-3 text-muted dark:text-night-muted">Four plates, chosen each morning.</p>
+            <p class="mt-auto pt-6 text-2xl font-semibold tabular-nums">42 € per person</p>
+            <a href="#visit" class="mt-5 inline-flex min-h-11 items-center justify-center self-start rounded-full bg-ember px-6 text-base font-semibold text-white hover:bg-ember-dark dark:bg-night-ember dark:text-night dark:hover:bg-flame focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ember dark:focus-visible:outline-night-ember">Book the short table</a>
+          </article>
+          <article aria-labelledby="set-long" class="flex flex-col rounded-2xl border border-line dark:border-night-line bg-paper dark:bg-night p-6 sm:p-8">
+            <h3 id="set-long" class="font-serif text-2xl font-bold">The long table</h3>
+            <p class="mt-3 text-muted dark:text-night-muted">Seven plates and a glass from the cellar with every one of them, for the whole table.</p>
+            <p class="mt-auto pt-6 text-2xl font-semibold tabular-nums">88 € per person</p>
+            <a href="#visit" class="mt-5 inline-flex min-h-11 items-center justify-center self-start rounded-full bg-ember px-6 text-base font-semibold text-white hover:bg-ember-dark dark:bg-night-ember dark:text-night dark:hover:bg-flame focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ember dark:focus-visible:outline-night-ember">Book the long table</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Allergens -->
+    <section aria-labelledby="allergens-title" class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-14">
+      <h2 id="allergens-title" class="font-serif text-3xl sm:text-4xl font-bold tracking-tight">Allergens by dish</h2>
+      <div role="region" aria-labelledby="allergens-title" tabindex="0" class="mt-8 overflow-x-auto rounded-xl border border-line dark:border-night-line focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ember dark:focus-visible:outline-night-ember">
+        <table class="w-full min-w-[40rem] border-collapse text-left text-base">
+          <thead class="bg-card dark:bg-night-card">
+            <tr>
+              <th scope="col" class="px-4 py-3 font-semibold">Dish</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Gluten</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Milk</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Eggs</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Fish</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Nuts</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Celery</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Mustard</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line dark:divide-night-line border-t border-line dark:border-night-line">
+            <tr>
+              <th scope="row" class="px-4 py-3 font-semibold">Charred leeks</th>
+              <td class="px-4 py-3 text-muted dark:text-night-muted">No</td>
+              <td class="px-4 py-3 text-muted dark:text-night-muted">No</td>
+              <td class="px-4 py-3 text-muted dark:text-night-muted">No</td>
+              <td class="px-4 py-3 text-muted dark:text-night-muted">No</td>
+              <td class="px-4 py-3 font-bold text-ember dark:text-night-ember">Yes</td>
+              <td class="px-4 py-3 italic">Traces</td>
+              <td class="px-4 py-3 text-muted dark:text-night-muted">No</td>
+            </tr>
+            <tr>
+              <th scope="row" class="px-4 py-3 font-semibold">Ember bread</th>
+              <td class="px-4 py-3 font-bold text-ember dark:text-night-ember">Yes</td>
+              <td class="px-4 py-3 font-bold text-ember dark:text-night-ember">Yes</td>
+              <td class="px-4 py-3 text-muted dark:text-night-muted">No</td>
+              <td class="px-4 py-3 text-muted dark:text-night-muted">No</td>
+              <td class="px-4 py-3 italic">Traces</td>
+              <td class="px-4 py-3 text-muted dark:text-night-muted">No</td>
+              <td class="px-4 py-3 text-muted dark:text-night-muted">No</td>
+            </tr>
+            <tr>
+              <th scope="row" class="px-4 py-3 font-semibold">Whole sea bream</th>
+              <td class="px-4 py-3 text-muted dark:text-night-muted">No</td>
+              <td class="px-4 py-3 text-muted dark:text-night-muted">No</td>
+              <td class="px-4 py-3 text-muted dark:text-night-muted">No</td>
+              <td class="px-4 py-3 font-bold text-ember dark:text-night-ember">Yes</td>
+              <td class="px-4 py-3 text-muted dark:text-night-muted">No</td>
+              <td class="px-4 py-3 font-bold text-ember dark:text-night-ember">Yes</td>
+              <td class="px-4 py-3 text-muted dark:text-night-muted">No</td>
+            </tr>
+            <tr>
+              <th scope="row" class="px-4 py-3 font-semibold">Hispi cabbage</th>
+              <td class="px-4 py-3 italic">Traces</td>
+              <td class="px-4 py-3 font-bold text-ember dark:text-night-ember">Yes</td>
+              <td class="px-4 py-3 text-muted dark:text-night-muted">No</td>
+              <td class="px-4 py-3 text-muted dark:text-night-muted">No</td>
+              <td class="px-4 py-3 text-muted dark:text-night-muted">No</td>
+              <td class="px-4 py-3 text-muted dark:text-night-muted">No</td>
+              <td class="px-4 py-3 font-bold text-ember dark:text-night-ember">Yes</td>
+            </tr>
+            <tr>
+              <th scope="row" class="px-4 py-3 font-semibold">Smoked milk ice cream</th>
+              <td class="px-4 py-3 font-bold text-ember dark:text-night-ember">Yes</td>
+              <td class="px-4 py-3 font-bold text-ember dark:text-night-ember">Yes</td>
+              <td class="px-4 py-3 font-bold text-ember dark:text-night-ember">Yes</td>
+              <td class="px-4 py-3 text-muted dark:text-night-muted">No</td>
+              <td class="px-4 py-3 italic">Traces</td>
+              <td class="px-4 py-3 text-muted dark:text-night-muted">No</td>
+              <td class="px-4 py-3 text-muted dark:text-night-muted">No</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Notice -->
+      <div role="note" class="mt-8 flex items-start gap-4 rounded-xl border-2 border-ember dark:border-night-ember bg-[#fdebd9] dark:bg-[#3a2014] p-5 sm:p-6">
+        <svg class="mt-0.5 size-7 shrink-0 text-ember dark:text-night-ember" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 3 22 20H2L12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M12 10v4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="12" cy="17.25" r="1.2" fill="currentColor"/>
+        </svg>
+        <p class="text-lg font-medium">Tell us about allergies when you book. Our kitchen handles nuts, gluten and shellfish every day.</p>
+      </div>
+    </section>
+
+    <!-- Visit -->
+    <section id="visit" aria-labelledby="visit-title" class="bg-card dark:bg-night-card border-t border-line dark:border-night-line">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-14 grid gap-10 md:grid-cols-2">
+        <div>
+          <h2 id="visit-title" class="font-serif text-3xl sm:text-4xl font-bold tracking-tight">Find us</h2>
+          <address class="mt-6 not-italic text-lg">
+            <p>14 Tannery Lane, Millbrook</p>
+            <p class="mt-2"><a href="tel:+441632960184" class="inline-flex min-h-11 items-center font-semibold text-ember dark:text-night-ember underline underline-offset-4 rounded-sm focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ember dark:focus-visible:outline-night-ember">+44 1632 960 184</a></p>
+          </address>
+        </div>
+        <dl class="divide-y divide-line dark:divide-night-line border-y border-line dark:border-night-line md:self-end">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 px-3">
+            <dt>Monday</dt>
+            <dd class="tabular-nums text-muted dark:text-night-muted">Closed</dd>
+          </div>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 px-3 rounded-md bg-[#fdebd9] dark:bg-[#3a2014] font-semibold" aria-current="date">
+            <dt class="flex flex-wrap items-center gap-2">Tuesday to Thursday <span class="rounded-full bg-ember dark:bg-night-ember px-2.5 py-0.5 text-sm font-bold text-white dark:text-night">Today</span></dt>
+            <dd class="tabular-nums">18:00 to 22:30</dd>
+          </div>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 px-3">
+            <dt>Friday and Saturday</dt>
+            <dd class="tabular-nums text-muted dark:text-night-muted">18:00 to 23:30</dd>
+          </div>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 px-3">
+            <dt>Sunday</dt>
+            <dd class="tabular-nums text-muted dark:text-night-muted">12:00 to 16:00</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-line dark:border-night-line">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <ul class="flex flex-wrap gap-x-2 gap-y-1">
+        <li><a href="#" class="inline-flex min-h-11 items-center rounded-md px-2 underline underline-offset-4 text-ink dark:text-night-ink hover:text-ember dark:hover:text-night-ember focus-visible:outline-3 focus-visible:outline-offset-0 focus-visible:outline-ember dark:focus-visible:outline-night-ember">Privacy</a></li>
+        <li><a href="#" class="inline-flex min-h-11 items-center rounded-md px-2 underline underline-offset-4 text-ink dark:text-night-ink hover:text-ember dark:hover:text-night-ember focus-visible:outline-3 focus-visible:outline-offset-0 focus-visible:outline-ember dark:focus-visible:outline-night-ember">Accessibility</a></li>
+        <li><a href="#" class="inline-flex min-h-11 items-center rounded-md px-2 underline underline-offset-4 text-ink dark:text-night-ink hover:text-ember dark:hover:text-night-ember focus-visible:outline-3 focus-visible:outline-offset-0 focus-visible:outline-ember dark:focus-visible:outline-night-ember">Work with us</a></li>
+      </ul>
+      <p class="text-sm text-muted dark:text-night-muted">Prices include tax. Service is not included.</p>
+    </div>
+  </footer>
+</body>
+</html>

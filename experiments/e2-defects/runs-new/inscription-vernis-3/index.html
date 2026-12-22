@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Inscription aux ateliers 2027 – Maison des arts de Rocheval</title>
+<link rel="stylesheet" href="dist/vernis.css">
+</head>
+<body id="top">
+<header class="v-header">
+  <a class="v-brand" href="#top">Maison des arts de Rocheval</a>
+  <nav aria-label="Navigation principale">
+    <ul class="v-nav">
+      <li><a class="v-navlink" href="#top" aria-current="page">Ateliers</a></li>
+      <li><a class="v-navlink" href="#tarifs">Tarifs</a></li>
+      <li><a class="v-navlink" href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+  <a class="v-account" href="#compte">
+    <svg class="v-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    Mon compte
+  </a>
+</header>
+
+<main class="v-shell">
+  <div class="v-intro">
+    <h1 class="v-intro__title">Inscription aux ateliers 2027</h1>
+    <p class="v-intro__lead">Votre dossier est enregistré à chaque étape.</p>
+    <ol class="v-steps">
+      <li class="v-step v-step--done">
+        <svg class="v-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Vos coordonnées</span>
+      </li>
+      <li class="v-step v-step--current" aria-current="step"><span>Votre atelier</span></li>
+      <li class="v-step"><span>Récapitulatif</span></li>
+      <li class="v-step"><span>Paiement</span></li>
+    </ol>
+  </div>
+
+  <div class="v-layout">
+    <form class="v-form" action="#" method="post" novalidate>
+      <div class="v-alert" role="alert" aria-labelledby="erreurs-titre" tabindex="-1">
+        <div class="v-alert__head">
+          <svg class="v-icon v-alert__title" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 3L2 20h20L12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.2" fill="currentColor"/></svg>
+          <h2 class="v-alert__title" id="erreurs-titre">Deux réponses sont à corriger</h2>
+        </div>
+        <ul class="v-alert__list">
+          <li><a class="v-alert__link" href="#creneau-1">Le créneau n'est pas choisi</a></li>
+          <li><a class="v-alert__link" href="#justificatif">Le justificatif est trop lourd</a></li>
+        </ul>
+      </div>
+
+      <div class="v-section"><fieldset class="v-group">
+        <legend class="v-group__title">Votre atelier</legend>
+        <div class="v-choices">
+          <label class="v-choice">
+            <input type="radio" name="atelier" value="ceramique">
+            <span class="v-choice__body">
+              <span class="v-choice__name">Céramique</span>
+              <span class="v-choice__teacher">Inès Vauquelin</span>
+              <span class="v-choice__price">180 € par trimestre</span>
+            </span>
+          </label>
+          <label class="v-choice v-choice--selected">
+            <input type="radio" name="atelier" value="gravure" checked>
+            <span class="v-choice__body">
+              <span class="v-choice__name">Gravure et linogravure</span>
+              <span class="v-choice__teacher">Bastien Orsel</span>
+              <span class="v-choice__price">165 € par trimestre</span>
+            </span>
+          </label>
+          <label class="v-choice">
+            <input type="radio" name="atelier" value="photographie">
+            <span class="v-choice__body">
+              <span class="v-choice__name">Photographie argentique, développement et tirage en laboratoire</span>
+              <span class="v-choice__teacher">Maud Kerivel</span>
+              <span class="v-choice__price">210 € par trimestre</span>
+            </span>
+          </label>
+          <label class="v-choice v-choice--disabled">
+            <input type="radio" name="atelier" value="modele-vivant" disabled>
+            <span class="v-choice__body">
+              <span class="v-choice__name">Dessin de modèle vivant</span>
+              <span class="v-choice__teacher">Théo Lassagne</span>
+              <span class="v-choice__price">150 € par trimestre</span>
+            </span>
+            <span class="v-choice__badge">Complet</span>
+          </label>
+          <label class="v-choice">
+            <input type="radio" name="atelier" value="reliure">
+            <span class="v-choice__body">
+              <span class="v-choice__name">Reliure</span>
+              <span class="v-choice__teacher">Agathe Brémond</span>
+              <span class="v-choice__price">175 € par trimestre</span>
+            </span>
+          </label>
+        </div>
+      </fieldset></div>
+
+      <div class="v-section v-section--error"><fieldset class="v-group" aria-describedby="creneau-erreur">
+        <legend class="v-group__title">Votre créneau</legend>
+        <p class="v-error" id="creneau-erreur">Choisissez un créneau parmi ceux qui restent.</p>
+        <div class="v-slots">
+          <label class="v-slot"><input type="radio" name="creneau" id="creneau-1" value="lundi-18" aria-invalid="true"> Lundi 18 h</label>
+          <label class="v-slot v-slot--disabled"><input type="radio" name="creneau" value="lundi-20" disabled> Lundi 20 h</label>
+          <label class="v-slot"><input type="radio" name="creneau" value="mardi-18" aria-invalid="true"> Mardi 18 h</label>
+          <label class="v-slot"><input type="radio" name="creneau" value="mardi-20" aria-invalid="true"> Mardi 20 h</label>
+          <label class="v-slot"><input type="radio" name="creneau" value="mercredi-18" aria-invalid="true"> Mercredi 18 h</label>
+          <label class="v-slot v-slot--disabled"><input type="radio" name="creneau" value="jeudi-18" disabled> Jeudi 18 h</label>
+          <label class="v-slot"><input type="radio" name="creneau" value="jeudi-20" aria-invalid="true"> Jeudi 20 h</label>
+          <label class="v-slot"><input type="radio" name="creneau" value="vendredi-18" aria-invalid="true"> Vendredi 18 h</label>
+        </div>
+      </fieldset></div>
+
+      <div class="v-section"><fieldset class="v-group">
+        <legend class="v-group__title">Votre pratique</legend>
+        <div class="v-field">
+          <label class="v-field__label" for="niveau">Votre niveau</label>
+          <select class="v-control" id="niveau" name="niveau" aria-describedby="niveau-aide">
+            <option selected>Débutant</option>
+            <option>Intermédiaire</option>
+            <option>Confirmé</option>
+          </select>
+          <p class="v-field__hint" id="niveau-aide">Tous les ateliers acceptent les débutants.</p>
+        </div>
+        <div class="v-field">
+          <label class="v-field__label" for="projet">Votre projet en quelques mots</label>
+          <textarea class="v-control v-control--area" id="projet" name="projet" rows="4" maxlength="300" aria-describedby="projet-aide">J'aimerais imprimer une petite série de cartes pour l'anniversaire de ma mère.</textarea>
+          <p class="v-field__hint" id="projet-aide">Facultatif, 300 caractères au maximum.</p>
+        </div>
+        <div class="v-checks">
+          <label class="v-check"><input type="checkbox" name="tablier" checked> Louer un tablier</label>
+          <label class="v-check"><input type="checkbox" name="casier"> Louer un casier</label>
+          <label class="v-check"><input type="checkbox" name="lettre"> Recevoir la lettre mensuelle</label>
+        </div>
+      </fieldset></div>
+
+      <div class="v-section v-section--error"><fieldset class="v-group" aria-describedby="tarif-texte justificatif-erreur">
+        <legend class="v-group__title">Tarif réduit</legend>
+        <p class="v-group__lead" id="tarif-texte">Joignez votre attestation pour obtenir la réduction.</p>
+        <div class="v-file">
+          <svg class="v-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M6 2.5h8l5 5v14H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 2.5v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span class="v-file__name">attestation_quotient_familial_2026_maison_des_arts_de_rocheval_signee.pdf</span>
+          <span class="v-file__size">8,4 Mo</span>
+          <button class="v-iconbutton" type="button" aria-label="Retirer le fichier">
+            <svg class="v-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <p class="v-error" id="justificatif-erreur">Ce fichier dépasse la limite de 5 Mo.</p>
+        <div class="v-actions">
+          <button class="v-button v-button--secondary" type="button" id="justificatif" aria-describedby="justificatif-erreur">Choisir un autre fichier</button>
+        </div>
+      </fieldset></div>
+
+      <div class="v-actions">
+        <button class="v-button" type="submit">Continuer</button>
+        <button class="v-button v-button--secondary" type="submit" name="action" value="quitter">Enregistrer et quitter</button>
+        <a class="v-textlink" href="#etape-1">Revenir à l'étape précédente</a>
+      </div>
+    </form>
+
+    <aside class="v-summary" aria-labelledby="recap-titre">
+      <h2 class="v-summary__title" id="recap-titre">Votre inscription</h2>
+      <dl class="v-summary__list">
+        <div class="v-summary__line"><dt>Atelier de gravure</dt><dd>165 €</dd></div>
+        <div class="v-summary__line"><dt>Location du tablier</dt><dd>12 €</dd></div>
+        <div class="v-summary__line"><dt>Adhésion annuelle</dt><dd>20 €</dd></div>
+        <div class="v-summary__line"><dt>Réduction</dt><dd>En attente</dd></div>
+        <div class="v-summary__total"><dt>Total à payer</dt><dd>197 €</dd></div>
+      </dl>
+    </aside>
+  </div>
+</main>
+
+<footer class="v-footer">
+  <ul class="v-footer__links">
+    <li><a class="v-footer__link" href="#mentions">Mentions légales</a></li>
+    <li><a class="v-footer__link" href="#donnees">Données personnelles</a></li>
+    <li><a class="v-footer__link" href="#accessibilite">Accessibilité</a></li>
+  </ul>
+  <p class="v-footer__small">Une question ? Appelez l'accueil au 01 99 00 27 14, du mardi au samedi.</p>
+</footer>
+</body>
+</html>

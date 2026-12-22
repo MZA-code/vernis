@@ -110,6 +110,7 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - [D-090](#d-090--quatre-accents-supplémentaires) Quatre accents supplémentaires
 - [D-091](#d-091--les-grands-espaces-grandissent-avec-la-fenêtre) Les grands espaces grandissent avec la fenêtre
 - [D-092](#d-092--des-titres-qui-ont-plus-de-caractère) Des titres qui ont plus de caractère : tailles, lettres, `serif`
+- [D-093](#d-093--les-résultats-de-la-série-sur-des-briefs-nouveaux-sont-publiés) Les résultats de la série sur des briefs nouveaux sont publiés
 
 ---
 
@@ -861,3 +862,10 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - **Conséquence** : le CSS de tous les programmes à thème généré change. Avec une grande échelle, les titres deviennent très grands sur un écran large (`scale 1.5` : 175 px pour `4xl`, contre 121). Un design system importé n'est pas touché.
 - **Skill** : `fonts` y est écrit une seule fois, et la *skill* indique où `display serif` convient ; la limite de 2 600 tokens ne change pas.
 - **Docs touchés** : 02 §9 ; 04 §2.1, §2.4 et §3.1 ; 07 (question 59) ; `skill/vernis-authoring/SKILL.md` ; `tests/unit/theme.test.ts`, `tests/unit/compile.test.ts`, `tests/unit/import.test.ts`, `tests/render/titles.test.ts` ; instantanés.
+
+## D-093 — Les résultats de la série sur des briefs nouveaux sont publiés
+- **Date** : 2026-12-22
+- **Décision** : le dépôt contient les données des 30 sessions, les réponses aux 15 duels, leur clé, l'outil des duels et la conclusion du protocole : Vernis `0.1.0` coûte 8,8 % de moins à contenu égal (p = 0,018), mais perd les duels 4 à 11 ; **l'avantage n'est pas établi**.
+- **Raison** : recette n° 4 (A-035, A-036), accord de l'humain. D-088 à D-092 ont été poussées sans ces résultats, alors qu'elles s'appuient dessus : personne ne pouvait les vérifier, et un résultat défavorable semblait écarté.
+- **Règle pour la suite** : les résultats d'une série et l'outil qui les produit sont publiés **avant** tout changement de `src/` ou de `skill/` qui s'en inspire.
+- **Docs touchés** : `experiences.md` ; 07 (questions 58 et 59) ; protocole ; `README.md` ; `experiments/README.md`.

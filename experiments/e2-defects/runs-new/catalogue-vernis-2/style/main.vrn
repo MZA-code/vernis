@@ -1,0 +1,200 @@
+theme { hue 160; mood cool; contrast AA; density comfy; radius soft; scheme auto }
+policy { focus-visible }
+page { surface base; text m }
+
+# ---------- Header ----------
+masthead {
+  surface raised
+  border subtle bottom
+  part inner { center max 80rem pad m; pad y s; row gap m align center justify between wrap }
+  part brand { text l strong fg font display; interactive; pad y 2xs }
+  part nav { bullets none; row gap 2xs wrap }
+  part link {
+    pad x s y xs
+    radius s
+    text m medium muted
+    interactive
+    state hover { surface sunken; text fg }
+    state selected { text strong accent; border strong bottom }
+  }
+  part avatar {
+    row align center justify center
+    width 2.75rem
+    ratio 1/1
+    radius full
+    surface accent
+    text s strong
+    interactive
+  }
+}
+
+# ---------- Main wrapper ----------
+shell { center max 80rem pad m; pad y xl; stack gap l }
+
+# ---------- Search ----------
+search {
+  switch at 40rem gap s
+  part field { stack gap 2xs; width fill }
+  part select { stack gap 2xs; min 12rem }
+  part label { text s medium muted }
+  part input {
+    pad x s y xs
+    radius m
+    border strong
+    surface base
+    text m
+    interactive
+    width fill
+  }
+  part action { row align end }
+}
+
+heading { text 2xl strong font display; wrap anywhere }
+
+# ---------- Buttons ----------
+button {
+  row gap xs align center justify center
+  pad x l y xs
+  radius m
+  text m medium
+  surface accent
+  interactive
+  state hover { lift }
+  state disabled { surface sunken; text muted }
+  variant secondary { surface none; border strong; text accent }
+  variant icon { pad xs; surface none; border subtle; text muted }
+  variant pressed { surface sunken; border strong; text accent }
+}
+
+# ---------- Chips ----------
+chips { row gap xs align center wrap; bullets none }
+chip {
+  row gap 3xs align center
+  pad x s y 0
+  radius full
+  surface sunken
+  text s medium
+  part remove {
+    row align center justify center
+    radius full
+    text muted
+    interactive
+    state hover { text fg }
+  }
+}
+
+link {
+  text m medium accent
+  interactive
+  pad y xs
+  state hover { text fg }
+}
+
+# ---------- Layout ----------
+layout {
+  switch at 52rem gap l
+  part side { max 17rem; min 14rem }
+  part main { stack gap m; width fill }
+}
+
+refine {
+  stack gap m
+  pad m
+  surface raised
+  radius l
+  border subtle
+  part title { text l strong font display }
+  part group { stack gap 2xs; pad 0; border none }
+  part legend { text s strong muted; pad y xs }
+  part option {
+    row gap xs align center justify between
+    pad y 2xs
+    text s
+    interactive
+  }
+  part check { row gap xs align center }
+  part name { wrap anywhere }
+  part count { text xs muted }
+}
+
+toolbar {
+  row gap s align center justify between wrap
+  pad y xs
+  border subtle bottom
+  part status { text s muted }
+  part tools { row gap s align center wrap }
+  part sort { row gap xs align center }
+  part label { text s muted; min 3.5rem }
+  part views { row gap 2xs }
+}
+
+# ---------- Results ----------
+results { stack gap m; bullets none }
+result {
+  row gap m align start
+  pad m
+  surface raised
+  radius l
+  border subtle
+  part cover { width 4.5rem; ratio 2/3; radius s; surface accent }
+  part body { stack gap xs; width fill; min 0 }
+  part title { text l strong font display; wrap anywhere }
+  part titlelink { text fg; interactive; state hover { text accent } }
+  part meta { text s muted }
+  part summary { text m; measure }
+  part subjects { row gap xs wrap; bullets none }
+  part subject { text s medium accent; interactive; pad y 2xs }
+  part status { row gap xs align center; text s medium }
+  part permalink { text s accent; wrap anywhere; interactive }
+  part actions { row gap s align center wrap }
+}
+status {
+  variant ok { text success }
+  variant warn { text warning }
+  variant info { text muted }
+}
+cover {
+  variant a { surface accent }
+  variant b { surface inverse }
+  variant c { surface sunken; border strong }
+}
+
+# ---------- Pagination ----------
+pager {
+  row gap 2xs align center justify center wrap
+  bullets none
+  part item {
+    row align center justify center
+    min 2.75rem
+    pad x s y xs
+    radius m
+    text m medium
+    interactive
+    state hover { surface sunken }
+    state selected { surface accent }
+    state disabled { text muted }
+  }
+  part gap { text muted; pad x xs }
+}
+
+# ---------- Help ----------
+help {
+  switch at 36rem gap m
+  pad l
+  surface sunken
+  radius l
+  part text { stack gap 2xs }
+  part title { text xl strong font display }
+  part body { text m muted }
+  part cta { row align center justify start }
+}
+
+# ---------- Footer ----------
+footer {
+  surface raised
+  border subtle top
+  part inner { center max 80rem pad m; pad y l; stack gap s }
+  part links { row gap m wrap; bullets none }
+  part link { text s medium accent; interactive; pad y xs }
+  part small { text xs muted }
+}

@@ -1,0 +1,127 @@
+{
+  "duration_api_ms": 195494,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 1.0206874000000001,
+  "usage": {
+    "input_tokens": 36,
+    "cache_creation_input_tokens": 44233,
+    "cache_read_input_tokens": 599997,
+    "output_tokens": 27334,
+    "output_tokens_details": {
+      "thinking_tokens": 2757
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 44233,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 314,
+        "cache_read_input_tokens": 50658,
+        "cache_creation_input_tokens": 1025,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1025
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 36,
+      "outputTokens": 27334,
+      "cacheReadInputTokens": 599997,
+      "cacheCreationInputTokens": 44233,
+      "webSearchRequests": 0,
+      "costUSD": 1.0206874000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2757,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 44233,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01Yaanu3GvQAL6Y7wTqwSTGS",
+      "tool_input": {
+        "command": "cd \"<runs>/catalogue-tailwind-audit-4\" && find . -type f | grep -v node_modules | head -100"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01F1yJMEmu4qcciPMj4ZywHj",
+      "tool_input": {
+        "command": "cd \"<runs>/catalogue-tailwind-audit-4\"; sed -i 's/ aria-label=\"Subjects\"//; s/ aria-label=\"Active filters\"//; /id=\"results-heading\" class=\"sr-only\"/d; s/<section aria-labelledby=\"results-heading\" class=\"min-w-0\">/<section class=\"min-w-0\">/' index.html; sed -i 's/ aria-label=\"Subjects\"//g' index.html; grep -c 'Subjects\\|results-heading' index.html; node check.mjs",
+        "timeout": 300000
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 34,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "DONE\n\nThe page is built in `index.html`, and the last `node check.mjs` run reported 0 errors and 0 warnings. The 375 px screenshots and the 1440 px light screenshot look right. I did not check the final 1440 px dark screenshot, and the 375 px dark one I checked was from an earlier run.\n\n- **Audit fixes:** the first run flagged buttons, links and checkboxes smaller than 44 px; they are all at least 44 px now. Shifting the subject links left to line up made them stick out of the result box, so they are now bordered round links instead.\n- **Phones:** the numbered pages sit on one line and \"Previous\" and \"Next\" sit centred on a second line below them.\n- **What was blocked:** listing the folder and editing the file with shell commands were denied, so I made all changes with the file edit tool. Running `node check.mjs` was allowed.",
+  "ttft_ms": 1416,
+  "type": "result",
+  "duration_ms": 212700,
+  "tool_calls": {
+    "refused": {
+      "read_only": 1,
+      "sent": 0,
+      "may_change": 1
+    },
+    "not_refused": {
+      "read_only": 7,
+      "sent": 0,
+      "may_change": 22
+    }
+  },
+  "ttft_stream_ms": 773,
+  "time_to_request_ms": 230,
+  "first_content_frame_ms": 773,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

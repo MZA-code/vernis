@@ -1,0 +1,193 @@
+# Oat & Ember — evening menu
+theme {
+  hue 22
+  mood warm
+  contrast AA
+  scale 1.25
+  density comfy
+  radius soft
+  scheme auto
+  fonts { body system; display "Georgia"; mono system }
+}
+
+policy { focus-visible }
+
+page { surface base; text m }
+
+# Layout shell
+shell {
+  center max 72rem pad m
+}
+
+section {
+  stack gap l
+  pad y 2xl
+  part title { text 2xl strong font display }
+  part subtitle { text xl strong font display }
+}
+
+# Header
+header {
+  row gap m align center justify between wrap
+  pad y m
+  border subtle bottom
+  part brand { text xl strong font display; interactive }
+  part nav { row gap 2xs wrap; bullets none }
+  part link {
+    row align center
+    pad x s y xs
+    radius s
+    text m medium muted
+    interactive
+    state hover { text fg }
+    state selected { text strong fg; border strong bottom }
+  }
+}
+
+button {
+  row gap xs align center justify center
+  pad x l y s
+  radius full
+  text m medium
+  surface accent
+  interactive
+  state hover { lift }
+}
+
+# Introduction
+intro {
+  switch at 40rem gap xl
+  pad y 2xl
+  part copy { stack gap m align start }
+  part title { text 4xl strong font display; measure 18ch }
+  part lead { text l muted; measure 40ch }
+  part art { width 14rem; max 100%; ratio 1/1; text accent; raw { flex: 0 0 auto; align-self: center; margin-inline: auto; } }
+}
+
+status {
+  row gap xs align center
+  text m medium
+  part dot { width 0.625rem; ratio 1/1; radius full; surface accent }
+}
+
+# Icons
+icon {
+  width 1.25rem
+  ratio 1/1
+  text accent
+}
+
+key {
+  row gap m wrap
+  bullets none
+  part item { row gap xs align center; text m }
+}
+
+# Dishes
+group {
+  stack gap m
+}
+
+dishes {
+  grid min 17rem gap m
+  bullets none
+}
+
+dish {
+  stack gap xs
+  pad l
+  surface raised
+  radius m
+  part head { row gap s align start justify between }
+  part name { text l strong font display; wrap anywhere }
+  part price { text l strong accent; raw { white-space: nowrap; flex-shrink: 0; } }
+  part desc { text m muted }
+  part tags { row gap xs wrap; bullets none }
+  variant soldout { surface sunken; border subtle }
+}
+
+soldout {
+  text s strong muted
+  part name { text l strong muted font display; wrap anywhere }
+  part price { text l strong muted; raw { white-space: nowrap; flex-shrink: 0; } }
+}
+
+badge {
+  row align center
+  width fit
+  pad x s y 3xs
+  radius full
+  text s strong
+  surface inverse
+}
+
+# Set menus
+sets {
+  grid min 18rem gap m
+}
+
+set {
+  stack gap s align start
+  pad xl
+  surface raised
+  border subtle
+  radius l
+  part name { text xl strong font display }
+  part desc { text m muted; measure 40ch }
+  part price { text l strong accent }
+}
+
+# Allergens
+tablewrap {
+  scroll x
+  border subtle
+  radius m
+}
+
+allergens {
+  width fill
+  text m
+  part caption { text s muted }
+  part head { text s strong; pad x m y s; border subtle bottom; surface sunken; text align start }
+  part rowhead { text m medium; pad x m y s; border subtle bottom; text align start }
+  part cell { pad x m y s; border subtle bottom; text muted }
+  part yes { pad x m y s; border subtle bottom; text strong fg }
+}
+
+# Notice
+notice {
+  row gap m align start
+  pad l
+  surface accent
+  radius m
+  text m medium
+  part icon { width 1.5rem; ratio 1/1; raw { flex-shrink: 0; } }
+}
+
+# Visit
+visit {
+  switch at 36rem gap xl
+  part block { stack gap s align start }
+  part address { text l }
+  part phone { text l strong accent; interactive }
+}
+
+hours {
+  stack gap 0
+  width fill
+  max 28rem
+  part row { row gap m justify between align center; pad y xs; border subtle bottom }
+  part day { text m }
+  part time { text m muted }
+  variant today { text strong }
+}
+
+# Footer
+footer {
+  stack gap m
+  pad y xl
+  border subtle top
+  part links { row gap m wrap; bullets none }
+  part link { text m muted; interactive; state hover { text fg } }
+  part small { text s muted }
+}

@@ -1,0 +1,145 @@
+theme { hue 24; mood warm; contrast AA; scale 1.25; density comfy; radius soft; scheme auto }
+page { surface base; text m }
+
+shell {
+  center max 72rem pad m
+  stack gap 2xl
+}
+
+content { stack gap 3xl }
+
+header {
+  row gap m align center justify between wrap
+  pad y m
+  border subtle bottom
+  part brand { text xl strong font display; interactive }
+  part nav { row gap xs align center wrap; bullets none }
+  part link {
+    pad x s y xs
+    radius s
+    text m medium muted
+    interactive
+    state hover { text fg }
+    state selected { text strong accent }
+  }
+}
+
+button {
+  row gap xs align center justify center
+  pad x l y s
+  radius full
+  text m medium
+  surface accent
+  interactive
+  state hover { lift }
+}
+
+intro {
+  switch at 40rem gap xl
+  part copy { stack gap m align start }
+  part title { text 4xl strong font display; measure 18ch }
+  part lead { text l muted; measure }
+  part status { row gap xs align center; text m medium success }
+  part dot { width 0.75rem; ratio 1/1; radius full; surface accent }
+  part art { width 11rem; max 11rem; text accent }
+}
+
+section {
+  stack gap l
+  part title { text 2xl strong font display }
+  part subtitle { text xl strong font display; pad y xs; border subtle bottom }
+}
+
+key {
+  row gap l wrap
+  bullets none
+  part item { row gap xs align center; text m }
+}
+
+icon {
+  width 1.25rem
+  ratio 1/1
+  text accent
+}
+
+groups { stack gap 2xl }
+
+dishes {
+  grid min 18rem gap l
+  bullets none
+}
+
+dish {
+  stack gap xs
+  pad m
+  surface raised
+  radius m
+  part head { row gap s align start justify between }
+  part name { text l strong; wrap anywhere }
+  part price { text l strong accent; raw { white-space: nowrap; flex-shrink: 0 } }
+  part desc { text m muted }
+  part icons { row gap xs align center }
+  part status { text s strong danger }
+  variant soldout { surface sunken }
+}
+
+sets {
+  grid min 18rem gap l
+}
+
+panel {
+  stack gap m align start
+  pad xl
+  surface raised
+  radius l
+  border subtle
+  part title { text xl strong font display }
+  part body { text m muted; measure }
+  part price { text 2xl strong accent }
+}
+
+tablewrap {
+  scroll x
+  border subtle
+  radius m
+}
+
+table {
+  width fill
+  text m
+  part head { surface sunken; text s strong align start; pad x s y s }
+  part rowhead { text m strong align start; pad x s y s }
+  part cell { text m regular align start; pad x s y s; border subtle top }
+}
+
+notice {
+  row gap m align start
+  pad l
+  surface sunken
+  radius m
+  border strong start
+  part icon { width 1.75rem; min 1.75rem; ratio 1/1; text warning }
+  part text { text m medium; measure }
+}
+
+visit {
+  switch at 40rem gap xl
+  part info { stack gap s align start }
+  part address { text l medium }
+  part phone { text l strong accent; interactive }
+  part hours { stack gap 0; bullets none; width fill; max 28rem }
+  part line { row gap m justify between; pad y s; border subtle bottom }
+  part day { text m }
+  part time { text m medium }
+  part daytoday { text strong }
+  part today { pad x xs; radius s; surface accent; text s strong }
+}
+
+footer {
+  stack gap m
+  pad y xl
+  border subtle top
+  part links { row gap m wrap; bullets none }
+  part link { text m muted; interactive; state hover { text fg } }
+  part small { text s muted }
+}

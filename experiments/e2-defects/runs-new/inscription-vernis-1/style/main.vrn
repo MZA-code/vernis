@@ -1,0 +1,243 @@
+# Maison des arts de Rocheval — inscription, étape 2
+theme { hue 200; mood warm; contrast AA; scale 1.2; density comfy; radius soft; scheme auto }
+
+page { surface base; text m }
+
+# ---------- Header ----------
+header {
+  pad x m y s
+  surface raised
+  border subtle bottom
+  part inner { row gap m align center justify between wrap; center max 72rem }
+  part brand { text l strong fg; interactive }
+  part nav { row gap xs align center wrap; bullets none }
+  part link {
+    row align center gap 2xs
+    pad x s y xs
+    radius s
+    text m medium fg
+    interactive
+    state selected { surface accent }
+    state hover { surface sunken }
+  }
+  part icon { width fit }
+}
+
+# ---------- Layout ----------
+shell {
+  center max 72rem pad m
+  pad x m y 2xl
+  stack gap xl
+}
+intro {
+  stack gap s
+  part title { text 3xl strong font display }
+  part lead { text l muted; measure }
+}
+steps {
+  row gap xs wrap
+  bullets none
+}
+step {
+  row gap xs align center
+  pad x s y xs
+  radius full
+  border subtle
+  text s medium muted
+  variant done { text s medium success }
+  variant current { surface accent; text s strong }
+}
+layout {
+  switch at 52rem gap xl
+  part main { stack gap xl; min 0 }
+  part aside { width fill; max 24rem; min 0 }
+}
+
+# ---------- Error summary ----------
+alert {
+  stack gap s
+  pad l
+  radius m
+  surface raised
+  border strong
+  part head { row gap s align center }
+  part title { text xl strong danger }
+  part icon { text danger; width fit }
+  part list { stack gap xs; bullets none }
+  part link { text m medium danger; interactive }
+}
+
+# ---------- Sections ----------
+section {
+  stack gap m
+  pad l
+  radius m
+  surface raised
+  border subtle
+  part title { text xl strong font display }
+  part text { text m muted; measure }
+}
+fieldset {
+  stack gap m
+  part legend { text xl strong font display }
+}
+
+# Big radio cards
+choices {
+  stack gap s
+  bullets none
+}
+choice {
+  row gap m align center
+  pad m
+  radius m
+  border subtle
+  surface base
+  interactive
+  state hover { surface sunken }
+  state disabled { text muted; surface sunken }
+  part body { stack gap 3xs; min 0; width fill }
+  part name { text l strong; wrap anywhere }
+  part meta { text m muted }
+  part price { text m strong accent }
+  part badge { pad x s y 3xs; radius full; surface inverse; text s strong }
+  part control { width fit }
+  raw {
+    &:has(input:checked) { border-color: var(--v-accent); box-shadow: inset 0 0 0 2px var(--v-accent); }
+    &:has(input:disabled) { cursor: not-allowed; }
+    &:has(input:focus-visible) { outline: 3px solid var(--v-accent); outline-offset: 2px; }
+  }
+}
+
+# Small slot options
+slots {
+  grid min 9rem gap s
+  bullets none
+}
+slot {
+  row gap xs align center
+  pad x s y s
+  radius m
+  border strong
+  surface base
+  text m medium
+  interactive
+  state hover { surface sunken }
+  part label { text m medium }
+  raw {
+    &:has(input:checked) { border-color: var(--v-accent); box-shadow: inset 0 0 0 2px var(--v-accent); }
+    &:has(input:disabled) { cursor: not-allowed; border-style: dashed; opacity: 1; }
+    &:has(input:disabled) .v-slot__label { text-decoration: line-through; }
+    &:has(input:focus-visible) { outline: 3px solid var(--v-accent); outline-offset: 2px; }
+  }
+}
+
+# Fields
+field {
+  stack gap xs
+  part label { text m strong }
+  part hint { text s muted }
+  part error { row gap xs align center; text m strong danger }
+  part control {
+    pad x s y s
+    radius s
+    border strong
+    surface base
+    text m
+    width fill
+    interactive
+  }
+}
+checks {
+  stack gap xs
+  bullets none
+}
+check {
+  row gap s align center
+  pad y xs
+  text m
+  interactive
+}
+invalid {
+  stack gap m
+  pad m
+  radius m
+  border strong start
+  surface sunken
+}
+
+# File
+file {
+  row gap s align center
+  pad m
+  radius m
+  border subtle
+  surface sunken
+  part icon { width fit; text accent }
+  part body { stack gap 3xs; min 0; width fill }
+  part name { text m strong; wrap anywhere }
+  part size { text s strong danger }
+}
+
+# Buttons
+button {
+  row gap xs align center justify center
+  pad x l y s
+  radius full
+  text m strong
+  surface accent
+  interactive
+  state hover { lift }
+  variant ghost { surface base; border strong; text accent }
+  variant icon { pad xs; surface none; border subtle; text fg }
+}
+link {
+  text m medium accent
+  interactive
+}
+actions {
+  row gap m align center wrap
+}
+
+# Summary
+summary {
+  stack gap m
+  pad l
+  radius m
+  surface raised
+  border subtle
+  part title { text xl strong font display }
+  part list { stack gap s; bullets none }
+  part line { row gap m justify between align start; pad y xs; border subtle bottom }
+  part label { text m }
+  part amount { text m strong }
+  part pending { text m medium muted }
+  part total { row gap m justify between align center; pad m; radius s; surface accent }
+  part totallabel { text l strong }
+  part totalamount { text 2xl strong }
+}
+
+# Footer
+footer {
+  pad x m y xl
+  surface sunken
+  border subtle top
+  part inner { stack gap s; center max 72rem }
+  part nav { row gap m wrap; bullets none }
+  part link { text m medium fg; interactive }
+  part small { text s muted }
+}
+
+upload {
+  width fit
+  raw {
+    &:focus-within { outline: 3px solid var(--v-accent); outline-offset: 2px; }
+  }
+}
+
+visually-hidden {
+  raw {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+}

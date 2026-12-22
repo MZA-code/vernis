@@ -1,0 +1,254 @@
+# Fernhollow Libraries — catalogue search results
+theme { hue 160; mood cool; contrast AA; density comfy; radius soft; scheme auto }
+
+policy { focus-visible }
+
+page { surface base; text m }
+
+# ---------- Header ----------
+masthead {
+  surface raised
+  border subtle bottom
+  part inner { center max 80rem pad m; row gap m align center justify between wrap }
+  part brand { text l strong fg; interactive; pad y xs }
+  part nav { row gap 2xs wrap; bullets none }
+}
+
+navlink {
+  pad x xs y xs
+  radius s
+  text m medium muted
+  interactive
+  state hover { surface sunken; text fg }
+  state selected { surface sunken; text fg strong }
+}
+
+avatar {
+  row align center justify center
+  width 2.75rem
+  ratio 1/1
+  radius full
+  surface accent
+  text s strong
+  interactive
+  raw { margin-inline-start: auto; }
+}
+
+# ---------- Layout ----------
+shell { center max 80rem pad m; stack gap l; raw { padding-block: 1.5rem 3rem; } }
+
+layout {
+  row gap l align start wrap
+  part aside { stack gap m; raw { flex: 1 1 16rem; } }
+  part main { stack gap m; min 0; raw { flex: 999 1 30rem; } }
+}
+
+# ---------- Search ----------
+search {
+  row gap s align end wrap
+  part field { stack gap 2xs; raw { flex: 1 1 10rem; } }
+  part grow { stack gap 2xs; raw { flex: 999 1 16rem; } }
+  part submit { raw { flex: 1 1 auto; } }
+}
+
+fieldlabel { text s medium muted }
+
+input {
+  pad x s y xs
+  radius s
+  border strong
+  surface base
+  text m fg
+  width fill
+  min 0
+  interactive
+}
+
+heading { text 2xl strong fg; measure }
+
+# ---------- Buttons ----------
+button {
+  row gap xs align center justify center
+  pad x l y xs
+  radius s
+  text m medium
+  surface accent
+  interactive
+  state hover { lift }
+  state disabled { surface sunken; text muted }
+  variant secondary { surface none; border strong; text accent }
+}
+
+iconbtn {
+  row align center justify center
+  width 2.75rem
+  ratio 1/1
+  radius s
+  surface none
+  border subtle
+  text muted
+  interactive
+  state hover { surface sunken; text fg }
+  state selected { surface sunken; border strong; text accent }
+}
+
+# ---------- Active filters ----------
+filters { row gap xs align center wrap; bullets none }
+
+chip {
+  row gap 3xs align center
+  pad x s y 0
+  radius full
+  surface sunken
+  text s medium fg
+  part remove {
+    row align center justify center
+    width 2.75rem
+    ratio 1/1
+    radius full
+    text muted
+    interactive
+    state hover { text fg }
+  }
+}
+
+textlink {
+  text s medium accent
+  pad y xs
+  interactive
+  raw { text-decoration: underline; }
+}
+
+# ---------- Refine panel ----------
+panel {
+  stack gap m
+  pad m
+  surface raised
+  radius m
+  border subtle
+  part title { text l strong fg }
+}
+
+facet {
+  stack gap 2xs
+  border none
+  part legend { text s strong fg; pad y xs }
+  part list { stack gap 0; bullets none }
+}
+
+option {
+  row gap s align center justify between
+  pad y 3xs
+  interactive
+  part name { row gap xs align center; text s fg; wrap anywhere }
+  part count { text xs muted }
+  raw { min-height: 2.75rem; }
+}
+
+checkbox {
+  width 1.125rem
+  raw { height: 1.125rem; flex: none; accent-color: var(--v-accent, currentColor); }
+}
+
+# ---------- Toolbar ----------
+toolbar {
+  row gap s align center justify between wrap
+  pad y xs
+  border subtle bottom
+  part count { text s muted }
+  part controls { row gap s align center wrap }
+  part sort { row gap xs align center; raw { white-space: nowrap; } }
+  part views { row gap 2xs }
+}
+
+# ---------- Results ----------
+results { stack gap m; bullets none }
+
+result {
+  row gap m align start
+  pad m
+  surface raised
+  radius m
+  border subtle
+  part cover { width 4.5rem; ratio 2/3; radius s; raw { flex: none; } }
+  part body { stack gap xs; min 0; raw { flex: 1 1 0; } }
+  part title { text l strong fg; wrap anywhere }
+  part meta { text s muted }
+  part summary { text m fg; measure }
+  part subjects { row gap xs wrap; bullets none }
+  part status { row gap xs align center; text s medium }
+  part permalink { text xs font mono; wrap anywhere }
+  part actions { row gap xs align center wrap }
+}
+
+covertone {
+  surface accent
+  variant two { surface inverse }
+  variant three { surface sunken; border strong }
+}
+
+subject {
+  text s accent
+  pad y xs
+  interactive
+  raw { text-decoration: underline; }
+}
+
+status {
+  variant ok { text success }
+  variant wait { text warning }
+  variant ref { text muted }
+}
+
+titlelink {
+  text accent
+  interactive
+  state hover { text fg }
+}
+
+# ---------- Pagination ----------
+pager {
+  row gap 2xs align center justify center wrap
+  bullets none
+}
+
+pagelink {
+  row align center justify center
+  min 2.75rem
+  pad x s y xs
+  radius s
+  text s medium accent
+  interactive
+  state hover { surface sunken }
+  state selected { surface accent }
+  state disabled { text muted }
+  raw { min-height: 2.75rem; }
+}
+
+ellipsis { text s muted; pad x xs }
+
+# ---------- Help ----------
+helpbox {
+  row gap m align center justify between wrap
+  pad l
+  radius m
+  surface sunken
+  part text { stack gap 2xs; raw { flex: 999 1 18rem; } }
+  part title { text l strong fg }
+  part body { text m fg; measure }
+}
+
+# ---------- Footer ----------
+footer {
+  border subtle top
+  part inner { center max 80rem pad m; stack gap s }
+  part links { row gap m wrap; bullets none }
+  part small { text xs muted }
+}
+
+footlink {
+  text s accent
+  pad y xs
+  interactive
+  raw { text-decoration: underline; }
+}

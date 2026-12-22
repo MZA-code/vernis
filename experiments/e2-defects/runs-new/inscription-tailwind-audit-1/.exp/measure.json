@@ -1,0 +1,26 @@
+{
+  "brief": "inscription",
+  "tech": "tailwind-audit",
+  "run": 1,
+  "delivered": true,
+  "build": {
+    "exit": 0
+  },
+  "audit": {
+    "exit": 0,
+    "rules": "built-in",
+    "violations": 0,
+    "occurrences": 0,
+    "warnings": 0,
+    "byRule": {},
+    "diagnostics": []
+  },
+  "iterations": 3,
+  "lastCheckExit": 0,
+  "agent": {
+    "turns": 20,
+    "costUsd": 0.6605884,
+    "durationMs": 144960,
+    "isError": false
+  }
+}

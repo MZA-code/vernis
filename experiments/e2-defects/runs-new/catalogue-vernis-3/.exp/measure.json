@@ -1,0 +1,30 @@
+{
+  "brief": "catalogue",
+  "tech": "vernis",
+  "run": 3,
+  "delivered": true,
+  "build": {
+    "exit": 0,
+    "errors": 0,
+    "codes": []
+  },
+  "relax": 0,
+  "rawLines": 17,
+  "audit": {
+    "exit": 0,
+    "rules": "built-in",
+    "violations": 0,
+    "occurrences": 0,
+    "warnings": 0,
+    "byRule": {},
+    "diagnostics": []
+  },
+  "iterations": 3,
+  "lastCheckExit": 0,
+  "agent": {
+    "turns": 33,
+    "costUsd": 0.8605136000000001,
+    "durationMs": 171824,
+    "isError": false
+  }
+}

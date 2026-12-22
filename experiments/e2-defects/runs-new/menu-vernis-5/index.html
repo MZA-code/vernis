@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Menu · Oat &amp; Ember</title>
+<link rel="stylesheet" href="dist/vernis.css">
+</head>
+<body id="top">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-vegetarian" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l8-8"/></symbol>
+    <symbol id="i-vegan" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 21v-9M12 12C12 7 9 4 4 4c0 5 3 8 8 8zM12 14c0-4 3-7 8-7 0 4-3 7-8 7z"/></symbol>
+    <symbol id="i-glutenfree" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V8M12 8c-2-1-2-4 0-5 2 1 2 4 0 5zM12 13c-3 0-4-2-4-4 2 0 4 1 4 4zM12 13c3 0 4-2 4-4-2 0-4 1-4 4zM12 18c-3 0-4-2-4-4 2 0 4 1 4 4zM12 18c3 0 4-2 4-4-2 0-4 1-4 4z"/><path d="M3 3l18 18"/></g></symbol>
+    <symbol id="i-nuts" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16c0-3-3-5-8-5s-8 2-8 5zM5 10c0 6 3 10 7 11 4-1 7-5 7-11M12 5V2"/></g></symbol>
+    <symbol id="i-warning" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></g></symbol>
+  </defs>
+</svg>
+
+<header class="v-header">
+  <div class="v-header__inner">
+    <a class="v-brand" href="#top">Oat &amp; Ember</a>
+    <nav class="v-header__nav" aria-label="Main">
+      <ul class="v-header__list">
+        <li><a class="v-navlink" href="#top" aria-current="page">Menu</a></li>
+        <li><a class="v-navlink" href="#story">Our story</a></li>
+        <li><a class="v-navlink" href="#private">Private dining</a></li>
+        <li><a class="v-navlink" href="#gift">Gift cards</a></li>
+      </ul>
+    </nav>
+    <a class="v-button" href="#book">Book a table</a>
+  </div>
+</header>
+
+<main class="v-main">
+  <section class="v-hero" aria-labelledby="intro-title">
+    <div class="v-hero__copy">
+      <h1 class="v-hero__title" id="intro-title">Dinner, cooked over embers</h1>
+      <p class="v-hero__text">A short menu that follows the market. Everything passes through the fire, even dessert.</p>
+      <p class="v-hero__open"><span class="v-dot" aria-hidden="true"></span>Open tonight until 22:30</p>
+    </div>
+    <div class="v-hero__art">
+      <svg viewBox="0 0 200 200" width="100%" aria-hidden="true" focusable="false">
+        <path fill="currentColor" d="M100 18c8 26 34 40 34 72a34 34 0 0 1-68 0c0-16 8-26 16-34 0 12 6 20 12 22-6-22 0-42 6-60z"/>
+        <path fill="currentColor" opacity=".45" d="M100 74c4 12 16 18 16 32a16 16 0 0 1-32 0c0-12 10-18 16-32z"/>
+        <g class="v-hero__logs" fill="currentColor">
+          <rect x="30" y="140" width="140" height="18" rx="9" transform="rotate(-10 100 149)"/>
+          <rect x="30" y="140" width="140" height="18" rx="9" transform="rotate(10 100 149)"/>
+          <rect x="36" y="166" width="128" height="18" rx="9"/>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section class="v-section" aria-labelledby="key-title">
+    <h2 class="v-section__title" id="key-title">How to read the menu</h2>
+    <ul class="v-key">
+      <li class="v-key__item"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-vegetarian"/></svg>Vegetarian</li>
+      <li class="v-key__item"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-vegan"/></svg>Vegan</li>
+      <li class="v-key__item"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-glutenfree"/></svg>Gluten-free</li>
+      <li class="v-key__item"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-nuts"/></svg>Contains nuts</li>
+    </ul>
+  </section>
+
+  <section class="v-section" aria-labelledby="menu-title">
+    <h2 class="v-section__title" id="menu-title">On the menu tonight</h2>
+    <div class="v-menu">
+      <section class="v-group" aria-labelledby="g-share">
+        <h3 class="v-group__title" id="g-share">To share</h3>
+        <ul class="v-group__list">
+          <li class="v-dish">
+            <div class="v-dish__head"><h4 class="v-dish__name">Charred leeks</h4><p class="v-dish__price">11 €</p></div>
+            <p class="v-dish__desc">Romesco, toasted hazelnuts, parsley oil</p>
+            <p class="v-dish__icons">
+              <svg class="v-icon" viewBox="0 0 24 24" role="img" aria-label="Vegan"><title>Vegan</title><use href="#i-vegan"/></svg>
+              <svg class="v-icon" viewBox="0 0 24 24" role="img" aria-label="Gluten-free"><title>Gluten-free</title><use href="#i-glutenfree"/></svg>
+              <svg class="v-icon" viewBox="0 0 24 24" role="img" aria-label="Contains nuts"><title>Contains nuts</title><use href="#i-nuts"/></svg>
+            </p>
+          </li>
+          <li class="v-dish">
+            <div class="v-dish__head"><h4 class="v-dish__name">Ember bread</h4><p class="v-dish__price">6 €</p></div>
+            <p class="v-dish__desc">Cultured butter, smoked salt</p>
+            <p class="v-dish__icons">
+              <svg class="v-icon" viewBox="0 0 24 24" role="img" aria-label="Vegetarian"><title>Vegetarian</title><use href="#i-vegetarian"/></svg>
+            </p>
+          </li>
+          <li class="v-dish">
+            <div class="v-dish__head"><h4 class="v-dish__name">Oysters under coals</h4><p class="v-dish__price">18 €</p></div>
+            <p class="v-dish__desc">Six, with seaweed butter</p>
+            <p class="v-dish__icons">
+              <svg class="v-icon" viewBox="0 0 24 24" role="img" aria-label="Gluten-free"><title>Gluten-free</title><use href="#i-glutenfree"/></svg>
+            </p>
+          </li>
+          <li class="v-dish">
+            <div class="v-dish__head"><h4 class="v-dish__name">Burnt aubergine</h4><p class="v-dish__price">12 €</p></div>
+            <p class="v-dish__desc">Tahini, pomegranate, mint</p>
+            <p class="v-dish__icons">
+              <svg class="v-icon" viewBox="0 0 24 24" role="img" aria-label="Vegan"><title>Vegan</title><use href="#i-vegan"/></svg>
+              <svg class="v-icon" viewBox="0 0 24 24" role="img" aria-label="Gluten-free"><title>Gluten-free</title><use href="#i-glutenfree"/></svg>
+            </p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="v-group" aria-labelledby="g-fire">
+        <h3 class="v-group__title" id="g-fire">From the fire</h3>
+        <ul class="v-group__list">
+          <li class="v-dish">
+            <div class="v-dish__head"><h4 class="v-dish__name">Whole sea bream</h4><p class="v-dish__price">27 €</p></div>
+            <p class="v-dish__desc">Fennel, lemon leaves, new potatoes</p>
+            <p class="v-dish__icons">
+              <svg class="v-icon" viewBox="0 0 24 24" role="img" aria-label="Gluten-free"><title>Gluten-free</title><use href="#i-glutenfree"/></svg>
+            </p>
+          </li>
+          <li class="v-dish">
+            <div class="v-dish__head"><h4 class="v-dish__name">Slow-roasted shoulder of salt-marsh lamb with juniper, blackcurrant and buttermilk potatoes</h4><p class="v-dish__price">58 €</p></div>
+            <p class="v-dish__desc">For two, please allow forty minutes</p>
+            <p class="v-dish__icons">
+              <svg class="v-icon" viewBox="0 0 24 24" role="img" aria-label="Gluten-free"><title>Gluten-free</title><use href="#i-glutenfree"/></svg>
+            </p>
+          </li>
+          <li class="v-dish">
+            <div class="v-dish__head"><h4 class="v-dish__name">Hispi cabbage</h4><p class="v-dish__price">19 €</p></div>
+            <p class="v-dish__desc">Miso, brown butter, crisp buckwheat</p>
+            <p class="v-dish__icons">
+              <svg class="v-icon" viewBox="0 0 24 24" role="img" aria-label="Vegetarian"><title>Vegetarian</title><use href="#i-vegetarian"/></svg>
+            </p>
+          </li>
+          <li class="v-dish v-dish--out">
+            <div class="v-dish__head"><h4 class="v-dish__name"><s class="v-dimmed">Dry-aged rib of beef</s></h4><p class="v-dish__price"><s class="v-dimmed">34 €</s></p></div>
+            <p class="v-dish__desc">Bone marrow, watercress</p>
+            <p class="v-dish__icons">
+              <svg class="v-icon v-dimmed" viewBox="0 0 24 24" role="img" aria-label="Gluten-free"><title>Gluten-free</title><use href="#i-glutenfree"/></svg>
+              <span class="v-dish__badge">Sold out tonight</span>
+            </p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="v-group" aria-labelledby="g-finish">
+        <h3 class="v-group__title" id="g-finish">To finish</h3>
+        <ul class="v-group__list">
+          <li class="v-dish">
+            <div class="v-dish__head"><h4 class="v-dish__name">Smoked milk ice cream</h4><p class="v-dish__price">9 €</p></div>
+            <p class="v-dish__desc">Burnt honey, rye crumbs</p>
+            <p class="v-dish__icons">
+              <svg class="v-icon" viewBox="0 0 24 24" role="img" aria-label="Vegetarian"><title>Vegetarian</title><use href="#i-vegetarian"/></svg>
+            </p>
+          </li>
+          <li class="v-dish">
+            <div class="v-dish__head"><h4 class="v-dish__name">Pears in the ashes</h4><p class="v-dish__price">10 €</p></div>
+            <p class="v-dish__desc">Walnuts, bay leaf syrup</p>
+            <p class="v-dish__icons">
+              <svg class="v-icon" viewBox="0 0 24 24" role="img" aria-label="Vegan"><title>Vegan</title><use href="#i-vegan"/></svg>
+              <svg class="v-icon" viewBox="0 0 24 24" role="img" aria-label="Gluten-free"><title>Gluten-free</title><use href="#i-glutenfree"/></svg>
+              <svg class="v-icon" viewBox="0 0 24 24" role="img" aria-label="Contains nuts"><title>Contains nuts</title><use href="#i-nuts"/></svg>
+            </p>
+          </li>
+          <li class="v-dish">
+            <div class="v-dish__head"><h4 class="v-dish__name">Two cheeses</h4><p class="v-dish__price">13 €</p></div>
+            <p class="v-dish__desc">Quince, seeded crackers</p>
+            <p class="v-dish__icons">
+              <svg class="v-icon" viewBox="0 0 24 24" role="img" aria-label="Vegetarian"><title>Vegetarian</title><use href="#i-vegetarian"/></svg>
+            </p>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <section class="v-section" aria-labelledby="sets-title" id="book">
+    <h2 class="v-section__title" id="sets-title">Let the kitchen decide</h2>
+    <div class="v-sets">
+      <article class="v-panel" aria-labelledby="set-short">
+        <h3 class="v-panel__title" id="set-short">The short table</h3>
+        <p class="v-panel__text">Four plates, chosen each morning.</p>
+        <p class="v-panel__price">42 € per person</p>
+        <a class="v-button" href="#book">Book the short table</a>
+      </article>
+      <article class="v-panel" aria-labelledby="set-long">
+        <h3 class="v-panel__title" id="set-long">The long table</h3>
+        <p class="v-panel__text">Seven plates and a glass from the cellar with every one of them, for the whole table.</p>
+        <p class="v-panel__price">88 € per person</p>
+        <a class="v-button" href="#book">Book the long table</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="v-section" aria-labelledby="allergens-title">
+    <h2 class="v-section__title" id="allergens-title">Allergens by dish</h2>
+    <div class="v-tablewrap" role="region" aria-labelledby="allergens-title" tabindex="0">
+      <table class="v-table" aria-labelledby="allergens-title">
+        <thead>
+          <tr>
+            <th class="v-table__head" scope="col">Dish</th>
+            <th class="v-table__head" scope="col">Gluten</th>
+            <th class="v-table__head" scope="col">Milk</th>
+            <th class="v-table__head" scope="col">Eggs</th>
+            <th class="v-table__head" scope="col">Fish</th>
+            <th class="v-table__head" scope="col">Nuts</th>
+            <th class="v-table__head" scope="col">Celery</th>
+            <th class="v-table__head" scope="col">Mustard</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th class="v-table__rowhead" scope="row">Charred leeks</th>
+            <td class="v-table__cell">No</td><td class="v-table__cell">No</td><td class="v-table__cell">No</td><td class="v-table__cell">No</td><td class="v-table__yes">Yes</td><td class="v-table__yes">Traces</td><td class="v-table__cell">No</td>
+          </tr>
+          <tr>
+            <th class="v-table__rowhead" scope="row">Ember bread</th>
+            <td class="v-table__yes">Yes</td><td class="v-table__yes">Yes</td><td class="v-table__cell">No</td><td class="v-table__cell">No</td><td class="v-table__yes">Traces</td><td class="v-table__cell">No</td><td class="v-table__cell">No</td>
+          </tr>
+          <tr>
+            <th class="v-table__rowhead" scope="row">Whole sea bream</th>
+            <td class="v-table__cell">No</td><td class="v-table__cell">No</td><td class="v-table__cell">No</td><td class="v-table__yes">Yes</td><td class="v-table__cell">No</td><td class="v-table__yes">Yes</td><td class="v-table__cell">No</td>
+          </tr>
+          <tr>
+            <th class="v-table__rowhead" scope="row">Hispi cabbage</th>
+            <td class="v-table__yes">Traces</td><td class="v-table__yes">Yes</td><td class="v-table__cell">No</td><td class="v-table__cell">No</td><td class="v-table__cell">No</td><td class="v-table__cell">No</td><td class="v-table__yes">Yes</td>
+          </tr>
+          <tr>
+            <th class="v-table__rowhead" scope="row">Smoked milk ice cream</th>
+            <td class="v-table__yes">Yes</td><td class="v-table__yes">Yes</td><td class="v-table__yes">Yes</td><td class="v-table__cell">No</td><td class="v-table__yes">Traces</td><td class="v-table__cell">No</td><td class="v-table__cell">No</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <aside class="v-notice" aria-label="Allergies">
+    <svg class="v-notice__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-warning"/></svg>
+    <p>Tell us about allergies when you book. Our kitchen handles nuts, gluten and shellfish every day.</p>
+  </aside>
+
+  <section class="v-section" aria-labelledby="visit-title">
+    <h2 class="v-section__title" id="visit-title">Find us</h2>
+    <div class="v-visit">
+      <address class="v-visit__block">
+        <span>14 Tannery Lane, Millbrook</span>
+        <a class="v-link" href="tel:+441632960184">+44 1632 960 184</a>
+      </address>
+      <dl class="v-hours">
+        <div class="v-hours__row"><dt class="v-hours__day">Monday</dt><dd class="v-hours__time">Closed</dd></div>
+        <div class="v-hours__row v-hours__today" aria-current="date"><dt class="v-hours__day">Tuesday to Thursday <span class="v-hours__tag">Today</span></dt><dd class="v-hours__time">18:00 to 22:30</dd></div>
+        <div class="v-hours__row"><dt class="v-hours__day">Friday and Saturday</dt><dd class="v-hours__time">18:00 to 23:30</dd></div>
+        <div class="v-hours__row"><dt class="v-hours__day">Sunday</dt><dd class="v-hours__time">12:00 to 16:00</dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<footer class="v-footer">
+  <div class="v-footer__inner">
+    <ul class="v-footer__list">
+      <li><a class="v-link" href="#privacy">Privacy</a></li>
+      <li><a class="v-link" href="#accessibility">Accessibility</a></li>
+      <li><a class="v-link" href="#work">Work with us</a></li>
+    </ul>
+    <p class="v-footer__small">Prices include tax. Service is not included.</p>
+  </div>
+</footer>
+</body>
+</html>

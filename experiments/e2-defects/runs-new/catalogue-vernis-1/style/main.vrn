@@ -1,0 +1,178 @@
+theme { hue 160; mood cool; contrast AA; density comfy; radius soft; scheme auto }
+policy { focus-visible }
+page { surface base; text m }
+
+# Header
+masthead {
+  row gap m align center justify between wrap
+  pad x l y s
+  surface raised
+  border subtle bottom
+  part brand { text l strong; pad y xs; interactive }
+  part nav { row gap 2xs wrap; bullets none }
+  part link {
+    row align center
+    pad x s y xs
+    radius s
+    text m medium muted
+    interactive
+    state hover { surface sunken; text fg }
+    state selected { text accent strong; border strong bottom }
+  }
+}
+avatar {
+  row align center justify center
+  width 44px
+  ratio 1/1
+  radius full
+  surface accent
+  text s strong
+  interactive
+}
+
+shell { center max 90rem pad l; stack gap l; pad x l y l }
+
+# Search
+search {
+  stack gap s
+  part fields { row gap s align end wrap }
+  part main { stack gap 2xs; min 0; raw { flex: 1 1 14rem; } }
+  part side { stack gap 2xs }
+  part label { text s medium }
+  part title { text 2xl strong font display }
+}
+input {
+  pad x s y xs
+  min 0
+  width fill
+  radius s
+  border strong
+  surface base
+  text m
+  interactive
+}
+button {
+  row gap xs align center justify center
+  pad x l y xs
+  radius s
+  text m medium
+  surface accent
+  interactive
+  state hover { lift }
+  state disabled { surface sunken; text muted }
+  variant secondary { surface none; border strong; text accent }
+}
+iconbtn {
+  row align center justify center
+  width 44px
+  ratio 1/1
+  radius s
+  border subtle
+  surface none
+  text fg
+  interactive
+  state hover { surface sunken }
+  state selected { surface accent }
+}
+
+# Active filters
+chips {
+  row gap s align center wrap
+  part list { row gap xs wrap; bullets none }
+  part clear { text s medium accent; pad y xs; interactive }
+}
+chip {
+  row gap 2xs align center
+  pad x s
+  radius full
+  surface sunken
+  text s medium
+  part remove { row align center justify center; width 44px; ratio 1/1; radius full; text fg; interactive; state hover { surface raised } }
+}
+
+# Layout
+layout { switch at 52rem gap xl }
+
+# Filters
+refine {
+  raw { flex: 1 1 17rem; align-self: start; }
+  pad m
+  radius m
+  surface raised
+  border subtle
+  part form { stack gap m }
+  part title { text l strong }
+  part group { stack gap 2xs; border none }
+  part legend { text s strong muted; pad y xs }
+  part option { row gap s align center justify between; pad y 3xs }
+  part label { row gap xs align center; text m; interactive }
+  part count { text s muted }
+}
+
+results { stack gap m; min 0; raw { flex: 999 1 30rem; } }
+toolbar {
+  row gap s align center justify between wrap
+  pad y s
+  border subtle bottom
+  part count { text s muted }
+  part tools { row gap s align center wrap }
+  part sort { row gap xs align center; text s medium }
+  part views { row gap 2xs }
+  part label { raw { white-space: nowrap; } }
+}
+list { stack gap m; bullets none }
+item {
+  row gap m align start
+  pad m
+  radius m
+  surface raised
+  border subtle
+  part cover { width 5rem; ratio 2/3; radius s; surface accent }
+  part body { stack gap xs; width fill; min 0 }
+  part title { text l strong font display }
+  part titlelink { text accent; interactive }
+  part meta { text s muted }
+  part summary { text m; measure }
+  part subjects { row gap xs wrap; bullets none }
+  part subject { text s medium accent; pad y 2xs; interactive }
+  part avail { row gap xs align center; text s medium success }
+  part actions { row gap s align center wrap }
+  part url { text s accent font mono; wrap anywhere; pad y 2xs; interactive }
+}
+availwarn { text s medium warning; row gap xs align center }
+availmuted { text s medium muted; row gap xs align center }
+
+pager {
+  row gap 2xs align center justify center wrap
+  bullets none
+  part link {
+    row align center justify center
+    min 44px
+    pad x s y xs
+    radius s
+    text m medium accent
+    interactive
+    state hover { surface sunken }
+    state selected { surface accent }
+  }
+  part off { row align center justify center; min 44px; pad x s y xs; text m muted }
+}
+
+helpbox {
+  stack gap s align start
+  pad l
+  radius m
+  surface sunken
+  part title { text l strong }
+  part text { text m; measure }
+}
+
+footer {
+  stack gap s
+  pad x l y l
+  surface sunken
+  border subtle top
+  part links { row gap m wrap; bullets none }
+  part link { text s medium accent; pad y xs; interactive }
+  part small { text s muted }
+}

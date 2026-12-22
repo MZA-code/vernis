@@ -1,0 +1,129 @@
+{
+  "duration_api_ms": 121831,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.6089585999999999,
+  "usage": {
+    "input_tokens": 34,
+    "cache_creation_input_tokens": 29386,
+    "cache_read_input_tokens": 396473,
+    "output_tokens": 14722,
+    "output_tokens_details": {
+      "thinking_tokens": 3735
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 29386,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 158,
+        "cache_read_input_tokens": 35847,
+        "cache_creation_input_tokens": 742,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 742
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 34,
+      "outputTokens": 14722,
+      "cacheReadInputTokens": 396473,
+      "cacheCreationInputTokens": 29386,
+      "webSearchRequests": 0,
+      "costUSD": 0.6089585999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 3735,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 29386,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_016kQaAgTZwcDJB8wPz132Yo",
+      "tool_input": {
+        "command": "cd \"<runs>/menu-vernis-1\" && ls -la && cat vernis.config.json && ls -R .claude style 2>/dev/null; cat .claude/skills/vernis-authoring/SKILL.md",
+        "description": "List folder, config, and skill doc"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01KrGZ7DyZN3ngPiiEVonsDF",
+      "tool_input": {
+        "command": "sed -i -E 's#<dd>([0-9:]+) to ([0-9:]+)</dd>#<dd>\\1\\&nbsp;to\\&nbsp;\\2</dd>#g' index.html && grep -n \"<dd>\" index.html && node check.mjs | head -8",
+        "timeout": 300000,
+        "description": "Make opening times non-breaking and recheck"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 27,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "DONE",
+  "ttft_ms": 1353,
+  "type": "result",
+  "duration_ms": 131443,
+  "tool_calls": {
+    "refused": {
+      "read_only": 1,
+      "sent": 0,
+      "may_change": 1
+    },
+    "not_refused": {
+      "read_only": 10,
+      "sent": 0,
+      "may_change": 10
+    }
+  },
+  "ttft_stream_ms": 855,
+  "time_to_request_ms": 104,
+  "first_content_frame_ms": 855,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

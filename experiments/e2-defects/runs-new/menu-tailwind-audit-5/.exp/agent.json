@@ -1,0 +1,121 @@
+{
+  "duration_api_ms": 115165,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.5714592,
+  "usage": {
+    "input_tokens": 18,
+    "cache_creation_input_tokens": 27698,
+    "cache_read_input_tokens": 161716,
+    "output_tokens": 15873,
+    "output_tokens_details": {
+      "thinking_tokens": 1290
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 27698,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 43,
+        "cache_read_input_tokens": 29805,
+        "cache_creation_input_tokens": 5096,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 5096
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 18,
+      "outputTokens": 15873,
+      "cacheReadInputTokens": 161716,
+      "cacheCreationInputTokens": 27698,
+      "webSearchRequests": 0,
+      "costUSD": 0.5714592,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1290,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 27698,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_0119gEgpyC3pofvRu13MK2Mh",
+      "tool_input": {
+        "command": "cd \"<runs>/menu-tailwind-audit-5\" && sed -i 's|<a href=\"#top\" class=\"rounded-sm font-serif|<a href=\"#top\" class=\"inline-flex min-h-11 items-center rounded-sm font-serif|; s|class=\"mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-8\"|class=\"mt-4 flex flex-wrap gap-x-8 gap-y-3\"|' index.html && node check.mjs 2>&1 | grep -E '\"(code|message|selector)\"|errors'",
+        "timeout": 300000,
+        "description": "Apply fixes and re-run audit"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 16,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "DONE",
+  "ttft_ms": 1471,
+  "type": "result",
+  "duration_ms": 124490,
+  "tool_calls": {
+    "refused": {
+      "read_only": 0,
+      "sent": 0,
+      "may_change": 1
+    },
+    "not_refused": {
+      "read_only": 5,
+      "sent": 0,
+      "may_change": 7
+    }
+  },
+  "ttft_stream_ms": 875,
+  "time_to_request_ms": 231,
+  "first_content_frame_ms": 875,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

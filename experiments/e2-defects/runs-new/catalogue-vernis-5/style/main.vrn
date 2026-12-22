@@ -1,0 +1,202 @@
+theme { hue 165; mood cool; contrast AA; scale 1.2; density comfy; radius soft; scheme auto }
+policy { focus-visible }
+page { surface base; text m }
+
+shell {
+  center max 84rem pad m
+  pad y l
+  stack gap l
+}
+
+header {
+  row gap m align center justify between wrap
+  pad x m y s
+  surface raised
+  border subtle bottom
+  part brand { text l strong fg; interactive }
+  part nav { row gap 2xs wrap; bullets none }
+  part link {
+    pad x s y xs
+    radius s
+    text m medium muted
+    interactive
+    state hover { surface sunken }
+    state selected { text accent strong; surface sunken }
+  }
+  part end { row gap m align center wrap }
+}
+
+avatar {
+  row align center justify center
+  width 2.75rem
+  ratio 1/1
+  radius full
+  surface accent
+  text s strong
+  interactive
+}
+
+search {
+  stack gap m
+  part form { switch at 40rem gap s; raw { align-items: end } }
+  part field { stack gap 2xs }
+  part grow { stack gap 2xs; width fill; raw { flex-grow: 3 } }
+  part label { text s medium }
+  part title { text 2xl strong font display }
+}
+
+input {
+  pad x s y xs
+  radius s
+  border strong
+  surface base
+  text m
+  width fill
+  interactive
+}
+
+button {
+  row gap xs align center justify center
+  pad x l y xs
+  radius s
+  text m medium
+  surface accent
+  interactive
+  state hover { lift }
+  state disabled { surface sunken; text muted }
+  variant secondary { surface none; border strong; text accent }
+  variant icon { pad xs; surface none; border subtle; text fg }
+  variant plain { pad xs; surface none; text muted }
+}
+
+chips {
+  row gap xs align center wrap
+  bullets none
+  part link { text s accent; interactive; pad x s y xs }
+}
+
+chip {
+  row gap 3xs align center
+  pad x s y 0
+  radius full
+  surface sunken
+  border subtle
+  text s medium
+}
+
+layout {
+  switch at 52rem gap xl
+  part side { stack gap m; raw { flex-grow: 0.36 } }
+  part main { stack gap m; width fill }
+}
+
+refine {
+  stack gap m
+  pad m
+  surface raised
+  radius m
+  border subtle
+  part title { text l strong }
+  part group { stack gap 2xs; border none }
+  part legend { text s strong muted; pad y xs }
+  part option {
+    row gap s align center justify between
+    pad y 2xs
+    interactive
+  }
+  part check { row gap s align center }
+  part count { text s muted }
+}
+
+toolbar {
+  row gap m align center justify between wrap
+  pad y s
+  border subtle bottom
+  part count { text s muted }
+  part end { row gap m align center wrap }
+  part sort { row gap xs align center }
+  part label { text s medium; raw { white-space: nowrap } }
+  part views { row gap 3xs }
+}
+
+viewbtn {
+  row align center justify center
+  pad xs
+  radius s
+  border subtle
+  surface none
+  text muted
+  interactive
+  state selected { surface accent }
+}
+
+results {
+  stack gap m
+  bullets none
+}
+
+result {
+  row gap m align start
+  pad m
+  surface raised
+  radius m
+  border subtle
+  part cover { width 4.5rem; min 4.5rem; ratio 2/3; radius s; surface accent }
+  part body { stack gap xs; width fill; min 0 }
+  part title { text l strong; wrap anywhere }
+  part titlelink { text accent; interactive }
+  part meta { text s muted }
+  part desc { text m; measure }
+  part subjects { row gap xs wrap; bullets none }
+  part subject { text s accent; interactive; pad x 2xs y 2xs }
+  part status { row gap xs align center; text s medium }
+  part permalink { text s accent; wrap anywhere; interactive }
+  part actions { row gap s align center wrap; pad y 2xs }
+}
+
+cover2 { surface inverse }
+cover3 { surface sunken; border strong }
+
+status {
+  row gap xs align center
+  text s medium
+  variant ok { text success }
+  variant warn { text warning }
+  variant bad { text danger }
+  variant info { text accent }
+}
+
+pager {
+  row gap 2xs align center wrap justify center
+  bullets none
+  pad y m
+  part link {
+    row align center justify center
+    pad x s y xs
+    radius s
+    text m medium accent
+    interactive
+    state selected { surface accent }
+    state hover { surface sunken }
+  }
+  part gap { text muted; pad x xs }
+  part off { pad x s y xs; text m muted }
+}
+
+help {
+  stack gap s align start
+  pad l
+  surface sunken
+  radius m
+  part title { text l strong }
+}
+
+footer {
+  stack gap s
+  pad x m y l
+  border subtle top
+  surface raised
+  part links { row gap m wrap; bullets none }
+  part link { text s accent; interactive; pad y xs }
+  part small { text xs muted }
+}
