@@ -45,6 +45,26 @@
     text-align: inherit;
   }
 
+  :where(ul[class^="v-"], ul[class*=" v-"], ol[class^="v-"], ol[class*=" v-"]) {
+    padding: 0;
+    list-style: none;
+  }
+
+  :where(dd[class^="v-"], dd[class*=" v-"], fieldset[class^="v-"], fieldset[class*=" v-"], legend[class^="v-"], legend[class*=" v-"]) {
+    margin: 0;
+    border: 0;
+    padding: 0;
+    min-inline-size: 0;
+  }
+
+  :where(address[class^="v-"], address[class*=" v-"]) {
+    font-style: normal;
+  }
+
+  :where(table[class^="v-"], table[class*=" v-"]) {
+    border-collapse: collapse;
+  }
+
   body {
     font-family: var(--v-font-body);
     background: var(--v-surface-base-bg);

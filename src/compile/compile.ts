@@ -59,7 +59,8 @@ const STATE_SELECTORS: Record<string, string[]> = {
   focus: [':focus-visible'],
   active: [':active'],
   disabled: [':disabled', '[aria-disabled="true"]'],
-  selected: ['[aria-selected="true"]'],
+  // The current page of a navigation is `aria-current="page"`: `aria-selected` is for tabs and options (D-079).
+  selected: ['[aria-selected="true"]', '[aria-current]:not([aria-current="false"])'],
   expanded: ['[aria-expanded="true"]', '[open]'],
 };
 

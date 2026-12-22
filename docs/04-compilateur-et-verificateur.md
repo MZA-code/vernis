@@ -125,6 +125,10 @@ Dans un même bloc, la couleur donnée par un rôle de `text` l'emporte sur cell
   :where(a) { color: var(--v-accent); text-underline-offset: 0.15em; }
   :where(a[class^="v-"], a[class*=" v-"]) { color: inherit; text-decoration: none; }  /* préfixe de la configuration */
   :where(button[class^="v-"], button[class*=" v-"]) { background: none; border: 0; padding: 0; color: inherit; text-align: inherit; }
+  :where(ul[class^="v-"], ul[class*=" v-"], ol[…]) { padding: 0; list-style: none; }
+  :where(dd[…], fieldset[…], legend[…]) { margin: 0; border: 0; padding: 0; min-inline-size: 0; }
+  :where(address[…]) { font-style: normal; }
+  :where(table[…]) { border-collapse: collapse; }
   /* bloc page */
   body {
     background: var(--v-surface-base-bg); color: var(--v-surface-base-fg);
@@ -176,7 +180,7 @@ Dans un même bloc, la couleur donnée par un rôle de `text` l'emporte sur cell
 
 Avec `scheme light`, le bloc sombre n'est pas émis et `color-scheme` vaut `light` ; avec `scheme dark`, les valeurs sombres sont émises directement sur `:root` et `color-scheme` vaut `dark`. Avec `scheme auto`, l'attribut `data-scheme` force un mode, `color-scheme` compris.
 
-Un lien du texte courant prend le rôle `accent` de sa surface et reste souligné (WCAG 1.4.1) ; un lien qui porte une classe du programme hérite de la couleur de son composant, sans soulignement ([D-060](decisions.md)). De même, un `<button>` qui porte une classe du programme perd l'aspect gris du navigateur : son composant lui donne sa surface ([D-063](decisions.md)). Le bloc `page` est émis sur `body`, précédé de `font-family: var(--v-font-body)` ; sans bloc `page`, le reset seul est émis. Les blocs `raw` d'un composant vont dans `vernis.raw`, dans l'ordre de la source, sous le sélecteur de l'élément qui les contient.
+Un lien du texte courant prend le rôle `accent` de sa surface et reste souligné (WCAG 1.4.1) ; un lien qui porte une classe du programme hérite de la couleur de son composant, sans soulignement ([D-060](decisions.md)). De même, un `<button>` qui porte une classe du programme perd l'aspect gris du navigateur : son composant lui donne sa surface ([D-063](decisions.md)) ; de même, une liste, un `fieldset`, une `legend`, un `dd`, une `address` ou un `<table>` qui porte une classe du programme part sans puces, retrait, cadre, italique ni espace entre cellules. Sans classe, ces éléments sont du texte courant et gardent leur aspect ([D-079](decisions.md)). Le bloc `page` est émis sur `body`, précédé de `font-family: var(--v-font-body)` ; sans bloc `page`, le reset seul est émis. Les blocs `raw` d'un composant vont dans `vernis.raw`, dans l'ordre de la source, sous le sélecteur de l'élément qui les contient.
 
 ### 3.2 Mode intégration
 
@@ -197,7 +201,7 @@ Un lien du texte courant prend le rôle `accent` de sa surface et reste soulign�
 ### 3.3 Conventions
 
 - Préfixe de classe configurable (`v-` par défaut). Parties : `__nom`. Variantes : `--nom`. Une partie surchargée par une variante : `.v-card--featured .v-card__title`.
-- États : `hover` → `:hover` ; `focus` → `:focus-visible` ; `active` → `:active` ; `disabled` → `:disabled, [aria-disabled="true"]` ; `selected` → `[aria-selected="true"]` ; `expanded` → `[aria-expanded="true"], [open]` (un `<details>` ouvert, [D-061](decisions.md)).
+- États : `hover` → `:hover` ; `focus` → `:focus-visible` ; `active` → `:active` ; `disabled` → `:disabled, [aria-disabled="true"]` ; `selected` → `[aria-selected="true"], [aria-current]:not([aria-current="false"])` ([D-079](decisions.md)) ; `expanded` → `[aria-expanded="true"], [open]` (un `<details>` ouvert, [D-061](decisions.md)).
 - `switch at` se compile sans media query, avec la technique du *switcher* : `flex-wrap: wrap` sur l'élément et `flex-basis: calc((SEUIL - 100%) * 999); flex-grow: 1` sur ses enfants (`> *`).
 - `grid min` se compile en `grid-template-columns: repeat(auto-fit, minmax(min(MIN, 100%), 1fr))`.
 - `scroll x` : `overflow-x: auto`. `bullets none` : `list-style: none; padding-inline-start: 0`, ce dernier omis si le bloc a un `pad` sur cet axe. `border … top|bottom|start|end` : `border-block-start`, `border-block-end`, `border-inline-start`, `border-inline-end`. `text … wrap anywhere` : `overflow-wrap: anywhere`.

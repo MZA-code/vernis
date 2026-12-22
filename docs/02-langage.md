@@ -188,7 +188,7 @@ Les déclarations des tableaux ci-dessous sont autorisées dans les contextes `c
 |---|---|
 | `interactive` | curseur, transition (neutralisée sous `prefers-reduced-motion`), anneau de focus visible |
 | `lift` | élève l'ombre d'un cran (niveau 0 à 3, plafonné à 3) |
-| `state hover\|focus\|active\|disabled\|selected\|expanded { … }` | styles d'état ; `focus` suit `:focus-visible`, `disabled` suit aussi `aria-disabled`, `selected` suit `aria-selected`, `expanded` suit `aria-expanded` et l'attribut `open` d'un `<details>` |
+| `state hover\|focus\|active\|disabled\|selected\|expanded { … }` | styles d'état ; `focus` suit `:focus-visible`, `disabled` suit aussi `aria-disabled`, `selected` suit `aria-selected` et `aria-current` (la page courante d'une navigation, sauf `aria-current="false"`), `expanded` suit `aria-expanded` et l'attribut `open` d'un `<details>` |
 
 ### Structure d'un composant
 

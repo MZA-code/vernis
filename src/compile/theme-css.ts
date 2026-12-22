@@ -56,22 +56,30 @@ export function themeLayer(theme: Theme, mode: 'create' | 'integrate' = 'create'
   return [root];
 }
 
-/** Minimal reset of creation mode (docs/04 §3.1). */
+/** The elements `tags` that carry a class of the program. */
+const own = (prefix: string, ...tags: string[]): string => `:where(${tags.map((tag) => `${tag}[class^="${prefix}"], ${tag}[class*=" ${prefix}"]`).join(', ')})`;
+
 /**
  * Reset of creation mode (docs/04 §3.1). A link in running text takes the `accent` role of its
  * surface and stays underlined (WCAG 1.4.1); a link that carries a class of the program is styled
  * by its component: it inherits the color around it and loses the underline (D-060). A button of
- * the program loses the browser's grey look in the same way (D-063).
+ * the program loses the browser's grey look in the same way (D-063), and so do the lists, form groups,
+ * addresses and tables of the program; without a class, they are running text and keep it (D-079).
  */
+
 export const reset = (prefix: string): Rule[] => [
   ...RESET,
   { selector: ':where(a)', props: [['color', 'var(--v-accent)'], ['text-underline-offset', '0.15em']] },
-  { selector: `:where(a[class^="${prefix}"], a[class*=" ${prefix}"])`, props: [['color', 'inherit'], ['text-decoration', 'none']] },
+  { selector: own(prefix, 'a'), props: [['color', 'inherit'], ['text-decoration', 'none']] },
   // A button of the program starts bare, like any element: its component gives it a surface (D-063).
   {
-    selector: `:where(button[class^="${prefix}"], button[class*=" ${prefix}"])`,
+    selector: own(prefix, 'button'),
     props: [['background', 'none'], ['border', '0'], ['padding', '0'], ['color', 'inherit'], ['text-align', 'inherit']],
   },
+  { selector: own(prefix, 'ul', 'ol'), props: [['padding', '0'], ['list-style', 'none']] },
+  { selector: own(prefix, 'dd', 'fieldset', 'legend'), props: [['margin', '0'], ['border', '0'], ['padding', '0'], ['min-inline-size', '0']] },
+  { selector: own(prefix, 'address'), props: [['font-style', 'normal']] },
+  { selector: own(prefix, 'table'), props: [['border-collapse', 'collapse']] },
 ];
 
 const RESET: Rule[] = [

@@ -269,7 +269,7 @@ f { radius full }`);
   state expanded { pad l }
 }`);
     const text = components(css);
-    for (const selector of ['.v-b:hover', '.v-b:focus-visible', '.v-b:active', '.v-b:disabled, .v-b[aria-disabled="true"]', '.v-b[aria-selected="true"]', '.v-b[aria-expanded="true"], .v-b[open]']) {
+    for (const selector of ['.v-b:hover', '.v-b:focus-visible', '.v-b:active', '.v-b:disabled, .v-b[aria-disabled="true"]', '.v-b[aria-selected="true"], .v-b[aria-current]:not([aria-current="false"])', '.v-b[aria-expanded="true"], .v-b[open]']) {
       expect(text).toContain(`${selector} {`);
     }
   });

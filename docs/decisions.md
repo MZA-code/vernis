@@ -96,6 +96,7 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - [D-076](#d-076--check---fix-ne-laisse-jamais-un-essai-non-validé-a-025) `check --fix` ne laisse jamais un essai non validé (A-025)
 - [D-077](#d-077--attribut-class-sans-guillemets-et-anneau-de-focus-en-variable-a-026-a-028) Attribut `class` sans guillemets et anneau de focus en variable (A-026, A-028)
 - [D-078](#d-078--un-contenu-qui-arrive-après-la-mesure-est-signalé-a-027) Un contenu qui arrive après la mesure est signalé (A-027)
+- [D-079](#d-079--les-éléments-du-programme-partent-sans-laspect-du-navigateur--selected-suit-aria-current) Les éléments du programme partent sans l'aspect du navigateur ; `selected` suit `aria-current`
 
 ---
 
@@ -715,3 +716,9 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - **Décision** : une visite par page regarde la page une seconde après le début de sa mesure. Si le nombre d'éléments (hors scripts et styles) ou la largeur du contenu a changé, l'avertissement `VRN904` de la page suggère `waitFor`. Un contenu plus tardif reste invisible, ce que dit le README. Un texte qui change sans ajouter d'élément (une horloge) n'est pas signalé.
 - **Raison** : principe 1 ; un contenu inséré après 400 ms passait au vert en silence. Le contre-audit proposait de comparer le début et la fin de la visite, mais une visite dure de 300 à 450 ms : le même contenu aurait été signalé ou non selon la vitesse de la machine (principe 11). Les attentes sont réparties entre les largeurs et les modes, donc parallèles. Un avertissement et non une erreur : une page animée par JavaScript peut changer sans défaut. Accord de l'humain.
 - **Docs touchés** : 04 §4 et §8 ; `README.md`.
+
+## D-079 — Les éléments du programme partent sans l'aspect du navigateur ; `selected` suit `aria-current`
+- **Date** : 2026-12-22
+- **Décision** : en mode création, le reset retire l'aspect du navigateur aux `ul`, `ol`, `dd`, `fieldset`, `legend`, `address` et `table` qui portent une classe du programme (puces, retraits, cadre, italique, espace entre cellules). Sans classe, ils le gardent. `state selected` s'applique aussi à `[aria-current]`, sauf `aria-current="false"`, dans les deux modes.
+- **Raison** : le pilote de E2 a livré des pages « vertes » avec des cadres de `fieldset`, des listes décalées de 40 px et une page courante sans mise en valeur. Même règle que pour les liens et les boutons (D-060, D-063) : une classe désigne un composant, son absence du texte courant. `bullets none` reste utile sur un `target` et en intégration, sans reset. `aria-current` est l'attribut correct d'un lien de navigation ; `aria-selected` vaut pour les onglets et les options.
+- **Docs touchés** : 02 §6 ; 04 §3.1 et §3.3 ; 07 (questions 50 et 51) ; instantanés ; `tests/render/reset.test.ts`.
