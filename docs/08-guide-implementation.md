@@ -90,7 +90,7 @@ interface Fix { label: string; result?: string; edits: { file: string; range: { 
 - **Déterminisme** : pas de `Date`, pas de `Math.random`, pas d'itération sur un `Set`/`Map` dont l'ordre d'insertion dépend du système de fichiers ; trie les résultats de `fast-glob` ; chemins avec `/` ; sortie en LF ; version figée de Lightning CSS.
 - **Windows** : les fichiers `.vrn` peuvent contenir des CRLF ; les colonnes ne doivent pas en être décalées. N'utilise pas `path.join` pour les chemins écrits dans la map ou le rapport (utilise `path.posix` après normalisation).
 - **`raw`** : le contenu se lit sans interpréter `#` ; garde la position de chaque ligne pour relier une erreur de Lightning CSS à la bonne ligne du `.vrn`.
-- **États et survol** : la souris de Chromium peut survoler un élément au chargement ; `atRest` (`src/check/visit.ts`) la sort de la page avant toute mesure au repos.
+- **États et survol** : la souris de Chromium peut survoler un élément au chargement ; `atRest` (`src/check/visit.ts`) la sort de la page avant toute mesure au repos, **sans condition** : lire `:hover` d'abord crée une course, car Chromium peut appliquer le survol après la lecture ([D-075](decisions.md)).
 - **Point d'entrée** : compare des chemins réels (`isMain`), sinon le CLI ne fait rien quand npm le lance par un lien.
 - **axe-core** : les résultats `incomplete` sont des avertissements (`VRN501`), jamais des erreurs ; pense à émuler le mode sombre avant d'appeler axe.
 - **Polices** : attends `document.fonts.ready` avant toute mesure, sinon les largeurs varient d'une exécution à l'autre.

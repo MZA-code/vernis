@@ -56,14 +56,14 @@ async function open(tab: Page, { program, server, outPath }: VisitOptions, page:
  * The state every measurement reads: nothing under the mouse, transitions and finite animations at
  * their end, infinite animations removed (the page's own and Vernis'), whether the CSS is injected
  * or linked. Leaving `:hover` starts a transition: the animations are settled after it (A-005).
+ * The mouse leaves the page every time, hovered or not: it starts at (0, 0), and Chromium may apply
+ * its hover after a script looked for one (A-024).
  */
 export async function atRest(tab: Page): Promise<void> {
-  // `html:hover`, not `:hover`: without a doctype, a bare `:hover` only matches links (quirks mode).
-  if (await tab.evaluate(() => document.querySelector('html:hover') !== null)) {
-    await tab.mouse.move(-10, -10);
-    // The page learns about the move at its next frame.
-    await tab.waitForFunction(() => document.querySelector('html:hover') === null, undefined, { timeout: 1000 }).catch(() => undefined);
-  }
+  await tab.mouse.move(-10, -10);
+  // The page learns about the move at its next frame. `html:hover`, not `:hover`: without a doctype,
+  // a bare `:hover` only matches links (quirks mode).
+  await tab.waitForFunction(() => document.querySelector('html:hover') === null, undefined, { timeout: 1000 }).catch(() => undefined);
   await tab.evaluate(settleAnimations);
 }
 

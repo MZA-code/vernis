@@ -2,6 +2,7 @@
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { afterAll, describe, expect, it } from 'vitest';
 import type { FixAttempt } from '../../src/fix/loop.js';
@@ -9,7 +10,7 @@ import { runCli } from '../../src/cli.js';
 import { atRest } from '../../src/check/visit.js';
 import { formatText, makeReport } from '../../src/report/report.js';
 import type { Diagnostic } from '../../src/schema/diagnostics.js';
-import { checkDir } from './helpers.js';
+import { checkDir, sharedBrowser } from './helpers.js';
 
 const temps: string[] = [];
 afterAll(() => {
@@ -74,6 +75,51 @@ describe.concurrent('audit of 2026-12-21', { timeout: 120_000 }, () => {
     } finally {
       await browser.close();
     }
+  });
+
+  it('moves the mouse out without trusting a first look at :hover (A-024)', async () => {
+    const tab = await (await sharedBrowser()).newPage();
+    try {
+      await tab.setContent('<!doctype html><style>body { margin: 0 } button { width: 200px; height: 80px }</style><button>Corner</button>');
+      await tab.mouse.move(2, 2);
+      const hovered = () => tab.evaluate(() => document.querySelector('html:hover') !== null);
+      expect(await hovered()).toBe(true);
+      // Chromium may apply the hover just after a script looked for it: the first script run in the
+      // page answers as if nothing were hovered yet.
+      let first = true;
+      const stale = new Proxy(tab, {
+        get(target, name) {
+          const value = Reflect.get(target, name) as unknown;
+          if (name === 'evaluate' && first) {
+            first = false;
+            return async () => false;
+          }
+          return typeof value === 'function' ? value.bind(target) : value;
+        },
+      });
+      await atRest(stale);
+      expect(await hovered()).toBe(false);
+    } finally {
+      await tab.close();
+    }
+  });
+
+  it('never finds a hovered corner button after `atRest`, over 30 loads (A-024)', async () => {
+    const file = join(project(CARD, { 'corner.html': page('<style>body { margin: 0 } button { width: 200px; height: 80px }</style><button>Corner</button>', '') }), 'corner.html');
+    const browser = await sharedBrowser();
+    const load = async (): Promise<boolean> => {
+      const tab = await browser.newPage();
+      try {
+        await tab.goto(pathToFileURL(file).href);
+        await atRest(tab);
+        return await tab.evaluate(() => document.querySelector('html:hover') !== null);
+      } finally {
+        await tab.close();
+      }
+    };
+    const hovered: boolean[] = [];
+    for (let i = 0; i < 6; i++) hovered.push(...(await Promise.all(Array.from({ length: 5 }, load))));
+    expect(hovered).toEqual(Array(30).fill(false));
   });
 
   it('measures the parts of a component whose state changes its surface (A-005)', async () => {

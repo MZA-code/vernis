@@ -86,12 +86,13 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - [D-066](#d-066--e1-est-mesurée-par-lendpoint-de-comptage-sur-une-version-figée) E1 est mesurée par l'endpoint de comptage, sur une version figée
 - [D-067](#d-067--constats-mineurs-de-la-revue-v0-r-006-à-r-027) Constats mineurs de la revue v0 (R-006 à R-027)
 - [D-068](#d-068--en-mode-intégration-un-target-ne-peut-pas-être-global) En mode intégration, un `target` ne peut pas être global
-- [D-069](#d-069--le-vert-devient-fiable-audit-du-21-décembre-2026-a-001-à-a-007) Le vert devient fiable (audit du 21 décembre 2026, A-001 à A-007)
+- [D-069](#d-069--le-vert-devient-fiable-audit-du-21-décembre-2026-a-001-à-a-007) Le vert devient fiable (audit du 21 décembre 2026, A-001 à A-007) — *point 5 corrigé par D-075*
 - [D-070](#d-070--robustesse-et-honnêteté-du-rapport-a-008-à-a-015) Robustesse et honnêteté du rapport (A-008 à A-015)
 - [D-071](#d-071--vernis-check---fix-a-017) `vernis check --fix` (A-017)
 - [D-072](#d-072--outillage-et-maintenance-a-016-a-018-à-a-021) Outillage et maintenance (A-016, A-018 à A-021)
 - [D-073](#d-073--vocabulaire-dune-page-ordinaire-garantie-distinct-couleur-de-marque-seconde-skill-a-023) Vocabulaire d'une page ordinaire, garantie `distinct`, couleur de marque, seconde *skill* (A-023)
 - [D-074](#d-074--e2--un-troisième-bras-trois-briefs-a-022) E2 : un troisième bras, trois briefs (A-022)
+- [D-075](#d-075--la-souris-sort-toujours-de-la-page-avant-la-mesure-a-024) La souris sort toujours de la page avant la mesure (A-024)
 
 ---
 
@@ -630,7 +631,7 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
   2. **A-002** : une page qui ne charge pas le CSS compilé donne l'avertissement `VRN407` en mode création, avec le `<link>` en correction ; en mode intégration, elle est comptée dans `summary.injected`. La mesure continue d'injecter le CSS.
   3. **A-003** : `fits` est mesuré par un balayage, en plus des largeurs configurées : bornes des plages, pas de 80 px, et 1 px de part et d'autre des seuils `@media`. Une seule passe par page, dans le premier mode, sans axe-core.
   4. **A-004** : une seule fonction découpe les listes de sélecteurs (`src/util/selector.ts`) ; elle connaît les échappements et les chaînes. L'autre transformait `.a\,button` en une règle globale sur `button`.
-  5. **A-005** : la mesure au repos vérifie que rien n'est survolé, puis le contraste de `state hover`, `focus` et `active` est mesuré en forçant la pseudo-classe, à la plus petite et à la plus grande largeur. Le faux positif décrit par l'audit (bouton survolé en (0, 0) au chargement) n'a pas été reproduit avec Chromium 161 ; la garde est testée en déplaçant la souris.
+  5. **A-005** : la mesure au repos vérifie que rien n'est survolé, puis le contraste de `state hover`, `focus` et `active` est mesuré en forçant la pseudo-classe, à la plus petite et à la plus grande largeur. Le faux positif décrit par l'audit (bouton survolé en (0, 0) au chargement) n'a pas été reproduit avec Chromium 161 ; la garde est testée en déplaçant la souris. **Corrigé par D-075** : le défaut existe, il est intermittent, et cette garde ne le couvrait pas toujours.
   6. **A-006** : les iframes sont exclues d'axe-core, et `summary.unmeasured` compte les iframes et les racines *shadow DOM* non mesurées.
   7. **A-007** : les règles sur `raw` (`reduced-motion`, `focus-visible`) analysent le bloc avec Lightning CSS (`src/guarantees/raw.ts`) au lieu d'expressions régulières ; la règle `prefers-reduced-motion` doit neutraliser la propriété en cause.
 - **Raison** : principe 1. Un agent fait confiance au code de sortie : un vert qui n'a rien vérifié est pire qu'une erreur. Choix validés par l'humain pour A-002, A-003 et A-005. Une plage `fits` sans largeur testée devait seulement être signalée ; la mesurer est plus simple pour l'agent.
@@ -684,3 +685,9 @@ Une ligne par décision ; en italique, ce qu'une décision ultérieure a remplac
 - **Décision** : `experiments/e2-defects/` prépare trois bras : Tailwind, Tailwind avec `vernis audit` dans la boucle (`tailwind-audit`), Vernis. Trois briefs : l'événement de E2, une page produit en allemand, un écran de réglages dense. Trois exécutions par bras et par brief, soit 27 sessions par modèle ; le modèle se choisit au lancement, avec un dossier par modèle. Le bras audité accepte un tableau qui défile dans son conteneur, que `audit` signale faute de map. Le bras Vernis peut appeler `node check.mjs --fix`, le lanceur l'autorise. **Rien n'est lancé** : accord de l'humain nécessaire ([D-036](#d-036--protocole-des-expériences)).
 - **Raison** : dans E2, les agents Vernis recevaient des mesures et les agents Tailwind des captures seulement ; l'expérience ne dit donc pas si le gain vient du langage ou du vérificateur. Varier les briefs plutôt que répéter le même : les cinq pages d'un même brief se ressemblaient beaucoup.
 - **Docs touchés** : 06 §8 ; `experiences.md` ; `experiments/README.md`.
+
+## D-075 — La souris sort toujours de la page avant la mesure (A-024)
+- **Date** : 2026-12-22
+- **Décision** : `atRest` déplace la souris hors de la page à chaque chargement, sans regarder d'abord si un élément est survolé. Le point 5 de [D-069](#d-069--le-vert-devient-fiable-audit-du-21-décembre-2026-a-001-à-a-007) est corrigé : le faux positif d'A-005 existe.
+- **Raison** : principe 11. Le contre-audit trouve un bouton en (0, 0) survolé dans 5 chargements sur 30, avec Chromium 158 ; Chromium peut appliquer le survol après la lecture de `:hover`. Avec Chromium 161 sous Windows, 0 sur 200 : la course ne s'y produit pas d'elle-même. Un test la simule, avec une première lecture périmée de `:hover` ; il échouait avant la correction. Un second fait 30 chargements d'un bouton en (0, 0).
+- **Docs touchés** : 03 §3.3 ; 08 §5.
