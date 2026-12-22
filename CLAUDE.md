@@ -2,12 +2,29 @@
 
 Tu construis **Vernis**, un langage de style pour agents IA qui compile en CSS standard et vérifie des garanties sur le rendu réel.
 
+## État
+
+Le prototype v0 est fait : jalons J0 à J9, expériences E1 à E3, revue v0 (`R-xxx`) et audit du 21 décembre 2026 (`A-xxx`) traités. Objectif courant : fiabilité et preuves, pas de nouveau périmètre sans l'accord de l'humain. Ce qui reste à trancher est dans `docs/07-questions-ouvertes.md`.
+
 ## Avant de coder
 
-1. Lis `README.md`, puis `docs/00` à `docs/08`, dans l'ordre, puis `docs/decisions.md`.
-2. **La spécification fait foi.** En cas de conflit : `01-principes` > docs `02` à `05` (spécification) > `06` (plan) > `08` (guide) > `00` (historique).
-3. Si une décision n'y figure pas, suis `docs/08` §7 : option la plus simple qui respecte `01-principes.md`, **mise à jour de la spécification** et entrée `D-xxx` dans `docs/decisions.md` (date, décision, raison, docs touchés).
-4. Objectif courant : le **prototype v0** de `docs/06-prototype-v0.md`. Avance jalon par jalon, dans l'ordre (**J0** → J9). Le dépôt n'est pas encore initialisé : J0 commence par `git init`.
+1. Lis `docs/01-principes.md` et `docs/08-guide-implementation.md`.
+2. Lis ensuite seulement ce que ta tâche touche :
+
+| Si tu touches à… | Lis |
+|---|---|
+| lexer, parseur, mots-clés (`src/parser/`, `src/schema/`, `src/resolve/`) | doc 02 |
+| une garantie (`src/guarantees/`, `src/check/rules/`) | doc 03, doc 04 §4 |
+| thème (`src/theme/`) | doc 04 §2 ; doc 05 §2 et suivants pour l'import de tokens |
+| CSS produit (`src/compile/`) | doc 04 §3 |
+| navigateur, rapport, CLI, configuration, `--fix` (`src/check/`, `src/report/`, `src/cli.ts`, `src/fix/`) | doc 04 §4 à §7 |
+| mode intégration, `policy`, `target` | doc 05 |
+| *skills* (`src/skill/`) | doc 06 §9 |
+| expériences (`experiments/`) | doc 06 §8, `experiments/README.md` |
+| une décision passée | l'index en tête de `docs/decisions.md`, puis l'entrée seule |
+
+3. **La spécification fait foi.** En cas de conflit : `01-principes` > docs `02` à `05` (spécification) > `06` (plan) > `08` (guide) > `00` (historique).
+4. Si une décision n'y figure pas, suis `docs/08` §7 : option la plus simple qui respecte `01-principes.md`, **mise à jour de la spécification** et entrée `D-xxx` dans `docs/decisions.md` (date, décision, raison, docs touchés), avec sa ligne dans l'index.
 
 ## Règles
 
@@ -17,9 +34,9 @@ Tu construis **Vernis**, un langage de style pour agents IA qui compile en CSS s
 - Chaque diagnostic suit le format du doc 04 §5 : un code `VRNxxx` du catalogue, une position source, une mesure si elle s'applique, et une correction applicable (modification de texte) quand c'est possible.
 - Les étapes du pipeline sont des fonctions pures qui renvoient des diagnostics ; elles ne lancent pas d'exception pour une erreur de l'utilisateur.
 - La sortie CSS est **déterministe** (ordre de la source, LF, chemins en `/`, pas d'horodatage, Lightning CSS figé) et sans dépendance d'exécution.
-- Un jalon n'est terminé que si la checklist du doc 08 §6 est remplie : critères « terminé quand » couverts par des tests verts, `typecheck` vert, décisions consignées.
-- Un commit par jalon, avec un message clair (`J3: compile AST to CSS with source map`).
-- N'implémente pas les fonctionnalités marquées v1 ; note les idées dans `docs/07-questions-ouvertes.md`.
+- Une tâche n'est terminée que si la checklist du doc 08 §6 est remplie : critères « terminé quand » couverts par des tests verts, `typecheck` vert, décisions consignées.
+- Un commit par sujet, avec un message clair (`fix: …`, `feat: …`, `docs: …`).
+- N'implémente pas les fonctionnalités marquées v1 sans l'accord de l'humain ; note les idées dans `docs/07-questions-ouvertes.md`.
 - Ne modifie pas la spécification sans le consigner dans `docs/decisions.md`.
 - Les expériences E2 et E3 consomment de l'API : prépare-les, puis **demande l'accord de l'humain** avant de les lancer.
 
@@ -33,12 +50,12 @@ npm run test:unit            # sans navigateur, rapide
 npm run test:render          # avec Chromium
 npm test                     # tout
 npm run build                # compile le CLI dans dist/
-npm run skill                # régénère skill/vernis-authoring/SKILL.md
+npm run skill                # régénère les deux skills (skill/*/SKILL.md)
+node scripts/determinism.mjs # après build : sortie identique aux instantanés
 node dist/cli.js check --config examples/landing/vernis.config.json --format json
 node dist/cli.js check --config examples/ds-integration/vernis.config.json --format json
+node dist/cli.js check --fix # applique les corrections sûres (--fix-html : aussi dans les pages)
 ```
-
-Les exemples n'existent qu'à partir de J3 (`landing`) et J7 (`ds-integration`).
 
 ## Environnement
 

@@ -1,6 +1,6 @@
 # Vernis — un langage de style pour agents IA
 
-<p align="center"><img src="vernis.png" alt="Vernis : un agent IA écrit un fichier .vrn, le compilateur produit du CSS, le rendu est vérifié dans le navigateur et les erreurs reviennent à l'agent" width="800"></p>
+<p align="center"><img src="vernis.webp" alt="Vernis : un agent IA écrit un fichier .vrn, le compilateur produit du CSS, le rendu est vérifié dans le navigateur et les erreurs reviennent à l'agent" width="800"></p>
 
 > **Nom de code provisoire.** Extension de fichier : `.vrn` · Commande : `vernis` · Statut : spécification v0.2, **prototype v0** (jalons J0 à J9) et expériences E1 à E3 faites ([résultats](docs/experiences.md)). Prototype de recherche : ni publié sur npm, ni stable.
 
@@ -10,7 +10,7 @@ L'agent décrit une **intention** (mise en page, surfaces, typographie, thème) 
 
 1. génère du **CSS standard** (aucun JavaScript à l'exécution) ;
 2. affiche le résultat dans un **vrai navigateur**, à plusieurs largeurs d'écran, en clair et en sombre ;
-3. **refuse la compilation** si une garantie est violée, avec une erreur rédigée pour que l'agent se corrige seul.
+3. **échoue** (code de sortie 1) si une garantie est violée, avec une erreur rédigée pour que l'agent se corrige seul. Le CSS est écrit quand même : c'est le code de sortie qui bloque, en CI par exemple.
 
 L'idée vient de [Rattle](https://github.com/anthropics/rattle), le langage de recherche d'Anthropic où chaque fonction porte des contrats `requires` / `ensures` vérifiés par la machine.
 
@@ -86,6 +86,7 @@ npm run build
 node dist/cli.js init --hue 210 --mood vivid    # crée vernis.config.json, style/main.vrn et index.html
 node dist/cli.js build                          # compile le .vrn en CSS (dist/vernis.css + vernis.map.json)
 node dist/cli.js check                          # compile, affiche dans Chromium et vérifie les garanties
+node dist/cli.js check --fix                    # applique les corrections sûres, revérifie, annule ce qui n'aide pas
 node dist/cli.js audit --pages "site/*.html"    # mesure des pages existantes, sans source .vrn
 ```
 
@@ -100,23 +101,35 @@ node dist/cli.js check --config examples/ds-integration/vernis.config.json     #
 
 ### Pour les agents
 
-La *skill* [`skill/vernis-authoring/SKILL.md`](skill/vernis-authoring/SKILL.md) (2 574 tokens mesurés avec le tokenizer de Claude Opus 5.5) donne à un agent le vocabulaire, les signatures et la boucle de travail. Elle est générée depuis `src/schema/` (`npm run skill`), source unique des mots-clés et des codes de diagnostic.
+La *skill* [`skill/vernis-authoring/SKILL.md`](skill/vernis-authoring/SKILL.md) (2 591 tokens mesurés avec le tokenizer de Claude Opus 5.5) donne à un agent le vocabulaire, les signatures et la boucle de travail. Sur un site existant ou un design system, il lit aussi [`skill/vernis-integration/SKILL.md`](skill/vernis-integration/SKILL.md) (902 tokens). Les deux sont générées depuis `src/schema/` (`npm run skill`), source unique des mots-clés et des codes de diagnostic.
 
 ## Garanties vérifiées en v0
 
 | Garantie | Syntaxe | Mesure |
 |---|---|---|
-| Contraste | `contrast AA` · `contrast >= 4.5` | axe-core sur le rendu, chaque largeur, clair et sombre |
-| Pas de débordement | `fits 320..1920` | `scrollWidth` des éléments du périmètre |
+| Contraste | `contrast AA` · `contrast >= 4.5` | axe-core sur le rendu, chaque largeur, clair et sombre ; aussi dans les états `hover`, `focus` et `active` |
+| Pas de débordement | `fits 320..1920` | `scrollWidth` des éléments du périmètre, aux largeurs configurées et entre elles |
 | Zones tactiles | `tap >= 44px` | boîte des éléments interactifs |
-| Taille de texte minimale | `text >= s` | `font-size` calculée |
+| Taille de texte minimale | `text >= s` | `font-size` calculée ; un thème généré ne descend jamais sous 12 px |
+| Distinction | `distinct` · `distinct >= 3` | fond, bordure ou ombre d'un élément interactif, contre ce qui l'entoure |
 | Valeurs du thème | `only-theme-values` | statique, sur la source |
 | Mouvement réduit | `reduced-motion` | statique |
 | Budget CSS | `css-budget 30kb` | taille minifiée et compressée |
 | Classes connues | `known-classes` | DOM rendu contre `vernis.map.json` |
 | Focus visible | `focus-visible` | statique (rendu en v1) |
 
-Catalogue complet, méthodes de mesure et exemptions : [doc 03](docs/03-garanties.md). Une exception se déclare dans la source, avec une raison : `ensures { relax fits "le tableau défile dans son conteneur" }`.
+Catalogue complet, méthodes de mesure et exemptions : [doc 03](docs/03-garanties.md). Une exception se déclare dans la source, avec une raison : `ensures { relax tap "pagination dense, voulue par le design" }`.
+
+### Ce que le vert ne garantit pas
+
+- **L'esthétique** : `check` mesure des seuils. La hiérarchie, l'alignement et le goût restent à juger à l'œil (`--screenshots`).
+- **Toutes les largeurs** : `fits` est mesuré à une vingtaine de largeurs, les autres garanties aux six largeurs configurées.
+- **Tous les états** : seul le contraste de `hover`, `focus` et `active` est mesuré. Un menu fermé, une erreur de formulaire ou une étape suivante ne le sont que si une page les montre.
+- **Les iframes et le *shadow DOM*** : ignorés, et comptés dans le rapport (`not measured: …`).
+- **Le texte sur une image ou un dégradé** : signalé par l'avertissement `VRN501`, à vérifier à l'œil. `--strict` en fait un échec.
+- **Le contenu tardif** : une page rendue par JavaScript demande la clé `waitFor`.
+- **Les autres navigateurs** : la mesure se fait dans Chromium.
+- **L'accessibilité dans son ensemble** : ni les rôles, ni l'ordre de lecture, ni les textes alternatifs ne sont vérifiés.
 
 ## Résultats des expériences
 
@@ -131,6 +144,8 @@ Détails, protocoles et limites : [`docs/experiences.md`](docs/experiences.md).
 | Page complète (HTML + styles) | 4 534 | 4 298 | **3 259** | −28 % face au CSS, −24 % face à Tailwind |
 | dont la part style seule | 2 775 | 2 607 | **1 495** | −46 % et −43 % |
 | *Skill*, lue une fois par session | — | — | 2 543 | coût fixe |
+
+La *skill* est comptée dans sa version du jour de la mesure (20 décembre 2026) ; elle en fait 2 591 aujourd'hui, ce qui ne change les écarts ci-dessous que d'un point environ.
 
 **Une session de plusieurs pages de cette taille**, *skill* comprise (lue une fois) :
 
@@ -168,12 +183,12 @@ npm run test:unit      # sans navigateur, rapide
 npm run test:render    # avec Chromium
 npm test               # tout
 npm run build          # compile le CLI dans dist/
-npm run skill          # régénère skill/vernis-authoring/SKILL.md
-npm run skill:tokens   # mesure la skill avec l'endpoint de comptage (clé dans .env ; npm test ne le fait jamais)
+npm run skill          # régénère les deux skills
+npm run skill:tokens   # mesure les skills avec l'endpoint de comptage (clé dans .env ; npm test ne le fait jamais)
 node scripts/determinism.mjs   # après build : sortie des exemples identique aux instantanés
 ```
 
-La CI (`.github/workflows/ci.yml`) lance `typecheck`, les tests sans navigateur et ce script sous Linux, macOS et Windows, puis vérifie que le CSS produit est identique à l'octet près sur les trois systèmes.
+La CI (`.github/workflows/ci.yml`) lance `typecheck`, les tests sans navigateur et ce script sous Linux, macOS et Windows, puis vérifie que le CSS produit est identique à l'octet près sur les trois systèmes. Les tests de rendu tournent sous Linux.
 
 TypeScript strict, ESM, sans framework applicatif. La sortie CSS est déterministe. Les étapes du pipeline sont des fonctions pures qui renvoient des diagnostics. Consignes de travail pour les agents : [`CLAUDE.md`](CLAUDE.md) et [doc 08](docs/08-guide-implementation.md).
 
@@ -183,7 +198,7 @@ TypeScript strict, ESM, sans framework applicatif. La sortie CSS est déterminis
 | `tests/` | tests unitaires et de rendu |
 | `fixtures/` | un cas par garantie et par diagnostic, avec le résultat attendu |
 | `examples/` | `landing` (mode création) et `ds-integration` (mode intégration) |
-| `skill/` | *skill* générée pour les agents |
+| `skill/` | *skills* générées pour les agents |
 | `scripts/` | vérification du déterminisme, utilisée par la CI |
 | `experiments/` | scripts, briefs et résultats de E1 à E3 |
 | `docs/` | spécification, plan, décisions, expériences |
@@ -211,8 +226,10 @@ La documentation est en français ; le code, les messages et la *skill* sont en 
 
 ## Limites connues
 
-- Prototype v0 : le vocabulaire ne couvre pas encore les tableaux, les conteneurs défilants ni la césure des URL longues (CSS brut `raw` nécessaire, [question 38](docs/07-questions-ouvertes.md)).
-- Les constats majeurs de la [revue du prototype](docs/retour-revue-v0.md) sont corrigés ; des constats mineurs restent ouverts.
+- Prototype v0 : le vocabulaire ne couvre pas encore les tableaux eux-mêmes (`border-collapse`, `vertical-align` : CSS brut `raw` nécessaire, [question 38](docs/07-questions-ouvertes.md)).
+- E2 ne dit pas si le gain vient du langage ou du vérificateur. Un second passage, avec un bras « Tailwind + `vernis audit` », est préparé mais pas lancé ([`docs/experiences.md`](docs/experiences.md)).
+- L'anneau de focus n'a pas été testé dans Firefox ([question 48](docs/07-questions-ouvertes.md)).
+- Les constats de la [revue du prototype](docs/retour-revue-v0.md) sont tous traités.
 
 ## Licence
 
